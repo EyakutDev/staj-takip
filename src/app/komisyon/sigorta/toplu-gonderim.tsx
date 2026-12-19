@@ -1,11 +1,17 @@
 "use client";
 
 import clsx from "clsx";
-import { useCallback, useState } from "react";
-import { Check, CheckCircle2 } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useCallback, useState, useSyncExternalStore } from "react";
+import { Check, CheckCircle2, Download } from "lucide-react";
 import { Chip, Panel } from "@/components/ui";
 import { KaydirarakOnayla, Toast, type ToastIcerik } from "@/components/ui/etkilesim";
 import type { Basvuru, SigortaGonderimi } from "@/lib/domain/types";
+import { sigortaDosyaAdi } from "@/lib/sigorta/dosya-adi";
+
+const degismez = () => () => {};
+/** Bugünün tarihi, Türkiye saatiyle (UTC+3, yaz saati yok). */
+const turkiyeGunu = () => new Date(Date.now() + 3 * 3600_000).toISOString().slice(0, 10);
 
 const kisa = (iso: string) =>
   new Date(`${iso}T00:00:00Z`).toLocaleDateString("tr-TR", { day: "numeric", month: "short", timeZone: "UTC" });
@@ -13,17 +19,23 @@ const kisa = (iso: string) =>
 /**
  * Sol panel: onaylanan ve büroya iletilmeyen öğrencilerin listesi (Excel önizlemesi) ve
  * "kaydırarak gönder". Gönderilen öğrenci listeden düşer; aynı öğrenci iki kez gönderilmez.
+ * Veritabanı varsa gönderim sunucuda yapılır (`/api/sigorta`: Excel + Mailpit e-postası);
+ * yoksa eski tarayıcı içi demo davranışı sürer.
  */
 export function TopluGonderim({
   hazir,
   alici,
   bugun,
+  canli,
 }: {
   hazir: Basvuru[];
   gecmis: SigortaGonderimi[];
   alici: string;
   bugun: string;
+  canli: boolean;
 }) {
+  const router = useRouter();
+  const [gonderiliyor, setGonderiliyor] = useState(false);
   const [secili, setSecili] = useState<Set<string>>(new Set(hazir.map((b) => b.id)));
   const [gonderilen, setGonderilen] = useState<Set<string>>(new Set());
   const [toast, setToast] = useState<ToastIcerik | null>(null);
@@ -32,7 +44,10 @@ export function TopluGonderim({
 
   const bekleyen = hazir.filter((b) => !gonderilen.has(b.id));
   const secilenler = bekleyen.filter((b) => secili.has(b.id));
-  const dosya = `sigorta_${bugun}.xlsx`;
+  // Canlı gönderimde dosya, gönderildiği günün (Türkiye saati) adını taşır; demo, demo gününü.
+  // Ön çizimde (sunucu) demo günü, tarayıcıda gerçek gün; Date.now ön çizime girmesin.
+  const gercekGun = useSyncExternalStore(degismez, turkiyeGunu, () => bugun);
+  const dosya = sigortaDosyaAdi(canli ? gercekGun : bugun);
 
   function degistir(id: string) {
     const y = new Set(secili);
@@ -43,9 +58,35 @@ export function TopluGonderim({
     setToast({ baslik: "Liste hazırlandı", alt: `${n} öğrenci · Excel önizlemesi tabloda` });
   }
 
-  function gonder() {
-    setGonderilen(new Set([...gonderilen, ...secilenler.map((b) => b.id)]));
-    setToast({ baslik: `${secilenler.length} öğrenci büroya gönderildi`, alt: `${dosya} → ${alici} (demo)` });
+  const excelAdresi = `/api/sigorta/excel?${new URLSearchParams(secilenler.map((b) => ["basvuru", b.id]))}`;
+
+  async function gonder() {
+    const idler = secilenler.map((b) => b.id);
+    if (!canli) {
+      setGonderilen(new Set([...gonderilen, ...idler]));
+      setToast({ baslik: `${idler.length} öğrenci büroya gönderildi`, alt: `${dosya} → ${alici} (demo)` });
+    } else {
+      setGonderiliyor(true);
+      try {
+        const yanit = await fetch("/api/sigorta", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ basvurular: idler }),
+        });
+        const veri = (await yanit.json().catch(() => ({}))) as { hata?: string; dosyaAdi?: string; alici?: string };
+        if (yanit.ok) {
+          setGonderilen(new Set([...gonderilen, ...idler]));
+          setToast({ baslik: `${idler.length} öğrenci büroya gönderildi`, alt: `${veri.dosyaAdi ?? dosya} → ${veri.alici ?? alici}` });
+        } else {
+          setToast({ baslik: "Gönderilemedi", alt: veri.hata ?? "Tekrar dene.", hata: true });
+        }
+        router.refresh();
+      } catch {
+        setToast({ baslik: "Gönderilemedi", alt: "Sunucuya ulaşılamadı. Tekrar dene.", hata: true });
+      } finally {
+        setGonderiliyor(false);
+      }
+    }
     // Kaydırıcı bir sonraki gönderim için sıfırlansın.
     setTimeout(() => setGonderimNo((x) => x + 1), 1200);
   }
@@ -55,7 +96,19 @@ export function TopluGonderim({
       <div className="flex items-center gap-2.5">
         <h2 className="font-semibold">Gönderilecek liste</h2>
         <Chip ton="sig">{secilenler.length} seçili</Chip>
-        <span className="ml-auto font-mono text-[13px] text-ink-5">{dosya}</span>
+        {canli && secilenler.length > 0 ? (
+          <a
+            href={excelAdresi}
+            download={dosya}
+            title="Göndermeden önce Excel'i indir"
+            className="ml-auto inline-flex items-center gap-1.5 font-mono text-[13px] text-ink-3 hover:text-ink"
+          >
+            <Download className="size-3.5" aria-hidden="true" />
+            {dosya}
+          </a>
+        ) : (
+          <span className="ml-auto font-mono text-[13px] text-ink-5">{dosya}</span>
+        )}
       </div>
 
       {bekleyen.length === 0 ? (
@@ -115,13 +168,16 @@ export function TopluGonderim({
       )}
 
       <p className="mb-3 mt-4 text-[13px] text-ink-3">
-        Liste staj bürosuna ({alici}) e-postayla gider. Gönderdikten sonra öğrencilere bildirim düşer ve bu
+        Liste staj bürosuna ({alici}) e-postayla gider{canli ? " (geliştirmede yalnızca yerel Mailpit'e)" : ""}. Gönderdikten sonra öğrencilere bildirim düşer ve bu
         işlem geri alınamaz.
       </p>
       <KaydirarakOnayla
         key={gonderimNo}
-        devreDisi={secilenler.length === 0}
-        etiket={secilenler.length ? `Kaydırarak ${secilenler.length} öğrenciyi büroya gönder →` : "Gönderilecek öğrenci seçilmedi"}
+        devreDisi={secilenler.length === 0 || gonderiliyor}
+        etiket={
+          gonderiliyor ? "Gönderiliyor…"
+            : secilenler.length ? `Kaydırarak ${secilenler.length} öğrenciyi büroya gönder →` : "Gönderilecek öğrenci seçilmedi"
+        }
         onayla={gonder}
       />
       <Toast icerik={toast} kapat={kapat} />

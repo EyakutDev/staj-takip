@@ -65,7 +65,9 @@ enum KontrolKaynagi {
   INSAN
 }
 
+/// GONDERILIYOR: e-posta yolda, öğrenciler bu gönderime ayrıldı (aynı öğrenci iki kez gitmesin).
 enum GonderimDurumu {
+  GONDERILIYOR
   GONDERILDI
   HATA
 }

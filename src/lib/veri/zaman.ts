@@ -18,3 +18,9 @@ export const zamanYaz = (tarih: Date) => tarih.toISOString().slice(0, 19);
 
 /** "2027-07-05" */
 export const gunYaz = (tarih: Date) => tarih.toISOString().slice(0, 10);
+
+/**
+ * Şu anki Türkiye saati, saat dilimsiz değer olarak (yukarıdaki sözleşme). Türkiye 2016'dan beri
+ * yaz saati uygulamadan UTC+3'tedir.
+ */
+export const simdiYerel = (simdi = new Date()) => new Date(simdi.getTime() + 3 * 60 * 60 * 1000);

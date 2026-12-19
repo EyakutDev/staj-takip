@@ -18,7 +18,7 @@ export default async function SigortaSayfasi() {
     <>
       <SayfaBasligi baslik="Sigorta gönderimi" aciklama="onaylanan ve büroya iletilmeyenler" />
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_400px]">
-        <TopluGonderim hazir={hazir} gecmis={sigortaGecmisi} alici={STAJ_KURALLARI.stajBurosuEposta} bugun={DEMO_BUGUN} />
+        <TopluGonderim hazir={hazir} gecmis={sigortaGecmisi} alici={STAJ_KURALLARI.stajBurosuEposta} bugun={DEMO_BUGUN} canli={Boolean(process.env.DATABASE_URL)} />
         <DonemPaneli
           ozet={{ ...ozet, basvuru: ozet.basvuru + eskiBasvuruSayisi }}
           haftalar={haftalar}

@@ -106,9 +106,11 @@ export function prismaDeposu(db: PrismaClient): VeriDeposu {
       return kayitlar.map((k) => ({ tarih: zamanYaz(k.tarih), islem: k.islem }));
     },
     async sigortaGecmisi() {
-      const kayitlar = await db.sigortaGonderimi.findMany({ orderBy: { tarih: "desc" } });
+      // Yoldaki gönderim geçmişte görünmez; bitince İletildi ya da Hata olur.
+      const kayitlar = await db.sigortaGonderimi.findMany({ where: { durum: { not: "GONDERILIYOR" } }, orderBy: { tarih: "desc" } });
       return kayitlar.map((g) => ({
-        id: g.id, tarih: zamanYaz(g.tarih), alici: g.alici, ogrenciSayisi: g.ogrenciSayisi, gonderen: g.gonderen, durum: g.durum,
+        id: g.id, tarih: zamanYaz(g.tarih), alici: g.alici, ogrenciSayisi: g.ogrenciSayisi, gonderen: g.gonderen,
+        durum: g.durum === "GONDERILDI" ? "GONDERILDI" as const : "HATA" as const,
       }));
     },
     async soruGruplari() {

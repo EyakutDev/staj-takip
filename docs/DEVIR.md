@@ -88,6 +88,20 @@ npm run db:migrate  # şema değişince yeni geçiş üretir (prisma migrate dev
 - `npm audit`, Prisma CLI'ın bağımlılığı `effect`'te 3 yüksek uyarı gösteriyor (geliştirme aracı,
   çalışma anında yok). Önerilen "düzeltme" Prisma 6'ya düşürüyor; uygulanmadı.
 
+### E-posta (iş 8d)
+
+Geliştirmede e-postalar yalnızca bilgisayardaki **Mailpit**'e gider: SMTP `127.0.0.1:1025`,
+gelen kutusu `http://127.0.0.1:8025`. `src/lib/eposta/gonderici.ts` yerel olmayan bir SMTP
+sunucusunu bilerek reddeder (`SMTP_HOST` yalnızca `127.0.0.1`, `localhost`, `::1`); sentetik veri
+gerçek adreslere gitmesin. Gerçek gönderim kurumun sunucusu ve kullanıcının onayıyla ayrıca açılır.
+Mailpit çalışmıyorsa gönderim "Hata" olarak kaydedilir ve öğrenciler listede kalır.
+
+- `exceljs` 4.4.0'ın alt bağımlılıklarında `npm audit` uyarıları var (unzipper "Zip Slip",
+  glob, uuid). Zip Slip yalnızca güvenilmeyen zip/xlsx dosyası diske açılırken işler; exceljs
+  burada yalnızca Excel **yazmak** için kullanılıyor, yüklenen Excel'leri `yauzl` okuyor. Önerilen
+  "düzeltme" exceljs 1.7'ye düşürüyor; uygulanmadı. Kullanıcıdan gelen bir Excel'i exceljs ile
+  okumayın.
+
 ## Nerede ne var
 
 | Yol | İçerik |
@@ -103,6 +117,8 @@ npm run db:migrate  # şema değişince yeni geçiş üretir (prisma migrate dev
 | `src/lib/denetci/` | **EK-1 denetçisi:** ortak arayüz (`Ek1Denetci`), sahte ve OpenAI uygulaması, okunamayan alanların ayrımı |
 | `src/lib/sunucu/` | API yolları için ortak istek denetimi (aynı köken, yerel adres, gövde) ve varsayılan model adı |
 | `prisma/schema.prisma`, `prisma/migrations/` | Veri modeli (Prisma 7) ve geçişler; `prisma.config.ts` CLI ayarı |
+| `src/lib/sigorta/` | **Sigorta gönderimi:** Excel üretimi (`excel.ts`), seçim, satır kilidi, e-posta ve kayıt akışı (`gonderim.ts`); API `src/app/api/sigorta/` (gönder, `excel/` önizleme) |
+| `src/lib/eposta/` | **E-posta:** nodemailer ile yalnızca yerel Mailpit'e gönderim (`gonderici.ts`) |
 | `src/lib/oturum/` | **Oturum:** imzalı çerez jetonu (`jeton.ts`, proxy ile ortak), `gecerliKullanici`/`rolGerekli` (`sunucu.ts`); giriş `src/app/giris-islemleri.ts`, çıkış `src/app/cikis/route.ts`, kapı `src/proxy.ts` |
 | `src/lib/veri/` | **Veri deposu:** `VeriDeposu` arayüzü, sahte (mock-data) ve Prisma uygulaması, `veriDeposu()` seçici, demo aktarımı (seed), zaman dönüşümü; ekranların okuduğu önbellekli işlevler `okuma.ts` |
 | `src/lib/asistan/` | Asistan arayüzü, yerel tarih hesabı, kaynak seçimi ve doğrulaması, demo soru kayıtları |
@@ -266,7 +282,7 @@ npm run db:migrate  # şema değişince yeni geçiş üretir (prisma migrate dev
    ve tarayıcı içi komisyon aktarımı eklendi. Canlı anahtarla kaynaklı soru seti ölçümü bekliyor.
 7. [x] **Denetçi:** EK-1 denetimi için sahte ve OpenAI uygulamaları (tek arayüz). Ekran:
    `/komisyon/ek1-denetim`. Canlı anahtarla 3 sentetik PDF üzerinde ölçüm bekliyor.
-8. [ ] Veritabanı, giriş, dosya yükleme, Excel ve e-posta. Alt adımlar:
+8. [x] Veritabanı, giriş, dosya yükleme, Excel ve e-posta. Alt adımlar:
    - [x] **8a Veritabanı:** (20.12.2026) Prisma 7.10.1 + yerel PostgreSQL, şema, ilk geçiş, veri
      deposu arayüzü (sahte + Prisma), seed. Ekranlar henüz depoya geçmedi (8b ile birlikte).
    - [x] **8b Giriş:** (20.12.2026) Demo hesaplar + imzalı oturum çerezi, `src/proxy.ts` ile rol
@@ -274,7 +290,16 @@ npm run db:migrate  # şema değişince yeni geçiş üretir (prisma migrate dev
      okuyor; öğrenci ekranları oturumdaki öğrencinin başvurusunu gösteriyor.
    - [x] **8c Dosya yükleme** ve PDF görüntüleyici. Öğrenci yüklemeleri sürümlü, komisyon
      önizlemesi ve sürüm seçimi yetki denetimli.
-   - [ ] **8d Excel** (exceljs) ve **e-posta** (geliştirmede yalnızca Mailpit).
+   - [x] **8d Excel** (exceljs) ve **e-posta** (geliştirmede yalnızca Mailpit). (20.12.2026)
+     Sigorta ekranı seçili onaylı öğrencilerin Excel'ini büroya e-postayla gönderiyor; gönderim,
+     işlem kaydı ve öğrenci bildirimi veritabanına yazılıyor. Excel göndermeden önce indirilebilir.
+9. [ ] **Sıradaki iş kullanıcıyla belirlenecek.** Adaylar (öneri, karar değil):
+   - Komisyon kararlarının (onay, düzeltme isteği, kontrol maddeleri) veritabanına yazılması;
+     inceleme ekranındaki düğmeler şimdilik yalnızca ekranda.
+   - Öğrencinin "Komisyona gönder" düğmesinin gerçek akışa bağlanması (Codex'in notu).
+   - Codex'in tarayıcıda tuttuğu firma notları ve onaylarının veritabanına taşınması.
+   - Canlı OpenAI ölçümleri (kullanıcının `OPENAI_API_KEY`'i gerekli).
+   - Mobilde kenar menüsü ve çıkış düğmesi.
 
 ## Açık sorular
 
@@ -284,6 +309,34 @@ npm run db:migrate  # şema değişince yeni geçiş üretir (prisma migrate dev
 ---
 
 ## Devir günlüğü (en yeni en üstte)
+
+### 20.12.2026 · Claude (iş 8d: sigorta Excel'i ve e-posta)
+- **Yapılanlar:** Sigorta ekranında kaydırarak gönderim artık gerçek: seçili onaylı öğrencilerin
+  Excel'i (`sigorta_GGGG-AA-GG.xlsx`) üretilip `.staj-dosyalari/`'na saklanıyor ve staj bürosu
+  adresine (bölüm ayarlarından; demo `staj-burosu@ornek.edu.tr`) ekli e-postayla Mailpit'e
+  gidiyor. Başarılıysa başvurular "Büroya iletildi" oluyor, işlem kaydı ve öğrenci bildirimi
+  yazılıyor, liste ve menü sayacı tazeleniyor. Dosya adına tıklayınca Excel göndermeden indirilir.
+- **Aynı öğrenci iki kez gitmesin:** Başvurular satır kilidiyle (`FOR UPDATE`) gönderime ayrılır;
+  bunun için `GonderimDurumu`'na `GONDERILIYOR` eklendi (geçiş `20261220120000_gonderim_suruyor`,
+  yalnızca enum değeri ekler). E-posta gidemezse gönderim "Hata" olur, öğrenciler yeniden
+  gönderilebilir. Sunucu yolda çökerse ayrılmış öğrenciler 10 dakika sonra yeniden gönderilebilir.
+  Bilinen sınır: e-posta gidip veritabanı yazımı ondan hemen sonra çökerse aynı liste ikinci kez
+  gidebilir (çok dar pencere).
+- **Excel sütunları:** Sıra, öğrenci no (metin, baştaki sıfır korunur), ad, soyad, firma,
+  başlangıç ve bitiş (gerçek tarih), ücretli, dönem; altta özet satırı. TC kimlik no yok (sistemde
+  tutulmuyor). VARSAYIM: büronun kendi şablonu gelince sütunlar ona göre düzenlenecek.
+- **Veritabanısız:** Ekran eski tarayıcı içi demo davranışıyla çalışır; API 503 döner.
+- **Küçük ekler:** Toast'a hata görünümü (`hata: true`); `simdiYerel()` (Türkiye saati, saat
+  dilimsiz değer). Dosya adı işlevi `src/lib/sigorta/dosya-adi.ts`'de (exceljs istemci paketine
+  girmesin).
+- **Doğrulama:** 269 test (Excel'i geri okuyarak, SMTP yerel denetimi, girdi denetimi), tsc,
+  lint; build veritabanıyla ve veritabanısız. Üretim derlemesinde, Mailpit yerine taslak
+  klasöründe yazılan küçük bir yerel SMTP alıcısıyla: 2 öğrencinin gönderimi (e-posta, ek Excel'in
+  içeriği, veritabanı kayıtları, bildirimler), aynı öğrenciyi yeniden gönderme (409), SMTP
+  kapalıyken hata ve yeniden gönderim, aynı anda 3 istek (1 gönderim, 2×409, tek e-posta),
+  oturumsuz (401), başka site (403) ve öğrenci hesabı (403). Testten sonra seed ile demo veri
+  geri yüklendi, testin ürettiği Excel dosyaları silindi.
+- **Açık:** Mailpit bu bilgisayarda kurulu değil; indirmek kullanıcının onayını bekliyor.
 
 ### 20.12.2026 · Codex (iş 8c: dosya yükleme ve PDF görüntüleyici)
 - Öğrenci kendi başvurusuna, başvurunun aşaması izin verdiğinde, EK-1/EK-2 PDF, EK-3
