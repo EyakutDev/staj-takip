@@ -64,6 +64,24 @@ npm run lint
 npm run build
 ```
 
+### Veritabanı (iş 8a)
+
+Yerel PostgreSQL 18 (`D:\PostgreSQL\18`, port 5432) üzerinde ayrı bir `staj_takip` veritabanı
+(kullanıcı kararı, 20.12.2026). Rolü ve veritabanını kullanıcı oluşturur; şifre `.env.local`'dedir,
+depoya girmez (bkz. `.env.example`). `DATABASE_URL` yoksa uygulama sentetik demo veriyle çalışır;
+testler, tsc ve build veritabanısız geçer.
+
+```bash
+npm run db:deploy   # geçişleri uygular (prisma migrate deploy)
+npm run db:seed     # DİKKAT: staj_takip'teki kayıtları silip mock-data.ts ile yeniden yazar
+npm run db:migrate  # şema değişince yeni geçiş üretir (prisma migrate dev)
+```
+
+- Prisma istemcisi `src/generated/prisma`'ya üretilir (depoda değil; `postinstall` üretir).
+- `prisma migrate reset` ve `db push --accept-data-loss` kullanıcıya sorulmadan çalıştırılmaz.
+- `npm audit`, Prisma CLI'ın bağımlılığı `effect`'te 3 yüksek uyarı gösteriyor (geliştirme aracı,
+  çalışma anında yok). Önerilen "düzeltme" Prisma 6'ya düşürüyor; uygulanmadı.
+
 ## Nerede ne var
 
 | Yol | İçerik |
@@ -78,6 +96,8 @@ npm run build
 | `src/lib/config/staj-kurallari.ts` | Bölüm ayarları, form sürümleri, yıllara göre adlı tatil takvimi (`tatilTakvimi`, `resmiTatiller`) |
 | `src/lib/denetci/` | **EK-1 denetçisi:** ortak arayüz (`Ek1Denetci`), sahte ve OpenAI uygulaması, okunamayan alanların ayrımı |
 | `src/lib/sunucu/` | API yolları için ortak istek denetimi (aynı köken, yerel adres, gövde) ve varsayılan model adı |
+| `prisma/schema.prisma`, `prisma/migrations/` | Veri modeli (Prisma 7) ve geçişler; `prisma.config.ts` CLI ayarı |
+| `src/lib/veri/` | **Veri deposu:** `VeriDeposu` arayüzü, sahte (mock-data) ve Prisma uygulaması, `veriDeposu()` seçici, demo aktarımı (seed), zaman dönüşümü |
 | `src/lib/asistan/` | Asistan arayüzü, yerel tarih hesabı, kaynak seçimi ve doğrulaması, demo soru kayıtları |
 | `src/lib/mock-data.ts` | Sentetik başvurular (Bilgisayar Müh.). EK-1 kontrolleri kural denetiminden hesaplanır |
 | `src/lib/ornek-ek1.ts` | Sentetik EK-1 okumaları: 1 doğru form + bilerek hatalı 12 örnek (S00–S12), beklenen yanlış maddeleriyle |
@@ -239,7 +259,14 @@ npm run build
    ve tarayıcı içi komisyon aktarımı eklendi. Canlı anahtarla kaynaklı soru seti ölçümü bekliyor.
 7. [x] **Denetçi:** EK-1 denetimi için sahte ve OpenAI uygulamaları (tek arayüz). Ekran:
    `/komisyon/ek1-denetim`. Canlı anahtarla 3 sentetik PDF üzerinde ölçüm bekliyor.
-8. [ ] Veritabanı (PostgreSQL + Prisma), giriş ve yetkiler, dosya yükleme, Excel ve e-posta.
+8. [ ] Veritabanı, giriş, dosya yükleme, Excel ve e-posta. Alt adımlar:
+   - [~] **8a Veritabanı:** Prisma 7.10.1 + yerel PostgreSQL, şema, ilk geçiş, veri deposu
+     arayüzü (sahte + Prisma), seed. Gerçek veritabanında deneme bekliyor. Ekranlar henüz depoya
+     geçmedi (8b ile birlikte).
+   - [ ] **8b Giriş:** Demo hesaplar + sunucu oturumu, her sayfada rol denetimi (kullanıcı kararı
+     20.12.2026; gerçek giriş yöntemi kuruma sorulacak, varsayım olarak işaretli).
+   - [ ] **8c Dosya yükleme** ve PDF görüntüleyici.
+   - [ ] **8d Excel** (exceljs) ve **e-posta** (geliştirmede yalnızca Mailpit).
 
 ## Açık sorular
 
@@ -249,6 +276,29 @@ npm run build
 ---
 
 ## Devir günlüğü (en yeni en üstte)
+
+### 20.12.2026 · Claude (iş 8a: veritabanı katmanı)
+- **Kararlar (kullanıcı):** Yerel PostgreSQL'de ayrı `staj_takip` veritabanı; giriş için demo
+  hesaplar + sunucu oturumu.
+- **Yapılanlar:** Prisma 7.10.1 (`prisma-client` üreteci, `@prisma/adapter-pg`, `prisma.config.ts`).
+  Şema İş 5–7'ye göre güncellendi: `Firma`, `Basvuru.ek1`, belge durumu ve değişiklikleri,
+  kontrol maddelerinin sırası ve kodu, `SoruGrubu`/`OgrenciSorusu` (aktarma nedeni ve yanıt
+  durumu sütun, ayrıntılar JSON), `IslemKaydi.yapan` ve listede olmayan eski kararlar.
+  İlk geçiş şemadan üretildi (`20261220000000_baslangic`).
+- **Veri deposu:** `src/lib/veri/` — ekranların kullanacağı tek arayüz. Adres yoksa sahte depo.
+  Seed `mock-data.ts`'i olduğu gibi yazar; salt okunur bir veritabanı testi, Prisma deposunun
+  verdiğinin demo veriyle birebir aynı olduğunu denetler (adres yoksa atlanır).
+- **Doğrulama:** 228 test geçti (4 veritabanı testi adres olmadığı için atlandı); tsc, lint,
+  build veritabanısız temiz. **Gerçek veritabanında henüz denenmedi.**
+- **Sonraki adımlar için notlar:**
+  - Ekranlar `veriDeposu()`'na 8b'de geçecek. Veritabanından okuyan ○ sayfalar çalışma anı
+    verisi olur; Cache Components gereği `<Suspense>` gerekir (önce `node_modules/next/dist/docs/`).
+  - Firma notları ve alan onayları (Codex) hâlâ tarayıcıda; veritabanına taşınacak.
+  - 8c: yükleme klasörü `.gitignore`'da olmalı (KVKK). Yüklenen gerçek dosyalar OpenAI
+    denetçisine gitmez; `/api/ek1-denetim`'in "yalnızca sentetik kod" ve localhost korumaları
+    giriş eklendi diye gevşetilmez (kullanıcı kararı gerekir).
+  - 8d: e-posta yalnızca Mailpit'e; gerçek adrese izinsiz gönderim yok. Excel sütunları kuruma
+    sorulacak (şablon yok), varsayım olarak işaretlenecek.
 
 ### 19.12.2026 · Claude (iş 7: EK-1 denetçisi, Codex'ten devralındı)
 - **Ne oldu:** Codex iş 7'yi kendi kopyasında (`Documents\Codex\...\staj-takip`) yazıp commit
