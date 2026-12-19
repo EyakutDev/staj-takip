@@ -32,6 +32,7 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+/.staj-dosyalari/
 !.env.example
 
 # Prisma istemcisi `prisma generate` ile üretilir

@@ -33,7 +33,7 @@ export async function jetonImzala(oturum: Oturum, sir: string): Promise<string> 
 }
 
 /** İmzası tutmayan, bozuk ya da süresi geçmiş jeton için `null`. */
-export async function jetonDogrula(jeton: string | undefined, sir: string, simdi = Date.now()): Promise<Oturum | null> {
+export async function jetonDogrula(jeton: string | undefined, sir: string, simdi?: number): Promise<Oturum | null> {
   if (!jeton || jeton.length > 1024) return null;
   const [govde, imza, fazla] = jeton.split(".");
   if (!govde || !imza || fazla !== undefined) return null;
@@ -41,7 +41,7 @@ export async function jetonDogrula(jeton: string | undefined, sir: string, simdi
     const gecerli = await crypto.subtle.verify("HMAC", await anahtar(sir), base64urlCoz(imza), kodla.encode(govde));
     if (!gecerli) return null;
     const { k, r, b } = JSON.parse(new TextDecoder().decode(base64urlCoz(govde)));
-    if (typeof k !== "string" || !ROLLER.includes(r) || typeof b !== "number" || b <= simdi) return null;
+    if (typeof k !== "string" || !ROLLER.includes(r) || typeof b !== "number" || b <= (simdi ?? Date.now())) return null;
     return { kullaniciId: k, rol: r, bitis: b };
   } catch {
     return null;

@@ -10,6 +10,7 @@ import { DURUM_BILGISI, GECISLER, gecisYap } from "@/lib/domain/durum";
 import { EK1_MADDELERI, type Ek1Okuma } from "@/lib/domain/denetim";
 import { firmaOnayiylaEslesir } from "@/lib/domain/firmalar";
 import type { Basvuru, BasvuruDurumu, Belge, KontrolMaddesi, KontrolSonucu } from "@/lib/domain/types";
+import { BelgeGoruntuleyici } from "@/components/belgeler/belge-goruntuleyici";
 import { useFirmaKaydi } from "../../firmalar/firma-kaydi";
 import { Ek1Belgesi, GenelBelge, maddeDegeri, maddeNo } from "../../ek1-belgesi";
 
@@ -157,6 +158,7 @@ export function Inceleme({
 
   const belge = basvuru.belgeler.find((d) => d.id === sekme);
   const son = belge?.surumler.at(-1);
+  const yuklenenDosya = belge?.surumler.some((s) => s.dosyaVarMi);
   const secim = {
     aktif: acikSoru?.anahtar ?? null,
     sec: (id: string) => {
@@ -217,7 +219,7 @@ export function Inceleme({
           {sekme === "gecmis" ? (
             <Gecmis basvuru={basvuru} />
           ) : (
-            belge && (
+            belge && (yuklenenDosya ? <BelgeGoruntuleyici key={belge.id} belge={belge} /> : (
               <div className="rounded-[22px] bg-card px-6 py-7 shadow-edge" style={{ zoom: olcek }}>
                 {belge.tur === "BASVURU_FORMU" && basvuru.ek1 ? (
                   <Ek1Belgesi okuma={basvuru.ek1} belge={belge} secim={secim} />
@@ -225,11 +227,11 @@ export function Inceleme({
                   <GenelBelge belge={belge} secim={secim} />
                 )}
               </div>
-            )
+            ))
           )}
         </div>
 
-        {sekme !== "gecmis" && (
+        {sekme !== "gecmis" && !yuklenenDosya && (
           <div className="pointer-events-none absolute inset-x-0 bottom-4 flex justify-center">
             <div className="pointer-events-auto flex items-center gap-1 rounded-full bg-ink p-1 text-[13px] font-medium text-white/70 shadow-[0_10px_24px_-10px_rgba(0,0,0,.5)]">
               {[

@@ -70,7 +70,7 @@ export const demoKullanicilar: DemoKullanici[] = [
 ];
 
 /**
- * Giriş ekranında gösterilen demo hesaplar. Ekranlar şimdilik bu hesapların verisine göre
- * çizildi; diğer sentetik kullanıcılar veritabanında var ama girişte listelenmiyor.
+ * Giriş ekranında gösterilen demo hesaplar. Zeynep'in başvurusu düzeltmede olduğu için
+ * belge yükleme ve sürüm yenileme akışı bu hesapla denenebilir.
  */
-export const GIRIS_HESAPLARI = ["o1", "kom-1", "dan-1"] as const;
+export const GIRIS_HESAPLARI = ["o1", "o3", "kom-1", "dan-1"] as const;

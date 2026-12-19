@@ -7,6 +7,9 @@ import { DURUM_BILGISI, OGRENCI_HERO } from "@/lib/domain/durum";
 import type { Belge } from "@/lib/domain/types";
 import { Suspense } from "react";
 import { ogrencininBasvurusu } from "@/lib/veri/okuma";
+import { BelgeYukle } from "@/components/belgeler/belge-yukle";
+import { BelgeSurumleri } from "@/components/belgeler/belge-surumleri";
+import { belgeYuklenebilirMi } from "@/lib/belgeler/dosya";
 
 const TESLIM_BELGELERI = [
   { tur: "STAJ_DEFTERI", ikon: BookOpen, aciklama: "İmzalı ve kaşeli sayfaları tek PDF olarak hazırla." },
@@ -30,7 +33,7 @@ export default function DefterSayfasi() {
 
 /** Oturumdaki öğrencinin başvurusu istek anında okunur. */
 async function DefterIcerigi() {
-  const { durum, belgeler, firma, baslangic, bitis, donem } = await ogrencininBasvurusu();
+  const { id, durum, belgeler, firma, baslangic, bitis, donem } = await ogrencininBasvurusu();
   const defterAsamasi = durum === "STAJDA" || durum === "STAJ_SONU_INCELEME" ||
     durum === "STAJ_SONU_DUZELTME" || durum === "TAMAMLANDI";
   const baslik = durum === "STAJDA" ? "Staj defterini hazırla"
@@ -84,12 +87,12 @@ async function DefterIcerigi() {
           <ul className="flex flex-col gap-2.5 px-[22px] pb-3">
             {TESLIM_BELGELERI.map(({ tur, ikon: Ikon, aciklama }) => {
               const belge = belgeler.find((b) => b.tur === tur);
-              return <BelgeSatiri key={tur} ikon={Ikon} belge={belge} baslik={BELGE_ETIKETLERI[tur]} aciklama={aciklama} />;
+              return <BelgeSatiri key={tur} ikon={Ikon} belge={belge} baslik={BELGE_ETIKETLERI[tur]} aciklama={aciklama}
+                yukleyici={tur === "STAJ_DEFTERI" && process.env.DATABASE_URL && belgeYuklenebilirMi(durum, tur)
+                  ? <BelgeYukle basvuruId={id} tur={tur} ad={BELGE_ETIKETLERI[tur]} />
+                  : undefined} />;
             })}
           </ul>
-          <p className="mx-[22px] mb-5 mt-1 border-t border-edge pt-3 text-[13px] text-ink-3">
-            Bu prototipte belge durumları örnek kayıt üzerinden gösterilir.
-          </p>
         </Panel>
 
         <Panel>
@@ -117,11 +120,12 @@ async function DefterIcerigi() {
   );
 }
 
-function BelgeSatiri({ ikon: Ikon, belge, baslik, aciklama }: {
+function BelgeSatiri({ ikon: Ikon, belge, baslik, aciklama, yukleyici }: {
   ikon: typeof BookOpen;
   belge?: Belge;
   baslik: string;
   aciklama: string;
+  yukleyici?: React.ReactNode;
 }) {
   const surum = belge?.surumler.at(-1);
   const { ton, metin } = BELGE_CHIP[belge?.durum ?? "YUKLENMEDI"];
@@ -140,6 +144,8 @@ function BelgeSatiri({ ikon: Ikon, belge, baslik, aciklama }: {
           <p className="mt-0.5 text-[13px] text-ink-3">
             {surum ? <><span className="wrap-anywhere">{surum.dosyaAdi}</span> · {surum.sayfaSayisi} sayfa · v{surum.surum}</> : aciklama}
           </p>
+          <BelgeSurumleri belge={belge} />
+          {yukleyici}
         </div>
       </div>
       {belge?.komisyonNotu && (

@@ -48,6 +48,8 @@ export interface KontrolMaddesi {
 }
 
 export interface BelgeSurumu {
+  /** Yalnızca yetkili dosya rotasından açılabilen bir içerik kaydedilmiş mi? */
+  dosyaVarMi?: boolean;
   surum: number;
   dosyaAdi: string;
   yuklenmeTarihi: string;

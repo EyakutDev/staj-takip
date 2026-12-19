@@ -220,8 +220,8 @@ npm run db:migrate  # şema değişince yeni geçiş üretir (prisma migrate dev
     açık kural ihlalleri ve kaşe her formda ayrıca incelenir.
 - Öğrenci staj defteri ekranı bitti (`/ogrenci/defter`): staj aşamasına göre durum, firma ve tarih
   özeti, defter ve sicil fişi durumları, varsa son sürüm ve komisyon notu, hazırlık listesi ve bölüm
-  duyurusu bağlantısı. Öğrenci ana sayfasındaki süreç satırı bu ekrana bağlandı. Dosya yükleme ve
-  komisyonun ayrıntılı staj sonu incelemesi sonraki fazda.
+  duyurusu bağlantısı. Öğrenci ana sayfasındaki süreç satırı bu ekrana bağlandı. Öğrenci uygun aşamada
+  defter PDF'ini yükleyebilir. Komisyonun sayfa bazında ayrıntılı staj sonu incelemesi sonraki fazda.
 - Komisyon ayarları K tasarımına geçti (`/komisyon/ayarlar`): bölüm kuralları, büro demo adresi,
   kabul edilen EK-1 sürümleri, yıl seçimli yaz stajı penceresi ve adlarıyla tatiller. Güz tarihinin
   eksikliği ile takvim günü ve tam gün tatil varsayımları ekranda gösterilir. Prototip ayarları
@@ -272,7 +272,8 @@ npm run db:migrate  # şema değişince yeni geçiş üretir (prisma migrate dev
    - [x] **8b Giriş:** (20.12.2026) Demo hesaplar + imzalı oturum çerezi, `src/proxy.ts` ile rol
      denetimi, API'lerde rol denetimi. Ekranlar `src/lib/veri/okuma.ts` üzerinden veri deposundan
      okuyor; öğrenci ekranları oturumdaki öğrencinin başvurusunu gösteriyor.
-   - [ ] **8c Dosya yükleme** ve PDF görüntüleyici.
+   - [x] **8c Dosya yükleme** ve PDF görüntüleyici. Öğrenci yüklemeleri sürümlü, komisyon
+     önizlemesi ve sürüm seçimi yetki denetimli.
    - [ ] **8d Excel** (exceljs) ve **e-posta** (geliştirmede yalnızca Mailpit).
 
 ## Açık sorular
@@ -283,6 +284,22 @@ npm run db:migrate  # şema değişince yeni geçiş üretir (prisma migrate dev
 ---
 
 ## Devir günlüğü (en yeni en üstte)
+
+### 20.12.2026 · Codex (iş 8c: dosya yükleme ve PDF görüntüleyici)
+- Öğrenci kendi başvurusuna, başvurunun aşaması izin verdiğinde, EK-1/EK-2 PDF, EK-3
+  XLSX ve staj defteri PDF yükleyebilir. Sicil fişi kapalı zarfla teslim edilir.
+  Yükleme akışını denemek için düzeltme bekleyen demo öğrenci Zeynep Arslan ile giriş yapılabilir.
+- İçerik ve boyut doğrulanır. Dosyalar Git dışında `.staj-dosyalari/` dizininde saklanır.
+  PostgreSQL yükleme geçmişini ve dosya özetini tutar. Eşzamanlı yüklemeler ayrı sürümler alır
+  ve önceki sürümler korunur. Komisyon kendi bölümünün taslak dışındaki PDF'lerini önizleyebilir
+  ve sürüm seçebilir. XLSX indirilir. Dosya bağlantıları her istekte oturumu ve yetkiyi denetler.
+- Yüklenen EK-1 elle incelemeye düşer. Gerçek yüklemeler OpenAI denetçisine bağlanmadı.
+  Yükleme işleyicisi `revalidateTag("basvurular", { expire: 0 })` ile başvuru önbelleğini yeniler.
+  Komisyona gönderme düğmesi hâlâ demo akışındadır.
+- **Doğrulama:** İzole PostgreSQL ile 253 test, lint ve üretim derlemesi. Tarayıcıda sentetik
+  dosyalarla yeniden yükleme, paralel sürümler, yetki sınırları, Excel indirme, komisyon PDF
+  önizlemesi ve defter yükleme doğrulandı.
+- **Sıradaki iş:** 8d, Excel çıktısı ve Mailpit üzerinden geliştirme e-postası.
 
 ### 20.12.2026 · Claude (iş 8b-2: ekranlar veri deposundan okuyor)
 - **Yapılanlar:** Ekranlar `mock-data` yerine `src/lib/veri/okuma.ts`'deki işlevlerden okuyor

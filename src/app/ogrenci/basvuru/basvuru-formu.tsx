@@ -2,12 +2,15 @@
 
 import clsx from "clsx";
 import { useMemo, useState } from "react";
-import { ArrowRight, Check, CheckCircle2, FileDown, Upload } from "lucide-react";
+import { ArrowRight, Check, CheckCircle2, FileDown } from "lucide-react";
+import { BelgeYukle } from "@/components/belgeler/belge-yukle";
+import { BelgeSurumleri } from "@/components/belgeler/belge-surumleri";
 import { Avatar, Buton, Chip, EtiketliGirdi, Panel, PanelBaslik, SayfaBasligi, Segment } from "@/components/ui";
 import { BELGE_ETIKETLERI, STAJ_KURALLARI, gerekliBasvuruBelgeleri } from "@/lib/config/staj-kurallari";
 import { aralikTatilleri, gunFarki, haftaGunu, isGunuSay, takvimPenceresiDenetle } from "@/lib/domain/kurallar";
 import { bitisTarihiBul } from "@/lib/domain/tarih-ayarlayici";
-import type { BelgeTuru, Ogrenci } from "@/lib/domain/types";
+import type { Basvuru, Belge, BelgeTuru } from "@/lib/domain/types";
+import { belgeYuklenebilirMi } from "@/lib/belgeler/dosya";
 
 const BELGE_ADI: Record<BelgeTuru, string> = {
   ...BELGE_ETIKETLERI,
@@ -34,26 +37,26 @@ interface Kontrol {
  * Kendi doldurduğu formu yükleyecek öğrenci için bitiş tarihi elle girilir.
  */
 export function BasvuruFormu({
-  ogrenci,
+  basvuru,
   bugun,
-  ilkDosyalar,
-  ilkBaslangic = "2027-07-05",
-  ilkCumartesi = "H",
+  dosyaYuklemeAcik,
+  ilkBaslangic,
+  ilkCumartesi,
 }: {
-  ogrenci: Ogrenci;
+  basvuru: Basvuru;
   bugun: string;
-  ilkDosyalar: Partial<Record<BelgeTuru, string>>;
+  dosyaYuklemeAcik: boolean;
   /** Asistanın tarih ayarlayıcısından aktarılan tarihler. */
-  ilkBaslangic?: string;
-  ilkCumartesi?: "H" | "E";
+  ilkBaslangic: string;
+  ilkCumartesi: "H" | "E";
 }) {
-  const [firma, setFirma] = useState("Kuzey Yazılım A.Ş.");
+  const { ogrenci } = basvuru;
+  const [firma, setFirma] = useState(basvuru.firma);
   const [baslangic, setBaslangic] = useState(ilkBaslangic);
   const [cumartesi, setCumartesi] = useState<"H" | "E">(ilkCumartesi);
-  const [ucretli, setUcretli] = useState<"ucretli" | "ucretsiz">("ucretli");
+  const [ucretli, setUcretli] = useState<"ucretli" | "ucretsiz">(basvuru.ucretli ? "ucretli" : "ucretsiz");
   const [kendiFormum, setKendiFormum] = useState(false);
-  const [elleBitis, setElleBitis] = useState("2027-08-02");
-  const [dosyalar, setDosyalar] = useState<Partial<Record<BelgeTuru, string>>>(ilkDosyalar);
+  const [elleBitis, setElleBitis] = useState(basvuru.bitis);
   const [aciklama, setAciklama] = useState("");
   const [gonderildi, setGonderildi] = useState(false);
 
@@ -104,11 +107,13 @@ export function BasvuruFormu({
       });
 
     for (const tur of gerekli)
-      if (!dosyalar[tur]) k.push({ baslik: `${BELGE_ADI[tur]} yüklenmedi`, alt: "Göndermek için gerekli", seviye: "engel" });
+      if (!basvuru.belgeler.some((b) => b.tur === tur && b.surumler.length)) {
+        k.push({ baslik: `${BELGE_ADI[tur]} yüklenmedi`, alt: "Göndermek için gerekli", seviye: "engel" });
+      }
 
     k.push({ baslik: "İmza ve kaşe kontrolü", alt: "Belgeler gönderildikten sonra yapılır", seviye: "bekliyor" });
     return k;
-  }, [tarihlerGecerli, baslangic, bitis, bugun, kendiFormum, ucretli, gerekli, dosyalar]);
+  }, [tarihlerGecerli, baslangic, bitis, bugun, kendiFormum, ucretli, gerekli, basvuru.belgeler]);
 
   const tamGun = isGunu === STAJ_KURALLARI.isGunuSayisi;
   const engel = kontroller.some((k) => k.seviye === "engel") || !firma.trim();
@@ -143,7 +148,7 @@ export function BasvuruFormu({
           <>
             <Buton>Taslağı kaydet</Buton>
             <Buton varyant="sig" disabled={!gonderilebilir} onClick={() => setGonderildi(true)}>
-              Komisyona gönder <ArrowRight className="size-4" />
+              Komisyona gönder (demo) <ArrowRight className="size-4" />
             </Buton>
           </>
         }
@@ -226,13 +231,17 @@ export function BasvuruFormu({
           )}
 
           <div className="mt-1.5 font-semibold">3 · Belgeler</div>
+          {!dosyaYuklemeAcik && <p className="text-[13px] text-ink-5">Dosya yükleme PostgreSQL bağlantısıyla açılır.</p>}
+          {dosyaYuklemeAcik && !belgeYuklenebilirMi(basvuru.durum, "BASVURU_FORMU") &&
+            <p className="text-[13px] text-ink-5">Bu başvuru aşamasında dosya değiştirilemez.</p>}
           {gerekli.map((tur) => (
             <BelgeSatiri
               key={tur}
               tur={tur}
-              dosya={dosyalar[tur]}
-              yeni={tur === "EK2_UCRET_FORMU"}
-              yukle={(ad) => setDosyalar((d) => ({ ...d, [tur]: ad }))}
+              belge={basvuru.belgeler.find((b) => b.tur === tur)}
+              yukleyici={(tur === "BASVURU_FORMU" || tur === "BASVURU_EXCEL" || tur === "EK2_UCRET_FORMU") &&
+                dosyaYuklemeAcik && belgeYuklenebilirMi(basvuru.durum, tur) &&
+                <BelgeYukle basvuruId={basvuru.id} tur={tur} ad={BELGE_ADI[tur]} />}
             />
           ))}
         </Panel>
@@ -294,37 +303,21 @@ function SayfaIkonu() {
   );
 }
 
-function BelgeSatiri({ tur, dosya, yeni, yukle }: { tur: BelgeTuru; dosya?: string; yeni: boolean; yukle: (ad: string) => void }) {
+function BelgeSatiri({ tur, belge, yukleyici }: { tur: BelgeTuru; belge?: Belge; yukleyici?: React.ReactNode }) {
+  const dosya = belge?.surumler.at(-1);
   return (
-    <label
-      className={clsx(
-        "flex cursor-pointer items-center gap-3.5 rounded-[20px] px-3.5 py-3",
-        dosya ? "bg-surface" : yeni ? "bg-card shadow-[inset_0_0_0_1.5px_var(--signal)]" : "shadow-[inset_0_0_0_1.5px_#d6d5d0]",
-      )}
-    >
+    <div className="flex items-start gap-3.5 rounded-[20px] bg-surface px-3.5 py-3">
       <SayfaIkonu />
       <div className="min-w-0 flex-1">
         <div className="font-semibold">{BELGE_ADI[tur]}</div>
-        <div className="truncate text-[12.5px] text-ink-5">
-          {dosya ?? (yeni ? "Ücretli seçtiğin için eklendi · PDF ya da fotoğraf" : "Sürükle, seç ya da telefondan tara")}
-        </div>
+        <p className="wrap-anywhere text-[12.5px] text-ink-5">
+          {dosya ? `${dosya.dosyaAdi} · v${dosya.surum}${dosya.dosyaVarMi ? "" : " · Örnek kayıt"}` : "Dosya yüklenmedi"}
+        </p>
+        <BelgeSurumleri belge={belge} />
+        {yukleyici}
       </div>
-      {dosya ? (
-        <Chip ton="ok">Yüklendi</Chip>
-      ) : (
-        <span className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-signal">
-          <Upload className="size-4" /> Yükle
-        </span>
-      )}
-      <input
-        type="file"
-        className="sr-only"
-        onChange={(e) => {
-          const ad = e.target.files?.[0]?.name;
-          if (ad) yukle(ad);
-        }}
-      />
-    </label>
+      {dosya?.dosyaVarMi && <Chip ton="ok">Yüklendi</Chip>}
+    </div>
   );
 }
 

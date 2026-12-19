@@ -46,6 +46,18 @@ kimlik doğrulama ve paylaşılan veri deposu aşaması beklenir.
 | Komisyon | `/komisyon/ayarlar` | Bölüm kuralları ve tatil takvimi |
 | Danışman | `/danisman` | Tamamlanan stajlar ve tarayıcıda saklanan not girişi işaretleri |
 
+### Belge yükleme ve PDF önizleme
+
+Dosya yükleme, yerel PostgreSQL bağlantısı varken çalışır. Öğrenci düzenlemeye açık
+başvurusuna EK-1 ve EK-2 için PDF, EK-3 için XLSX, staj defteri için PDF yükleyebilir.
+PDF için üst sınır 15 MB ve 500 sayfa, XLSX için 5 MB. Sicil fişi kapalı zarfla teslim edilir.
+Yükleme akışı için düzeltme bekleyen Zeynep Arslan demo hesabı kullanılabilir.
+
+Her yükleme yeni bir sürüm oluşturur. Dosyalar Git'in izlemediği `.staj-dosyalari/`
+klasöründe saklanır. Öğrenci kendi dosyalarını, komisyon bölümündeki incelemeye açılmış
+dosyaları görebilir. Komisyon ekranında kayıtlı PDF'ler önizlenebilir, Excel dosyaları indirilebilir.
+Yüklenen belgeler OpenAI'a gönderilmez. Demo hesaplarla yalnızca sentetik dosyalar kullan.
+
 ## Klasör yapısı
 
 ```

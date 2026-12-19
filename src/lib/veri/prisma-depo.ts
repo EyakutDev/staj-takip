@@ -52,6 +52,7 @@ export function basvuruyaCevir(s: BasvuruSatiri): Basvuru {
         dosyaAdi: v.dosyaAdi,
         yuklenmeTarihi: zamanYaz(v.yuklenme),
         sayfaSayisi: v.sayfaSayisi,
+        ...varsa("dosyaVarMi", v.dosyaYolu ? true : undefined),
       })),
       kontroller: b.kontroller.map((k) => ({
         id: k.kod,
