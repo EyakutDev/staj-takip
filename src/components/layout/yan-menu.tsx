@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   BookOpen,
+  Building2,
   ClipboardList,
   FileText,
   House,
@@ -32,6 +33,7 @@ const MENULER: Record<PanelRolu, { href: string; etiket: string; ikon: typeof In
     { href: "/komisyon/duzeltme", etiket: "Düzeltmede", ikon: RotateCcw },
     { href: "/komisyon/sigorta", etiket: "Sigorta", ikon: Send },
     { href: "/komisyon/sorular", etiket: "Sorular", ikon: MessageCircle },
+    { href: "/komisyon/firmalar", etiket: "Firmalar", ikon: Building2 },
     { href: "/komisyon/staj-sonu", etiket: "Staj sonu", ikon: BookOpen },
     { href: "/komisyon/ayarlar", etiket: "Ayarlar", ikon: Settings },
   ],

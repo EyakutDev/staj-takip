@@ -3,6 +3,7 @@
 import clsx from "clsx";
 import { BELGE_ETIKETLERI } from "@/lib/config/staj-kurallari";
 import type { Ek1Okuma } from "@/lib/domain/denetim";
+import { FIRMA_ALANLARI, firmaAlanDegeri } from "@/lib/domain/firmalar";
 import type { Belge, KontrolMaddesi, KontrolSonucu } from "@/lib/domain/types";
 
 /** Kontrol kimliği "md-9" → 9; EK-1 dışı kontrollerde null. */
@@ -12,25 +13,16 @@ const maskeTc = (t?: string) => (t && t.length === 11 ? `${t.slice(0, 3)}••�
 
 /** EK-1'de bir maddenin belgede yazan değeri (kırpıntı ve satırlar için). */
 export function maddeDegeri(o: Ek1Okuma, madde: number): string {
+  if (madde in FIRMA_ALANLARI) return firmaAlanDegeri(o, madde);
   const d: Record<number, string | undefined> = {
     1: o.ogrenciNo,
     2: o.adSoyad,
     3: maskeTc(o.tcKimlik),
     4: [o.ogrenciEposta, o.ogrenciTelefon].filter(Boolean).join(" · "),
-    5: o.firmaAdi,
-    6: o.faaliyetAlani,
-    7: o.firmaTelefon,
-    8: o.firmaEposta,
-    9: o.calisanSayisi,
-    10: o.muhendisSayisi,
     11: o.yurtDisi,
     12: `${o.baslangic ?? ""} – ${o.bitis ?? ""}`,
     13: o.cumartesi,
     14: o.ucret,
-    15: o.yetkiliAdSoyad,
-    16: o.yetkiliUnvan,
-    17: o.yetkiliEposta,
-    18: o.yetkiliTelefon,
     21: o.onayTarihi,
     25: o.baslikKutusu ? `${o.baslikKutusu.dokumanNo} · Rev ${o.baslikKutusu.revizyonNo} · ${o.baslikKutusu.revizyonTarihi || "—"}` : "",
     26: `${o.baslangic ?? ""} – ${o.bitis ?? ""}`,

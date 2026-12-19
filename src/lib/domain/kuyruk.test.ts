@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { hazirMi, ilkKezMi, kuyrukGruplari, kuyrukListesiBul, listedekiler } from "./kuyruk";
+import { firmaGruplari } from "./firmalar";
 import type { Basvuru, KontrolSonucu } from "./types";
 
 /** Sentetik, en küçük başvuru: yalnızca kuyruğun baktığı alanlar dolu. */
@@ -56,7 +57,7 @@ describe("komisyon kuyruğu", () => {
   it("firmaya görünümü firma başlıkları altında, kalabalık firma önce; ilk kez rozeti", () => {
     const liste = [b("1", "Ege", tamam), b("2", "Kuzey", tamam), b("3", "Kuzey", birBelirsiz)];
     const eski = b("9", "Ege", tamam, "TAMAMLANDI");
-    const g = kuyrukGruplari(liste, "firmaya", [...liste, eski]);
+    const g = kuyrukGruplari(liste, "firmaya", firmaGruplari([...liste, eski]));
     expect(g.map((x) => [x.baslik, x.basvurular.length])).toEqual([
       ["Kuzey", 2],
       ["Ege", 1],

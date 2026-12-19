@@ -23,6 +23,7 @@ Giriş ekranından bir rol seçerek demo olarak girilir.
 | Öğrenci | `/ogrenci/basvuru` | Form, ücrete göre değişen belge listesi, **canlı ön kontrol**, “yine de gönder” |
 | Komisyon | `/komisyon` | Filtreli gelen kutusu (inceleme / düzeltme / büroya hazır / staj sonu) |
 | Komisyon | `/komisyon/basvuru/[id]` | Belge + kontrol listesi yan yana, madde tıklanınca alan vurgulanır, karar ve işlem geçmişi |
+| Komisyon | `/komisyon/firmalar` | Firma listesi, staj zaman çizelgesi, EK-1 karşılaştırması ve firma bazlı inceleme |
 | Komisyon | `/komisyon/sigorta` | Excel önizlemesi, seçim, tek tıkla büroya gönderim, gönderim geçmişi |
 | Komisyon | `/komisyon/sorular` | Asistanın aktardığı / doğrulanacak sorular |
 | Komisyon | `/komisyon/ayarlar` | Bölüm kuralları ve tatil takvimi |

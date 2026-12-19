@@ -7,6 +7,7 @@
  * (`ek1KuralDenetimi`) geçirilir; yalnızca model maddeleri (0, 9, 10, 19, 20, 22) burada verilir.
  */
 import { ek1KuralDenetimi, kontrolMaddelerineCevir, maddeKimligi, type Ek1Okuma } from "./domain/denetim";
+import { firmaGruplari } from "./domain/firmalar";
 import type {
   Basvuru,
   Belge,
@@ -359,6 +360,11 @@ export const basvurular: Basvuru[] = [
  * çizilir ve sayaçlar veriyle tutarlı kalır. Veritabanı gelince kaldırılacak.
  */
 export const DEMO_BUGUN = "2026-12-19";
+export const DEMO_DONEM = "2027 Yaz";
+export const demoFirmaGruplari = firmaGruplari(basvurular);
+export const demoFirmaSorunBildirimleri = [
+  { basvuruId: "b-1044", konu: "Firma iletişim bilgisinin güncellenmesi istendi." },
+];
 
 /** Öğrenci paneli demo kullanıcısı: Elif Kaya */
 export const aktifOgrenciBasvurusu = basvurular[0];

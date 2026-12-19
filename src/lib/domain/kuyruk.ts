@@ -2,6 +2,7 @@
  * Komisyon kuyruğu (UYGULAMA_PLANI 3.3): listeler, firma gruplaması, "Hazır" grubu ve "ilk kez" rozeti.
  */
 import type { Basvuru, BasvuruDurumu, KontrolMaddesi } from "./types";
+import { firmaGruplari, type FirmaGrubu } from "./firmalar";
 
 export type KuyrukListesi = "inceleme" | "duzeltme" | "stajsonu";
 
@@ -39,7 +40,8 @@ export function hazirMi(b: Basvuru): boolean {
 
 /** Firma daha önce (bu başvuru dışında) hiç öğrenci almamışsa true. */
 export function ilkKezMi(b: Basvuru, tumu: Basvuru[]): boolean {
-  return !tumu.some((x) => x.id !== b.id && x.firma === b.firma);
+  const kayitlar = tumu.some((x) => x.id === b.id) ? tumu : [...tumu, b];
+  return firmaGruplari(kayitlar).find((g) => g.basvurular.some((x) => x.id === b.id))?.basvurular.length === 1;
 }
 
 export type KuyrukGorunumu = "tumu" | "firmaya" | "sorunlu";
@@ -49,6 +51,7 @@ export interface KuyrukGrubu {
   baslik: string | null;
   /** Firma grubunda: firma ilk kez öğrenci alıyor. */
   ilkKez?: boolean;
+  firmaId?: string;
   /** "Hazır" grubu: toplu onaylanabilir. */
   hazir?: boolean;
   basvurular: Basvuru[];
@@ -60,16 +63,19 @@ export interface KuyrukGrubu {
  * - firmaya: firma başlıkları altında, en kalabalık firma önce.
  * - sorunlu: yalnızca doğru olmayan maddesi olanlar.
  */
-export function kuyrukGruplari(liste: Basvuru[], gorunum: KuyrukGorunumu, tumu: Basvuru[] = liste): KuyrukGrubu[] {
+export function kuyrukGruplari(liste: Basvuru[], gorunum: KuyrukGorunumu, firmalar?: FirmaGrubu[]): KuyrukGrubu[] {
   if (gorunum === "sorunlu") {
     return [{ anahtar: "sorunlu", baslik: null, basvurular: liste.filter((b) => !hazirMi(b)) }];
   }
   if (gorunum === "firmaya") {
-    const firmalar = new Map<string, Basvuru[]>();
-    for (const b of liste) firmalar.set(b.firma, [...(firmalar.get(b.firma) ?? []), b]);
-    return [...firmalar.entries()]
-      .sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0], "tr"))
-      .map(([firma, bs]) => ({ anahtar: firma, baslik: firma, ilkKez: bs.every((b) => ilkKezMi(b, tumu)) && bs.length === 1, basvurular: bs }));
+    return (firmalar ?? firmaGruplari(liste))
+      .map((firma) => {
+        const ids = new Set(firma.basvurular.map((b) => b.id));
+        const basvurular = liste.filter((b) => ids.has(b.id));
+        return { anahtar: firma.id, firmaId: firma.id, baslik: firma.ad, ilkKez: firma.basvurular.length === 1, basvurular };
+      })
+      .filter((g) => g.basvurular.length > 0)
+      .sort((a, b) => b.basvurular.length - a.basvurular.length || a.baslik.localeCompare(b.baslik, "tr"));
   }
   const hazir = liste.filter(hazirMi);
   const kalan = liste.filter((b) => !hazirMi(b));

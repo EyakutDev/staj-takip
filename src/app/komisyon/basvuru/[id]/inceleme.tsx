@@ -8,7 +8,9 @@ import { ArrowRight, CheckCircle2, Minus, Plus, RotateCcw } from "lucide-react";
 import { Avatar, Buton, Chip, Kbd, MaddeCubugu, Panel, tarihYaz, type ChipTonu } from "@/components/ui";
 import { DURUM_BILGISI, GECISLER, gecisYap } from "@/lib/domain/durum";
 import { EK1_MADDELERI, type Ek1Okuma } from "@/lib/domain/denetim";
+import { firmaOnayiylaEslesir } from "@/lib/domain/firmalar";
 import type { Basvuru, BasvuruDurumu, Belge, KontrolMaddesi, KontrolSonucu } from "@/lib/domain/types";
+import { useFirmaKaydi } from "../../firmalar/firma-kaydi";
 import { Ek1Belgesi, GenelBelge, maddeDegeri, maddeNo } from "../../ek1-belgesi";
 
 const SEKME_ADI: Record<Belge["tur"], string> = {
@@ -60,11 +62,13 @@ const yazili = (e: KeyboardEvent) => {
 
 export function Inceleme({
   basvuru,
+  firmaId,
   firmaFormlari,
   onceki,
   sonraki,
 }: {
   basvuru: Basvuru;
+  firmaId?: string;
   /** Aynı firmanın diğer başvurularındaki EK-1 okumaları. */
   firmaFormlari: Ek1Okuma[];
   onceki?: string;
@@ -82,6 +86,7 @@ export function Inceleme({
   const [gerekceAcik, setGerekceAcik] = useState(false);
   const [gerekce, setGerekce] = useState("");
 
+  const { onaylar } = useFirmaKaydi(firmaId);
   const sorular = useMemo<Soru[]>(
     () =>
       basvuru.belgeler.flatMap((belge) =>
@@ -91,14 +96,16 @@ export function Inceleme({
       ),
     [basvuru],
   );
+  const firmaOnayli = sorular.filter((s) => s.belge.tur === "BASVURU_FORMU" && firmaOnayiylaEslesir(basvuru.ek1, s.kontrol, onaylar));
+  const incelemeSorulari = sorular.filter((s) => !firmaOnayli.includes(s));
   const tumKontroller = basvuru.belgeler.flatMap((d) => d.kontroller);
   const dogruSayisi = tumKontroller.length - sorular.length;
   const ek1Belge = basvuru.belgeler.find((d) => d.tur === "BASVURU_FORMU");
   // Özet çubuğu EK-1 varsa onun 25 maddesini sayar, yoksa bütün kontrolleri.
   const ozetKontroller = ek1Belge?.kontroller ?? tumKontroller;
-  const acikSoru = sorular.find((s) => s.anahtar === aktif) ?? sorular.find((s) => !kararlar[s.anahtar]) ?? null;
-  const kararBekleyen = sorular.filter((s) => !kararlar[s.anahtar]).length;
-  const geriDonenler = sorular.filter((s) => kararlar[s.anahtar] && kararlar[s.anahtar] !== "SAYILIR");
+  const acikSoru = incelemeSorulari.find((s) => s.anahtar === aktif) ?? incelemeSorulari.find((s) => !kararlar[s.anahtar]) ?? null;
+  const kararBekleyen = incelemeSorulari.filter((s) => !kararlar[s.anahtar]).length;
+  const geriDonenler = incelemeSorulari.filter((s) => kararlar[s.anahtar] && kararlar[s.anahtar] !== "SAYILIR");
   const kararVerilebilir = KARAR_DURUMLARI.includes(durum) && !sonuc;
   const onaylanabilir = kararVerilebilir && kararBekleyen === 0 && geriDonenler.length === 0;
 
@@ -106,7 +113,7 @@ export function Inceleme({
     const yeni = { ...kararlar, [anahtar]: k };
     setKararlar(yeni);
     // Sıradaki karar bekleyen soruya geç.
-    setAktif(sorular.find((s) => !yeni[s.anahtar])?.anahtar ?? null);
+    setAktif(incelemeSorulari.find((s) => !yeni[s.anahtar])?.anahtar ?? null);
   }
 
   /** "Hazır gerekçe": geri çevrilen maddelerden kendiliğinden yazılır, komisyon düzenleyebilir. */
@@ -139,8 +146,8 @@ export function Inceleme({
       }
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       const k = e.key.toLowerCase();
-      if (k === "j" && sonraki) router.push(`/komisyon/basvuru/${sonraki}`);
-      else if (k === "k" && onceki) router.push(`/komisyon/basvuru/${onceki}`);
+      if (k === "j" && sonraki) router.push(sonraki);
+      else if (k === "k" && onceki) router.push(onceki);
       else if (acikSoru && kararVerilebilir && ["1", "2", "3"].includes(k))
         karar(acikSoru.anahtar, (["SAYILIR", "SAYILMAZ", "SOR"] as const)[Number(k) - 1]);
     }
@@ -302,7 +309,7 @@ export function Inceleme({
                 <p className="font-semibold">{sonuc === "onay" ? "Onaylandı" : "Düzeltme istendi"}</p>
                 <p className="mt-0.5 text-ink-3">Öğrenciye bildirim gitti (demo): “{DURUM_BILGISI[durum].ogrenciMesaji}”</p>
                 {sonraki && (
-                  <Link href={`/komisyon/basvuru/${sonraki}`} className="mt-2 inline-flex items-center gap-1 font-semibold text-signal">
+                  <Link href={sonraki} className="mt-2 inline-flex items-center gap-1 font-semibold text-signal">
                     Sıradaki başvuru <ArrowRight className="size-3.5" />
                   </Link>
                 )}
@@ -311,7 +318,13 @@ export function Inceleme({
           )}
 
           <div className="mt-4 flex flex-col gap-2">
-            {sorular.map((s) =>
+            {firmaOnayli.length > 0 && (
+              <div className="rounded-[18px] bg-ok-bg px-3 py-2 text-[13px] text-ok">
+                <p className="font-semibold">Firma onayıyla eşleşen alanlar</p>
+                <p>{firmaOnayli.map((s) => sadeBaslik(s.kontrol)).join(" · ")}</p>
+              </div>
+            )}
+            {incelemeSorulari.map((s) =>
               s === acikSoru && kararVerilebilir ? (
                 <SoruKarti
                   key={s.anahtar}

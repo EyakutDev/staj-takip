@@ -4,7 +4,7 @@ import { LogOut } from "lucide-react";
 import { Avatar } from "@/components/ui";
 import { listedekiler } from "@/lib/domain/kuyruk";
 import { sekmedekiler } from "@/lib/domain/sorular";
-import { basvurular, soruGruplari } from "@/lib/mock-data";
+import { basvurular, demoFirmaGruplari, soruGruplari } from "@/lib/mock-data";
 import { YanMenu, YanMenuStatik, type MenuSayaclari, type PanelRolu } from "./yan-menu";
 
 const KULLANICI: Record<PanelRolu, { ad: string; alt: string; mono?: boolean }> = {
@@ -22,6 +22,7 @@ function sayaclar(rol: PanelRolu): MenuSayaclari {
       "/komisyon/staj-sonu": { n: listedekiler(basvurular, "stajsonu").length, bekliyor: true },
       "/komisyon/sigorta": { n: basvurular.filter((b) => b.durum === "ONAYLANDI").length },
       "/komisyon/sorular": { n: sekmedekiler(soruGruplari, "aktarilan").length, bekliyor: true },
+      "/komisyon/firmalar": { n: demoFirmaGruplari.length },
     };
   }
   if (rol === "ogrenci") {

@@ -74,6 +74,7 @@ npm run build
 | `src/lib/domain/kurallar.ts` | `isGunuSay` (cumartesi seçenekli), takvim penceresi, başvuru ön kontrolü |
 | `src/lib/config/akademik-takvim.ts` | Yaz stajı pencereleri 2023–2027 (md. 26) |
 | `src/lib/domain/durum.ts` | Başvuru durum makinesi (rol bazlı geçişler) |
+| `src/lib/domain/firmalar.ts` | Firma eşleştirmesi, EK-1 firma alanlarının karşılaştırması ve onaylı değer eşleşmesi |
 | `src/lib/config/staj-kurallari.ts` | Bölüm ayarları, form sürümleri, yıllara göre adlı tatil takvimi (`tatilTakvimi`, `resmiTatiller`) |
 | `src/lib/asistan/yanitlayici.ts` | Asistan arayüzü ve şimdilik sahte yanıtlayıcı |
 | `src/lib/mock-data.ts` | Sentetik başvurular (Bilgisayar Müh.). EK-1 kontrolleri kural denetiminden hesaplanır |
@@ -145,7 +146,8 @@ npm run build
     formlarında md. 26 belirsiz. Toplu onay yalnızca birim testiyle denendi. Takvim yayımlanınca
     `akademik-takvim.ts`'e girilmeli. md. 26'yı bu durumda doğru saymak kullanıcı kararıdır.
   - "Geçmiş: benzer N durumda Sayılır dedin" satırı yok; karar geçmişi veritabanıyla gelecek.
-  - Firmalar sayfaları henüz yok; kuyruktaki firma başlığı bağlantısız.
+  - Firma grubundaki bağlantı firma detayını açar. Firma detayından başlatılan sıra, o firmanın
+    bu dönem inceleme bekleyen başvurularıyla sınırlıdır; J/K ve sıradaki başvuru bu sırayı izler.
 - Sigorta ekranı bitti: gönderilecek liste (onay kutuları, `sigorta_<gün>.xlsx` adı), kaydırarak
   gönder (`components/ui/etkilesim.tsx`: `KaydirarakOnayla`, `Toast`), dönem sayıları, haftalık/aylık
   yığılmış karar grafiği ve son gönderimler. Hesaplar `lib/domain/istatistik.ts`'te, testli.
@@ -181,7 +183,15 @@ npm run build
     listeye "Komisyonda" olarak eklenir (yalnızca sayfada, kalıcı değil). Komisyon sorular
     ekranındaki yanıtlar buraya yansımaz; ortak kayıt veritabanıyla gelecek.
   - Son yükleme yanıtı 20 günü esas alır ve el kitabının 15 gününü notta söyler (çelişki açık).
-- Sırada: firma sayfaları → defter, ayarlar, danışman ekranlarının K'ya geçmesi.
+- Firma sayfaları bitti (`/komisyon/firmalar`, `/komisyon/firmalar/[id]`): dönem, şehir, tutarsızlık,
+  sıralama ve arama filtreleri; firma özeti, staj zaman çizelgesi, durum tablosu, önceki yıllar ve
+  EK-1 md. 5–10, 15–19 karşılaştırması. Aynı alanlar birlikte, farklı değerler form bazında gösterilir.
+  - Aynı şehirdeki kayıtlı firma adları biçim farklarından arındırılır. Yazım farkıyla birleştirmek
+    için ortak telefon veya e-posta ve tek bir eşleşme adayı gerekir.
+  - Firma notları ve alan onayları bu tarayıcıda saklanır. Farklı değerlerden hangisinin onaylanacağı
+    komisyon tarafından seçilir. İncelemede eşleşen belirsiz alanlar yeniden sorulmaz. Eksik alanlar,
+    açık kural ihlalleri ve kaşe her formda ayrıca incelenir.
+- Sırada: defter, ayarlar ve danışman ekranlarının K'ya geçmesi.
 - Ekranlar sahte "bugün" olarak `DEMO_BUGUN` (19.12.2026) kullanır; sayfalar statik kalsın diye.
 
 **Kalan uyumsuzluklar:**
@@ -204,7 +214,7 @@ npm run build
 3. [x] **Tarih ayarlayıcı:** (19.12.2026, `tarih-ayarlayici.ts`) Başlangıç tarihi ve cumartesi seçeneğinden tam 20 iş günlük bitiş
    tarihini bulan fonksiyon. Atlanan tatilleri de döndürür. Testlerle yazılır.
 4. [x] **Sentetik veri:** (19.12.2026, `mock-data.ts`, `ornek-ek1.ts`) Bilgisayar Müh. ve EK-1'e taşı. Bilerek hatalı birkaç örnek EK-1 hazırla.
-5. [ ] **Tasarım:** (sürüyor; dil, bileşenler ve kabuk bitti, ekranlar sırada) K tasarımını `docs/UYGULAMA_PLANI.md` dosyasına göre uygula, tema seçiciyi kaldır.
+5. [ ] **Tasarım:** (sürüyor; firma sayfaları bitti, sırada defter, ayarlar ve danışman) K tasarımını `docs/UYGULAMA_PLANI.md` dosyasına göre uygula, tema seçiciyi kaldır.
    Önce tasarım dili ve ortak bileşenler, sonra ekranlar tek tek.
 6. [ ] **Asistan:** `docs/kaynaklar/metin/` kaynaklarıyla çalışan OpenAI yanıtlayıcısı. Hesap
    sorularında tarih fonksiyonu çağrılır. Alıntı doğrulaması yapılır, olmazsa soru komisyona aktarılır.
@@ -219,6 +229,16 @@ npm run build
 ---
 
 ## Devir günlüğü (en yeni en üstte)
+
+### 19.12.2026 · Codex
+- **Yapılanlar:** K tasarımına göre firma listesi ve firma detay sayfası eklendi. Başvurular firma adı
+  ve iletişim bilgisiyle gruplanıyor. Komisyon kuyruğu firma detayına, firma detayı kendi inceleme
+  sırasına bağlandı. Form karşılaştırması, firma notları ve alan onayı eklendi.
+- **Dosyalar:** `src/app/komisyon/firmalar/`, `src/lib/domain/firmalar.ts`, komisyon inceleme
+  bileşenleri, menü ve sentetik veri.
+- **Doğrulama:** 175/175 test geçti. Lint ve üretim derlemesi başarılı. Chrome'da arama, filtreler,
+  firma bağlantıları, not ve onayların kalıcılığı, J/K sırası ve 390 px görünüm denendi.
+- **Sıradaki iş:** Defter, ayarlar ve danışman ekranlarını K tasarımına geçir.
 
 ### 19.12.2026 · Claude (2. oturum)
 - **Yapılanlar:**

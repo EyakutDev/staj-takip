@@ -6,6 +6,7 @@ import { useState } from "react";
 import { Check } from "lucide-react";
 import { Avatar, Buton, Chip, MaddeCubugu, Segment, tarihYaz } from "@/components/ui";
 import { kuyrukGruplari, type KuyrukGorunumu } from "@/lib/domain/kuyruk";
+import { basvuruYolu, firmaYolu, type FirmaGrubu } from "@/lib/domain/firmalar";
 import type { Basvuru } from "@/lib/domain/types";
 
 const GORUNUMLER = [
@@ -14,11 +15,16 @@ const GORUNUMLER = [
   { deger: "sorunlu", etiket: "Sorunlu" },
 ] as const;
 
-/** Sol panel: komisyon kuyruğu. `tumu` "ilk kez" rozeti için bütün başvurulardır. */
-export function Kuyruk({ liste, tumu, seciliId }: { liste: Basvuru[]; tumu: Basvuru[]; seciliId?: string }) {
+/** Sol panel: komisyon kuyruğu. Firma sırası açıldığında bağlantılar o sırada kalır. */
+export function Kuyruk({ liste, firmalar, seciliId, firmaId }: {
+  liste: Basvuru[];
+  firmalar?: FirmaGrubu[];
+  seciliId?: string;
+  firmaId?: string;
+}) {
   const [gorunum, setGorunum] = useState<KuyrukGorunumu>("tumu");
   const [topluOnaylanan, setTopluOnaylanan] = useState<Set<string>>(new Set());
-  const gruplar = kuyrukGruplari(liste, gorunum, tumu);
+  const gruplar = kuyrukGruplari(liste, gorunum, firmalar);
 
   return (
     <div className="flex min-h-0 flex-col gap-3 p-3">
@@ -31,6 +37,7 @@ export function Kuyruk({ liste, tumu, seciliId }: { liste: Basvuru[]; tumu: Basv
                 <span className="truncate">{g.baslik}</span>
                 <span className="rounded-full bg-surface px-1.5 text-xs text-ink-3">{g.basvurular.length}</span>
                 {g.ilkKez && <Chip ton="amb" className="ml-auto">ilk kez</Chip>}
+                {g.firmaId && <Link href={firmaYolu(g.firmaId)} className="shrink-0 text-signal hover:underline" aria-label={`${g.baslik} firma detayları`}>Firma →</Link>}
                 {g.hazir && (
                   <Buton
                     boyut="kucuk"
@@ -45,7 +52,7 @@ export function Kuyruk({ liste, tumu, seciliId }: { liste: Basvuru[]; tumu: Basv
               </div>
             )}
             {g.basvurular.map((b) => (
-              <KuyrukSatiri key={b.id} b={b} secili={b.id === seciliId} onaylandi={topluOnaylanan.has(b.id)} />
+              <KuyrukSatiri key={b.id} b={b} href={basvuruYolu(b.id, firmaId)} secili={b.id === seciliId} onaylandi={topluOnaylanan.has(b.id)} />
             ))}
             {g.basvurular.length === 0 && <p className="px-3 py-8 text-center text-[13px] text-ink-5">Bu görünümde başvuru yok.</p>}
           </div>
@@ -55,12 +62,12 @@ export function Kuyruk({ liste, tumu, seciliId }: { liste: Basvuru[]; tumu: Basv
   );
 }
 
-function KuyrukSatiri({ b, secili, onaylandi }: { b: Basvuru; secili: boolean; onaylandi: boolean }) {
+function KuyrukSatiri({ b, href, secili, onaylandi }: { b: Basvuru; href: string; secili: boolean; onaylandi: boolean }) {
   const ek1 = b.belgeler.find((d) => d.tur === "BASVURU_FORMU") ?? b.belgeler[0];
   const surum = ek1?.surumler.length ?? 1;
   return (
     <Link
-      href={`/komisyon/basvuru/${b.id}`}
+      href={href}
       aria-current={secili ? "true" : undefined}
       className={clsx(
         "flex items-start gap-3 rounded-[20px] px-3 py-2.5 transition",
