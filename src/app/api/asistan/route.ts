@@ -1,9 +1,9 @@
 import { openAIYanitlayici, kaynakliYanitlayici } from "@/lib/asistan/openai-yanitlayici";
 import { SORU_UZUNLUGU, yerelYanitUret } from "@/lib/asistan/yanitlayici";
 import { demoAsistanBaglami as baglam } from "@/lib/mock-data";
+import { demoIstegi } from "@/lib/sunucu/demo-istegi";
 
 const demo = kaynakliYanitlayici();
-const YEREL_ADRES = /^(?:localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$/iu;
 let modelIstekleri: number[] = [];
 
 function hata(metin: string, status: number) {
@@ -37,11 +37,8 @@ async function soruOku(request: Request): Promise<string> {
 }
 
 export async function POST(request: Request) {
-  const host = request.headers.get("host") ?? new URL(request.url).host;
-  const origin = request.headers.get("origin");
-  const gezinme = request.headers.get("sec-fetch-site");
-  const ayniKoken = !origin || origin === `http://${host}` || origin === `https://${host}` || gezinme === "same-origin";
-  if ((gezinme && gezinme !== "same-origin" && gezinme !== "none") || !ayniKoken) {
+  const { ayniKoken, yerel: yerelAdres } = demoIstegi(request);
+  if (!ayniKoken) {
     return hata("Asistana bu sayfadan erişilemiyor.", 403);
   }
   if (!request.headers.get("content-type")?.startsWith("application/json")) return hata("Soru biçimi geçersiz.", 415);
@@ -57,7 +54,7 @@ export async function POST(request: Request) {
 
   const apiKey = process.env.OPENAI_API_KEY?.trim();
   // Kimlik doğrulama eklenene kadar ücretli prototip çağrısı yerel geliştirme içindir.
-  if (!apiKey || !YEREL_ADRES.test(host)) return Response.json(await demo.yanitla(soru, baglam));
+  if (!apiKey || !yerelAdres) return Response.json(await demo.yanitla(soru, baglam));
 
   const simdi = Date.now();
   modelIstekleri = modelIstekleri.filter((tarih) => simdi - tarih < 60_000);

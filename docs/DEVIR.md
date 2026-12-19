@@ -76,6 +76,8 @@ npm run build
 | `src/lib/domain/durum.ts` | Başvuru durum makinesi (rol bazlı geçişler) |
 | `src/lib/domain/firmalar.ts` | Firma eşleştirmesi, EK-1 firma alanlarının karşılaştırması ve onaylı değer eşleşmesi |
 | `src/lib/config/staj-kurallari.ts` | Bölüm ayarları, form sürümleri, yıllara göre adlı tatil takvimi (`tatilTakvimi`, `resmiTatiller`) |
+| `src/lib/denetci/` | **EK-1 denetçisi:** ortak arayüz (`Ek1Denetci`), sahte ve OpenAI uygulaması, okunamayan alanların ayrımı |
+| `src/lib/sunucu/` | API yolları için ortak istek denetimi (aynı köken, yerel adres, gövde) ve varsayılan model adı |
 | `src/lib/asistan/` | Asistan arayüzü, yerel tarih hesabı, kaynak seçimi ve doğrulaması, demo soru kayıtları |
 | `src/lib/mock-data.ts` | Sentetik başvurular (Bilgisayar Müh.). EK-1 kontrolleri kural denetiminden hesaplanır |
 | `src/lib/ornek-ek1.ts` | Sentetik EK-1 okumaları: 1 doğru form + bilerek hatalı 12 örnek (S00–S12), beklenen yanlış maddeleriyle |
@@ -235,7 +237,8 @@ npm run build
    Tema seçici kaldırıldı. Komisyonun ayrıntılı staj sonu incelemesi sonraki fazda.
 6. [x] **Asistan:** Kaynaklı OpenAI yanıtlayıcısı, yerel tarih hesapları, alıntı doğrulaması
    ve tarayıcı içi komisyon aktarımı eklendi. Canlı anahtarla kaynaklı soru seti ölçümü bekliyor.
-7. [ ] **Denetçi:** EK-1 denetimi için sahte ve OpenAI uygulamaları (tek arayüz).
+7. [x] **Denetçi:** EK-1 denetimi için sahte ve OpenAI uygulamaları (tek arayüz). Ekran:
+   `/komisyon/ek1-denetim`. Canlı anahtarla 3 sentetik PDF üzerinde ölçüm bekliyor.
 8. [ ] Veritabanı (PostgreSQL + Prisma), giriş ve yetkiler, dosya yükleme, Excel ve e-posta.
 
 ## Açık sorular
@@ -246,6 +249,26 @@ npm run build
 ---
 
 ## Devir günlüğü (en yeni en üstte)
+
+### 19.12.2026 · Claude (iş 7: EK-1 denetçisi, Codex'ten devralındı)
+- **Ne oldu:** Codex iş 7'yi kendi kopyasında (`Documents\Codex\...\staj-takip`) yazıp commit
+  etmeden bırakmıştı. Değişiklikler yama olarak alınıp buraya uygulandı; kod dosyaları birebir,
+  PDF'ler doğrudan kopyalandı ve bayt bayt karşılaştırıldı. Codex'in kopyasına dokunulmadı.
+- **Codex'in yazdıkları:** `src/lib/denetci/` (ortak arayüz, sahte ve OpenAI denetçisi),
+  `src/lib/sunucu/`, `/api/ek1-denetim`, `/komisyon/ek1-denetim` ekranı, 3 sentetik PDF
+  (`public/sentetik-ek1/`), `MaddeKarari.okunamadi`, inceleme ekranına bağlantı.
+- **Düzeltilen hata:** API, gövdesiz istek kontrolünde `request.body`'ye bakıyordu. Next.js boş
+  POST'ta da bu akışı dolu verdiği için ekrandaki her denetim 400 hatası veriyordu. Kontrol artık
+  başlıklara bakıyor (`govdeVar`).
+- **Eklenenler:** `vitest.config.ts` (`@/` yolları testlerde de çözülsün). 40 yeni test:
+  sahte denetçinin 13 örnekte kural sonuçları, okunamayan/boş alan ayrımı, model çıktısının
+  çözülmesi ve reddedilmesi, OpenAI isteğinde yalnızca sentetik PDF'in gitmesi (SDK sahte),
+  API'nin reddettiği istekler. Gövde testi eski kodla düşüyor, düzeltmeyle geçiyor.
+- **Doğrulama:** 222/222 test, tsc, lint ve build temiz. Üretim derlemesinde tarayıcıda S03
+  sahte denetimi (7, 8, 19 yanlış) ve anahtarsız OpenAI uyarısı denendi.
+- **Açık:** OpenAI denetçisi canlı anahtarla hiç çalıştırılmadı. `.env.local`'e anahtar
+  konunca S00, S03, S08 PDF'leriyle sonuçlar sahte denetçiyle karşılaştırılmalı.
+- **Sıradaki iş:** İş 8 (veritabanı, giriş ve yetkiler, dosya yükleme, Excel ve e-posta).
 
 ### 19.12.2026 · Codex (OpenAI yanıtlayıcısı)
 - **Yapılanlar:** Öğrenci sohbetleri deterministik hesap, onaylı arşiv ve sunucu tarafındaki OpenAI

@@ -2,8 +2,7 @@ import OpenAI from "openai";
 import { alintilariDogrula, ilgiliKaynaklar, kaynaklariAl, type AlintiSecimi, type KaynakParcasi } from "./kaynaklar";
 import { ASISTAN_HATASI, yerelYanitUret, type AsistanYaniti, type Kaynak, type Yanitlayici } from "./yanitlayici";
 import type { AktarmaNedeni } from "../domain/types";
-
-export const VARSAYILAN_MODEL = "gpt-6.1-terra";
+import { VARSAYILAN_OPENAI_MODELI } from "../sunucu/openai-modeli";
 
 const CIKTI = {
   type: "object",
@@ -125,7 +124,7 @@ export function kaynakliYanitlayici(sec?: KaynakSecici): Yanitlayici {
   };
 }
 
-export function openAIYanitlayici(apiKey: string, model = VARSAYILAN_MODEL): Yanitlayici {
+export function openAIYanitlayici(apiKey: string, model = VARSAYILAN_OPENAI_MODELI): Yanitlayici {
   const openai = new OpenAI({ apiKey, timeout: 20_000, maxRetries: 0 });
   return kaynakliYanitlayici(async (soru, kaynaklar) => {
     const sonuc = await openai.responses.create({

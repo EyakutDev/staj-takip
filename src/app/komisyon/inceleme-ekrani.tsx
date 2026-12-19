@@ -30,7 +30,10 @@ export function IncelemeEkrani({ liste, seciliId, firmaSirasi }: { liste?: Kuyru
       <SayfaBasligi
         baslik={KUYRUK_LISTELERI[listeAdi].baslik}
         aciklama={`${sira.length} başvuru`}
-        sag={firmaId && firma && <Link href={firmaYolu(firmaId)} className="rounded-full bg-card px-3 py-2 font-medium text-signal shadow-edge">← {firma.ad}</Link>}
+        sag={<>
+          {listeAdi === "inceleme" && <Link href="/komisyon/ek1-denetim" className="rounded-full bg-card px-3 py-2 font-medium text-signal shadow-edge">EK-1 denetimi</Link>}
+          {firmaId && firma && <Link href={firmaYolu(firmaId)} className="rounded-full bg-card px-3 py-2 font-medium text-signal shadow-edge">← {firma.ad}</Link>}
+        </>}
       />
       <div className="grid gap-4 xl:h-[calc(100dvh-104px)] xl:min-h-[640px] xl:grid-cols-[260px_minmax(0,1fr)_380px]">
         <Panel className="flex min-h-0 flex-col">

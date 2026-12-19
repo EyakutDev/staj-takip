@@ -33,6 +33,7 @@ export interface MaddeKarari {
   sonuc: MaddeSonucu;
   gerekce: string;
   kararTuru: KararTuru;
+  okunamadi?: boolean;
 }
 
 export interface MaddeTanimi {
@@ -412,7 +413,7 @@ export function kontrolMaddelerineCevir(
   const kuralMaddeleri: KontrolMaddesi[] = kararlar.map((k) => ({
     id: maddeKimligi(k.madde),
     baslik: `${k.madde}. ${baslik.get(k.madde) ?? ""}`,
-    sonuc: SONUC_ESLEME[k.sonuc],
+    sonuc: k.sonuc === "BELIRSIZ" && k.okunamadi ? "OKUNAMADI" : SONUC_ESLEME[k.sonuc],
     aciklama: k.gerekce,
     kaynak: k.kararTuru === "KURAL" ? "KURAL" : "YAPAY_ZEKA",
   }));
