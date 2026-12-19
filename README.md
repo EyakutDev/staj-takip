@@ -28,7 +28,7 @@ Giriş ekranından bir rol seçerek demo olarak girilir.
 | Komisyon | `/komisyon/sigorta` | Excel önizlemesi, seçim, tek tıkla büroya gönderim, gönderim geçmişi |
 | Komisyon | `/komisyon/sorular` | Asistanın aktardığı / doğrulanacak sorular |
 | Komisyon | `/komisyon/ayarlar` | Bölüm kuralları ve tatil takvimi |
-| Danışman | `/danisman` | Not girişi bekleyen öğrenciler |
+| Danışman | `/danisman` | Tamamlanan stajlar ve tarayıcıda saklanan not girişi işaretleri |
 
 ## Klasör yapısı
 

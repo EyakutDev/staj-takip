@@ -122,7 +122,7 @@ npm run build
   (başvuru ekranı iş 5'te, asistan iş 6'da bağlanacak).
 - Arayüz henüz `ek1KuralDenetimi`'ni kullanmıyor; başvuru formu yalnızca `basvuruOnKontrol` çağırıyor.
 
-**Tasarım (iş 5, sürüyor):**
+**Tasarım (iş 5, tamamlandı):**
 
 - Yapıldı: K tasarım dili (`globals.css` tokenları), ortak bileşenler (`components/ui`: Panel,
   Chip, Buton, Segment, EtiketliGirdi, MaddeCubugu, Avatar, SayfaBasligi = üst çubuk), kabuk
@@ -199,13 +199,17 @@ npm run build
   kabul edilen EK-1 sürümleri, yıl seçimli yaz stajı penceresi ve adlarıyla tatiller. Güz tarihinin
   eksikliği ile takvim günü ve tam gün tatil varsayımları ekranda gösterilir. Prototip ayarları
   yapılandırmadan salt okunur gelir; paylaşılan ayar düzenleme sonraki fazda.
-- Sırada: danışman ekranının K'ya geçmesi.
+- Danışman ekranı K tasarımına geçti (`/danisman`): komisyonun tamamladığı stajlar bekleyen ve
+  işaretlenen listelerinde gösterilir. Danışman notu OBS'ye girdikten sonra satırı işaretleyebilir
+  ve işareti geri alabilir. İşaretler tarayıcıda saklanır. OBS bağlantısı ve danışman kapsamı için
+  kurum kararı bekleniyor.
+- Sırada: kaynaklı OpenAI yanıtlayıcısı ve alıntı doğrulaması (iş 6).
 - Ekranlar sahte "bugün" olarak `DEMO_BUGUN` (19.12.2026) kullanır; sayfalar statik kalsın diye.
 
 **Kalan uyumsuzluklar:**
 
 - Komisyon inceleme ekranı EK-1'in 25 maddesini (md-0 … md-26) gösteriyor; model maddeleri
-  sahte verideki sabit değerler. Sahte belge önizlemesi K tasarımında yenilenecek (iş 5).
+  sahte verideki sabit değerler.
 - Sentetik EK-1'ler şimdilik yalnızca veri (okunan alan değerleri). Model denetimi (iş 7) için
   görsel/PDF örnek belge gerekecek; makinede LibreOffice ya da python-docx yok.
 - Ramazan Bayramı 2027 tarihleri (8–11 Mart) doğrulanmadı; yaz stajını etkilemez.
@@ -222,8 +226,8 @@ npm run build
 3. [x] **Tarih ayarlayıcı:** (19.12.2026, `tarih-ayarlayici.ts`) Başlangıç tarihi ve cumartesi seçeneğinden tam 20 iş günlük bitiş
    tarihini bulan fonksiyon. Atlanan tatilleri de döndürür. Testlerle yazılır.
 4. [x] **Sentetik veri:** (19.12.2026, `mock-data.ts`, `ornek-ek1.ts`) Bilgisayar Müh. ve EK-1'e taşı. Bilerek hatalı birkaç örnek EK-1 hazırla.
-5. [ ] **Tasarım:** (sürüyor; firma, öğrenci defteri ve komisyon ayarları bitti, sırada danışman) K tasarımını `docs/UYGULAMA_PLANI.md` dosyasına göre uygula, tema seçiciyi kaldır.
-   Önce tasarım dili ve ortak bileşenler, sonra ekranlar tek tek.
+5. [x] **Tasarım:** `docs/UYGULAMA_PLANI.md` dosyasındaki prototip ekranları K tasarımına geçti.
+   Tema seçici kaldırıldı. Komisyonun ayrıntılı staj sonu incelemesi sonraki fazda.
 6. [ ] **Asistan:** `docs/kaynaklar/metin/` kaynaklarıyla çalışan OpenAI yanıtlayıcısı. Hesap
    sorularında tarih fonksiyonu çağrılır. Alıntı doğrulaması yapılır, olmazsa soru komisyona aktarılır.
 7. [ ] **Denetçi:** EK-1 denetimi için sahte ve OpenAI uygulamaları (tek arayüz).
@@ -237,6 +241,14 @@ npm run build
 ---
 
 ## Devir günlüğü (en yeni en üstte)
+
+### 19.12.2026 · Codex (danışman ekranı)
+- **Yapılanlar:** Danışman ekranı K tasarımına geçti. Komisyonun tamamladığı stajlar listeleniyor.
+  OBS'de notu girilen öğrenci işaretlenebiliyor ve işaret geri alınabiliyor.
+- **Dosyalar:** `src/app/danisman/page.tsx`, `src/app/danisman/not-takibi.tsx` ve README.
+- **Doğrulama:** 175/175 test, lint ve üretim derlemesi geçti. Chrome'da giriş, işaretleme,
+  yenileme, sekmeler arası güncelleme, geri alma ve 390 px görünüm denendi.
+- **Sıradaki iş:** Kaynaklı OpenAI yanıtlayıcısı ve alıntı doğrulaması (iş 6).
 
 ### 19.12.2026 · Codex (komisyon ayarları)
 - **Yapılanlar:** Ayarlar ekranı K tasarımına geçti. Bölüm kuralları ve EK-1 sürümleri gösteriliyor.
