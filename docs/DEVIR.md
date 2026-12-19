@@ -77,6 +77,12 @@ npm run db:seed     # DİKKAT: staj_takip'teki kayıtları silip mock-data.ts il
 npm run db:migrate  # şema değişince yeni geçiş üretir (prisma migrate dev)
 ```
 
+- Kurulum (20.12.2026): `staj_takip` rolü ve veritabanı oluşturuldu; şifre rastgele üretilip
+  yalnızca `.env.local`'e yazıldı. Bağlantı `127.0.0.1` üzerinden (`localhost` IPv6'ya gidiyor).
+- **Güvenlik notu:** `D:\PostgreSQL\18\data\pg_hba.conf`'un ilk satırı
+  (`host postgres postgres 127.0.0.1/32 trust`) postgres yöneticisine bu bilgisayardan şifresiz
+  girişe izin veriyor. Kurulumda bu kullanıldı, dosya değiştirilmedi. Kaldırıp kaldırmamak
+  kullanıcının kararı.
 - Prisma istemcisi `src/generated/prisma`'ya üretilir (depoda değil; `postinstall` üretir).
 - `prisma migrate reset` ve `db push --accept-data-loss` kullanıcıya sorulmadan çalıştırılmaz.
 - `npm audit`, Prisma CLI'ın bağımlılığı `effect`'te 3 yüksek uyarı gösteriyor (geliştirme aracı,
@@ -260,9 +266,8 @@ npm run db:migrate  # şema değişince yeni geçiş üretir (prisma migrate dev
 7. [x] **Denetçi:** EK-1 denetimi için sahte ve OpenAI uygulamaları (tek arayüz). Ekran:
    `/komisyon/ek1-denetim`. Canlı anahtarla 3 sentetik PDF üzerinde ölçüm bekliyor.
 8. [ ] Veritabanı, giriş, dosya yükleme, Excel ve e-posta. Alt adımlar:
-   - [~] **8a Veritabanı:** Prisma 7.10.1 + yerel PostgreSQL, şema, ilk geçiş, veri deposu
-     arayüzü (sahte + Prisma), seed. Gerçek veritabanında deneme bekliyor. Ekranlar henüz depoya
-     geçmedi (8b ile birlikte).
+   - [x] **8a Veritabanı:** (20.12.2026) Prisma 7.10.1 + yerel PostgreSQL, şema, ilk geçiş, veri
+     deposu arayüzü (sahte + Prisma), seed. Ekranlar henüz depoya geçmedi (8b ile birlikte).
    - [ ] **8b Giriş:** Demo hesaplar + sunucu oturumu, her sayfada rol denetimi (kullanıcı kararı
      20.12.2026; gerçek giriş yöntemi kuruma sorulacak, varsayım olarak işaretli).
    - [ ] **8c Dosya yükleme** ve PDF görüntüleyici.
@@ -288,8 +293,9 @@ npm run db:migrate  # şema değişince yeni geçiş üretir (prisma migrate dev
 - **Veri deposu:** `src/lib/veri/` — ekranların kullanacağı tek arayüz. Adres yoksa sahte depo.
   Seed `mock-data.ts`'i olduğu gibi yazar; salt okunur bir veritabanı testi, Prisma deposunun
   verdiğinin demo veriyle birebir aynı olduğunu denetler (adres yoksa atlanır).
-- **Doğrulama:** 228 test geçti (4 veritabanı testi adres olmadığı için atlandı); tsc, lint,
-  build veritabanısız temiz. **Gerçek veritabanında henüz denenmedi.**
+- **Doğrulama:** Veritabanısız 228 test, tsc, lint, build temiz. Gerçek veritabanında
+  `db:deploy` + `db:seed` çalıştı (10 başvuru, 10 öğrenci, 7 firma, 8 soru grubu); 4 veritabanı
+  testiyle birlikte 232/232 geçti: Prisma deposu demo veriyle birebir aynı veriyi veriyor.
 - **Sonraki adımlar için notlar:**
   - Ekranlar `veriDeposu()`'na 8b'de geçecek. Veritabanından okuyan ○ sayfalar çalışma anı
     verisi olur; Cache Components gereği `<Suspense>` gerekir (önce `node_modules/next/dist/docs/`).
@@ -310,7 +316,7 @@ npm run db:migrate  # şema değişince yeni geçiş üretir (prisma migrate dev
 - **Düzeltilen hata:** API, gövdesiz istek kontrolünde `request.body`'ye bakıyordu. Next.js boş
   POST'ta da bu akışı dolu verdiği için ekrandaki her denetim 400 hatası veriyordu. Kontrol artık
   başlıklara bakıyor (`govdeVar`).
-- **Eklenenler:** `vitest.config.ts` (`@/` yolları testlerde de çözülsün). 40 yeni test:
+- **Eklenenler:** `vitest.config.mts` (`@/` yolları testlerde de çözülsün). 40 yeni test:
   sahte denetçinin 13 örnekte kural sonuçları, okunamayan/boş alan ayrımı, model çıktısının
   çözülmesi ve reddedilmesi, OpenAI isteğinde yalnızca sentetik PDF'in gitmesi (SDK sahte),
   API'nin reddettiği istekler. Gövde testi eski kodla düşüyor, düzeltmeyle geçiyor.
