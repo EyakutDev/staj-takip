@@ -1,5 +1,6 @@
 // Alan (domain) tipleri. Veritabanı şeması: prisma/schema.prisma
 // Bu dosya UI ve iş kuralları arasında ortak dildir.
+import type { Ek1Okuma } from "./denetim";
 
 export type Rol = "OGRENCI" | "KOMISYON" | "BURO" | "DANISMAN" | "YONETICI";
 
@@ -53,6 +54,14 @@ export interface BelgeSurumu {
   sayfaSayisi: number;
 }
 
+/** Yeniden yüklenen belgede değişen alan (karar 17: sürgülü karşılaştırma yok, liste var). */
+export interface AlanDegisikligi {
+  madde: number;
+  alan: string;
+  eski: string;
+  yeni: string;
+}
+
 export interface Belge {
   id: string;
   tur: BelgeTuru;
@@ -60,6 +69,8 @@ export interface Belge {
   surumler: BelgeSurumu[];
   kontroller: KontrolMaddesi[];
   komisyonNotu?: string;
+  /** Son sürümde bir önceki sürüme göre değişen alanlar. */
+  degisiklikler?: AlanDegisikligi[];
 }
 
 export interface Ogrenci {
@@ -90,6 +101,8 @@ export interface Basvuru {
   ucretli: boolean;
   durum: BasvuruDurumu;
   belgeler: Belge[];
+  /** EK-1'den okunan alan değerleri (belge görüntüleyici ve firma karşılaştırması için). */
+  ek1?: Ek1Okuma;
   /** Öğrenci "sistem göremedi, yine de gönder" dediyse yazdığı açıklama */
   ogrenciAciklamasi?: string;
   gecmis: IslemKaydi[];

@@ -10,6 +10,7 @@ import {
   House,
   Inbox,
   MessageCircle,
+  RotateCcw,
   Send,
   Settings,
 } from "lucide-react";
@@ -27,8 +28,10 @@ const MENULER: Record<PanelRolu, { href: string; etiket: string; ikon: typeof In
   ],
   komisyon: [
     { href: "/komisyon", etiket: "İncelenecek", ikon: Inbox },
+    { href: "/komisyon/duzeltme", etiket: "Düzeltmede", ikon: RotateCcw },
     { href: "/komisyon/sigorta", etiket: "Sigorta", ikon: Send },
     { href: "/komisyon/sorular", etiket: "Sorular", ikon: MessageCircle },
+    { href: "/komisyon/staj-sonu", etiket: "Staj sonu", ikon: BookOpen },
     { href: "/komisyon/ayarlar", etiket: "Ayarlar", ikon: Settings },
   ],
   danisman: [{ href: "/danisman", etiket: "Not bekleyenler", ikon: ClipboardList }],

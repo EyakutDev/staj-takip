@@ -37,6 +37,11 @@ describe("sentetik başvuru verisi", () => {
     expect(sorunlar("b-1042")).toEqual(["md-17:EKSIK", "md-19:UYARI", "md-20:OKUNAMADI", "md-26:UYARI"]);
   });
 
+  it("ikinci sürümde çalışan sayısı belirsiz, ilk kez gelen firmada unvan boş", () => {
+    expect(sorunlar("b-1048")).toEqual(["md-9:UYARI", "md-26:UYARI"]);
+    expect(sorunlar("b-1049")).toEqual(["md-16:EKSIK", "md-26:UYARI"]);
+  });
+
   it("düzeltme bekleyen başvuruda başlık kutusu ve tarihler yanlış", () => {
     expect(sorunlar("b-1044")).toEqual(["md-25:EKSIK", "md-26:EKSIK"]);
   });

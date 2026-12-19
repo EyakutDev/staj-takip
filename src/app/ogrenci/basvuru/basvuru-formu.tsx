@@ -20,7 +20,8 @@ const gunAy = (iso: string) =>
   new Date(`${iso}T00:00:00Z`).toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 
-type Seviye = "ok" | "uyari" | "engel" | "bekliyor";
+/** bilgi: hatırlatma; göndermeyi etkilemez. */
+type Seviye = "ok" | "uyari" | "engel" | "bekliyor" | "bilgi";
 interface Kontrol {
   baslik: string;
   alt: string;
@@ -86,7 +87,7 @@ export function BasvuruFormu({ ogrenci, bugun, ilkDosyalar }: { ogrenci: Ogrenci
       k.push({
         baslik: "Formdaki ücret alanı",
         alt: `${ucretli === "ucretli" ? "Ücretli" : "Ücretsiz"} seçtin; EK-1'de ücret alanına ${ucretli === "ucretli" ? "E" : "H"} yazılmalı (md. 14)`,
-        seviye: "uyari",
+        seviye: "bilgi",
       });
 
     for (const tur of gerekli)
@@ -319,6 +320,7 @@ const SEVIYE: Record<Seviye, { renk: string; isaret: React.ReactNode }> = {
   uyari: { renk: "bg-amber", isaret: "!" },
   engel: { renk: "bg-ember", isaret: "×" },
   bekliyor: { renk: "bg-[#c9c8c2]", isaret: "…" },
+  bilgi: { renk: "bg-signal", isaret: "i" },
 };
 
 function KontrolSatiri({ kontrol }: { kontrol: Kontrol }) {

@@ -134,7 +134,19 @@ npm run build
 - Başvuru ekranı bitti: "formu sistem doldursun" akışı (bitiş tarihini `bitisTarihiBul` hesaplar,
   cumartesi ve ücret segmentleri), "kendi formumu yükleyeceğim" yolu, halka gösterge ve canlı ön
   kontrol. **Önceden doldurulmuş EK-1 PDF üretimi yok**; düğme "yakında" olarak duruyor.
-- Sırada: komisyon kuyruk/inceleme → sigorta → sorular → asistan sayfası → firma.
+- Komisyon inceleme ekranı bitti (3 panel): kuyruk (Tümü / Firmaya / Sorunlu, "ilk kez", v2,
+  madde çubuğu), EK-1 görünümü (okunan değerlerden; kenarda madde işaretleri, değişen alanlar
+  kartı, Sorunlu/Tümü ve yakınlaştırma), karar paneli (soru kartı, aynı firma karşılaştırması,
+  Sayılır / Sayılmaz / Öğrenciye sor, hazır gerekçe, J/K, 1/2/3, Ctrl/⌘+Enter). Listeler:
+  `/komisyon`, `/komisyon/duzeltme`, `/komisyon/staj-sonu`; mantık `lib/domain/kuyruk.ts`.
+  - Sahte veriye b-1048 (v2, md. 9 belirsiz) ve b-1049 (ilk kez gelen firma, md. 16 boş) eklendi;
+    `Basvuru.ek1` artık EK-1 okumasını taşır, denetim ve görünüm aynı okumadan beslenir.
+  - **"Hazır" grubu şimdilik boş:** 2027 güz yarıyılı başlangıcı yayımlanmadığı için bütün 2027
+    formlarında md. 26 belirsiz. Toplu onay yalnızca birim testiyle denendi. Takvim yayımlanınca
+    `akademik-takvim.ts`'e girilmeli. md. 26'yı bu durumda doğru saymak kullanıcı kararıdır.
+  - "Geçmiş: benzer N durumda Sayılır dedin" satırı yok; karar geçmişi veritabanıyla gelecek.
+  - Firmalar sayfaları henüz yok; kuyruktaki firma başlığı bağlantısız.
+- Sırada: sigorta → sorular → asistan sayfası → firma.
 - Ekranlar sahte "bugün" olarak `DEMO_BUGUN` (19.12.2026) kullanır; sayfalar statik kalsın diye.
 
 **Kalan uyumsuzluklar:**

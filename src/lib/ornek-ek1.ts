@@ -32,6 +32,8 @@ export const DOGRU_EK1: Ek1Okuma = {
   faaliyetAlani: "Kurumsal yazılım geliştirme",
   firmaTelefon: "0266 000 00 10",
   firmaEposta: "ik@kuzeyyazilim.ornek",
+  calisanSayisi: "45",
+  muhendisSayisi: "12 (10 Bilgisayar, 2 Elektronik)",
   yurtDisi: "H",
   baslangic: "03.08.2026",
   bitis: "28.08.2026",

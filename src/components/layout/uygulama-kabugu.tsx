@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
 import { LogOut } from "lucide-react";
 import { Avatar } from "@/components/ui";
+import { listedekiler } from "@/lib/domain/kuyruk";
 import { basvurular, bekleyenSorular } from "@/lib/mock-data";
 import { YanMenu, YanMenuStatik, type MenuSayaclari, type PanelRolu } from "./yan-menu";
 
@@ -15,10 +16,9 @@ const KULLANICI: Record<PanelRolu, { ad: string; alt: string; mono?: boolean }> 
 function sayaclar(rol: PanelRolu): MenuSayaclari {
   if (rol === "komisyon") {
     return {
-      "/komisyon": {
-        n: basvurular.filter((b) => b.durum === "GONDERILDI" || b.durum === "INCELENIYOR").length,
-        bekliyor: true,
-      },
+      "/komisyon": { n: listedekiler(basvurular, "inceleme").length, bekliyor: true },
+      "/komisyon/duzeltme": { n: listedekiler(basvurular, "duzeltme").length },
+      "/komisyon/staj-sonu": { n: listedekiler(basvurular, "stajsonu").length, bekliyor: true },
       "/komisyon/sigorta": { n: basvurular.filter((b) => b.durum === "ONAYLANDI").length },
       "/komisyon/sorular": { n: bekleyenSorular.filter((s) => s.durum === "CEVAPSIZ").length, bekliyor: true },
     };

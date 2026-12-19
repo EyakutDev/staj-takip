@@ -100,6 +100,9 @@ export interface Ek1Okuma {
   yetkiliEposta?: string;
   yetkiliTelefon?: string;
   onayTarihi?: string;
+  /** Md. 9 ve 10 modelle karar verilir; değerler görüntüleme ve firma karşılaştırması için. */
+  calisanSayisi?: string;
+  muhendisSayisi?: string;
   /** "Yapacağı Staj Türü ve Gün Sayısı" alanındaki gün sayısı. */
   gunSayisi?: string;
   /** Firma bölümüne basılmış kaşe (md. 7, 8). */
