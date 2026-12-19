@@ -1,0 +1,201 @@
+// Veri modeli TASLAĞI. Henüz bağlanmadı; arayüz şimdilik src/lib/mock-data.ts kullanıyor.
+// Faz 1'de PostgreSQL + Prisma ile hayata geçirilecek.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Rol {
+  OGRENCI
+  KOMISYON
+  BURO
+  DANISMAN
+  YONETICI
+}
+
+enum BasvuruDurumu {
+  TASLAK
+  GONDERILDI
+  INCELENIYOR
+  DUZELTME_BEKLIYOR
+  ONAYLANDI
+  BUROYA_ILETILDI
+  STAJDA
+  STAJ_SONU_INCELEME
+  STAJ_SONU_DUZELTME
+  TAMAMLANDI
+}
+
+enum BelgeTuru {
+  BASVURU_FORMU
+  BASVURU_EXCEL
+  EK2_UCRET_FORMU
+  KABUL_BELGESI
+  STAJ_DEFTERI
+  SICIL_FISI
+}
+
+enum KontrolSonucu {
+  TAMAM
+  EKSIK
+  OKUNAMADI
+  UYARI
+}
+
+enum KontrolKaynagi {
+  KURAL
+  YAPAY_ZEKA
+  INSAN
+}
+
+/// Bölüm bazlı yapı: sistem fakülteye/üniversiteye yayılırken her bölüm kendi kurallarını taşır.
+model Bolum {
+  id            String    @id @default(cuid())
+  ad            String
+  fakulte       String
+  kurallar      Json // minimumIsGunu, guncelFormSurumu, stajBurosuEposta ...
+  kullanicilar  Kullanici[]
+  basvurular    Basvuru[]
+  tatiller      Tatil[]
+}
+
+model Kullanici {
+  id         String   @id @default(cuid())
+  eposta     String   @unique
+  ad         String
+  soyad      String
+  rol        Rol
+  numara     String?  @unique // öğrenciler için
+  telefon    String?
+  bolumId    String
+  bolum      Bolum    @relation(fields: [bolumId], references: [id])
+  danismanId String?
+  danisman   Kullanici?  @relation("Danismanlik", fields: [danismanId], references: [id])
+  ogrencileri Kullanici[] @relation("Danismanlik")
+  basvurular Basvuru[]
+  islemler   IslemKaydi[]
+  bildirimler Bildirim[]
+}
+
+model Basvuru {
+  id                String        @id @default(cuid())
+  ogrenciId         String
+  ogrenci           Kullanici     @relation(fields: [ogrenciId], references: [id])
+  bolumId           String
+  bolum             Bolum         @relation(fields: [bolumId], references: [id])
+  donem             String
+  firma             String
+  firmaSehir        String
+  baslangic         DateTime      @db.Date
+  bitis             DateTime      @db.Date
+  ucretli           Boolean
+  durum             BasvuruDurumu @default(TASLAK)
+  ogrenciAciklamasi String?       // "sistem göremedi, yine de gönder" açıklaması
+  belgeler          Belge[]
+  gecmis            IslemKaydi[]
+  sigortaGonderimId String?
+  sigortaGonderimi  SigortaGonderimi? @relation(fields: [sigortaGonderimId], references: [id])
+  olusturulma       DateTime      @default(now())
+  guncellenme       DateTime      @updatedAt
+
+  @@index([durum])
+  @@index([donem, firma])
+}
+
+model Belge {
+  id           String         @id @default(cuid())
+  basvuruId    String
+  basvuru      Basvuru        @relation(fields: [basvuruId], references: [id])
+  tur          BelgeTuru
+  surumler     BelgeSurumu[]
+  komisyonNotu String?
+}
+
+/// Belgeler asla üzerine yazılmaz; her yükleme yeni sürümdür (yıllar sonra erişim için).
+model BelgeSurumu {
+  id           String    @id @default(cuid())
+  belgeId      String
+  belge        Belge     @relation(fields: [belgeId], references: [id])
+  surum        Int
+  dosyaYolu    String    // nesne deposundaki anahtar
+  dosyaAdi     String
+  sha256       String    // bütünlük kontrolü
+  sayfaSayisi  Int
+  yuklenme     DateTime  @default(now())
+  kontroller   KontrolMaddesi[]
+  reddedilenSayfalar Int[] // staj defteri: yalnızca bu sayfalar yeniden istenir
+
+  @@unique([belgeId, surum])
+}
+
+model KontrolMaddesi {
+  id        String         @id @default(cuid())
+  surumId   String
+  surum     BelgeSurumu    @relation(fields: [surumId], references: [id])
+  kod       String         // ör. FIRMA_IMZA
+  baslik    String
+  sonuc     KontrolSonucu
+  aciklama  String?
+  kaynak    KontrolKaynagi
+  bolge     Json?          // belgedeki alanın koordinatı (vurgulama için)
+}
+
+/// Kim, ne zaman, hangi sürüm üzerinde ne yaptı. Silinmez.
+model IslemKaydi {
+  id          String    @id @default(cuid())
+  basvuruId   String
+  basvuru     Basvuru   @relation(fields: [basvuruId], references: [id])
+  kullaniciId String?
+  kullanici   Kullanici? @relation(fields: [kullaniciId], references: [id])
+  islem       String
+  detay       Json?
+  tarih       DateTime  @default(now())
+
+  @@index([basvuruId, tarih])
+}
+
+model SigortaGonderimi {
+  id          String    @id @default(cuid())
+  alici       String
+  dosyaYolu   String
+  gonderen    String
+  durum       String    // GONDERILDI | HATA
+  tarih       DateTime  @default(now())
+  basvurular  Basvuru[]
+}
+
+model Bildirim {
+  id          String    @id @default(cuid())
+  kullaniciId String
+  kullanici   Kullanici @relation(fields: [kullaniciId], references: [id])
+  baslik      String
+  metin       String
+  baglanti    String?
+  okundu      Boolean   @default(false)
+  tarih       DateTime  @default(now())
+}
+
+model Tatil {
+  id      String   @id @default(cuid())
+  bolumId String
+  bolum   Bolum    @relation(fields: [bolumId], references: [id])
+  tarih   DateTime @db.Date
+  ad      String
+}
+
+model Soru {
+  id             String   @id @default(cuid())
+  ogrenciId      String
+  soru           String
+  otomatikYanit  String?
+  kaynaklar      Json?
+  yetkiliYaniti  String?
+  durum          String   // CEVAPSIZ | OTOMATIK_YANIT | YETKILI_INCELEDI | YETKILI_DUZELTTI
+  grupId         String?  // benzer sorular tek yanıtla kapatılır
+  tarih          DateTime @default(now())
+}

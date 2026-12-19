@@ -1,0 +1,114 @@
+- Staj yönergesi ve duyurular incelenir
+- Öğrenci staj sürecine başlamadan önce bölüm ve fakülte tarafından yayımlanan tüm güncel bilgi kaynaklarını okumalıdır. Bu adım, yanlış belge kullanımı ve eksik başvuru riskini azaltır.
+- Fakülte staj sayfası incelenir.
+- Bölüm staj sayfası incelenir.
+- Güncel duyuru ve açıklamalar takip edilir.
+- Belgeler ve tarihler güncel duyurulara göre değişebilir.
+- Öğrenci başvuru yapmadan önce stajını yaz döneminde mi, dönem içinde mi yapacağını belirlemelidir. Başvuru takvimi ve dikkat edilecek koşullar bu tercihe göre değişir.
+- Yaz dönemi stajı seçilebilir.
+- Dönem içi staj seçilebilir.
+- Başvuru takvimi staj türüne göre kontrol edilir.
+- Dönem içi stajda ders ve sınav takvimi ayrıca dikkate alınmalıdır.
+- Başvuru tarih aralığı kontrol edilir
+- Başvurunun kabul edilebilmesi için ilgili başvuru döneminde yapılması gerekir. Yaz dönemi ve dönem içi staj başvuruları için farklı zaman kuralları vardır.
+- Yaz dönemi başvuruları 1 Haziran – 15 Temmuz arasında yapılır.
+- Dönem içi staj başvuruları her ayın 10. gününe kadar yapılır.
+- Ayın 10. günü başvuru süresine dahildir.
+- Belirlenen tarihlerin dışında yapılan başvurular kabul edilmeyebilir.
+- Staj yeri bulma sorumluluğu öğrenciye aittir. Staj yapılacak işyerinde Bilgisayar Mühendisliği ile ilişkili yazılım veya donanım faaliyeti yürütülmelidir.
+- Staj yeri öğrenci tarafından bulunur.
+- İşyerinde yazılım veya donanım faaliyeti olmalıdır.
+- Sorumlu mühendis bulunmalıdır.
+- Uygunluk kararını Staj Komisyonu verir.
+- Sorumlu mühendis bulunmayan işyerlerinde staj yapılamaz.
+- Staj tarihleri ve iş günü hesabı yapılır
+- Stajın başlangıç ve bitiş tarihleri ile toplam iş günü sayısı doğru hesaplanmalıdır. Resmî tatiller, sınav tarihleri ve dönem içi ders durumu dikkate alınmalıdır.
+- Başlama, bitiş ve iş günü sayısı doğru hesaplanır.
+- Resmî tatiller dikkate alınır.
+- Özel durum yoksa staj Pazartesi günü başlatılır.
+- Aktif öğrenciler sınav tarihlerinde staj yapamaz.
+- Dönem içi staj günlerinde devam zorunluluğu bulunan ders olmamalıdır.
+- Eksik gün olmamalıdır; gerekirse bir gün fazla planlanabilir.
+- Gerekli belgeler indirilir ve hazırlanır
+- Öğrenci, staj türüne uygun belgeleri fakülte veya bölüm staj sayfasından indirir ve eksiksiz biçimde hazırlar.
+- EK-1 Zorunlu Yaz Stajı Kabul Formu hazırlanır.
+- Dönem içi staj için ilgili form kullanılır.
+- Ücret alınacaksa EK-2 formu hazırlanır.
+- Tüm belgeler eksiksiz hazırlanır.
+- EK-2: Staj Ücretlerine İşsizlik Fonu Katkısı Bilgi Formu, ücret alınacaksa işletmeye onaylatılmalıdır.
+- Belgeler doldurulur ve onaylatılır
+- Belgelerde öğrenciye ve işletmeye ait alanlar eksiksiz doldurulur. İşletme yetkilisi tarafından imza ve kaşe işlemleri tamamlanır.
+- Belgeler eksiksiz doldurulur.
+- Tüm imzalar ıslak imza olmalıdır.
+- Kaşe ıslak kaşe olmalıdır.
+- Fotoğraf yapıştırması kabul edilmez.
+- Taranmış ya da fotoğraf olarak yapıştırılmış imza/kaşe kabul edilmez.
+- Online staj başvuru formu doldurulur
+- Belgeler tamamlandıktan sonra bölüm staj sayfasındaki çevrimiçi başvuru formu doldurulur ve hazırlanan belgeler sisteme yüklenir.
+- Bölüm staj sayfasındaki online form doldurulur.
+- Hazırlanan belgeler sisteme yüklenir.
+- Tüm bilgiler son kez kontrol edilir.
+- Form gönderilmeden önce tarih, imza, kaşe ve belge okunabilirliği kontrol edilmelidir.
+- Staj Komisyonu onayı beklenir
+- Online başvuru gönderildikten sonra Staj Komisyonu başvuruyu inceler. İşyerinin uygunluğu, belgeler ve tarih bilgileri kontrol edilir.
+- Başvuru komisyon tarafından incelenir.
+- İşyeri uygunluğu kontrol edilir.
+- Belgeler ve tarihler kontrol edilir.
+- Uygun başvurular onaylanır.
+- Komisyon onayı alınmadan staja başlanmamalıdır.
+- Onay e-postası takip edilir
+- Staj Komisyonu tarafından onaylanan belge öğrencinin başvuru sırasında belirttiği e-posta adresine gönderilir. Öğrenci e-posta kutusunu düzenli kontrol etmelidir.
+- E-posta adresi düzenli kontrol edilir.
+- Onaylı belge e-posta ile gelir.
+- Staja 10 gün kala hâlâ gelmediyse iletişime geçilir.
+- E-posta adresinin doğru yazılmış olması önemlidir.
+- SGK girişi kontrol edilir
+- Staj başlangıcından yaklaşık 3 gün önce e-Devlet üzerinden 4A İşe Giriş/Çıkış Bildirimi kontrol edilir. SGK girişi yapılmadan staja başlanamaz.
+- Staj başlangıcından yaklaşık 3 gün önce kontrol edilir.
+- e-Devlet üzerinden 4A İşe Giriş/Çıkış Bildirimi açılır.
+- SGK girişi yoksa staja başlanamaz.
+- Bilgi için: mfstaj@balikesir.edu.tr
+- SGK girişi tamamlanmadan staja başlanmamalıdır.
+- Komisyon onayı alınmış ve SGK girişi tamamlanmışsa öğrenci staj yerine zamanında giderek stajına başlar.
+- Komisyon onayı alınmış olmalıdır.
+- SGK girişi tamamlanmış olmalıdır.
+- Öğrenci staj yerine zamanında başlar.
+- Staj süreci işyeri kurallarına uygun yürütülür.
+- OBS’ye staj bilgileri girilir
+- Sigorta belgesi oluştuktan sonra öğrenci OBS’deki staj alanına gerekli bilgileri girer. OBS onayı, staja başlama durumunu tek başına belirlemez.
+- Sigorta belgesi oluştuktan sonra giriş yapılır.
+- OBS’deki staj alanına bilgiler yazılır.
+- Firma ve tarih bilgileri doğru girilmelidir.
+- OBS onayı staja başlamayı tek başına belirlemez.
+- Asıl kritik şartlar komisyon onayı ve SGK girişidir.
+- Staj defteri hazırlanır ve düzenli doldurulur
+- Staj süresince her iş günü için staj defterine en az bir sayfa yazılır. Yapılan işler, teknik açıklamalar ve gerekiyorsa görsel/kod destekleri eklenir.
+- Her staj günü için en az bir sayfa doldurulur.
+- Yapılan işler ve teknik açıklamalar yazılır.
+- Gerekirse ekran görüntüsü ve kod parçaları eklenir.
+- Sayfalar işyeri sorumlusu tarafından imzalanır ve kaşelenir.
+- Staj defteri eksiksiz ve düzenli tutulmalıdır.
+- Staj Sicil Fişi hazırlanır
+- Staj Sicil Fişi resmi bir değerlendirme belgesidir. Staj sonunda işyeri tarafından doldurulur, yetkili kişi tarafından imzalanır ve kapalı zarf içinde hazırlanır.
+- Staj Sicil Fişi önceden hazırlanır.
+- Staj sonunda işyeri tarafından doldurulur.
+- Yetkili kişi tarafından imzalanır ve onaylanır.
+- Kapalı zarf içinde teslim edilmek üzere hazırlanır.
+- Sicil fişi resmi bir değerlendirme belgesidir.
+- Öğrenci staj süresince işyerini, yaptığı işleri ve deneyimlerini anlatan kısa bir süreç vlogu hazırlar. Vlog stajın farklı günlerinden parçalar içermelidir.
+- En az 10 dakikalık video hazırlanır.
+- İlk, orta ve son günden bölümler içermelidir.
+- İş yeri, yapılan işler ve deneyimler gösterilir.
+- Link ve karekod staj defterinin son sayfasına eklenir.
+- Online stajda ekran görüntülerinin canlı aktığı bölümler de eklenebilir.
+- Staj defteri ve Staj Sicil Fişi teslim edilir
+- Staj tamamlandıktan sonra Staj Defteri ve Staj Sicil Fişi, Staj Komisyonu üyelerinden birine elden teslim edilir. Elden teslim edilmek kaydıyla bir arkadaş da teslim edebilir; kargo kabul edilmez.
+- Staj Defteri ve Staj Sicil Fişi, Staj Komisyonu üyelerinden birine elden teslim edilir.
+- Komisyon üyeleri: Hüseyin GÜNEŞ, Hüseyin EZİRMİK.
+- Elden teslim edilmek kaydıyla bir arkadaşınız da teslim edebilir.
+- Yaz dönemi stajıysa okul başladıktan sonra 1 ay içinde teslim edilir.
+- Dönem içi staj ise staj bittikten sonra 1 ay içinde teslim edilir.
+- Teslim belgeleri eksiksiz, imzalı ve kaşeli olmalıdır.
+- )].forEach((t,i)=>t.classList.toggle(
+- this.style.display='none'
+- ); if(t){ go(Number(t.dataset.i)); el(

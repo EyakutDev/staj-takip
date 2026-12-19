@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Yön D · Sohbet</title>
+<meta name="viewport" content="width=device-width">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#ffffff;--side:#f4f4f2;--ink:#1d1d1f;--soft:#6e6e73;--hair:#e6e6e3;--co:#ff5a36;--co-bg:#fff0eb;--ok:#1f9d55;--ok-bg:#e8f6ee;--sys:#f4f4f2}
+*{box-sizing:border-box;margin:0;min-width:0}
+body{background:#999;font:16px/1.5 Figtree,system-ui,sans-serif;color:var(--ink)}
+.screen{width:1440px;height:900px;background:var(--bg);overflow:hidden;margin:0 auto 40px;display:grid}
+#ogrenci{grid-template-columns:320px minmax(0,1fr) 340px}
+.side{background:var(--side);border-right:1px solid var(--hair);padding:20px 16px;display:flex;flex-direction:column;gap:4px}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 8px 18px;font-weight:800;font-size:18px}
+.brand i{width:32px;height:32px;border-radius:10px;background:var(--co);display:block}
+.th{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;padding:12px;border-radius:14px;align-items:center}
+.th.on{background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;font-size:15px}
+.th b{display:block;font-size:15px}
+.th small{display:block;color:var(--soft);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--co)}
+.time{font-size:12px;color:var(--soft)}
+.chat{display:flex;flex-direction:column;overflow:hidden}
+.ch{height:72px;border-bottom:1px solid var(--hair);display:flex;align-items:center;gap:14px;padding:0 28px}
+.ch b{font-size:17px}.ch small{color:var(--soft);font-size:13px;display:block}
+.flow{flex:1;padding:24px 28px;display:flex;flex-direction:column;gap:14px;overflow:hidden;justify-content:flex-end}
+.day{align-self:center;font-size:12px;color:var(--soft);background:var(--sys);padding:4px 12px;border-radius:999px}
+.msg{max-width:560px;border-radius:20px 20px 20px 6px;background:var(--sys);padding:12px 16px;font-size:15px}
+.msg.me{align-self:flex-end;background:var(--ink);color:#fff;border-radius:20px 20px 6px 20px}
+.msg small{display:block;font-size:12px;color:var(--soft);margin-top:4px}
+.msg.me small{color:#aaa}
+.card{max-width:560px;border:1px solid var(--hair);border-radius:20px;overflow:hidden;background:#fff;box-shadow:0 10px 30px -18px rgba(0,0,0,.25)}
+.card .top{padding:14px 18px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--hair)}
+.card .top b{font-size:15px}
+.badge{font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--co-bg);color:#c63d1e;margin-left:auto}
+.badge.g{background:var(--ok-bg);color:var(--ok)}
+.card .bd{padding:14px 18px;font-size:15px}
+.line{display:flex;gap:10px;padding:6px 0;align-items:center}
+.line i{width:18px;height:18px;border-radius:50%;flex:none;display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:800;color:#fff;background:var(--ok)}
+.line i.x{background:var(--co)}
+.card .ft{display:flex;gap:8px;padding:0 18px 16px}
+.pill{height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--hair);background:#fff;font:inherit;font-weight:600;font-size:14px}
+.pill.pri{background:var(--co);border-color:var(--co);color:#fff}
+.steps{display:flex;gap:6px;margin:10px 0 4px}
+.steps span{flex:1;height:6px;border-radius:3px;background:var(--hair)}
+.steps span.d{background:var(--ink)}.steps span.n{background:var(--co)}
+.composer{margin:0 28px 24px;border:1px solid var(--hair);border-radius:22px;padding:10px 10px 10px 18px;display:flex;align-items:center;gap:10px;box-shadow:0 8px 24px -16px rgba(0,0,0,.2)}
+.composer input{flex:1;border:0;font:inherit;font-size:16px;outline:0}
+.composer button{width:44px;height:44px;border-radius:50%;border:0;background:var(--co);color:#fff;font-size:20px;font-weight:800}
+.composer .att{background:var(--sys);color:var(--ink)}
+.ctx{border-left:1px solid var(--hair);padding:24px;overflow:hidden}
+.ctx h3{font-size:13px;color:var(--soft);font-weight:600;margin:20px 0 8px}
+.ctx h3:first-child{margin-top:0}
+.kv{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--hair);font-size:14px}
+.kv span{color:var(--soft)}
+.big{font-size:40px;font-weight:800;letter-spacing:-.02em;line-height:1}
+/* komisyon: 3 bölmeli posta düzeni */
+#komisyon{grid-template-columns:240px 400px minmax(0,1fr)}
+.fold{display:flex;justify-content:space-between;padding:10px 12px;border-radius:10px;font-size:15px;font-weight:500}
+.fold.on{background:#fff;font-weight:700}
+.fold span{color:var(--soft);font-weight:600}
+.fold.on span{color:var(--co)}
+.list{border-right:1px solid var(--hair);overflow:hidden}
+.lh{height:72px;display:flex;align-items:center;padding:0 20px;border-bottom:1px solid var(--hair);font-weight:800;font-size:20px}
+.li{padding:14px 20px;border-bottom:1px solid var(--hair);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px}
+.li.on{background:var(--co-bg);box-shadow:inset 3px 0 0 var(--co)}
+.li b{font-size:15px}.li .time{text-align:right}
+.li p{grid-column:1/-1;font-size:14px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.li .tags{grid-column:1/-1;display:flex;gap:6px;margin-top:4px}
+.det{display:flex;flex-direction:column;overflow:hidden}
+.dh{padding:22px 32px 16px;border-bottom:1px solid var(--hair)}
+.dh h1{font-size:28px;font-weight:800;letter-spacing:-.01em}
+.dh p{color:var(--soft);font-size:15px}
+.dbody{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 300px;overflow:hidden}
+.thread{padding:20px 32px;display:flex;flex-direction:column;gap:12px;overflow:hidden}
+.att{display:flex;gap:10px}
+.file{flex:1;white-space:nowrap;border:1px solid var(--hair);border-radius:14px;padding:10px 12px;font-size:13px;display:flex;gap:10px;align-items:center}
+.file i{width:30px;height:38px;border-radius:5px;background:var(--sys);border:1px solid var(--hair);flex:none}
+.file.bad{border-color:var(--co);background:var(--co-bg)}
+.file b{display:block;font-size:14px}
+.reply{margin-top:auto;border:1px solid var(--hair);border-radius:18px;padding:12px}
+.reply textarea{width:100%;border:0;font:inherit;font-size:15px;resize:none;height:54px;outline:0}
+.reply .row{display:flex;gap:8px;align-items:center;white-space:nowrap}
+.reply .row .sp{margin-left:auto;font-size:12px;color:var(--soft)}
+.chk{border-left:1px solid var(--hair);padding:20px;overflow:hidden}
+</style>
+</head>
+<body>
+
+<div class="screen" id="ogrenci">
+  <aside class="side">
+    <div class="brand"><i></i>Staj</div>
+    <div class="th on"><div class="av" style="background:var(--co)">SK</div><div><b>Staj komisyonu</b><small>Başvurun incelemeye alındı</small></div><div><div class="time">09:05</div><div class="dot" style="margin:6px 0 0 auto"></div></div></div>
+    <div class="th"><div class="av" style="background:#1d1d1f">AI</div><div><b>Staj asistanı</b><small>14 iş günü ediyor; en az 20…</small></div><div class="time">Dün</div></div>
+    <div class="th"><div class="av" style="background:#6e6e73">SB</div><div><b>Staj bürosu</b><small>Sigorta işlemleri onaydan sonra</small></div><div class="time">—</div></div>
+    <div class="th"><div class="av" style="background:#b0b0b5">AD</div><div><b>Danışman · A. Demir</b><small>Not girişi staj sonunda</small></div><div class="time">—</div></div>
+  </aside>
+
+  <section class="chat">
+    <div class="ch"><div class="av" style="background:var(--co);width:40px;height:40px">SK</div><div><b>Staj komisyonu</b><small>Başvuru b-1042 · Ege Akuakültür A.Ş.</small></div></div>
+    <div class="flow">
+      <span class="day">8 Aralık</span>
+      <div class="card">
+        <div class="top"><b>Ön kontrol sonucu</b><span class="badge">1 madde okunamadı</span></div>
+        <div class="bd">
+          <div class="line"><i>✓</i>Excel dosyası ve Ek 2 formu sorunsuz</div>
+          <div class="line"><i>✓</i>Tarihler: 29 iş günü, yönergeye uygun</div>
+          <div class="line"><i class="x">?</i>Başvuru formunda firma imzası okunamadı</div>
+        </div>
+        <div class="ft"><button class="pill">Belgeyi değiştir</button><button class="pill">İmzam var, açıklama yaz</button></div>
+      </div>
+      <div class="msg me">İmza kaşenin üzerinde kalıyor, ıslak imzalı orijinali elimde.<small>8 Ara 10:22 · komisyona iletildi</small></div>
+      <span class="day">Bugün</span>
+      <div class="card">
+        <div class="top"><b>Başvurun incelemeye alındı</b><span class="badge g">Komisyonda</span></div>
+        <div class="bd">Doç. Dr. H. Güneş başvurunu inceliyor. Senden şu an bir şey beklenmiyor.
+          <div class="steps"><span class="d"></span><span class="n"></span><span></span><span></span><span></span><span></span></div>
+          <small style="color:var(--soft);font-size:13px">2 / 6 · Sıradaki: sigorta için büroya iletim</small>
+        </div>
+      </div>
+    </div>
+    <div class="composer"><button class="att">+</button><input placeholder="Komisyona yaz ya da asistana sor…"><button>↑</button></div>
+  </section>
+
+  <aside class="ctx">
+    <h3>Durum</h3>
+    <p class="big">Komisyonda</p>
+    <p style="color:var(--soft);font-size:14px;margin-top:6px">14 Aralık'tan beri</p>
+    <h3>Staj</h3>
+    <div class="kv"><span>Firma</span>Ege Akuakültür A.Ş.</div>
+    <div class="kv"><span>Tarih</span>5 Tem – 13 Ağu 2027</div>
+    <div class="kv"><span>Süre</span>29 iş günü</div>
+    <div class="kv"><span>Ücret</span>Ücretli</div>
+    <h3>Belgeler</h3>
+    <div class="kv"><span>Başvuru formu</span><b style="color:#c63d1e">Elle inceleme</b></div>
+    <div class="kv"><span>Excel dosyası</span><b style="color:var(--ok)">Tamam</b></div>
+    <div class="kv"><span>Ek 2 · Ücret</span><b style="color:var(--ok)">Tamam</b></div>
+  </aside>
+</div>
+
+<div class="screen" id="komisyon">
+  <aside class="side">
+    <div class="brand"><i></i>Staj · Komisyon</div>
+    <div class="fold on">İnceleme bekliyor <span>2</span></div>
+    <div class="fold">Düzeltmede <span>1</span></div>
+    <div class="fold">Büroya hazır <span>3</span></div>
+    <div class="fold">Staj sonu <span>1</span></div>
+    <div class="fold">Öğrenci soruları <span>3</span></div>
+    <div class="fold" style="margin-top:auto">Ayarlar</div>
+  </aside>
+  <section class="list">
+    <div class="lh">İnceleme bekliyor</div>
+    <div class="li on"><b>Elif Kaya</b><span class="time">8 Ara</span><p>Ege Akuakültür · “İmza kaşenin üzerinde, orijinali elimde.”</p><div class="tags"><span class="badge" style="margin:0">1 okunamadı</span><span class="badge g" style="margin:0;background:#eee;color:#555">açıklama</span></div></div>
+    <div class="li"><b>Mert Yılmaz</b><span class="time">13 Ara</span><p>Karadeniz Balıkçılık · 9/9 madde tamam</p><div class="tags"><span class="badge g" style="margin:0">Hazır görünüyor</span></div></div>
+  </section>
+  <section class="det">
+    <div class="dh"><h1>Elif Kaya</h1><p>2210501012 · Ege Akuakültür A.Ş., İzmir · 5 Tem – 13 Ağu 2027 · ücretli</p></div>
+    <div class="dbody">
+      <div class="thread">
+        <div class="att">
+          <div class="file bad"><i></i><div><b>Başvuru</b>v1 · 2 sayfa</div></div>
+          <div class="file"><i></i><div><b>Excel</b>v1 · 1 sayfa</div></div>
+          <div class="file"><i></i><div><b>Ek 2 · Ücret</b>v1 · 2 sayfa</div></div>
+        </div>
+        <div class="msg">Sistem: Firma yetkilisi imzası okunamadı, kaşe silik. Diğer 7 madde tamam.<small>8 Ara 10:20 · otomatik</small></div>
+        <div class="msg" style="background:var(--co-bg)">“Firma yetkilisinin imzası kaşenin üzerinde. Islak imzalı orijinali elimde.”<small>Elif Kaya · 8 Ara 10:22</small></div>
+        <div class="reply">
+          <textarea placeholder="Öğrenciye yanıt yaz (düzeltme gerekçesi olarak gider)"></textarea>
+          <div class="row"><button class="pill pri">Onayla</button><button class="pill">Düzeltme iste</button><button class="pill">Orijinali iste</button><span class="sp">⌘ Enter ile onayla</span></div>
+        </div>
+      </div>
+      <aside class="chk">
+        <h3 style="font-size:13px;color:var(--soft);margin-bottom:8px">Kontroller · 7 / 9</h3>
+        <div class="line"><i class="x">?</i>Firma imzası</div>
+        <div class="line"><i class="x" style="background:#f0a020">!</i>Firma kaşesi</div>
+        <div class="line"><i>✓</i>Öğrenci imzası</div>
+        <div class="line"><i>✓</i>Tarihler · 29 gün</div>
+        <div class="line"><i>✓</i>Form sürümü</div>
+        <div class="line"><i>✓</i>T.C. kimlik</div>
+        <div class="line"><i>✓</i>Telefon</div>
+        <div class="line"><i>✓</i>Öğrenci bilgileri</div>
+        <div class="line"><i>✓</i>Sayfa düzeni</div>
+      </aside>
+    </div>
+  </section>
+</div>
+</body>
+</html>

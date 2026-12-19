@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Yön C · Pano</title>
+<meta name="viewport" content="width=device-width">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700;900&family=Red+Hat+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ox:#0b1f4b;--ox2:#142d66;--bg:#f1f3f8;--panel:#fff;--ink:#0b1430;--soft:#5d6785;--hair:#e1e5ef;--mag:#e0115f;--mag-bg:#fde7ef;--ok:#1a8a5a;--ok-bg:#e3f5ec}
+*{box-sizing:border-box;margin:0;min-width:0}
+body{background:#999;font:16px/1.5 "Red Hat Text",system-ui,sans-serif;color:var(--ink)}
+.screen{width:1440px;height:900px;background:var(--bg);overflow:hidden;margin:0 auto 40px;display:flex;flex-direction:column;position:relative}
+.head{background:var(--ox);color:#fff;padding:0 48px 52px}
+.bar{display:flex;align-items:center;gap:32px;height:68px;border-bottom:1px solid rgba(255,255,255,.12)}
+.logo{font:900 20px "Red Hat Display";letter-spacing:-.01em}
+.logo span{color:#ff6fa3}
+.nav{display:flex;gap:6px}
+.nav a{padding:8px 14px;border-radius:999px;font-weight:600;font-size:15px;color:#b6c2e2}
+.nav a.on{background:rgba(255,255,255,.12);color:#fff}
+.who{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:14px;color:#b6c2e2}
+.who i{width:34px;height:34px;border-radius:50%;background:#2a4687;display:grid;place-items:center;font-style:normal;font-weight:700;color:#fff;font-size:13px}
+.hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:48px;padding-top:52px;align-items:end}
+.k{font-size:14px;color:#b6c2e2;font-weight:600}
+h1{font:900 54px/1.04 "Red Hat Display";letter-spacing:-.02em;margin-top:8px}
+h1 em{font-style:normal;color:#ff6fa3}
+.hero p{color:#cdd6ee;font-size:18px;margin-top:12px;max-width:56ch}
+.figs{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-left:1px solid rgba(255,255,255,.15)}
+.fig{padding:0 24px;border-right:1px solid rgba(255,255,255,.15)}
+.fig b{display:block;font:900 52px/1 "Red Hat Display";letter-spacing:-.03em}
+.fig span{font-size:14px;color:#b6c2e2}
+.fig.hot b{color:#ff6fa3}
+.cta{display:inline-flex;margin-top:22px;height:48px;align-items:center;padding:0 22px;border-radius:12px;background:#fff;color:var(--ox);font-weight:700}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;padding:28px 48px 20px;flex:1}
+.card{background:var(--panel);border-radius:18px;padding:22px 24px;box-shadow:0 1px 0 var(--hair),0 12px 30px -20px rgba(11,31,75,.25);display:flex;flex-direction:column}
+.card h2{font:700 18px "Red Hat Display";display:flex;justify-content:space-between;align-items:baseline}
+.card h2 span{font:500 13px "Red Hat Text";color:var(--soft)}
+.doc{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--hair);font-size:15px}
+.doc:last-child{border:0}
+.doc i{width:36px;height:44px;border-radius:6px;background:var(--bg);border:1px solid var(--hair);flex:none;position:relative}
+.doc i::after{content:"";position:absolute;left:7px;right:7px;top:10px;height:3px;background:#cfd6e6;box-shadow:0 7px 0 #cfd6e6,0 14px 0 #cfd6e6}
+.doc small{display:block;color:var(--soft);font-size:13px}
+.pill{margin-left:auto;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;white-space:nowrap}
+.pill.m{background:var(--mag-bg);color:var(--mag)}.pill.g{background:var(--ok-bg);color:var(--ok)}.pill.b{background:#e8edf8;color:#2a4687}
+/* zaman çizgisi */
+.tl{margin-top:18px;position:relative;height:150px}
+.tl .axis{position:absolute;left:0;right:0;top:64px;height:8px;border-radius:4px;background:#e8edf8}
+.tl .done{position:absolute;left:0;width:4%;top:64px;height:8px;border-radius:4px;background:var(--ox)}
+.tl .stj{position:absolute;left:77%;width:18%;top:58px;height:20px;border-radius:6px;background:var(--mag)}
+.tl .now{position:absolute;left:4%;top:44px;width:3px;height:48px;background:var(--ox)}
+.tl .lab{position:absolute;font-size:13px;color:var(--soft);white-space:nowrap}
+.tl .lab b{display:block;color:var(--ink);font-size:14px}
+.months{display:flex;justify-content:space-between;font-size:12px;color:var(--soft);margin-top:4px}
+.ntf{padding:12px 0;border-bottom:1px solid var(--hair);font-size:15px}
+.ntf:last-child{border:0}
+.ntf small{display:block;color:var(--soft);font-size:13px}
+.ntf.new{position:relative;padding-left:16px}.ntf.new::before{content:"";position:absolute;left:0;top:20px;width:8px;height:8px;border-radius:50%;background:var(--mag)}
+.askbar{margin:0 48px 28px;background:var(--panel);border-radius:18px;padding:12px 12px 12px 24px;display:flex;align-items:center;gap:16px;box-shadow:0 1px 0 var(--hair)}
+.askbar b{font:700 16px "Red Hat Display";white-space:nowrap}
+.askbar input{flex:1;height:48px;border:0;background:var(--bg);border-radius:12px;padding:0 16px;font:inherit;font-size:16px}
+.askbar .s{display:flex;gap:8px}
+.askbar .s span{font-size:13px;padding:6px 12px;border-radius:999px;border:1px solid var(--hair);color:var(--soft);white-space:nowrap}
+/* komisyon panosu */
+.head.slim{padding-bottom:24px}
+.hero.slim{grid-template-columns:minmax(0,1fr) auto;padding-top:24px}
+.hero.slim h1{font-size:40px}
+.board{flex:1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;padding:24px 500px 24px 48px}
+.colm{display:flex;flex-direction:column;gap:10px}
+.colm h3{font:700 15px "Red Hat Display";display:flex;justify-content:space-between;padding:0 4px 4px}
+.colm h3 span{color:var(--soft);font-weight:500}
+.kc{background:#fff;border-radius:14px;padding:12px 12px;box-shadow:0 1px 0 var(--hair);font-size:14px;border:2px solid transparent}
+.kc b{font-size:15px;display:block}
+.kc small{color:var(--soft);display:block}
+.kc .p{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.kc.sel{border-color:var(--mag)}
+.drawer{position:absolute;top:0;right:0;bottom:0;width:470px;background:#fff;box-shadow:-30px 0 60px -30px rgba(11,31,75,.45);display:flex;flex-direction:column}
+.dh{background:var(--ox2);color:#fff;padding:22px 28px}
+.dh small{color:#b6c2e2;font-size:13px}
+.dh h4{font:900 30px/1.1 "Red Hat Display";margin-top:4px}
+.dh p{color:#cdd6ee;font-size:14px;margin-top:4px}
+.score{display:flex;gap:8px;margin-top:14px}
+.score span{flex:1;height:10px;border-radius:5px;background:#2d8a62}
+.score span.m{background:#ff6fa3}.score span.w{background:#f3a24b}
+.db{padding:18px 28px;flex:1;overflow:hidden}
+.chk{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:10px 0;border-bottom:1px solid var(--hair);font-size:15px}
+.chk small{grid-column:1;color:var(--soft);font-size:13px}
+.quote{background:var(--mag-bg);border-radius:12px;padding:12px 14px;font-size:14px;margin-top:14px}
+.quote b{color:var(--mag);font-size:12px;display:block}
+.df{padding:16px 28px 22px;border-top:1px solid var(--hair);display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.df textarea{grid-column:1/-1;height:60px;border:1px solid var(--hair);border-radius:12px;padding:10px;font:inherit;font-size:14px;resize:none}
+.bt{height:48px;border-radius:12px;border:0;font:700 15px "Red Hat Text"}
+.bt.ok{background:var(--ox);color:#fff}.bt.no{background:var(--mag-bg);color:var(--mag)}
+</style>
+</head>
+<body>
+
+<div class="screen" id="ogrenci">
+  <header class="head">
+    <div class="bar">
+      <div class="logo">staj<span>.</span>takip</div>
+      <nav class="nav"><a class="on">Özet</a><a>Başvuru</a><a>Defter</a><a>Sorular</a></nav>
+      <div class="who">Elif Kaya<i>EK</i></div>
+    </div>
+    <div class="hero">
+      <div>
+        <p class="k">Başvuru b-1042 · Ege Akuakültür A.Ş.</p>
+        <h1>Komisyon kararını bekliyorsun. <em>Senden bir şey gerekmiyor.</em></h1>
+        <p>Firma imzası okunamadı; açıklaman iletildi. Onaylanırsa dosyan sigorta için staj bürosuna gidecek.</p>
+      </div>
+      <div class="figs">
+        <div class="fig"><b>3/3</b><span>belge yüklendi</span></div>
+        <div class="fig hot"><b>1</b><span>madde elle incelenecek</span></div>
+        <div class="fig"><b>202</b><span>gün sonra staj başlıyor</span></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="grid3">
+    <section class="card">
+      <h2>Belgeler <span>ücretli staj</span></h2>
+      <div class="doc"><i></i><span>Başvuru formu<small>İmza okunamadı · kaşe silik</small></span><span class="pill m">Elle inceleme</span></div>
+      <div class="doc"><i></i><span>Excel dosyası<small>Sorun yok</small></span><span class="pill b">İnceleniyor</span></div>
+      <div class="doc"><i></i><span>Ek 2 · Ücret formu<small>Sorun yok</small></span><span class="pill b">İnceleniyor</span></div>
+    </section>
+    <section class="card">
+      <h2>Takvim <span>Ara 2026 – Ağu 2027</span></h2>
+      <div class="tl">
+        <div class="axis"></div><div class="done"></div><div class="now"></div><div class="stj"></div>
+        <div class="lab" style="left:0;top:0"><b>Bugün</b>komisyonda</div>
+        <div class="lab" style="left:40%;top:92px"><b>Sigorta</b>onaydan sonra</div>
+        <div class="lab" style="right:0;top:0;text-align:right"><b>Staj · 29 iş günü</b>5 Tem – 13 Ağu</div>
+        <div class="lab" style="right:0;top:92px;text-align:right"><b>Defter</b>staj bitince</div>
+      </div>
+      <div class="months"><span>Ara</span><span>Şub</span><span>Nis</span><span>Haz</span><span>Ağu</span></div>
+    </section>
+    <section class="card">
+      <h2>Bildirimler <span>1 yeni</span></h2>
+      <div class="ntf new">Başvurun incelemeye alındı<small>14 Ara · 09:05</small></div>
+      <div class="ntf">Açıklaman komisyona iletildi<small>8 Ara · 10:22</small></div>
+      <div class="ntf">Sorun cevaplandı: bayram tatili<small>6 Ara · 12:00</small></div>
+    </section>
+  </div>
+
+  <div class="askbar">
+    <b>Asistana sor</b>
+    <input placeholder="Staj yönergesi hakkında bir şey sor">
+    <div class="s"><span>Hangi belgeler gerekli?</span><span>Sigorta ne zaman?</span></div>
+  </div>
+</div>
+
+<div class="screen" id="komisyon">
+  <header class="head slim">
+    <div class="bar">
+      <div class="logo">staj<span>.</span>takip</div>
+      <nav class="nav"><a class="on">Pano</a><a>Sigorta</a><a>Sorular</a><a>Ayarlar</a></nav>
+      <div class="who">Doç. Dr. H. Güneş<i>HG</i></div>
+    </div>
+    <div class="hero slim" style="grid-template-columns:1fr;gap:0;padding-right:460px">
+      <h1>2 başvuru kararını bekliyor</h1>
+      <p style="margin-top:6px">3 öğrenci büroya gönderilmeye hazır · ortalama inceleme 4 dk</p>
+    </div>
+  </header>
+
+  <div class="board">
+    <div class="colm"><h3>Gönderildi <span>1</span></h3>
+      <div class="kc"><b>Mert Yılmaz</b><small>Karadeniz Balıkçılık · Trabzon</small><div class="p"><span class="pill g">9/9 tamam</span></div></div>
+    </div>
+    <div class="colm"><h3>İnceleniyor <span>1</span></h3>
+      <div class="kc sel"><b>Elif Kaya</b><small>Ege Akuakültür · İzmir</small><div class="p"><span class="pill m">1 okunamadı</span><span class="pill b">açıklama var</span></div></div>
+    </div>
+    <div class="colm"><h3>Düzeltmede <span>1</span></h3>
+      <div class="kc"><b>Zeynep Arslan</b><small>Akdeniz Koop. · Mersin</small><div class="p"><span class="pill m">eski form</span></div></div>
+    </div>
+    <div class="colm"><h3>Büroya hazır <span>3</span></h3>
+      <div class="kc"><b>Can Öztürk</b><small>Marmara Kültür Balık.</small></div>
+      <div class="kc"><b>Ayşe Çelik</b><small>Bodrum Deniz Ürünleri</small></div>
+      <div class="kc"><b>Burak Koç</b><small>Sinop Su Ürünleri</small></div>
+    </div>
+    <div class="colm"><h3>Staj sonu <span>1</span></h3>
+      <div class="kc"><b>Deniz Aydın</b><small>Defter · 2 bulanık sayfa</small></div>
+    </div>
+  </div>
+
+  <aside class="drawer">
+    <div class="dh">
+      <small>İnceleniyor · başvuru formu v1</small>
+      <h4>Elif Kaya</h4>
+      <p>2210501012 · Ege Akuakültür A.Ş. · 5 Tem – 13 Ağu 2027 · ücretli</p>
+      <div class="score"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span class="w"></span><span class="m"></span></div>
+    </div>
+    <div class="db">
+      <div class="chk"><b>Firma yetkilisi imzası</b><span class="pill m">Okunamadı</span><small>İmza kaşe ile çakışıyor · yapay zekâ</small></div>
+      <div class="chk"><b>Firma kaşesi</b><span class="pill m" style="background:#fdf0e1;color:#b8650f">Uyarı</span><small>Firma adı kısmen okunuyor · yapay zekâ</small></div>
+      <div class="chk"><span>Öğrenci imzası</span><span class="pill g">Tamam</span></div>
+      <div class="chk"><span>Tarihler · 29 iş günü</span><span class="pill g">Tamam</span></div>
+      <div class="chk"><span>Form sürümü, T.C., telefon, düzen</span><span class="pill g">4 tamam</span></div>
+      <div class="quote"><b>Öğrenci “yine de gönder” dedi</b>“İmza kaşenin üzerinde. Islak imzalı orijinali elimde.”</div>
+    </div>
+    <div class="df">
+      <textarea placeholder="Düzeltme gerekçesi (öğrenci görür)"></textarea>
+      <button class="bt ok">Onayla</button><button class="bt no">Düzeltme iste</button>
+    </div>
+  </aside>
+</div>
+</body>
+</html>

@@ -1,0 +1,174 @@
+# Devir dosyası: projenin güncel durumu
+
+Bu projede Claude (Claude Code) ve ChatGPT (Codex) sırayla çalışır. Bu dosya ikisinin ortak
+hafızasıdır. **Her oturumun başında okunur, her küçük adımın sonunda güncellenir.** Sohbet geçmişi
+taşınmaz; bir sonraki asistanın bilmesi gereken her şey burada ya da buradan bağlantı verilen
+dosyalarda olmalı.
+
+**Depo:** https://github.com/EyakutDev/staj-takip, dal `main`.
+
+## Çalışma kuralları (her iki asistan için)
+
+1. **Başlarken:**
+   - `git pull` yap.
+   - Bu dosyayı, `docs/UYGULAMA_PLANI.md`, `docs/KARARLAR.md` ve devir günlüğündeki son kaydı oku.
+   - `git log --oneline -10` ile son değişikliklere bak.
+2. **Aynı anda tek asistan çalışır.** Devretmeden önce her şey commit'lenip push edilmiş olmalı.
+3. **Her küçük adımın sonunda** (oturumun sonunu bekleme):
+   - Devir günlüğünün en üstüne bir kayıt ekle ya da kendi kaydını güncelle: ne yapıldı, hangi
+     dosyalar değişti, testler geçiyor mu, sıradaki adım ne.
+   - "Sıradaki işler" listesinde biten maddeyi işaretle.
+   - Commit at ve push et. Mesajın başına `[claude]` ya da `[gpt]` yaz.
+
+   Asistanlar kullanım limitlerinin ne zaman dolacağını göremez. Oturum her an kesilebilir; bu
+   kural kesildiğinde en fazla yarım adımın kaybolmasını sağlar.
+4. **Kararlar** `docs/KARARLAR.md` dosyasına numaralı olarak eklenir; bu dosyaya yalnızca özeti girer.
+   Kullanıcının verdiği bir kararı değiştirmeden önce kullanıcıya sorulur.
+5. **Veri:** Yalnızca sentetik veri kullanılır (KVKK). Gerçek öğrenci belgesi depoya girmez.
+   OpenAI API'ye de yalnızca sentetik belge gönderilir.
+6. **Dil:** Arayüz metinleri, belgeler ve commit mesajları Türkçe yazılır. Kod tanımlayıcıları da
+   mevcut düzene uyar (`isGunuSay`, `onKontrol` gibi).
+7. **Gizli bilgi:** API anahtarı depoya yazılmaz; `.env.local` dosyasında tutulur ve `.gitignore`'dadır.
+8. **Yarım kalan iş:** Kod derlenmiyorsa ya da testler kırıksa bu, devir kaydında açıkça yazılır.
+
+## Proje özeti
+
+- **Ne:** Balıkesir Üniversitesi Mühendislik Fakültesi, Bilgisayar Mühendisliği Bölümü için staj
+  başvuru ve takip sistemi. "İleri İnternet Programlama" dersi projesi, bireysel.
+- **Müşteri:** Doç. Dr. Hüseyin Güneş, bölüm staj komisyonu. Görüşme notları Notion'da,
+  "İleri İnternet Proje" sayfasında.
+- **Roller:** öğrenci, komisyon, staj bürosu ve danışman.
+- **Akış:** Öğrenci EK-1'i (ücretliyse EK-2'yi de) yükler, sistem ön kontrol yapar, komisyon inceleyip
+  onaylar, sigorta için Excel listesi büroya gider. Staj sonunda defter ve sicil fişi gelir. Bunlara
+  bölümün kaynaklarından yanıt veren bir staj asistanı eşlik eder.
+- **Yapay zekâ yaklaşımı:** Önce kesin kurallar (kod), sonra yapay zekâ. Her kontrol kaynağını
+  gösterir. Tarih hesabını model değil fonksiyon yapar. Asistan kaynağı yoksa tahmin etmez,
+  soruyu komisyona aktarır. Sağlayıcı OpenAI API'dir ve tek bir arayüzün arkasında durur
+  (sahte ve OpenAI uygulaması).
+
+## Teknik yığın ve komutlar
+
+- Next.js 16.5.1 (App Router), React 19.3, Tailwind v4, TypeScript, Vitest.
+- **Dikkat:** Bu Next.js sürümü eğitim verisindekinden farklı. Kod yazmadan önce
+  `node_modules/next/dist/docs/` altındaki ilgili rehber okunur (bkz. `AGENTS.md`).
+  - `params` ve `searchParams` Promise'tir.
+  - Cache Components açık; çalışma anı verisi `<Suspense>` içinde kullanılır.
+  - `PageProps` ve `LayoutProps` global tiplerdir; `tsc` öncesinde `npx next typegen` çalıştırılır.
+
+```bash
+npm install
+npm run dev                          # http://localhost:3000
+npm test                             # vitest
+npx next typegen && npx tsc --noEmit # tip kontrolü
+npm run lint
+npm run build
+```
+
+## Nerede ne var
+
+| Yol | İçerik |
+|---|---|
+| `src/lib/domain/kurallar.ts` | Kesin kurallar: TC kimlik, telefon, `isGunuSay`, ön kontrol |
+| `src/lib/domain/durum.ts` | Başvuru durum makinesi (rol bazlı geçişler) |
+| `src/lib/config/staj-kurallari.ts` | Bölüm ayarları ve 2027 resmî tatilleri (**güncellenecek**, aşağıya bak) |
+| `src/lib/asistan/yanitlayici.ts` | Asistan arayüzü ve şimdilik sahte yanıtlayıcı |
+| `src/lib/mock-data.ts` | Sentetik veri (**Bilgisayar Müh.'e taşınacak**) |
+| `src/app/{ogrenci,komisyon,danisman}` | Sayfalar |
+| `docs/UYGULAMA_PLANI.md` | **Uygulamanın nasıl olacağı:** tasarım dili, sayfa haritası, ekran ekran içerik, akışlar |
+| `docs/denetim_kurallari.html` | **EK-1 denetim kuralları, 25 madde (asıl kural kaynağı)** |
+| `docs/kaynaklar/KAYNAKLAR.md` | Bölüm, fakülte ve takvim belgeleri, özetleri ve **kaynaklar arası çelişkiler** |
+| `docs/kaynaklar/metin/` | Asistanın okuyacağı düz metin kaynaklar |
+| `docs/KARARLAR.md` | Numaralı kararlar (1–20), varsayımlar, kuruma sorulacaklar |
+| `docs/tasarim-yonleri/k-canli.html` | **Seçilen tasarım (K · Canlı).** 7 ekran: ogrenci, basvuru, komisyon, firma, sigorta, asistan, sorular |
+| `docs/tasarim-yonleri/k-canli-*.png` | Bu 7 ekranın görüntüleri (1440×900) |
+| `docs/tasarim-yonleri/*.html` | Elenen tasarım yönleri (A–J), yalnızca arşiv |
+
+## Kesinleşen başlıca kararlar (ayrıntı: KARARLAR.md)
+
+- Kurallar `docs/denetim_kurallari.html` belgesine göre yazılır. Her madde doğru, yanlış ya da
+  belirsiz sonuç verir ve gerekçe yazar. Belirsiz olanlar komisyona gider.
+- Yaz stajı tam 20 iş günüdür. Resmî ve dinî bayramlar düşülür. Cumartesi alanı "E" ise cumartesi
+  iş günü sayılır ve cumartesiye denk gelen tatil de düşülür.
+- Öğrenci ücretli ya da ücretsiz seçer. Ücretliyse EK-2 istenir ve denetlenir. EK-3 Excel listesi
+  her başvuruda istenir.
+- Yapay zekâ için OpenAI API kullanılır; yerel model yok.
+- Islaklık kontrolü öncelikli değil; önce imza ve kaşenin varlığına bakılır.
+- Yeniden yüklenen belgede değişen alanlar listelenir; sürgülü karşılaştırma yok.
+- Komisyon için firma filtresi ve firma sayfası var. Firma alanları formlar arasında karşılaştırılır.
+- Asistan yalnızca fakülte kaynaklarından yanıt verir, alıntısı doğrulanmayan yanıtı göstermez.
+  Komisyonun onayladığı yanıtlar arşive girer.
+- Tasarım K yönüyle yapılır, tema seçici kaldırılacak.
+- Kullanıcının onayladığı pratikleştirmeler: formu sistemin doldurması, otomatik bitiş tarihi,
+  toplu onay ve hazır gerekçe.
+
+## Şu anki durum
+
+**Çalışan:** Sahte veriyle tıklanabilir bir prototip (öğrenci, komisyon ve danışman ekranları).
+13 birim testi geçiyor (18.12.2026). Eski tasarım ve 4 renk teması kullanılıyor.
+
+**Kodda kural belgesiyle çelişen yerler (henüz düzeltilmedi):**
+
+- `staj-kurallari.ts` dosyasında:
+  - `bolum` alanı hâlâ "Su Ürünleri Fakültesi"; Bilgisayar Müh. olmalı.
+  - `minimumIsGunu: 20` "en az 20" olarak çalışıyor; tam 20 olmalı.
+  - `basvuruEnGecGunOnce: 15`; 20 olmalı (md. 21).
+  - Kurban Bayramı 16–19 Mayıs girilmiş; kural belgesinde 15–19 Mayıs 2027.
+- Kodda henüz olmayanlar:
+  - cumartesi kuralı,
+  - akademik takvim penceresi,
+  - pazartesi başlangıcı,
+  - öğrenci numarası, e-posta ve telefon biçimleri,
+  - kaşe istisnası,
+  - form başlık kutusu sürümleri.
+- README hâlâ "Su Ürünleri Fakültesi" diyor.
+
+**Depo:** Tüm proje 19.12.2026'da GitHub'a push edildi.
+
+## Sıradaki işler (sırayla)
+
+1. [x] **Depo:** Tüm proje GitHub'a push edildi (19.12.2026).
+2. [ ] **Kurallar:** `docs/denetim_kurallari.html` maddelerini `src/lib/domain/` altında kodla.
+   - Belgedeki doğru ve yanlış örnekleri test yap.
+   - Kapsam: tam 20 iş günü, cumartesi, tatiller, takvim penceresi, pazartesi başlangıcı, md. 21
+     teslim süresi, TC kimlik, öğrenci no, telefon ve e-posta biçimleri, form sürümü.
+3. [ ] **Tarih ayarlayıcı:** Başlangıç tarihi ve cumartesi seçeneğinden tam 20 iş günlük bitiş
+   tarihini bulan fonksiyon. Atlanan tatilleri de döndürür. Testlerle yazılır.
+4. [ ] **Sentetik veri:** Bilgisayar Müh. ve EK-1'e taşı. Bilerek hatalı birkaç örnek EK-1 hazırla.
+5. [ ] **Tasarım:** K tasarımını `docs/UYGULAMA_PLANI.md` dosyasına göre uygula, tema seçiciyi kaldır.
+   Önce tasarım dili ve ortak bileşenler, sonra ekranlar tek tek.
+6. [ ] **Asistan:** `docs/kaynaklar/metin/` kaynaklarıyla çalışan OpenAI yanıtlayıcısı. Hesap
+   sorularında tarih fonksiyonu çağrılır. Alıntı doğrulaması yapılır, olmazsa soru komisyona aktarılır.
+7. [ ] **Denetçi:** EK-1 denetimi için sahte ve OpenAI uygulamaları (tek arayüz).
+8. [ ] Veritabanı (PostgreSQL + Prisma), giriş ve yetkiler, dosya yükleme, Excel ve e-posta.
+
+## Açık sorular
+
+`docs/KARARLAR.md` → "Kuruma sorulacaklar" ve `docs/kaynaklar/KAYNAKLAR.md` → "Kaynaklar arası
+çelişkiler". Bunlar cevaplanmadan ilgili kural varsayımla kodlanır ve varsayım işaretlenir.
+
+---
+
+## Devir günlüğü (en yeni en üstte)
+
+### 19.12.2026 · Claude
+- **Yapılanlar:**
+  - `docs/UYGULAMA_PLANI.md` yazıldı: tasarım dili, sayfa haritası, 7 ekranın içeriği, denetim,
+    tarih ayarlayıcı ve asistan akışları, veri modeli notları.
+  - K'nın 7 ekranının PNG'leri depoya eklendi.
+  - Çalışma kuralı "her küçük adımda kaydet, commit at ve push et" olarak güncellendi.
+  - Proje GitHub'a push edildi.
+- **Kod:** Değişmedi. Testler: 13/13 geçiyor.
+- **Nerede kalındı:** Sıradaki iş 2 (kuralları kodlamak).
+
+### 18.12.2026 · Claude
+- **Yapılanlar:**
+  - Tasarım yönleri A–K hazırlandı; K seçildi.
+  - K'ya firma sayfası, asistan ve Sorular ekranları eklendi.
+  - Kural belgesi (`denetim_kurallari.html`) projeye alındı.
+  - Bölüm ve fakülte kaynakları indirildi (`docs/kaynaklar/`).
+  - Kararlar 13–20 yazıldı.
+- **Kod:** Değişmedi. Testler: 13/13 geçiyor.
+- **Nerede kalındı:** Uygulamaya geçilmedi. Sıradaki iş 1 (push), sonra 2 (kurallar).
+- **Dikkat:**
+  - KAYSİS'teki güncel fakülte yönergesi indirilemedi.
+  - Kaynaklar arasında 4 çelişki var (`KAYNAKLAR.md`). Hocaya sorulacak.

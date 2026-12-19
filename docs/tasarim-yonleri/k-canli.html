@@ -1,0 +1,782 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Yön K · Canlı</title>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Renkler bencho tokens.css ile aynı adlandırmayı izler */
+:root{--board:#f1f1f0;--card:#fff;--surface:#f7f7f6;--surface-2:#ecebe7;--ink:#17181a;--ink-2:#3c3b37;--ink-3:#5c5b56;--ink-5:#85847e;
+--edge:rgba(23,24,26,.08);--signal:#2231dd;--signal-bg:#eceefd;--pick:#0d99ff;--ok:#15803d;--ok-bg:#e8f5ec;--amber:#b86e00;--amber-bg:#fdf3e1;--ember:#b8431c;--ember-bg:#fbeae4}
+*{box-sizing:border-box;margin:0;min-width:0}
+body{background:#999;font:14px/1.5 Geist,system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+.screen{width:1440px;height:900px;background:var(--board);overflow:hidden;margin:0 auto 40px;display:grid;grid-template-columns:240px minmax(0,1fr);position:relative}
+svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.mono{font-family:"Geist Mono",monospace}
+/* kenar */
+aside{padding:22px 14px;display:flex;flex-direction:column;gap:3px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px;letter-spacing:-.01em;padding:2px 10px 24px}
+.logo i{width:28px;height:28px;border-radius:9px;background:linear-gradient(135deg,#3b4cf5,#2231dd 55%,#121a8f);display:grid;place-items:center;box-shadow:0 4px 10px -4px rgba(34,49,221,.6)}
+.logo i:after{content:"";width:10px;height:10px;border-radius:50%;border:2.5px solid #fff}
+.ni{display:flex;align-items:center;gap:11px;padding:9px 12px;border-radius:999px;color:var(--ink-3);font-weight:500}
+.ni.on{background:var(--card);color:var(--ink);box-shadow:0 0 0 1px var(--edge),0 2px 6px -3px rgba(23,24,26,.12)}
+.ni b{margin-left:auto;font-size:12px;font-weight:600;min-width:20px;height:20px;border-radius:999px;display:grid;place-items:center;color:var(--ink-3);background:var(--surface-2);padding:0 6px}
+.ni b.n{background:var(--signal);color:#fff}
+.me{margin-top:auto;display:flex;align-items:center;gap:10px;padding:10px;border-radius:18px;background:var(--card);box-shadow:0 0 0 1px var(--edge)}
+.av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:12px;flex:none;color:var(--ink)}
+.me small{display:block;color:var(--ink-5);font-size:12px}
+main{padding:16px 24px 24px 0;display:flex;flex-direction:column;gap:16px;overflow:hidden;min-height:0}
+.bar{display:flex;align-items:center;gap:10px;height:44px;flex:none}
+.bar h1{font-size:22px;font-weight:650;letter-spacing:-.025em}
+.bar .sub{color:var(--ink-5)}
+.srch{margin-left:auto;display:flex;align-items:center;gap:8px;height:40px;padding:0 8px 0 14px;border-radius:999px;background:var(--card);box-shadow:0 0 0 1px var(--edge);color:var(--ink-5);width:280px}
+kbd{font:500 11px "Geist Mono";color:var(--ink-3);background:var(--surface);border-radius:6px;padding:1px 6px;margin-left:auto}
+.ib{width:40px;height:40px;border-radius:50%;background:var(--card);box-shadow:0 0 0 1px var(--edge);display:grid;place-items:center;color:var(--ink-3);position:relative}
+.ib i{position:absolute;top:9px;right:10px;width:8px;height:8px;border-radius:50%;background:var(--ember);border:2px solid #fff}
+.pane{background:var(--card);border-radius:26px;box-shadow:0 0 0 1px var(--edge);overflow:hidden;min-height:0}
+.ph{display:flex;align-items:center;gap:10px;padding:18px 22px 10px}
+.ph h3{font-size:15px;font-weight:600}
+.ph .r{margin-left:auto;font-size:13px;color:var(--ink-5)}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:500;padding:4px 11px;border-radius:999px;white-space:nowrap}
+.c-ok{background:var(--ok-bg);color:var(--ok)}.c-sig{background:var(--signal-bg);color:var(--signal)}.c-amb{background:var(--amber-bg);color:var(--amber)}.c-emb{background:var(--ember-bg);color:var(--ember)}.c-n{background:var(--surface);color:var(--ink-3)}
+.btn{height:42px;padding:0 18px;border-radius:999px;border:0;font:600 14px Geist;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1px var(--edge)}
+.btn.ink{background:var(--ink);color:#fff;box-shadow:none}
+.btn.sig{background:var(--signal);color:#fff;box-shadow:0 6px 16px -8px rgba(34,49,221,.7)}
+.btn kbd{background:rgba(255,255,255,.14);color:rgba(255,255,255,.75)}
+
+/* ---------- ÖĞRENCİ ---------- */
+.hero{border-radius:28px;padding:26px 28px;color:#fff;position:relative;overflow:hidden;
+background:radial-gradient(120% 140% at 100% 0%,#4b5cff 0%,transparent 55%),radial-gradient(90% 120% at 0% 100%,#0a1170 0%,transparent 60%),linear-gradient(135deg,#2a3af0,#1a24b8)}
+.hero:after{content:"";position:absolute;right:-60px;top:-60px;width:260px;height:260px;border-radius:50%;border:1px solid rgba(255,255,255,.12);box-shadow:0 0 0 40px rgba(255,255,255,.03),0 0 0 80px rgba(255,255,255,.02)}
+.hero .k{font-size:13px;color:rgba(255,255,255,.7);display:flex;gap:8px;align-items:center}
+.hero .k .dot{width:7px;height:7px;border-radius:50%;background:#7ef0b0;box-shadow:0 0 0 4px rgba(126,240,176,.2)}
+.hero h2{font-size:34px;font-weight:650;letter-spacing:-.03em;margin-top:10px;line-height:1.1}
+.hero p{color:rgba(255,255,255,.78);margin-top:8px;font-size:15px;max-width:52ch}
+.sp{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:26px}
+.sp div{font-size:12px;color:rgba(255,255,255,.55);font-weight:500}
+.sp div i{display:block;height:6px;border-radius:3px;background:rgba(255,255,255,.18);margin-bottom:9px;overflow:hidden}
+.sp div i:after{content:"";display:block;height:100%;width:var(--w,0);background:#fff;border-radius:3px}
+.sp div.on{color:#fff}
+.hchips{display:flex;gap:8px;margin-top:18px}
+.hchips span{font-size:12.5px;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.12);backdrop-filter:blur(4px)}
+.count{padding:22px 24px;display:flex;flex-direction:column}
+.count .lab{font-size:13px;color:var(--ink-5);font-weight:500}
+.digits{display:flex;gap:4px;margin-top:12px}
+.digits span{width:58px;height:76px;border-radius:16px;background:var(--surface);display:grid;place-items:center;font-size:50px;font-weight:650;letter-spacing:-.04em;position:relative;overflow:hidden}
+.digits span:after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(23,24,26,.06)}
+.count .unit{font-weight:600;align-self:flex-end;margin:0 0 6px 8px;color:var(--ink-3)}
+.count .foot{margin-top:auto;padding-top:14px;border-top:1px solid var(--edge);display:flex;justify-content:space-between;font-size:13px}
+.count .foot span{color:var(--ink-5)}
+/* adım listesi (bencho "Pick a block" yığını gibi) */
+.steps{padding:4px 16px 16px;display:flex;flex-direction:column;gap:8px}
+.gl{font-size:11.5px;font-weight:600;color:var(--ink-5);letter-spacing:.06em;padding:8px 8px 0}
+.st{display:flex;align-items:center;gap:12px;padding:9px 14px 9px 9px;border-radius:999px;background:var(--surface)}
+.st .ic{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--card);box-shadow:0 0 0 1px var(--edge);color:var(--ink-5)}
+.st.done .ic{background:var(--ink);color:#fff;box-shadow:none}
+.st .t{font-weight:500}
+.st .chip{margin-left:auto}
+.st.mut .t{color:var(--ink-5)}
+.st.open{border-radius:22px;background:var(--card);box-shadow:0 0 0 1.5px var(--signal),0 8px 20px -12px rgba(34,49,221,.45);align-items:flex-start;padding:12px 14px 14px 10px}
+.st.open .ic{background:var(--signal);color:#fff;box-shadow:0 0 0 4px var(--signal-bg)}
+.st.open p{color:var(--ink-3);font-size:13px;margin-top:2px}
+.st.open .mini{display:flex;gap:6px;margin-top:10px}
+/* asistan */
+.chat{padding:4px 18px 0;display:flex;flex-direction:column;gap:8px}
+.bub{font-size:13.5px;padding:10px 14px;border-radius:20px;max-width:88%}
+.bub.me{align-self:flex-end;background:var(--ink);color:#fff;border-bottom-right-radius:6px}
+.bub.ai{background:var(--surface);border-bottom-left-radius:6px}
+.src{display:inline-flex;align-items:center;gap:5px;margin-top:8px;font-size:11.5px;color:var(--signal);background:var(--card);border-radius:999px;padding:2px 9px;box-shadow:0 0 0 1px var(--edge)}
+.sugg{display:flex;flex-wrap:wrap;gap:6px;padding:12px 18px 0}
+.sugg span{font-size:12.5px;padding:5px 12px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--edge);color:var(--ink-3)}
+.inp{margin:12px 14px 14px;height:50px;border-radius:999px;background:var(--surface);display:flex;align-items:center;padding:0 6px 0 18px;color:var(--ink-5)}
+.inp b{margin-left:auto;width:38px;height:38px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center}
+/* toast yığını */
+.toasts{position:absolute;right:28px;bottom:26px;width:340px;height:96px}
+.toast{position:absolute;left:0;right:0;bottom:0;background:var(--card);border-radius:20px;padding:12px 14px;display:flex;gap:12px;align-items:center;box-shadow:0 0 0 1px var(--edge),0 16px 32px -16px rgba(23,24,26,.35)}
+.toast .ti{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;flex:none}
+.toast b{font-weight:600;display:block;font-size:13.5px}
+.toast small{color:var(--ink-5);font-size:12px}
+.toast.t2{transform:translateY(-14px) scale(.95);opacity:.85;z-index:-1}
+.toast.t3{transform:translateY(-28px) scale(.9);opacity:.6;z-index:-2}
+
+/* ---------- BAŞVURU FORMU ---------- */
+.li{position:relative;height:56px;border-radius:18px;background:var(--card);box-shadow:inset 0 0 0 1px var(--edge);padding:24px 16px 0;font-size:15px}
+.li label{position:absolute;left:16px;top:8px;font-size:12px;color:var(--ink-5);font-weight:500}
+.li.f{box-shadow:inset 0 0 0 2px var(--ink)}
+.li.f label{color:var(--ink)}
+.li .ok{position:absolute;right:14px;top:18px;width:20px;height:20px;border-radius:50%;background:var(--ok);color:#fff;display:grid;place-items:center}
+.li .cur{display:inline-block;width:1.5px;height:17px;background:var(--ink);vertical-align:-3px;margin-left:1px}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg{display:flex;gap:6px;padding:5px;border-radius:999px;background:var(--surface);position:relative}
+.seg span{flex:1;text-align:center;padding:10px 0;border-radius:999px;font-weight:600;color:var(--ink-3)}
+.seg span.on{background:var(--ink);color:#fff;transform:scale(1.04);box-shadow:0 6px 14px -8px rgba(23,24,26,.6)}
+.seg span.sh{transform:scale(.94)}
+.upl{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:20px;background:var(--surface)}
+.upl .pg{width:38px;height:46px;border-radius:8px;background:var(--card);box-shadow:0 0 0 1px var(--edge);flex:none;position:relative}
+.upl .pg:after{content:"";position:absolute;left:8px;right:8px;top:12px;height:2px;background:#dcdbd6;box-shadow:0 7px 0 #e6e5e1,0 14px 0 #e6e5e1}
+.upl .t{font-weight:600}.upl .s{font-size:12.5px;color:var(--ink-5)}
+.upl.new{background:var(--card);box-shadow:inset 0 0 0 1.5px var(--signal);border:0}
+.upl.drop{background:transparent;box-shadow:inset 0 0 0 1.5px #d6d5d0;border-radius:20px;justify-content:center;color:var(--ink-5);gap:8px;height:70px}
+.chk{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--edge)}
+.chk:first-child{border:0}
+.chk .d{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;color:#fff;flex:none;font-size:11px;font-weight:700}
+.chk .t{font-weight:500}.chk .s{font-size:12.5px;color:var(--ink-5)}
+.ring{flex:none;width:132px;height:132px;border-radius:50%;background:conic-gradient(var(--ok) 0 100%);display:grid;place-items:center;position:relative}
+.ring:after{content:"";position:absolute;inset:11px;border-radius:50%;background:var(--card)}
+.ring div{position:relative;z-index:1;text-align:center}
+.ring b{font-size:40px;font-weight:650;letter-spacing:-.04em;line-height:1;display:block}
+.ring small{font-size:12px;color:var(--ink-5)}
+
+/* ---------- KOMİSYON ---------- */
+.ql{padding:6px 10px 10px;display:flex;flex-direction:column;gap:6px}
+.qi{display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:20px}
+.qi.on{background:var(--surface);box-shadow:inset 0 0 0 1px var(--edge)}
+.qi .t{font-weight:600}.qi .s{font-size:12.5px;color:var(--ink-5);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qi .m{margin-left:auto;text-align:right}
+.meter{display:flex;gap:2px;height:6px;margin-top:7px;border-radius:3px;overflow:hidden}
+.meter i{display:block;height:100%}
+.viewer{background:var(--surface);display:flex;flex-direction:column;padding:14px 18px 18px;gap:12px}
+.vtabs{display:flex;gap:6px;align-items:center}
+.vtabs span{padding:7px 14px;border-radius:999px;font-weight:500;color:var(--ink-3);font-size:13px}
+.vtabs .on{background:var(--card);color:var(--ink);box-shadow:0 0 0 1px var(--edge)}
+.doc{position:absolute;inset:0;padding:30px 40px;background:#fff}
+.doc .hb{display:grid;grid-template-columns:1fr 150px;border:1.5px solid #2b2b2b;height:54px;margin-bottom:18px}
+.doc .hb div{border-left:1.5px solid #2b2b2b;font:9px "Geist Mono";color:#555;padding:4px 6px;line-height:1.5}
+.doc .hb div:first-of-type{border:0;display:grid;place-items:center;font:700 11px Geist;color:#222}
+.doc .sec{font:700 10px Geist;color:#222;background:#eee;padding:3px 8px;margin:12px 0 6px;border:1px solid #bbb}
+.fr{display:grid;grid-template-columns:150px 1fr;gap:10px;align-items:center;margin-bottom:6px}
+.fr i{height:6px;border-radius:3px;background:#e4e4e1}
+.fr u{text-decoration:none;font:11px "Geist Mono";color:#333;border-bottom:1px dotted #ccc;padding-bottom:2px}
+.fr u.hand{font:italic 13px Georgia,serif;color:#1d3a8a}
+.sigbox{position:relative;height:96px;border:1px solid #ccc;margin-top:6px}
+.stp{position:absolute;right:40px;top:8px;width:80px;height:80px;border-radius:50%;border:2.5px solid #6e7fd8;opacity:.8;display:grid;place-items:center;text-align:center;font:700 7px Geist;color:#6e7fd8}
+.sgn{position:absolute;right:56px;top:40px;width:100px;height:22px;border-bottom:2.5px solid #1b1b1b;border-radius:0 0 60% 40%;transform:rotate(-8deg)}
+.dec{display:flex;flex-direction:column;gap:12px;padding:18px 20px 20px}
+.seg25{display:flex;gap:3px;height:12px;border-radius:6px;overflow:hidden}
+.seg25 i{display:block;height:100%;border-radius:3px}
+.legend{display:flex;gap:14px;font-size:12.5px;color:var(--ink-3)}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{width:8px;height:8px;border-radius:50%}
+.qcard{border-radius:22px;background:var(--surface);padding:16px}
+.qcard .lab{display:flex;align-items:center;gap:8px}
+.qcard h4{font-size:16px;font-weight:600;margin-top:10px;letter-spacing:-.01em}
+.qcard p{font-size:13px;color:var(--ink-3);margin-top:3px}
+.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px}
+.opts span{text-align:center;padding:9px 0;border-radius:999px;font-weight:600;font-size:13px;background:var(--card);box-shadow:inset 0 0 0 1px var(--edge)}
+.opts .on{background:var(--ink);color:#fff;box-shadow:none}
+.grp{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:16px;font-size:13px}
+.grp .n{margin-left:auto;font-weight:600}
+.grp:nth-child(odd){background:var(--surface)}
+.stack{display:flex}.stack .av{width:28px;height:28px;font-size:10.5px;border:2.5px solid #fff;margin-left:-8px}.stack .av:first-child{margin-left:0}
+.kind{font:600 10px "Geist Mono";letter-spacing:.03em;padding:1px 6px;border-radius:5px;background:var(--card);color:var(--ink-3);box-shadow:inset 0 0 0 1px var(--edge)}
+
+
+.qf{display:flex;gap:4px;margin:12px 12px 2px;padding:4px;border-radius:999px;background:var(--surface)}
+.qf span{flex:1;text-align:center;padding:6px 0;border-radius:999px;font-size:12.5px;font-weight:500;color:var(--ink-3)}
+.qf .on{background:var(--card);color:var(--ink);box-shadow:0 0 0 1px var(--edge)}
+.fh{display:flex;align-items:center;gap:7px;padding:10px 8px 0;font-size:12.5px;color:var(--ink-3)}
+.fh b{font-weight:600;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fh .go{margin-left:auto;color:var(--signal);font-weight:500;white-space:nowrap}
+.xref{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:13px;color:var(--ink-3)}
+.xref b{color:var(--ink);font-weight:600}
+/* ---------- FİRMA ---------- */
+.fl{padding:4px 10px 10px;display:flex;flex-direction:column;gap:4px}
+.fi{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:20px}
+.fi.on{background:var(--surface);box-shadow:inset 0 0 0 1px var(--edge)}
+.fi .lg{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-weight:700;font-size:12px;flex:none}
+.fi .t{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fi .s{font-size:12.5px;color:var(--ink-5)}
+.fi .c{margin-left:auto;text-align:right;font-size:12px;color:var(--ink-5);white-space:nowrap}
+.fi .c b{display:block;font-size:15px;color:var(--ink);font-weight:650}
+.kv{display:flex;gap:26px}
+.kv div{font-size:12px;color:var(--ink-5)}
+.kv b{display:block;font-size:26px;font-weight:650;letter-spacing:-.04em;color:var(--ink);line-height:1.15}
+.ct{width:100%;border-collapse:collapse;font-size:13px}
+.ct th{font-size:12px;color:var(--ink-5);font-weight:500;text-align:left;padding:0 10px 8px}
+.ct td{padding:8px 10px;border-top:1px solid var(--edge);white-space:nowrap}
+.ct td:first-child{color:var(--ink-3)}
+.ct .x{background:var(--amber-bg);color:var(--amber);border-radius:8px;padding:2px 7px;font-weight:600}
+.gantt{position:relative;margin-top:6px}
+.gantt .row{display:grid;grid-template-columns:120px 1fr;align-items:center;height:34px}
+.gantt .row span{font-size:13px;font-weight:500}
+.gantt .tr{position:relative;height:100%}
+.gantt .tr i{position:absolute;top:9px;height:16px;border-radius:999px}
+.gantt .ax{display:grid;grid-template-columns:120px 1fr;font-size:11px;color:var(--ink-5);margin-top:4px}
+.gantt .ax div{position:relative;height:16px}.gantt .ax div span{position:absolute;white-space:nowrap}.gantt .ax div span+span:not([style*="right"]){transform:translateX(-50%)}
+.gantt .gline{position:absolute;top:0;bottom:20px;width:1px;padding:0;background:rgba(23,24,26,.1)}
+
+
+/* ---------- ASİSTAN ---------- */
+.chat{display:flex;flex-direction:column;min-height:0}
+.msgs{flex:1;min-height:0;overflow:hidden;padding:6px 26px 10px;display:flex;flex-direction:column;gap:14px}
+.um{align-self:flex-end;max-width:70%;background:var(--ink);color:#fff;border-radius:20px 20px 6px 20px;padding:10px 16px;font-size:14px}
+.am{display:flex;gap:12px;align-items:flex-start;max-width:92%}
+.am .bo{width:30px;height:30px;border-radius:10px;flex:none;background:linear-gradient(135deg,#3b4cf5,#2231dd 55%,#121a8f);display:grid;place-items:center}
+.am .bo:after{content:"";width:9px;height:9px;border-radius:50%;border:2.2px solid #fff}
+.am .bd{display:flex;flex-direction:column;gap:10px;min-width:0;font-size:14px;color:var(--ink-2)}
+.am .bd b{color:var(--ink);font-weight:600}
+.calc{border-radius:20px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--edge);padding:14px 16px;display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center}
+.cal{display:grid;grid-template-columns:repeat(7,30px);gap:4px}
+.cal span{height:26px;border-radius:8px;display:grid;place-items:center;font:500 11.5px "Geist Mono";color:var(--ink-5)}
+.cal .h{font:600 10px Geist;color:var(--ink-5);height:16px}
+.cal .w{background:var(--signal-bg);color:var(--signal)}
+.cal .we{background:transparent;color:#b9b8b2}
+.cal .t{background:repeating-linear-gradient(135deg,var(--ember-bg) 0 4px,#f6d6cb 4px 7px);color:var(--ember);font-weight:700;box-shadow:inset 0 0 0 1.5px var(--ember)}
+.cal .e{background:var(--signal);color:#fff;font-weight:700}
+.lgd{display:flex;gap:12px;font-size:11.5px;color:var(--ink-5);margin-top:8px}
+.lgd i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.asrc{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.asrc .s{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:3px 10px;border-radius:999px;background:var(--card);box-shadow:inset 0 0 0 1px var(--edge);color:var(--ink-3)}
+.note{display:flex;gap:10px;align-items:flex-start;font-size:13px;border-radius:16px;padding:10px 12px}
+.comp{padding:12px 20px 18px;display:flex;flex-direction:column;gap:10px}
+.sug{display:flex;gap:6px;flex-wrap:wrap}
+.sug span{font-size:12.5px;padding:6px 12px;border-radius:999px;background:var(--surface);color:var(--ink-2);font-weight:500}
+.inp{display:flex;align-items:center;gap:10px;height:52px;border-radius:999px;background:var(--card);box-shadow:0 0 0 1px var(--edge),0 6px 18px -10px rgba(23,24,26,.25);padding:0 8px 0 20px;color:var(--ink-5)}
+.inp .go{margin-left:auto;width:38px;height:38px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center}
+.ali{display:flex;align-items:center;gap:10px;padding:10px 4px;border-top:1px solid var(--edge);font-size:13.5px}
+.ali:first-of-type{border-top:0}
+.ali .chip:last-child{margin-left:auto}
+/* ---------- SORULAR ---------- */
+.qg{display:flex;flex-direction:column;gap:4px;padding:10px 12px;border-radius:20px}
+.qg.on{background:var(--surface);box-shadow:inset 0 0 0 1px var(--edge)}
+.qg .t{font-weight:600;font-size:14px}
+.qg .m{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--ink-5)}
+.qg .m .chip{padding:0 8px;font-size:11.5px}
+.sb{display:flex;gap:10px;align-items:flex-start}
+.sb .av{width:28px;height:28px;font-size:10.5px}
+.sb .x{background:var(--surface);border-radius:6px 16px 16px 16px;padding:8px 12px;font-size:13.5px}
+.sb .x small{display:block;font-size:11.5px;color:var(--ink-5)}
+.ta{border-radius:18px;box-shadow:inset 0 0 0 1.5px var(--ink);padding:12px 14px;font-size:14px;color:var(--ink);background:#fff;min-height:84px}
+.ta .cur{display:inline-block;width:1.5px;height:16px;background:var(--ink);vertical-align:-3px}
+.tg{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--ink-2)}
+.tg small{color:var(--ink-5)}
+.sw{width:34px;height:20px;border-radius:999px;background:var(--ok);position:relative;flex:none}
+.sw:after{content:"";position:absolute;right:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff}
+
+/* ---------- SİGORTA ---------- */
+.tbl{width:100%;border-collapse:separate;border-spacing:0 6px;font-size:13.5px}
+.tbl td{padding:10px 12px;background:var(--surface)}
+.tbl td:first-child{border-radius:999px 0 0 999px;padding-left:10px}
+.tbl td:last-child{border-radius:0 999px 999px 0}
+.tbl th{font-size:12px;color:var(--ink-5);font-weight:500;text-align:left;padding:0 12px}
+.cb{width:20px;height:20px;border-radius:7px;background:var(--ink);color:#fff;display:grid;place-items:center}
+.cb.off{background:var(--card);box-shadow:inset 0 0 0 1.5px #cfcec9}
+.slide{height:64px;border-radius:999px;background:var(--surface);position:relative;display:flex;align-items:center;overflow:hidden;box-shadow:inset 0 0 0 1px var(--edge)}
+.slide .fill{position:absolute;left:0;top:0;bottom:0;width:38%;border-radius:999px;background:linear-gradient(90deg,rgba(34,49,221,.0),rgba(34,49,221,.16))}
+.slide .h{position:absolute;left:calc(38% - 58px);top:6px;width:52px;height:52px;border-radius:50%;background:var(--signal);color:#fff;display:grid;place-items:center;box-shadow:0 8px 18px -8px rgba(34,49,221,.8)}
+.slide .lbl{position:absolute;left:calc(38% + 14px);right:0;text-align:left;font-weight:600;color:var(--ink-3)}
+.slide .lbl em{font-style:normal;color:var(--ink-5);font-weight:500}
+.mark{position:absolute;right:12%;top:18px;bottom:18px;width:1.5px;background:rgba(23,24,26,.15)}
+.bars{display:flex;align-items:flex-end;gap:6px;height:150px;padding:0 4px}
+.bars div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;position:relative}
+.bars div i{display:block;border-radius:5px}
+.bars div.hv:before{content:"";position:absolute;inset:-6px -3px;border-radius:10px;box-shadow:0 0 0 1.5px var(--ink)}
+.tip{position:absolute;left:58%;top:-6px;background:var(--ink);color:#fff;border-radius:12px;padding:7px 11px;font-size:12px;white-space:nowrap}
+.tip b{display:block;font-size:13px}
+.xl{font-size:11px;color:var(--ink-5);display:flex;justify-content:space-between;padding:8px 4px 0}
+</style>
+</head>
+<body>
+
+<!-- 1 · ÖĞRENCİ ANA SAYFA -->
+<div class="screen" id="ogrenci">
+  <aside>
+    <div class="logo"><i></i>Staj Takip</div>
+    <div class="ni on"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Ana sayfa</div>
+    <div class="ni"><svg viewBox="0 0 24 24"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5"/></svg>Başvurum<b>3</b></div>
+    <div class="ni"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/></svg>Staj defteri</div>
+    <div class="ni"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.8 7L4 20l1.2-4.4A8 8 0 1 1 21 12z"/></svg>Mesajlar<b class="n">1</b></div>
+    <div class="me"><span class="av" style="background:#dfe3ff">EK</span><div><div style="font-weight:600">Elif Kaya</div><small class="mono">202313709045</small></div></div>
+  </aside>
+  <main>
+    <div class="bar"><h1>Merhaba Elif</h1><span class="sub">· 18 Aralık, Cuma</span>
+      <div class="srch"><svg viewBox="0 0 24 24" style="width:16px"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Ara ya da sor<kbd>⌘K</kbd></div>
+      <div class="ib"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10 21h4"/></svg><i></i></div></div>
+
+    <div style="display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px">
+      <section class="hero">
+        <div class="k"><span class="dot"></span>Başvuru · EK-1 ve Ek 2 · 2. sürüm</div>
+        <h2>Başvurun komisyonda</h2>
+        <p>Düzelttiğin mühendis sayısı alanı kontrolden geçti. Komisyon yalnızca çalışan sayısı alanına bakıyor.</p>
+        <div class="sp">
+          <div class="on"><i style="--w:100%"></i>Başvuru</div>
+          <div class="on"><i style="--w:60%"></i>Komisyon</div>
+          <div><i></i>Sigorta</div><div><i></i>Staj</div><div><i></i>Defter</div><div><i></i>Not</div>
+        </div>
+        <div class="hchips"><span>Karar genelde 1–2 iş günü</span><span>Senden bir şey beklenmiyor</span></div>
+      </section>
+      <section class="pane count">
+        <div class="lab">Staja kalan</div>
+        <div style="display:flex"><div class="digits"><span data-n="0" data-p="2">1</span><span data-n="8" data-p="0">9</span><span data-n="8" data-p="0">9</span></div><span class="unit">gün</span></div>
+        <div class="foot"><span>5 Tem – 2 Ağu 2027</span><b>20 iş günü</b></div>
+      </section>
+    </div>
+
+    <div style="display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;flex:1;min-height:0">
+      <section class="pane">
+        <div class="ph"><h3>Staj sürecin</h3><span class="r">8 adımın 4'ü tamamlandı</span></div>
+        <div class="steps">
+          <div class="gl">BAŞVURU</div>
+          <div class="st done"><span class="ic"><svg viewBox="0 0 24 24" style="width:15px;stroke-width:2.4"><path d="M5 12l5 5 9-10"/></svg></span><span class="t">Ücret seçimi · Ücretli</span><span class="chip c-n">Ek 2 gerekli</span></div>
+          <div class="st done"><span class="ic"><svg viewBox="0 0 24 24" style="width:15px;stroke-width:2.4"><path d="M5 12l5 5 9-10"/></svg></span><span class="t">EK-1 staj kabul formu</span><span class="chip c-sig">24 / 25 · 1 madde komisyonda</span></div>
+          <div class="st done"><span class="ic"><svg viewBox="0 0 24 24" style="width:15px;stroke-width:2.4"><path d="M5 12l5 5 9-10"/></svg></span><span class="t">Ek 2 · Ücret formu</span><span class="chip c-ok">Tamam</span></div>
+          <div class="st done"><span class="ic"><svg viewBox="0 0 24 24" style="width:15px;stroke-width:2.4"><path d="M5 12l5 5 9-10"/></svg></span><span class="t">Düzeltme · mühendis alanı eklendi</span><span class="chip c-n">16 Ara</span></div>
+          <div class="gl">ONAY</div>
+          <div class="st open"><span class="ic"><svg viewBox="0 0 24 24" style="width:15px"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 2"/></svg></span>
+            <div style="flex:1"><div style="display:flex;align-items:center"><span class="t">Komisyon kararı</span><span class="chip c-sig" style="margin-left:auto">İnceleniyor</span></div>
+            <p>Doç. Dr. H. Güneş 17 Aralık'ta incelemeye aldı. Onaylanınca sigorta girişin için staj bürosuna iletilecek.</p></div></div>
+          <div class="st mut"><span class="ic"><svg viewBox="0 0 24 24" style="width:15px"><path d="M12 5v14M5 12h14"/></svg></span><span class="t">Sigorta girişi · büro yapar</span><span class="chip c-n">Sırada</span></div>
+        </div>
+      </section>
+      <section class="pane" style="display:flex;flex-direction:column">
+        <div class="ph"><h3>Staj asistanı</h3><span class="r">yönergeden yanıtlar</span></div>
+        <div class="chat">
+          <div class="bub me">Cumartesi de çalışırsam 28 Temmuz'da bitirebilir miyim?</div>
+          <div class="bub ai">Evet. Formda cumartesi alanına <b>E</b> yazarsan cumartesiler de sayılır; 5–28 Temmuz arası tam <b>20 iş günü</b> olur.<br><span class="src"><svg viewBox="0 0 24 24" style="width:12px"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/></svg>Denetim kuralları · md. 13, 26</span></div>
+        </div>
+        <div class="sugg"><span>Formu ne zamana kadar yüklemeliyim?</span><span>Ek 2 ne işe yarıyor?</span></div>
+        <div class="inp" style="margin-top:auto">Bir şey sor…<b><svg viewBox="0 0 24 24" style="width:16px"><path d="M12 19V5M5 12l7-7 7 7"/></svg></b></div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<!-- 2 · ÖĞRENCİ BAŞVURU FORMU -->
+<div class="screen" id="basvuru">
+  <aside>
+    <div class="logo"><i></i>Staj Takip</div>
+    <div class="ni"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Ana sayfa</div>
+    <div class="ni on"><svg viewBox="0 0 24 24"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5"/></svg>Başvurum</div>
+    <div class="ni"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/></svg>Staj defteri</div>
+    <div class="ni"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.8 7L4 20l1.2-4.4A8 8 0 1 1 21 12z"/></svg>Mesajlar</div>
+    <div class="me"><span class="av" style="background:#dfe3ff">EK</span><div><div style="font-weight:600">Elif Kaya</div><small class="mono">202313709045</small></div></div>
+  </aside>
+  <main>
+    <div class="bar"><h1>Yeni başvuru</h1><span class="sub">· 2027 yaz stajı</span><div style="margin-left:auto;display:flex;gap:8px"><button class="btn">Taslağı kaydet</button><button class="btn sig">Komisyona gönder <svg viewBox="0 0 24 24" style="width:16px"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div></div>
+    <div style="display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;flex:1;min-height:0">
+      <section class="pane" style="padding:22px 24px;display:flex;flex-direction:column;gap:14px">
+        <div style="font-weight:600">1 · Staj bilgileri</div>
+        <div class="li"><label>Firma adı</label>Ege Yazılım A.Ş.<span class="ok"><svg viewBox="0 0 24 24" style="width:11px;stroke-width:3"><path d="M5 12l5 5 9-10"/></svg></span></div>
+        <div class="fgrid">
+          <div class="li"><label>Başlama tarihi</label>05.07.2027</div>
+          <div class="li f"><label>Bitiş tarihi</label>02.08.2027<span class="cur"></span></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;margin-top:2px">
+          <div style="font-weight:600;flex:1">Bu stajdan ücret alacak mısın?</div>
+          <div class="seg" style="width:300px"><span class="on">Ücretli</span><span class="sh">Ücretsiz</span></div>
+        </div>
+        <div style="font-weight:600;margin-top:6px">2 · Belgeler</div>
+        <div class="upl"><span class="pg"></span><div><div class="t">EK-1 Zorunlu staj kabul formu</div><div class="s">ek1_elif_kaya.pdf · 1 sayfa · 8 Ara</div></div><span class="chip c-ok" style="margin-left:auto">Yüklendi</span></div>
+        <div class="upl new"><span class="pg"></span><div><div class="t">Ek 2 · Ücret formu</div><div class="s">Ücretli seçtiğin için eklendi</div></div><span class="chip c-sig" style="margin-left:auto">Kontrol ediliyor…</span></div>
+        <div class="upl drop"><svg viewBox="0 0 24 24"><path d="M12 15V4M7 9l5-5 5 5"/><path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg>Belge eklemek için sürükle ya da telefondan tara</div>
+      </section>
+      <section class="pane" style="display:flex;flex-direction:column">
+        <div class="ph"><h3>Ön kontrol</h3><span class="r">siz yazdıkça</span></div>
+        <div style="display:flex;align-items:center;gap:20px;padding:8px 22px 14px">
+          <div class="ring"><div><b>20</b><small>iş günü</small></div></div>
+          <div><div style="font-weight:600;font-size:15px">Süre tam uygun</div><div style="color:var(--ink-3);font-size:13px;margin-top:2px">15 Temmuz tatili düşüldü. Yaz stajı tam 20 iş günü olmalı.</div></div>
+        </div>
+        <div style="padding:0 22px">
+          <div class="chk"><span class="d" style="background:var(--ok)">✓</span><div><div class="t">Tarihler yaz dönemine uygun</div><div class="s">Bütünlemeden (2 Tem) sonra başlıyor</div></div></div>
+          <div class="chk"><span class="d" style="background:var(--ok)">✓</span><div><div class="t">Zamanında yükleme</div><div class="s">Son gün 15 Haziran 2027 · 179 gün var</div></div></div>
+          <div class="chk"><span class="d" style="background:var(--amber)">!</span><div><div class="t">Formda ücret alanı boş görünüyor</div><div class="s">Ücretli seçtin; EK-1'de ücret alanına E yazılmalı (md. 14)</div></div></div>
+          <div class="chk"><span class="d" style="background:#c9c8c2">…</span><div><div class="t" style="color:var(--ink-5)">Ek 2 kontrolü</div><div class="s">Birkaç saniye sürer</div></div></div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<!-- 3 · KOMİSYON İNCELEME -->
+<style>
+.diff{border-radius:20px;background:var(--card);box-shadow:0 0 0 1px var(--edge);padding:12px 14px;display:flex;align-items:center;gap:12px}
+.diff .lb{font-size:12px;color:var(--ink-5);font-weight:500;white-space:nowrap}
+.diff del{text-decoration:line-through;color:var(--ember);background:var(--ember-bg);border-radius:6px;padding:1px 7px;font:13px "Geist Mono"}
+.diff ins{text-decoration:none;color:var(--ok);background:var(--ok-bg);border-radius:6px;padding:1px 7px;font:13px "Geist Mono"}
+.page{flex:1;border-radius:20px;overflow:hidden;position:relative;box-shadow:0 0 0 1px var(--edge);background:#fff}
+.page .doc{position:absolute;inset:0;padding:26px 36px}
+.pin{position:absolute;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font:600 10px Geist;color:#fff;box-shadow:0 0 0 3px #fff}
+.pin.g{background:#7fbf95;width:14px;height:14px;font-size:0;box-shadow:0 0 0 2px #fff}
+.pin.ch{background:var(--ok)}
+.pin.am{background:var(--amber);width:24px;height:24px;font-size:11px;box-shadow:0 0 0 3px #fff,0 0 0 7px rgba(184,110,0,.18)}
+.zone{position:absolute;border-radius:8px}
+.zone.am{box-shadow:inset 0 0 0 2px var(--amber);background:rgba(184,110,0,.05)}
+.zone.ch{box-shadow:inset 0 0 0 2px var(--ok);background:rgba(21,128,61,.05)}
+.tool{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:2px;padding:4px;border-radius:999px;background:var(--ink);color:#fff;font-size:12.5px;font-weight:500}
+.tool span{padding:5px 12px;border-radius:999px;color:rgba(255,255,255,.7)}
+.tool .on{background:rgba(255,255,255,.16);color:#fff}
+.crop{height:132px;border-radius:16px;background:#f6f5f1;position:relative;overflow:hidden;box-shadow:inset 0 0 0 1px var(--edge)}
+.crop .stp2{position:absolute;left:150px;top:12px;width:108px;height:108px;border-radius:50%;border:3px solid #6e7fd8;opacity:.75;display:grid;place-items:center;text-align:center;font:700 9px Geist;color:#6e7fd8}
+.crop .sg2{position:absolute;left:124px;top:58px;width:170px;height:30px;border-bottom:3px solid #1b1b1b;border-radius:0 0 60% 40%;transform:rotate(-8deg);opacity:.55}
+.crop .zm{position:absolute;right:8px;top:8px;font:600 11px "Geist Mono";background:rgba(255,255,255,.85);border-radius:999px;padding:1px 8px;color:var(--ink-3)}
+.crop .tg{position:absolute;left:8px;bottom:8px;display:flex;gap:2px;padding:3px;border-radius:999px;background:rgba(23,24,26,.8)}
+.crop .tg span{font-size:11px;color:rgba(255,255,255,.7);padding:2px 9px;border-radius:999px}
+.crop .tg .on{background:rgba(255,255,255,.18);color:#fff}
+.sim{display:flex;gap:8px;align-items:center;margin-top:10px}
+.sim .th{width:46px;height:46px;border-radius:12px;background:#f6f5f1;box-shadow:inset 0 0 0 1px var(--edge);position:relative;flex:none}
+.sim .th:after{content:"";position:absolute;inset:9px;border-radius:50%;border:2px solid #6e7fd8;opacity:.6}
+.sim .t{font-size:12.5px;line-height:1.35}
+.sim .t b{font-weight:600}
+.sim .t span{color:var(--ink-5)}
+</style>
+<div class="screen" id="komisyon">
+  <aside>
+    <div class="logo"><i></i>Staj Takip</div>
+    <div class="ni on"><svg viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5h13L22 12v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6z"/></svg>İncelenecek<b class="n">4</b></div>
+    <div class="ni"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Düzeltmede<b>2</b></div>
+    <div class="ni"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>Sigorta<b>4</b></div>
+    <div class="ni"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.8 7L4 20l1.2-4.4A8 8 0 1 1 21 12z"/></svg>Sorular<b>3</b></div>
+    <div class="ni"><svg viewBox="0 0 24 24"><path d="M3 21h18"/><path d="M5 21V7l7-4v18"/><path d="M19 21V11l-7-4"/><path d="M9 9v.01M9 13v.01M9 17v.01"/></svg>Firmalar<b>38</b></div>
+    <div class="ni"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/></svg>Staj sonu<b>1</b></div>
+    <div class="me"><span class="av" style="background:#e7e6e1">HG</span><div><div style="font-weight:600">Doç. Dr. H. Güneş</div><small>Staj komisyonu</small></div></div>
+  </aside>
+  <main>
+    <div class="bar"><h1>İncelenecek</h1><span class="sub">· 4 başvuru</span>
+      <div class="srch"><svg viewBox="0 0 24 24" style="width:16px"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Öğrenci, firma, numara<kbd>⌘K</kbd></div>
+      <div class="ib"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10 21h4"/></svg></div></div>
+    <div style="display:grid;grid-template-columns:260px minmax(0,1fr) 390px;gap:16px;flex:1;min-height:0">
+      <section class="pane">
+        <div class="qf"><span>Tümü</span><span class="on">Firmaya</span><span>Sorunlu</span></div>
+        <div class="ql">
+          <div class="fh"><b>Ege Yazılım A.Ş.</b><span class="chip c-n" style="padding:0 7px;font-size:11.5px">2</span><span class="go">Firma →</span></div>
+          <div class="qi on"><span class="av" style="background:#dfe3ff">EK</span><div style="min-width:0;flex:1"><div style="display:flex"><span class="t">Elif Kaya</span><span class="chip c-sig" style="margin-left:auto;padding:1px 8px">v2</span></div><div class="s">5 Tem – 2 Ağu</div><div class="meter"><i style="flex:24;background:var(--ok)"></i><i style="flex:1;background:var(--amber)"></i></div></div></div>
+          <div class="qi"><span class="av" style="background:#efe4fb">SÖ</span><div style="min-width:0;flex:1"><div class="t">Selin Öztürk</div><div class="s">12 Tem – 9 Ağu</div><div class="meter"><i style="flex:24;background:var(--ok)"></i><i style="flex:1;background:var(--amber)"></i></div></div></div>
+          <div class="fh"><b>Kuzey Teknoloji Ltd.</b><span class="chip c-n" style="padding:0 7px;font-size:11.5px">1</span></div>
+          <div class="qi"><span class="av" style="background:#e3f1e8">MY</span><div style="min-width:0;flex:1"><div class="t">Mert Yılmaz</div><div class="s">5 Tem – 2 Ağu</div><div class="meter"><i style="flex:25;background:var(--ok)"></i></div></div></div>
+          <div class="fh"><b>Marmara Bilişim</b><span class="chip c-n" style="padding:0 7px;font-size:11.5px">1</span><span class="chip c-amb" style="padding:0 7px;font-size:11px;margin-left:auto">ilk kez</span></div>
+          <div class="qi"><span class="av" style="background:#fbeae4">ZA</span><div style="min-width:0;flex:1"><div class="t">Zeynep Arslan</div><div class="s">19 Tem – 13 Ağu</div><div class="meter"><i style="flex:21;background:var(--ok)"></i><i style="flex:3;background:var(--ember)"></i><i style="flex:1;background:var(--amber)"></i></div></div></div>
+        </div>
+      </section>
+
+      <section class="pane viewer">
+        <div class="vtabs"><span class="on">EK-1</span><span>Ek 2</span><span>Geçmiş</span><span class="chip c-sig" style="margin-left:auto">v2 · 16 Ara</span></div>
+        <div class="diff" style="flex-direction:column;align-items:stretch;gap:8px">
+          <div style="display:flex;align-items:center;gap:8px"><span class="chip c-ok" style="padding:2px 9px">v1 → v2 · 1 alan değişti</span><span class="lb" style="margin-left:auto">Md. 10 artık doğru</span></div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span style="font-weight:500;font-size:13px">Mühendis sayısı</span><del>18</del><svg viewBox="0 0 24 24" style="width:14px;color:var(--ink-5)"><path d="M5 12h14M13 6l6 6-6 6"/></svg><ins>18 (14 Bilgisayar, 4 Elektronik)</ins></div>
+        </div>
+        <div class="page">
+          <div class="doc" style="padding-left:52px">
+            <div class="hb" style="position:relative"><span class="pin g" style="left:-34px;top:20px"></span><div>ZORUNLU STAJ KABUL FORMU (Yaz stajı)</div><div>KDYS.FR.0296<br>Rev. 01 · 08.07.2026<br>Sayfa 1/1</div></div>
+            <div class="sec">STAJ YAPILAN YERİN</div>
+            <div class="fr" style="position:relative"><span class="pin g" style="left:-34px;top:0"></span><i></i><u>Ege Yazılım A.Ş.</u></div>
+            <div class="fr" style="position:relative"><span class="pin g" style="left:-34px;top:0"></span><i></i><u>Yazılım geliştirme</u></div>
+            <div class="fr" style="position:relative"><span class="pin g" style="left:-34px;top:0"></span><i></i><u>0232 555 01 47</u></div>
+            <div class="fr" style="position:relative"><span class="pin am" style="left:-39px;top:-5px">9</span><i></i><u class="hand" style="box-shadow:0 0 0 2px var(--amber);background:rgba(184,110,0,.06);border-radius:4px;padding:1px 6px">50'den fazla</u></div>
+            <div class="fr" style="position:relative"><span class="pin ch" style="left:-37px;top:-3px">10</span><i></i><u class="hand" style="box-shadow:0 0 0 2px var(--ok);background:rgba(21,128,61,.06);border-radius:4px;padding:1px 6px">18 (14 Bilgisayar, 4 Elektronik)</u></div>
+            <div class="fr" style="position:relative"><span class="pin g" style="left:-34px;top:0"></span><i></i><u>05.07.2027 – 02.08.2027</u></div>
+            <div class="sec">İŞVEREN VEYA YETKİLİNİN</div>
+            <div class="fr" style="position:relative"><span class="pin g" style="left:-34px;top:0"></span><i></i><u>Can Demirtaş · Yazılım Müdürü</u></div>
+            <div class="sigbox"><span class="stp">EGE YAZILIM<br>A.Ş. · İZMİR</span><span class="sgn"></span>
+              <span class="pin g" style="left:-34px;top:40px"></span></div>
+          </div>
+          <div class="tool"><span class="on">Sorunlu</span><span>Tümü</span><span>−</span><span>100%</span><span>+</span></div>
+        </div>
+      </section>
+
+      <section class="pane dec">
+        <div style="display:flex;align-items:flex-start;gap:10px"><div><div style="font-size:19px;font-weight:650;letter-spacing:-.02em">Elif Kaya</div><div style="font-size:13px;color:var(--ink-5)">5 Tem – 2 Ağu 2027 · ücretli · 2. sürüm</div></div>
+          <div class="stack" style="margin-left:auto"><span class="av" style="background:#e7e6e1">HG</span><span class="av" style="background:#dfe3ff">AD</span></div></div>
+        <div>
+          <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:8px"><b style="font-weight:600">25 madde</b><span style="color:var(--ink-5)">24 doğru · 1 belirsiz</span></div>
+          <div class="seg25"><i style="flex:17;background:var(--ok)"></i><i style="flex:4;background:#4fa36c"></i><i style="flex:3;background:#8fca9f"></i><i style="flex:1;background:var(--amber)"></i></div>
+        </div>
+        <div class="qcard">
+          <div class="lab"><span class="chip c-amb">Md. 9 · Sistem emin değil</span><span class="kind" style="margin-left:auto">MODEL</span></div>
+          <h4>“50'den fazla” bir çalışan sayısı sayılır mı?</h4>
+          <div class="crop" style="margin-top:10px;height:92px;display:grid;place-items:center"><span style="font:italic 30px Georgia,serif;color:#1d3a8a">50'den fazla</span><span class="zm">3×</span></div>
+          <p style="margin-top:10px">Kural sıfırdan büyük bir sayı istiyor. Yazılan değer kesin bir sayı değil, ama bir alt sınır veriyor.</p>
+          <div class="xref"><span class="chip c-sig" style="padding:2px 9px">Aynı firma</span><span>Firmanın diğer 2 formunda <b>64</b> yazıyor</span></div>
+          <div class="xref"><span class="chip c-n" style="padding:2px 9px">Geçmiş</span><span>Benzer 2 durumda <b>Sayılır</b> dedin</span></div>
+          <div class="opts"><span class="on">Sayılır</span><span>Sayılmaz</span><span>Öğrenciye sor</span></div>
+        </div>
+        <div class="grp" style="background:var(--surface)"><span class="chip c-n" style="padding:1px 8px">+23</span>Diğer maddeler geçti<span class="n" style="color:var(--ink-5);font-weight:500">Göster</span></div>
+        <div style="margin-top:auto;display:flex;gap:8px"><button class="btn" style="flex:1">Düzeltme iste</button><button class="btn ink" style="flex:1.3">Onayla <kbd>⌘↵</kbd></button></div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<!-- 3b · KOMİSYON FİRMA -->
+<div class="screen" id="firma">
+  <aside>
+    <div class="logo"><i></i>Staj Takip</div>
+    <div class="ni"><svg viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5h13L22 12v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6z"/></svg>İncelenecek<b class="n">4</b></div>
+    <div class="ni"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Düzeltmede<b>2</b></div>
+    <div class="ni"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>Sigorta<b>4</b></div>
+    <div class="ni"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.8 7L4 20l1.2-4.4A8 8 0 1 1 21 12z"/></svg>Sorular<b>3</b></div>
+    <div class="ni on"><svg viewBox="0 0 24 24"><path d="M3 21h18"/><path d="M5 21V7l7-4v18"/><path d="M19 21V11l-7-4"/><path d="M9 9v.01M9 13v.01M9 17v.01"/></svg>Firmalar<b>38</b></div>
+    <div class="ni"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/></svg>Staj sonu<b>1</b></div>
+    <div class="me"><span class="av" style="background:#e7e6e1">HG</span><div><div style="font-weight:600">Doç. Dr. H. Güneş</div><small>Staj komisyonu</small></div></div>
+  </aside>
+  <main>
+    <div class="bar"><h1>Firmalar</h1><span class="sub">· 2027 yaz dönemi · 38 firma</span>
+      <div class="srch"><svg viewBox="0 0 24 24" style="width:16px"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Firma adı, şehir, alan<kbd>⌘K</kbd></div></div>
+    <div style="display:grid;grid-template-columns:320px minmax(0,1fr);gap:16px;flex:1;min-height:0">
+      <section class="pane">
+        <div class="qf"><span class="on">Bu dönem</span><span>Tüm yıllar</span><span>Tutarsız</span></div>
+        <div style="display:flex;gap:6px;padding:10px 14px 6px;flex-wrap:wrap">
+          <span class="chip c-n">Şehir: Tümü</span><span class="chip c-n">Sırala: öğrenci sayısı</span>
+        </div>
+        <div class="fl">
+          <div class="fi on"><span class="lg" style="background:#dfe3ff;color:#2231dd">EY</span><div style="min-width:0"><div class="t">Ege Yazılım A.Ş.</div><div class="s">İzmir · Yazılım</div></div><div class="c"><b>3</b>öğrenci</div></div>
+          <div class="fi"><span class="lg" style="background:#e3f1e8;color:#15803d">KT</span><div style="min-width:0"><div class="t">Kuzey Teknoloji Ltd.</div><div class="s">İstanbul · Gömülü</div></div><div class="c"><b>3</b>öğrenci</div></div>
+          <div class="fi"><span class="lg" style="background:#fdf3e1;color:#b86e00">DB</span><div style="min-width:0"><div class="t">Datapark Bilişim</div><div class="s">Bursa · Veri</div></div><div class="c"><b>2</b>öğrenci</div></div>
+          <div class="fi"><span class="lg" style="background:#ecebe7;color:#3c3b37">AY</span><div style="min-width:0"><div class="t">Anadolu Yazılım</div><div class="s">Ankara · Yazılım</div></div><div class="c"><b>2</b>öğrenci</div></div>
+          <div class="fi"><span class="lg" style="background:#fbeae4;color:#b8431c">MB</span><div style="min-width:0"><div class="t">Marmara Bilişim</div><div class="s">Balıkesir · Ağ <span class="chip c-amb" style="padding:0 6px;font-size:11px;margin-left:2px">ilk kez</span></div></div><div class="c"><b>1</b>öğrenci</div></div>
+          <div class="fi"><span class="lg" style="background:#ecebe7;color:#3c3b37">SY</span><div style="min-width:0"><div class="t">Sinop Yazılım A.Ş.</div><div class="s">Sinop · Yazılım</div></div><div class="c"><b>1</b>öğrenci</div></div>
+          <div style="font-size:12.5px;color:var(--ink-5);padding:8px 12px">+ 32 firma daha</div>
+        </div>
+      </section>
+
+      <div style="display:flex;flex-direction:column;gap:16px;min-height:0">
+        <section class="pane" style="padding:20px 24px;display:flex;align-items:center;gap:18px">
+          <span class="lg" style="width:52px;height:52px;border-radius:16px;background:#dfe3ff;color:#2231dd;display:grid;place-items:center;font-weight:700;font-size:17px">EY</span>
+          <div><div style="font-size:20px;font-weight:650;letter-spacing:-.02em">Ege Yazılım A.Ş.</div><div style="font-size:13px;color:var(--ink-5)">İzmir · Yazılım geliştirme · 2024'ten beri staj veriyor</div></div>
+          <div class="kv" style="margin-left:auto"><div><b>3</b>bu dönem</div><div><b>9</b>toplam staj</div><div><b>0</b>sorun bildirimi</div></div>
+        </section>
+
+        <div style="display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:16px;flex:1;min-height:0">
+          <section class="pane" style="padding:18px 22px;display:flex;flex-direction:column">
+            <div style="display:flex;align-items:center;gap:10px"><h3 style="font-size:15px;font-weight:600">Bu dönemki öğrenciler</h3><span style="margin-left:auto;font-size:13px;color:var(--ink-5)">Temmuz – Ağustos 2027</span></div>
+            <div class="gantt" style="margin-top:12px">
+              <div class="gline" style="left:calc(120px + (100% - 120px)*.226)"></div><div class="gline" style="left:calc(120px + (100% - 120px)*.5)"></div><div class="gline" style="left:calc(120px + (100% - 120px)*.726)"></div>
+              <div class="row"><span>Elif Kaya</span><div class="tr"><i style="left:6.5%;width:45%;background:var(--amber-bg);box-shadow:inset 0 0 0 1.5px var(--amber)"></i></div></div>
+              <div class="row"><span>Selin Öztürk</span><div class="tr"><i style="left:17.7%;width:45%;background:var(--amber-bg);box-shadow:inset 0 0 0 1.5px var(--amber)"></i></div></div>
+              <div class="row"><span>Ahmet Doğan</span><div class="tr"><i style="left:6.5%;width:38.7%;background:var(--ok)"></i></div></div>
+              <div class="ax"><span></span><div><span style="left:0">1 Tem</span><span style="left:24.5%">15 Tem</span><span style="left:50%">1 Ağu</span><span style="left:72.6%">15 Ağu</span><span style="right:0">31 Ağu</span></div></div>
+            </div>
+            <table class="tbl" style="margin-top:14px;white-space:nowrap">
+              <tr><th>Öğrenci</th><th>Durum</th><th style="text-align:right">Madde</th></tr>
+              <tr><td style="font-weight:600">Elif Kaya</td><td><span class="chip c-amb" style="padding:1px 8px">İncelemede · v2</span></td><td style="text-align:right" class="mono">24/25</td></tr>
+              <tr><td style="font-weight:600">Selin Öztürk</td><td><span class="chip c-amb" style="padding:1px 8px">İncelemede</span></td><td style="text-align:right" class="mono">24/25</td></tr>
+              <tr><td style="font-weight:600">Ahmet Doğan</td><td><span class="chip c-ok" style="padding:1px 8px">Onaylandı · 9 Ara</span></td><td style="text-align:right" class="mono">25/25</td></tr>
+            </table>
+            <div class="grp" style="background:var(--surface);margin-top:6px"><span class="chip c-n" style="padding:1px 8px">6</span>Önceki yıllar · 2024–2026<span class="n" style="color:var(--ink-5);font-weight:500">Göster</span></div>
+            <div style="margin-top:auto;display:flex;gap:8px;padding-top:14px"><button class="btn" style="flex:1">Firmaya not ekle</button><button class="btn ink" style="flex:1.4">2 başvuruyu sırayla incele</button></div>
+          </section>
+
+          <section class="pane" style="padding:18px 20px;display:flex;flex-direction:column;gap:12px">
+            <div style="display:flex;align-items:center;gap:8px"><h3 style="font-size:15px;font-weight:600">Firma bilgileri</h3><span class="chip c-amb" style="margin-left:auto">1 alan farklı</span></div>
+            <div style="font-size:13px;color:var(--ink-3)">Aynı firmadan gelen formlardaki firma alanları (md. 5–10, 15–19) yan yana.</div>
+            <table class="ct">
+              <tr><th>Alan</th><th>Elif</th><th>Selin</th><th>Ahmet</th></tr>
+              <tr><td>Telefon</td><td colspan="3"><span class="chip c-ok" style="padding:1px 8px">3 formda aynı</span></td></tr>
+              <tr><td>E-posta</td><td colspan="3"><span class="chip c-ok" style="padding:1px 8px">3 formda aynı</span></td></tr>
+              <tr><td>Faaliyet alanı</td><td colspan="3"><span class="chip c-ok" style="padding:1px 8px">3 formda aynı</span></td></tr>
+              <tr><td>Çalışan sayısı</td><td><span class="x">50'den fazla</span></td><td class="mono">64</td><td class="mono">64</td></tr>
+              <tr><td>Mühendis sayısı</td><td class="mono">18</td><td class="mono">18</td><td class="mono">18</td></tr>
+              <tr><td>Yetkili</td><td colspan="3"><span class="chip c-ok" style="padding:1px 8px">Can Demirtaş · 3 formda</span></td></tr>
+              <tr><td>Kaşe</td><td colspan="3"><span class="chip c-ok" style="padding:1px 8px">3 formda var</span></td></tr>
+            </table>
+            <div class="qcard" style="margin-top:auto;padding:14px">
+              <div style="font-weight:600">Firma alanlarını bir kez onayla</div>
+              <p>Onaylanan değerler bu firmanın sonraki formlarında karşılaştırma için kullanılır; aynı çıkan alanlar tekrar sorulmaz.</p>
+              <button class="btn ink" style="width:100%;margin-top:10px;height:38px">Ege Yazılım bilgilerini onayla</button>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- 4 · KOMİSYON SİGORTA -->
+<div class="screen" id="sigorta">
+  <aside>
+    <div class="logo"><i></i>Staj Takip</div>
+    <div class="ni"><svg viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5h13L22 12v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6z"/></svg>İncelenecek<b>2</b></div>
+    <div class="ni"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Düzeltmede<b>2</b></div>
+    <div class="ni on"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>Sigorta<b class="n">4</b></div>
+    <div class="ni"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.8 7L4 20l1.2-4.4A8 8 0 1 1 21 12z"/></svg>Sorular<b>3</b></div>
+    <div class="ni"><svg viewBox="0 0 24 24"><path d="M3 21h18"/><path d="M5 21V7l7-4v18"/><path d="M19 21V11l-7-4"/><path d="M9 9v.01M9 13v.01M9 17v.01"/></svg>Firmalar<b>38</b></div>
+    <div class="ni"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/></svg>Staj sonu<b>1</b></div>
+    <div class="me"><span class="av" style="background:#e7e6e1">HG</span><div><div style="font-weight:600">Doç. Dr. H. Güneş</div><small>Staj komisyonu</small></div></div>
+  </aside>
+  <main>
+    <div class="bar"><h1>Sigorta gönderimi</h1><span class="sub">· onaylanan ve büroya iletilmeyenler</span></div>
+    <div style="display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:16px;flex:1;min-height:0">
+      <section class="pane" style="display:flex;flex-direction:column;padding:20px 22px 22px">
+        <div style="display:flex;align-items:center;gap:10px"><h3 style="font-size:15px;font-weight:600">Gönderilecek liste</h3><span class="chip c-sig">3 seçili</span><span style="margin-left:auto;font-size:13px;color:var(--ink-5)" class="mono">sigorta_2026-12-18.xlsx</span></div>
+        <table class="tbl" style="margin-top:12px">
+          <tr><th style="width:40px"></th><th>Öğrenci</th><th>Numara</th><th>Firma</th><th>Tarih</th><th>Ücret</th></tr>
+          <tr><td><span class="cb"><svg viewBox="0 0 24 24" style="width:12px;stroke-width:3"><path d="M5 12l5 5 9-10"/></svg></span></td><td style="font-weight:600">Mert Yılmaz</td><td class="mono">202313709012</td><td>Kuzey Teknoloji Ltd.</td><td>5 Tem – 2 Ağu</td><td><span class="chip c-n" style="padding:1px 8px">Hayır</span></td></tr>
+          <tr><td><span class="cb"><svg viewBox="0 0 24 24" style="width:12px;stroke-width:3"><path d="M5 12l5 5 9-10"/></svg></span></td><td style="font-weight:600">Can Öztürk</td><td class="mono">202213709031</td><td>Anadolu Yazılım</td><td>12 Tem – 9 Ağu</td><td><span class="chip c-ok" style="padding:1px 8px">Evet</span></td></tr>
+          <tr><td><span class="cb"><svg viewBox="0 0 24 24" style="width:12px;stroke-width:3"><path d="M5 12l5 5 9-10"/></svg></span></td><td style="font-weight:600">Ayşe Çelik</td><td class="mono">202313709077</td><td>Datapark Bilişim</td><td>19 Tem – 13 Ağu</td><td><span class="chip c-n" style="padding:1px 8px">Hayır</span></td></tr>
+          <tr style="opacity:.55"><td><span class="cb off"></span></td><td style="font-weight:600">Burak Koç</td><td class="mono">202213709008</td><td>Sinop Yazılım A.Ş.</td><td>2 Ağu – 27 Ağu</td><td><span class="chip c-n" style="padding:1px 8px">Hayır</span></td></tr>
+        </table>
+        <div style="margin-top:auto">
+          <div style="font-size:13px;color:var(--ink-3);margin-bottom:10px">Liste staj bürosuna e-postayla gider. Gönderdikten sonra öğrencilere bildirim düşer ve bu işlem geri alınamaz.</div>
+          <div class="slide"><div class="fill"></div><span class="mark"></span><span class="lbl">Kaydırarak 3 öğrenciyi büroya gönder <em>→</em></span><span class="h"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+        </div>
+      </section>
+      <div style="display:flex;flex-direction:column;gap:16px;min-height:0">
+        <section class="pane" style="padding:20px 22px 18px">
+          <div style="display:flex;align-items:center"><h3 style="font-size:15px;font-weight:600">Bu dönem</h3><div class="seg" style="margin-left:auto;padding:3px"><span class="on" style="padding:4px 12px;font-size:12px;transform:none">Hafta</span><span style="padding:4px 12px;font-size:12px">Ay</span></div></div>
+          <div style="display:flex;gap:22px;margin:14px 0 18px">
+            <div><div style="font-size:30px;font-weight:650;letter-spacing:-.04em">41</div><div style="font-size:12px;color:var(--ink-5)">başvuru</div></div>
+            <div><div style="font-size:30px;font-weight:650;letter-spacing:-.04em">%84</div><div style="font-size:12px;color:var(--ink-5)">madde kuralla geçti</div></div>
+            <div><div style="font-size:30px;font-weight:650;letter-spacing:-.04em">1,4<span style="font-size:16px"> gün</span></div><div style="font-size:12px;color:var(--ink-5)">ortalama karar</div></div>
+          </div>
+          <div class="bars" style="position:relative">
+            <div><i style="height:20px;background:var(--ok)"></i><i style="height:6px;background:var(--amber)"></i></div>
+            <div><i style="height:34px;background:var(--ok)"></i><i style="height:10px;background:var(--amber)"></i><i style="height:6px;background:var(--ember)"></i></div>
+            <div><i style="height:28px;background:var(--ok)"></i><i style="height:8px;background:var(--amber)"></i></div>
+            <div><i style="height:52px;background:var(--ok)"></i><i style="height:14px;background:var(--amber)"></i><i style="height:8px;background:var(--ember)"></i></div>
+            <div class="hv"><i style="height:70px;background:var(--ok)"></i><i style="height:18px;background:var(--amber)"></i><i style="height:10px;background:var(--ember)"></i></div>
+            <div><i style="height:44px;background:var(--ok)"></i><i style="height:10px;background:var(--amber)"></i></div>
+            <div><i style="height:26px;background:var(--ok)"></i><i style="height:6px;background:var(--amber)"></i></div>
+            <div><i style="height:12px;background:var(--ok)"></i></div>
+            <span class="tip">14 Ara haftası<b>9 onay · 2 düzeltme · 1 ret</b></span>
+          </div>
+          <div class="xl"><span>Kas</span><span>Ara</span><span>bugün</span></div>
+        </section>
+        <section class="pane" style="padding:18px 22px;flex:1">
+          <h3 style="font-size:15px;font-weight:600">Son gönderimler</h3>
+          <div style="margin-top:8px">
+            <div class="grp"><span class="mono" style="color:var(--ink-5)">11 Ara</span>5 öğrenci · staj-burosu@…<span class="n chip c-ok" style="padding:1px 8px">İletildi</span></div>
+            <div class="grp"><span class="mono" style="color:var(--ink-5)">4 Ara</span>2 öğrenci · staj-burosu@…<span class="n chip c-ok" style="padding:1px 8px">İletildi</span></div>
+          </div>
+        </section>
+      </div>
+    </div>
+    <div class="toasts">
+      <div class="toast t3"><span class="ti c-n">·</span><div><b>Soru yanıtlandı</b></div></div>
+      <div class="toast t2"><span class="ti c-sig">·</span><div><b>Elif Kaya onaylandı</b></div></div>
+      <div class="toast"><span class="ti c-ok"><svg viewBox="0 0 24 24" style="width:16px;stroke-width:2.4"><path d="M5 12l5 5 9-10"/></svg></span><div><b>Liste hazırlandı</b><small>3 öğrenci · Excel önizlemesi tabloda</small></div><span style="margin-left:auto;color:var(--ink-5);font-size:12px">şimdi</span></div>
+    </div>
+  </main>
+</div>
+<!-- 5 · ÖĞRENCİ ASİSTAN -->
+<div class="screen" id="asistan">
+  <aside>
+    <div class="logo"><i></i>Staj Takip</div>
+    <div class="ni"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Ana sayfa</div>
+    <div class="ni"><svg viewBox="0 0 24 24"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5"/></svg>Başvurum<b>3</b></div>
+    <div class="ni"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/></svg>Staj defteri</div>
+    <div class="ni on"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.8 7L4 20l1.2-4.4A8 8 0 1 1 21 12z"/></svg>Asistan<b class="n">1</b></div>
+    <div class="me"><span class="av" style="background:#dfe3ff">EK</span><div><div style="font-weight:600">Elif Kaya</div><small class="mono">202313709045</small></div></div>
+  </aside>
+  <main>
+    <div class="bar"><h1>Staj asistanı</h1><span class="sub">· Mühendislik Fakültesi belgelerinden yanıtlar</span>
+      <div class="srch" style="width:auto;padding-right:14px"><svg viewBox="0 0 24 24" style="width:13px"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5"/></svg><span>11 resmî kaynak · güncelleme 18.12.2026</span></div></div>
+    <div style="display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;flex:1;min-height:0">
+      <section class="pane chat">
+        <div class="msgs" style="padding-top:20px;gap:12px">
+          <div class="um">9 Ağustos'ta başlarsam stajım ne zaman biter? Cumartesi çalışmayacağım.</div>
+          <div class="am"><span class="bo"></span><div class="bd">
+            <div>Stajın <b>6 Eylül 2027 Pazartesi</b> biter. 30 Ağustos Zafer Bayramı pazartesiye denk geliyor; bayramlar iş günü sayılmadığı için bitiş 3 Eylül'den 6 Eylül'e kayıyor.</div>
+            <div class="calc">
+              <div><div class="cal"><span class="h">Pt</span><span class="h">Sa</span><span class="h">Ça</span><span class="h">Pe</span><span class="h">Cu</span><span class="h">Ct</span><span class="h">Pz</span><span class="w">9</span><span class="w">10</span><span class="w">11</span><span class="w">12</span><span class="w">13</span><span class="we">14</span><span class="we">15</span><span class="w">16</span><span class="w">17</span><span class="w">18</span><span class="w">19</span><span class="w">20</span><span class="we">21</span><span class="we">22</span><span class="w">23</span><span class="w">24</span><span class="w">25</span><span class="w">26</span><span class="w">27</span><span class="we">28</span><span class="we">29</span><span class="t">30</span><span class="w">31</span><span class="w">1</span><span class="w">2</span><span class="w">3</span><span class="we">4</span><span class="we">5</span><span class="e">6</span></div>
+                <div class="lgd"><span><i style="background:var(--signal-bg);box-shadow:inset 0 0 0 1px #c9cefa"></i>iş günü</span><span><i style="background:var(--ember-bg);box-shadow:inset 0 0 0 1.5px var(--ember)"></i>resmî tatil</span></div></div>
+              <div style="display:flex;flex-direction:column;gap:10px">
+                <div><div style="font-size:12px;color:var(--ink-5)">9 Ağu – 6 Eyl 2027</div><div style="font-size:28px;font-weight:650;letter-spacing:-.03em;line-height:1.1">20 iş günü</div></div>
+                <div class="grp" style="background:var(--card);padding:7px 10px"><span class="chip c-emb" style="padding:1px 8px">−1</span>30 Ağu Pzt · Zafer Bayramı</div>
+                                <div class="asrc"><span class="kind">HESAP</span><span style="font-size:12px;color:var(--ink-5)">Tarih fonksiyonu hesapladı, model değil</span></div>
+              </div>
+            </div>
+            <div>Başlangıç pazartesi, uygun. Belgeni en geç <b>20 Temmuz 2027 Salı</b> yüklemelisin.</div>
+            <div class="note" style="background:var(--amber-bg);color:#7a4a00"><svg viewBox="0 0 24 24" style="width:16px;margin-top:2px"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16v.01"/></svg><span>2027–28 güz başlangıcı henüz yayımlanmadı; yayımlanınca bitiş tarihin kontrol edilir.</span></div>
+            <div class="asrc"><span class="s"><svg viewBox="0 0 24 24" style="width:13px"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5"/></svg>Denetim kuralları · md. 26</span><span class="s"><svg viewBox="0 0 24 24" style="width:13px"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5"/></svg>Staj el kitabı 2025</span><span class="s"><svg viewBox="0 0 24 24" style="width:13px"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Akademik takvim 2026–27</span></div>
+          </div></div>
+          <div class="um">Staj defterini bilgisayarda yazabilir miyim?</div>
+          <div class="am"><span class="bo"></span><div class="bd">
+            <div>Evet, 12 punto Arial, Calibri, Tahoma ya da Times New Roman ile yazılabilir. Her sayfayı işyeri sorumlusuna imzalatıp kaşelet.</div>
+            <div class="asrc"><span class="s"><svg viewBox="0 0 24 24" style="width:13px"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5"/></svg>Staj el kitabı 2025 · Staj defteri</span></div>
+          </div></div>
+        </div>
+        <div class="comp">
+          <div class="sug"><span>Son yükleme günüm ne?</span><span>Cumartesi çalışırsam ne değişir?</span><span>Sigorta ne zaman yapılır?</span></div>
+          <div class="inp">Stajla ilgili bir soru yaz<span class="go"><svg viewBox="0 0 24 24" style="width:16px"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+        </div>
+      </section>
+
+      <div style="display:flex;flex-direction:column;gap:16px;min-height:0">
+        <section class="pane" style="padding:18px 20px;display:flex;flex-direction:column;gap:12px">
+          <div style="display:flex;align-items:center"><h3 style="font-size:15px;font-weight:600">Tarih ayarlayıcı</h3><span class="chip c-n" style="margin-left:auto">2027 yaz</span></div>
+          <div class="fgrid">
+            <div style="border-radius:16px;background:var(--surface);padding:8px 12px"><small style="font-size:11.5px;color:var(--ink-5)">Başlangıç</small><div class="mono" style="font-weight:500">09.08.2027</div></div>
+            <div style="border-radius:16px;background:var(--surface);padding:8px 12px"><small style="font-size:11.5px;color:var(--ink-5)">Cumartesi</small><div style="display:flex;gap:4px;margin-top:2px"><span class="chip" style="background:var(--ink);color:#fff;padding:1px 10px">Hayır</span><span class="chip c-n" style="background:var(--card);padding:1px 10px">Evet</span></div></div>
+          </div>
+          <div style="border-radius:20px;background:var(--signal);color:#fff;padding:14px 16px;display:flex;align-items:center;gap:12px">
+            <div><div style="font-size:12px;opacity:.7">Bitiş</div><div style="font-size:24px;font-weight:650;letter-spacing:-.03em">6 Eylül 2027</div></div>
+            <div style="margin-left:auto;text-align:right;font-size:12.5px;opacity:.85">Pazartesi<br>tam 20 iş günü</div></div>
+          <div style="font-size:12px;color:var(--ink-5);font-weight:500;margin-top:2px">Bu yaz hafta içine denk gelen tatiller</div>
+          <div>
+            <div class="ali"><span class="chip c-n" style="padding:1px 8px;min-width:92px;justify-content:center">15 Tem Per</span>Demokrasi ve Millî Birlik Günü<span class="chip c-n" style="padding:1px 8px">aralık dışı</span></div>
+            <div class="ali"><span class="chip c-emb" style="padding:1px 8px;min-width:92px;justify-content:center">30 Ağu Pzt</span>Zafer Bayramı<span class="chip c-emb" style="padding:1px 8px">düşüldü</span></div>
+          </div>
+          <button class="btn ink" style="height:40px">Bu tarihleri başvuruma aktar</button>
+        </section>
+        <section class="pane" style="padding:18px 20px;flex:1">
+          <h3 style="font-size:15px;font-weight:600;margin-bottom:6px">Sorularım</h3>
+          <div class="ali"><span>Ücretli stajda ne yüklemeliyim?</span><span class="chip c-ok" style="padding:1px 8px"><svg viewBox="0 0 24 24" style="width:13px;stroke-width:2.4"><path d="M5 12l5 5 9-10"/></svg>Komisyon onaylı</span></div>
+          <div class="ali"><span>Stajda rapor alırsam ne olur?</span><span class="chip c-sig" style="padding:1px 8px">Komisyonda</span></div>
+          <div class="ali"><span>Staj iki firmaya bölünür mü?</span><span class="chip c-amb" style="padding:1px 8px">Yetkili düzeltti</span></div>
+        </section>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- 6 · KOMİSYON SORULAR -->
+<div class="screen" id="sorular">
+  <aside>
+    <div class="logo"><i></i>Staj Takip</div>
+    <div class="ni"><svg viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5h13L22 12v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6z"/></svg>İncelenecek<b>4</b></div>
+    <div class="ni"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Düzeltmede<b>2</b></div>
+    <div class="ni"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>Sigorta<b>4</b></div>
+    <div class="ni on"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.8 7L4 20l1.2-4.4A8 8 0 1 1 21 12z"/></svg>Sorular<b class="n">3</b></div>
+    <div class="ni"><svg viewBox="0 0 24 24"><path d="M3 21h18"/><path d="M5 21V7l7-4v18"/><path d="M19 21V11l-7-4"/><path d="M9 9v.01M9 13v.01M9 17v.01"/></svg>Firmalar<b>38</b></div>
+    <div class="ni"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/></svg>Staj sonu<b>1</b></div>
+    <div class="me"><span class="av" style="background:#e7e6e1">HG</span><div><div style="font-weight:600">Doç. Dr. H. Güneş</div><small>Staj komisyonu</small></div></div>
+  </aside>
+  <main>
+    <div class="bar"><h1>Sorular</h1><span class="sub">· bu hafta 46 soru · 40'ı asistan yanıtladı</span>
+      <div class="srch"><svg viewBox="0 0 24 24" style="width:16px"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Soru veya öğrenci ara<kbd>⌘K</kbd></div></div>
+    <div style="display:grid;grid-template-columns:360px minmax(0,1fr);gap:16px;flex:1;min-height:0">
+      <section class="pane">
+        <div class="qf"><span class="on">Aktarılan 3</span><span>Kontrol 12</span><span>Arşiv</span></div>
+        <div class="fl" style="padding-top:10px">
+          <div class="qg on"><div class="t">Stajda rapor alırsam eksik günler ne olur?</div><div class="m"><span class="chip c-n">4 öğrenci</span>Kaynak bulunamadı<span style="margin-left:auto">16 Ara</span></div></div>
+          <div class="qg"><div class="t">Staj iki ayrı firmaya bölünebilir mi?</div><div class="m"><span class="chip c-n">2 öğrenci</span>Kaynak yetersiz<span style="margin-left:auto">15 Ara</span></div></div>
+          <div class="qg"><div class="t">Belgeyi 15 gün mü, 20 gün önce mi yüklemeliyim?</div><div class="m"><span class="chip c-n">3 öğrenci</span><span style="color:var(--amber)">Kaynaklar çelişkili</span><span style="margin-left:auto">14 Ara</span></div></div>
+          <div class="fh" style="padding:16px 12px 4px"><b>Kontrol bekleyen otomatik yanıtlar</b><span class="chip c-n" style="padding:0 7px;font-size:11.5px">12</span></div>
+          <div class="qg"><div class="t">Cumartesi çalışırsam stajım ne zaman biter?</div><div class="m"><span class="chip c-n">14 öğrenci</span><span class="kind">HESAP</span><span class="chip c-n" style="margin-left:auto">Otomatik yanıt</span></div></div>
+          <div class="qg"><div class="t">Ek 2 hangi durumda gerekiyor?</div><div class="m"><span class="chip c-n">6 öğrenci</span>El kitabı<span class="chip c-n" style="margin-left:auto">Otomatik yanıt</span></div></div>
+        </div>
+      </section>
+
+      <section class="pane" style="padding:22px 26px;display:flex;flex-direction:column;gap:16px">
+        <div style="display:flex;align-items:flex-start;gap:12px">
+          <div><div style="font-size:20px;font-weight:650;letter-spacing:-.02em">Stajda rapor alırsam eksik günler ne olur?</div>
+          <div style="font-size:13px;color:var(--ink-5);margin-top:2px">4 öğrenci benzer soruyu sordu · asistan 16 Ara'da komisyona aktardı</div></div>
+          <span class="chip c-sig" style="margin-left:auto">Yanıt bekliyor</span>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <div class="sb"><span class="av" style="background:#dfe3ff">EK</span><div class="x"><small>Elif Kaya · 16 Ara</small>Stajda 2 gün hasta olursam ne olur?</div></div>
+          <div class="sb"><span class="av" style="background:#e3f1e8">MY</span><div class="x"><small>Mert Yılmaz · 16 Ara</small>Raporlu günlerim stajdan sayılır mı?</div></div>
+          <div class="sb"><span class="av" style="background:#efe4fb">SÖ</span><div class="x"><small>Selin Öztürk · 17 Ara</small>Kaçırdığım günleri sonra tamamlayabilir miyim?</div></div>
+          <div class="sb"><span class="av" style="background:#fbeae4">ZA</span><div class="x"><small>Zeynep Arslan · 18 Ara</small>Rapor alırsam bitiş tarihim değişir mi?</div></div>
+        </div>
+        <div class="note" style="background:var(--surface);color:var(--ink-3)"><span class="kind" style="margin-top:2px">NEDEN</span><span>Asistan en yakın kaynaklara baktı: <b style="color:var(--ink);font-weight:600">Fakülte yönergesi md. 7/g</b> (eksik stajın tekrarı) ve <b style="color:var(--ink);font-weight:600">EK-1 taahhüdü</b> (tarih değişikliği 5 gün önce bildirilir). İkisi de raporlu günleri düzenlemiyor, bu yüzden tahmin yürütmedi.</span></div>
+        <div style="display:flex;flex-direction:column;gap:10px;margin-top:2px">
+          <div style="display:flex;align-items:center"><b style="font-weight:600">Komisyon yanıtı</b><span style="margin-left:auto;font-size:12.5px;color:var(--signal);font-weight:500;display:flex;align-items:center;gap:6px"><svg viewBox="0 0 24 24" style="width:14px"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg>Asistana taslak yazdır</span></div>
+          <div class="ta">Raporlu günler staj gününden sayılmaz; eksik günler stajın sonuna eklenir. Bitiş tarihin değişeceği için mfstaj@balikesir.edu.tr adresine dilekçe gönder ve bize haber ver.<span class="cur"></span></div>
+          <div class="tg"><span class="sw"></span>4 öğrencinin hepsine gönder</div>
+          <div class="tg"><span class="sw"></span><div>Onaylı yanıt olarak arşive ekle<br><small>Asistan bundan sonra bu soruyu bu yanıtla, “Komisyon onaylı” etiketiyle cevaplar.</small></div></div>
+        </div>
+        <div style="border-radius:20px;background:var(--surface);padding:14px 16px">
+          <div style="font-size:12px;color:var(--ink-5);font-weight:500;margin-bottom:10px">Öğrenci böyle görecek</div>
+          <div class="am" style="max-width:100%"><span class="bo"></span><div class="bd">
+            <div>Raporlu günler staj gününden sayılmaz; eksik günler stajın sonuna eklenir. Bitiş tarihin değişeceği için mfstaj@balikesir.edu.tr adresine dilekçe gönder ve bize haber ver.</div>
+            <div class="asrc"><span class="chip c-ok" style="padding:2px 10px"><svg viewBox="0 0 24 24" style="width:13px;stroke-width:2.4"><path d="M5 12l5 5 9-10"/></svg>Komisyon onaylı · 18 Ara 2026</span><span class="s">Doç. Dr. H. Güneş</span></div>
+          </div></div>
+        </div>
+        <div style="margin-top:auto;display:flex;gap:8px;align-items:center"><span style="font-size:12.5px;color:var(--ink-5)">Kapsam: Bilgisayar Müh. · 2027 yaz</span><button class="btn" style="margin-left:auto">Kaynağa madde ekle</button><button class="btn ink">Yanıtla ve arşive ekle <kbd>⌘↵</kbd></button></div>
+      </section>
+    </div>
+  </main>
+</div>
+
+</body>
+</html>

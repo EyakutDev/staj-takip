@@ -1,0 +1,108 @@
+# Tasarım kararları ve açık sorular
+
+Prototipi kurarken karşılaşılan sorular ve verilen kararlar. “Kurum” etiketli olanlar
+hocaya veya fakülteye sorulmalı; diğerleri teknik kararlar ve değiştirilebilir.
+
+## Verilen kararlar
+
+1. **Kural önce, yapay zekâ sonra.** Tarih, süre, T.C. kimlik ve telefon biçimi, form sürümü ve
+   belge eksikliği yazılımda kesin kurallarla kontrol edilir (`lib/domain/kurallar.ts`, testli).
+   Yapay zekâ yalnızca imza, kaşe, el yazısı ve okunabilirlik gibi görsel ve belirsiz alanlara bakar.
+   Böylece maliyet düşer ve sonuçlar açıklanabilir olur.
+
+2. **İki tür bulgu var: ENGEL ve UYARI.** Dosyanın hiç yüklenmemesi ya da bitişin başlangıçtan
+   önce olması gönderimi durdurur. Diğer her şey uyarıdır: öğrenci açıklama yazarak
+   “yine de gönder” diyebilir ve başvuru manuel incelemeye düşer. Hocanın isteği buydu.
+
+3. **“Okunamadı”, “Eksik”ten ayrı bir durumdur.** Silik kaşe ile eksik imza aynı şey değildir.
+   Komisyon ekranında farklı renk ve ikonla gösterilir.
+
+4. **Her kontrol maddesinin kaynağı görünür: Kural / Yapay zekâ / İnsan.** Komisyon, hangi
+   sonuca ne kadar güveneceğini görür.
+
+5. **Durum makinesi tek yerde.** Hangi rolün hangi geçişi yapabileceği `durum.ts` içinde
+   tanımlı. Butonlar bu tablodan üretilir; ileride API de aynı tabloyu kullanacak.
+   Öğrencinin göreceği bildirim metinleri de orada (ör. “Danışmanınızın not girişi beklenmektedir.”).
+
+6. **Belgeler üzerine yazılmaz, sürümlenir.** Savcılık örneğindeki gibi yıllar sonra erişim için
+   her yükleme yeni bir sürümdür ve işlem geçmişi silinmez (`prisma/schema.prisma`).
+
+7. **Bölüm bazlı ayarlar.** Süre, form sürümü, büro e-postası ve tatiller koda gömülü değil,
+   ayar olarak tutulur. Sistem fakülteye ve üniversiteye yayılırken kod değişmez.
+
+8. **Tarih hesabını asistan değil fonksiyon yapar.** Model tarih hesabında hata yapabilir.
+   Asistan, tatil takvimini kullanan `isGunuSay` fonksiyonunu çağıracak.
+
+9. **Asistan arayüzü sabit, motoru değiştirilebilir.** `Yanitlayici` arayüzünü şimdilik
+   anahtar kelimeyle çalışan sahte bir sınıf uyguluyor. API bağlanınca yalnızca bu sınıf değişir.
+
+10. **Yanıt bulunamazsa asistan tahmin yürütmez, soruyu komisyona aktarır.** Hoca mevcut
+    sistemin dayanaksız cevap verdiğinden şikâyetçiydi.
+
+11. **Sigorta Excel’i ile danışman listesi ayrı.** Görüşmede iki ayrı liste olduğu söylendi.
+
+12. **Next.js + TypeScript.** Arayüz ve sunucu tek projede; tek kişilik ve 3 haftalık bir proje
+    için en hızlı yol. Tasarım Tailwind ile yazıldı; bileşenler `components/ui` içinde.
+
+13. **Denetim kuralları `docs/denetim_kurallari.html` belgesine göre yazılır** (EK-1, 25 madde).
+
+14. **Ücret seçimi Ek 2'yi belirler.** Öğrenci başvururken stajın ücretli olup olmadığını seçer.
+    Ücretliyse Ek 2 zorunlu belge olur ve o da denetlenir; ücretsizse istenmez.
+
+15. **Yapay zekâ için OpenAI API kullanılır; yerel model şimdilik yok.** Denetçi yine tek bir
+    arayüzün arkasında durur (sahte / OpenAI), ileride yerel model gerekirse yalnızca yeni bir
+    uygulama eklenir. API'ye yalnızca sentetik belgeler gönderilir; gerçek öğrenci belgeleri için
+    kural belgesindeki "kurum dışına çıkmaz" şartı ayrıca değerlendirilmeli.
+
+16. **Islaklık kontrolü öncelikli değil.** Öğrenci belgeyi taratarak da gönderebilir. Kaşe ve
+    imza maddelerinde (19, 20, 22) önce varlığına bakılır; ıslaklık şimdilik denetlenmez.
+
+17. **Yeniden yüklenen belgede sürgülü karşılaştırma yok.** Yerine değişen alanların listesi
+    (eski → yeni değer, ilgili madde) ve belge üzerinde madde işaretleri gösterilir.
+
+18. **Komisyon tarafında firma filtresi ve firma sayfası var.** İnceleme kuyruğu firmaya göre
+    gruplanabilir. Firma sayfası o firmadaki öğrencileri (bu dönem ve önceki yıllar), staj
+    tarihlerini ve firma alanlarının (md. 5–10, 15–19) formlar arası karşılaştırmasını gösterir.
+    Formlar arasında farklı çıkan alan işaretlenir. Komisyon firma bilgilerini bir kez onaylayabilir;
+    sonraki formlarda aynı çıkan alanlar tekrar sorulmaz. Firma kaydı, firma adı ve telefon/e-posta
+    eşleşmesiyle birleştirilir (yazım farkları için benzerlik eşleşmesi).
+
+19. **Staj asistanı yalnızca fakülte kaynaklarından yanıt verir.** Soru dört yola ayrılır: hesap
+    (tarih fonksiyonları), kişisel durum (öğrencinin kendi kaydı), kural/süreç (yönerge ve onaylı
+    yanıtlar, madde ve birebir alıntıyla) ve bulunamayan (komisyona aktarılır). Alıntı kaynakta
+    geçmiyorsa yanıt gösterilmez. Komisyon aktarılan soruları grup hâlinde yanıtlar; onaylanan yanıt
+    arşive girer ve asistan sonraki sorularda onu “Komisyon onaylı” etiketiyle kullanır.
+
+20. **Tarih ayarlayıcı hafta içine denk gelen resmî tatilleri düşer.** Md. 26: “Resmî ve dinî
+    bayramlar iş günü sayılmaz.” 2027 yazında 15 Temmuz (Perşembe) ve 30 Ağustos (Pazartesi)
+    düşülür. Cumartesi “E” ise cumartesiye denk gelen tatil de düşülür. Hafta sonuna denk gelen
+    tatil, cumartesi sayılmıyorsa sonucu değiştirmez. Güz başlangıcı yayımlanmadıysa asistan bunu söyler.
+
+## Varsayımlar (doğrulanacak)
+
+- En az **20 iş günü** staj süresi. Yönergeden kontrol edilecek (`config/staj-kurallari.ts`).
+- Güncel form sürümü **“2026-1”**. Uydurma bir değer.
+- 2027 bayram tarihleri yaklaşık değerler.
+- Ücretli stajda 3, ücretsiz stajda 2 belge (görüşmeden).
+
+## Kuruma sorulacaklar
+
+- [ ] Yarım gün tatiller (bayram arifesi, 28 Ekim) iş günü hesabında nasıl sayılır?
+
+- [ ] 23–24 maddelik kontrol listesinin tamamı (şu an 9 örnek madde var)
+- [ ] Güncel boş form şablonları ve Excel şablonları (büro ve danışman)
+- [ ] Danışman yalnızca kendi öğrencilerini mi görecek? OBS’ye erişim mümkün mü?
+- [ ] Bildirim kanalı: e-posta yeterli mi, Telegram/WhatsApp gerekli mi?
+- [ ] Belgelerin saklama süresi (belge türüne göre)
+- [x] Yönerge, el kitabı, formlar ve akademik takvim bulundu: `docs/kaynaklar/KAYNAKLAR.md`
+- [ ] Hocanın soru-cevap arşivi (hoca paylaşacaktı)
+- [ ] Kaynaklar arası çelişkiler: tam 20 / “1 gün fazla olabilir”, teslim 20 gün / 15–30 gün, EK-2 başvuruda mı staj sonunda mı, ıslak imza şartı (`docs/kaynaklar/KAYNAKLAR.md`)
+- [ ] Giriş yöntemi: üniversite e-postası, LDAP veya e-Devlet?
+
+## Sıradaki adımlar
+
+1. PostgreSQL + Prisma bağlantısı, seed betiği (`mock-data.ts` taşınacak)
+2. Giriş ve rol yetkileri
+3. Gerçek dosya yükleme ve PDF görüntüleyici
+4. Excel üretimi (exceljs) ve e-posta gönderimi (geliştirmede Mailpit)
+5. Yapay zekâ fazı: belge kontrolü, defter özeti, asistan

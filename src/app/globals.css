@@ -1,26 +1,216 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
+/*
+ * TEMA SİSTEMİ
+ * Bileşenler yalnızca anlamsal renkleri kullanır (zemin, yuzey, cizgi, metin, soluk, vurgu-*, kenar-*).
+ * Her tema bu değişkenleri, köşe yuvarlaklığını ve başlık yazı tipini değiştirir.
+ * Tema <html data-tema="..."> ile seçilir. Varsayılan: deniz.
+ */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+
+  --color-zemin: var(--zemin);
+  --color-yuzey: var(--yuzey);
+  --color-cizgi: var(--cizgi);
+  --color-metin: var(--metin);
+  --color-soluk: var(--soluk);
+
+  --color-vurgu-50: var(--vurgu-50);
+  --color-vurgu-100: var(--vurgu-100);
+  --color-vurgu-500: var(--vurgu-500);
+  --color-vurgu-600: var(--vurgu-600);
+  --color-vurgu-700: var(--vurgu-700);
+  --color-vurgu-900: var(--vurgu-900);
+
+  /* Yan menü ayrı renklendirilebilir (Kurumsal temada koyu menü gibi) */
+  --color-kenar: var(--kenar);
+  --color-kenar-cizgi: var(--kenar-cizgi);
+  --color-kenar-metin: var(--kenar-metin);
+  --color-kenar-soluk: var(--kenar-soluk);
+  --color-kenar-hover: var(--kenar-hover);
+  --color-kenar-aktif: var(--kenar-aktif);
+  --color-kenar-aktif-metin: var(--kenar-aktif-metin);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* ── 1. DENİZ (varsayılan): açık, ferah, deniz mavisi ─────────────────────── */
+:root,
+[data-tema="deniz"] {
+  --zemin: #f6f7f9;
+  --yuzey: #ffffff;
+  --cizgi: #e4e7ec;
+  --metin: #101828;
+  --soluk: #667085;
+
+  --vurgu-50: #ecfdff;
+  --vurgu-100: #cff9fe;
+  --vurgu-500: #06aed4;
+  --vurgu-600: #088ab2;
+  --vurgu-700: #0e7090;
+  --vurgu-900: #164c63;
+
+  --kenar: var(--yuzey);
+  --kenar-cizgi: var(--cizgi);
+  --kenar-metin: var(--metin);
+  --kenar-soluk: var(--soluk);
+  --kenar-hover: var(--zemin);
+  --kenar-aktif: var(--vurgu-50);
+  --kenar-aktif-metin: var(--vurgu-700);
+
+  --baslik-font: var(--font-geist-sans);
+  --golge: 0 1px 2px rgb(16 24 40 / 0.04);
+}
+
+/* ── 2. GECE: koyu mod, camgöbeği vurgu ───────────────────────────────────── */
+[data-tema="gece"] {
+  color-scheme: dark;
+  --zemin: #0a0f1c;
+  --yuzey: #111827;
+  --cizgi: #1f2a3d;
+  --metin: #e5ecf6;
+  --soluk: #8c9ab0;
+
+  --vurgu-50: rgb(34 211 238 / 0.1);
+  --vurgu-100: rgb(34 211 238 / 0.16);
+  --vurgu-500: #22d3ee;
+  --vurgu-600: #0891b2;
+  --vurgu-700: #67e8f9;
+  --vurgu-900: #0b3b4d;
+
+  --kenar: #0d1424;
+  --kenar-cizgi: var(--cizgi);
+  --kenar-metin: var(--metin);
+  --kenar-soluk: var(--soluk);
+  --kenar-hover: #162034;
+  --kenar-aktif: var(--vurgu-50);
+  --kenar-aktif-metin: var(--vurgu-700);
+
+  --baslik-font: var(--font-geist-sans);
+  --golge: 0 1px 0 rgb(255 255 255 / 0.03) inset;
+
+  /* Durum renklerini koyu zemine uyarla: açık zeminler → yarı saydam, koyu yazılar → açık */
+  --color-slate-100: #1e293b;
+  --color-slate-200: #2b3850;
+  --color-slate-300: #475569;
+  --color-slate-400: #64748b;
+  --color-slate-600: #cbd5e1;
+  --color-slate-700: #cbd5e1;
+  --color-sky-50: rgb(14 165 233 / 0.12);
+  --color-sky-200: rgb(14 165 233 / 0.3);
+  --color-sky-700: #7dd3fc;
+  --color-emerald-50: rgb(16 185 129 / 0.12);
+  --color-emerald-200: rgb(16 185 129 / 0.3);
+  --color-emerald-600: #34d399;
+  --color-emerald-700: #6ee7b7;
+  --color-emerald-800: #a7f3d0;
+  --color-orange-50: rgb(249 115 22 / 0.12);
+  --color-orange-100: rgb(249 115 22 / 0.2);
+  --color-orange-200: rgb(249 115 22 / 0.3);
+  --color-orange-300: rgb(249 115 22 / 0.5);
+  --color-orange-500: #fb923c;
+  --color-orange-700: #fdba74;
+  --color-orange-800: #fed7aa;
+  --color-orange-900: #ffedd5;
+  --color-red-50: rgb(239 68 68 / 0.12);
+  --color-red-200: rgb(239 68 68 / 0.3);
+  --color-red-600: #f87171;
+  --color-red-700: #fca5a5;
+  --color-red-800: #fecaca;
+  --color-violet-50: rgb(139 92 246 / 0.14);
+  --color-violet-200: rgb(139 92 246 / 0.35);
+  --color-violet-600: #a78bfa;
+  --color-violet-700: #c4b5fd;
+  --color-violet-800: #ddd6fe;
+  --color-violet-900: #ede9fe;
+}
+
+/* Belge önizlemesi her temada beyaz kâğıt gibi kalır */
+[data-tema="gece"] .kagit {
+  --color-slate-100: oklch(96.8% 0.007 247.896);
+  --color-slate-200: oklch(92.9% 0.013 255.508);
+  --color-slate-300: oklch(86.9% 0.022 252.894);
+  --color-slate-400: oklch(70.4% 0.04 256.788);
+  --color-slate-500: oklch(55.4% 0.046 257.417);
+  --color-slate-700: oklch(37.2% 0.044 257.287);
+  --vurgu-50: #ecfdff;
+}
+
+/* ── 3. KURUMSAL: lacivert koyu menü, keskin köşeler, serif başlıklar ─────── */
+[data-tema="kurumsal"] {
+  --zemin: #f2f3f5;
+  --yuzey: #ffffff;
+  --cizgi: #d8dce3;
+  --metin: #0f172a;
+  --soluk: #5b6472;
+
+  --vurgu-50: #eef3fb;
+  --vurgu-100: #dbe5f5;
+  --vurgu-500: #3b63b0;
+  --vurgu-600: #1f3f7a;
+  --vurgu-700: #1a3566;
+  --vurgu-900: #0f2147;
+
+  --kenar: #0f2147;
+  --kenar-cizgi: rgb(255 255 255 / 0.08);
+  --kenar-metin: #ffffff;
+  --kenar-soluk: #a9b6d0;
+  --kenar-hover: rgb(255 255 255 / 0.06);
+  --kenar-aktif: rgb(255 255 255 / 0.12);
+  --kenar-aktif-metin: #ffffff;
+
+  --baslik-font: var(--font-serif);
+  --golge: none;
+
+  --radius-sm: 0.125rem;
+  --radius-md: 0.1875rem;
+  --radius-lg: 0.25rem;
+  --radius-xl: 0.3125rem;
+  --radius-2xl: 0.375rem;
+}
+
+/* ── 4. KUM: sıcak kâğıt tonları, yeşil vurgu, yumuşak ve yuvarlak ────────── */
+[data-tema="kum"] {
+  --zemin: #f7f3ec;
+  --yuzey: #fffdf9;
+  --cizgi: #ebe3d6;
+  --metin: #2a241d;
+  --soluk: #7b7064;
+
+  --vurgu-50: #ebf7ef;
+  --vurgu-100: #d3efdc;
+  --vurgu-500: #2f9e5e;
+  --vurgu-600: #237a48;
+  --vurgu-700: #1c623a;
+  --vurgu-900: #173d28;
+
+  --kenar: var(--zemin);
+  --kenar-cizgi: transparent;
+  --kenar-metin: var(--metin);
+  --kenar-soluk: var(--soluk);
+  --kenar-hover: #efe8dc;
+  --kenar-aktif: var(--yuzey);
+  --kenar-aktif-metin: var(--vurgu-700);
+
+  --baslik-font: var(--font-jakarta);
+  --golge: 0 8px 24px -12px rgb(68 52 30 / 0.18);
+
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.5rem;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--zemin);
+  color: var(--metin);
+}
+
+h1,
+h2 {
+  font-family: var(--baslik-font);
+}
+
+/* Odak halkası: klavye ile gezinme görünür olsun */
+:focus-visible {
+  outline: 2px solid var(--vurgu-500);
+  outline-offset: 2px;
 }

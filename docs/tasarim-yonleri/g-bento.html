@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Yön G · Bento</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eceef1;--ink:#14171c;--soft:#5f6670;--dim:#8d939c;--hair:#e3e6ea;
+--lila:#ddd8ff;--seftali:#ffdcc7;--nane:#cfeedf;--gok:#d5e7ff;--ok:#11875d;--warn:#c76a12;--bad:#d4372c}
+*{box-sizing:border-box;margin:0;min-width:0}
+body{background:#999;font:14px/1.45 Manrope,system-ui,sans-serif;color:var(--ink)}
+.screen{width:1440px;height:900px;background:var(--bg);overflow:hidden;margin:0 auto 40px;display:grid;grid-template-rows:68px minmax(0,1fr)}
+header{display:flex;align-items:center;gap:20px;padding:0 24px}
+.logo{font-weight:800;font-size:20px;letter-spacing:-.03em;display:flex;align-items:center;gap:8px}
+.logo i{width:26px;height:26px;border-radius:9px;background:var(--ink);display:grid;place-items:center}
+.logo i:after{content:"";width:10px;height:10px;border-radius:50%;background:var(--seftali)}
+.tabs{display:flex;gap:4px;background:#fff;padding:4px;border-radius:999px;margin-left:12px}
+.tabs span{padding:7px 16px;border-radius:999px;font-weight:600;color:var(--soft)}
+.tabs .on{background:var(--ink);color:#fff}
+.srch{margin-left:auto;width:300px;height:40px;border-radius:999px;background:#fff;display:flex;align-items:center;padding:0 16px;color:var(--dim);gap:8px}
+.srch kbd{margin-left:auto;font:600 11px Manrope;border:1px solid var(--hair);border-radius:6px;padding:1px 6px;color:var(--soft)}
+.ic{width:40px;height:40px;border-radius:50%;background:#fff;display:grid;place-items:center;position:relative}
+.ic svg{width:18px;height:18px}
+.ic b{position:absolute;top:8px;right:9px;width:8px;height:8px;border-radius:50%;background:var(--bad);border:2px solid #fff}
+.me{display:flex;align-items:center;gap:10px;font-weight:700}
+.me i{width:40px;height:40px;border-radius:50%;background:var(--lila);display:grid;place-items:center;font-style:normal;font-size:13px}
+.me small{display:block;font-weight:500;color:var(--soft);font-size:12px}
+main{padding:6px 24px 24px;display:grid;gap:14px;min-height:0}
+.t{background:#fff;border-radius:26px;padding:20px 22px;overflow:hidden;display:flex;flex-direction:column;min-height:0}
+.t h3{font-size:13px;font-weight:700;color:var(--soft);display:flex;align-items:center;gap:8px}
+.t h3 .r{margin-left:auto;font-weight:600;color:var(--ink);font-size:12px;background:rgba(0,0,0,.05);padding:3px 10px;border-radius:999px}
+.big{font-size:40px;font-weight:800;letter-spacing:-.035em;line-height:1.05}
+.mut{color:var(--soft)}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+.p-ok{background:#ddf3e8;color:var(--ok)}.p-bad{background:#fde4e1;color:var(--bad)}.p-warn{background:#fdebd6;color:var(--warn)}.p-n{background:#eef0f3;color:var(--soft)}
+.btn{height:38px;padding:0 16px;border-radius:999px;border:0;font:700 13px Manrope;background:var(--ink);color:#fff;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.btn.o{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--hair)}
+.btn.g{background:var(--ok)}
+.row{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--hair)}
+.row:last-child{border:0}
+.ft{width:34px;height:40px;border-radius:8px;background:#f2f3f5;flex:none;position:relative}
+.ft:after{content:"";position:absolute;left:7px;right:7px;top:10px;height:2px;background:#d5d8dd;box-shadow:0 6px 0 #d5d8dd,0 12px 0 #d5d8dd}
+.r-n{font-weight:700}.r-s{font-size:12px;color:var(--soft)}
+.ml{margin-left:auto}
+/* stepper */
+.steps{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:auto}
+.steps div{font-size:11px;font-weight:600;color:rgba(20,23,28,.55)}
+.steps div:before{content:"";display:block;height:8px;border-radius:4px;background:rgba(20,23,28,.12);margin-bottom:8px}
+.steps .d{color:var(--ink)}.steps .d:before{background:var(--ink)}
+.steps .n{color:var(--ink)}.steps .n:before{background:repeating-linear-gradient(90deg,var(--ink) 0 6px,transparent 6px 10px)}
+/* asistan */
+.dark{background:var(--ink);color:#fff}
+.dark h3{color:#9aa1ab}
+.msg{border-radius:18px;padding:10px 13px;font-size:13px;max-width:88%}
+.msg.me{align-self:flex-end;background:var(--seftali);color:var(--ink);border-bottom-right-radius:6px;font-weight:600}
+.msg.ai{background:#23272e;border-bottom-left-radius:6px;color:#e9ebee}
+.msg.ai small{display:block;color:#8d939c;margin-top:6px;font-size:11px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{border:1px solid #343943;border-radius:999px;padding:5px 11px;font-size:12px;color:#c9cdd3}
+.inp{margin-top:auto;height:46px;border-radius:999px;background:#23272e;display:flex;align-items:center;padding:0 6px 0 16px;color:#8d939c}
+.inp b{margin-left:auto;width:34px;height:34px;border-radius:50%;background:var(--seftali);display:grid;place-items:center;color:var(--ink)}
+.drop{margin-top:auto;border:1.5px dashed #cfd3d9;border-radius:16px;padding:10px 14px;display:flex;align-items:center;gap:12px;font-size:13px;color:var(--soft)}
+.qr{width:38px;height:38px;border-radius:6px;flex:none;background:
+conic-gradient(from 90deg at 30% 30%,var(--ink) 25%,transparent 0) 0 0/8px 8px,#fff;border:3px solid var(--ink)}
+.kv{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid rgba(20,23,28,.08);font-size:13px}
+.kv:last-child{border:0}.kv span{color:rgba(20,23,28,.6)}.kv b{font-weight:700}
+.chk{display:flex;align-items:center;gap:10px;padding:6px 0;font-size:13px;font-weight:600}
+.chk i{width:18px;height:18px;border-radius:50%;border:2px solid rgba(20,23,28,.35);flex:none}
+.chk i.y{background:var(--ink);border-color:var(--ink);box-shadow:inset 0 0 0 3px var(--gok)}
+.chk.x{color:rgba(20,23,28,.55)}
+.av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:12px;flex:none}
+/* komisyon */
+.kpi{border-radius:22px;padding:16px 20px;display:flex;flex-direction:column;justify-content:space-between}
+.kpi .k{font-size:13px;font-weight:700;color:rgba(20,23,28,.65);display:flex;justify-content:space-between}
+.kpi .v{font-size:38px;font-weight:800;letter-spacing:-.04em;line-height:1}
+.kpi .v small{font-size:13px;font-weight:600;letter-spacing:0;color:rgba(20,23,28,.6);margin-left:8px}
+.doc{background:#f4f5f7;border-radius:18px;padding:16px;display:flex;align-items:flex-start;justify-content:center;position:relative;overflow:hidden}
+.paper{width:100%;height:100%;background:#fff;border-radius:6px;box-shadow:0 10px 30px -12px rgba(0,0,0,.25);padding:20px 22px;position:relative}
+.paper .ln{height:6px;border-radius:3px;background:#e6e8ec;margin-bottom:9px}
+.paper .hd{height:10px;width:55%;background:#cfd3d9;border-radius:3px;margin:0 auto 18px}
+.stamp{position:absolute;right:30px;bottom:34px;width:92px;height:92px;border-radius:50%;border:2.5px solid #8b94d9;opacity:.8;display:grid;place-items:center;font-size:8px;font-weight:800;color:#8b94d9;text-align:center}
+.sig{position:absolute;right:20px;bottom:56px;width:120px;height:26px;border-bottom:2.5px solid #333;border-radius:0 0 60% 40%;transform:rotate(-8deg)}
+.hl{position:absolute;right:12px;bottom:22px;width:140px;height:110px;border:2.5px solid var(--bad);border-radius:12px;background:rgba(212,55,44,.06)}
+.hl span{position:absolute;top:-12px;left:10px;background:var(--bad);color:#fff;font-size:10px;font-weight:800;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.cl{display:grid;grid-template-columns:1fr 1fr;gap:2px 16px}
+.cl div{display:flex;align-items:center;gap:8px;font-size:12.5px;padding:4px 0;font-weight:600}
+.dot{width:16px;height:16px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;font-size:10px;font-weight:800}
+.dot.ok{background:var(--ok)}.dot.bad{background:var(--bad)}.dot.warn{background:var(--warn)}
+.note{background:var(--seftali);border-radius:14px;padding:10px 12px;font-size:13px;font-weight:600}
+.note small{display:block;font-weight:600;color:rgba(20,23,28,.6);font-size:11px;margin-top:4px}
+.stack{display:flex}.stack .av{border:3px solid #fff;margin-left:-8px}.stack .av:first-child{margin:0}
+.bar{display:flex;align-items:flex-end;gap:8px;height:70px;margin-top:auto}
+.bar div{flex:1;border-radius:8px 8px 4px 4px;background:#e7e9ee}
+.bar .h{background:var(--ink)}
+</style>
+</head>
+<body>
+
+<!-- ÖĞRENCİ -->
+<div class="screen" id="ogrenci">
+  <header>
+    <div class="logo"><i></i>staj</div>
+    <div class="tabs"><span class="on">Genel bakış</span><span>Belgeler</span><span>Staj defteri</span><span>Mesajlar</span></div>
+    <div class="srch"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Ara ya da sor<kbd>⌘K</kbd></div>
+    <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10 21h4"/></svg><b></b></div>
+    <div class="me"><i>EK</i><div>Elif Kaya<small>3. sınıf · 2210501012</small></div></div>
+  </header>
+  <main style="grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr))">
+    <!-- durum -->
+    <section class="t" style="grid-column:1/3;background:var(--lila)">
+      <h3>Başvuru b-1042<span class="r">14 Ara'dan beri</span></h3>
+      <div class="big" style="margin-top:14px">Komisyon inceliyor</div>
+      <p style="margin-top:8px;font-size:15px;font-weight:500;color:rgba(20,23,28,.7)">Senden şu an bir şey beklenmiyor. İmza için yazdığın açıklama komisyona iletildi.</p>
+      <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><span class="pill" style="background:rgba(255,255,255,.6)">Ön kontrol 8 / 9</span><span class="pill" style="background:rgba(255,255,255,.6)">Açıklaman iletildi</span><span class="pill" style="background:rgba(255,255,255,.6)">Ortalama karar 1,6 gün</span></div>
+      <div class="steps"><div class="d">Başvuru</div><div class="n">Komisyon</div><div>Sigorta</div><div>Staj</div><div>Defter</div><div>Not</div></div>
+    </section>
+    <!-- geri sayım -->
+    <section class="t" style="background:var(--seftali)">
+      <h3>Staja kalan</h3>
+      <div style="display:flex;align-items:baseline;gap:8px;margin-top:10px"><span style="font-size:72px;font-weight:800;letter-spacing:-.05em;line-height:1">202</span><span style="font-weight:700;font-size:16px">gün</span></div>
+      <div style="margin-top:auto">
+        <div style="font-weight:800">5 Tem – 13 Ağu 2027</div>
+        <div style="font-size:13px;color:rgba(20,23,28,.65);font-weight:600">29 iş günü · yönerge en az 20</div>
+      </div>
+    </section>
+    <!-- asistan -->
+    <section class="t dark" style="grid-row:1/4;grid-column:4;gap:10px">
+      <h3><span style="width:8px;height:8px;border-radius:50%;background:#4ade80"></span>Staj asistanı<span class="r" style="background:#23272e;color:#c9cdd3">yönergeden yanıtlar</span></h3>
+      <div style="font-size:22px;font-weight:800;letter-spacing:-.02em;margin:4px 0 4px">Ne sormak istersin?</div>
+      <div class="msg me">Staj tarihlerimi 23 Temmuz'a çekersem yeter mi?</div>
+      <div class="msg ai">5–23 Tem arası hafta sonları ve tatiller hariç <b>14 iş günü</b>. Yönerge en az 20 istiyor; bitişi en erken <b>2 Ağustos</b> olmalı.<small>Kaynak: Staj yönergesi md. 5 · 2027 tatil takvimi</small></div>
+      <div class="msg me">Sigorta girişimi kim yapıyor?</div>
+      <div class="msg ai">Komisyon onayından sonra staj bürosu yapar; sen bir şey yapmazsın. Giriş yapılınca buraya bildirim gelir.<small>Kaynak: Sık sorulanlar · Sigorta</small></div>
+      <div class="chips" style="margin-top:4px"><span>Hangi belgeler?</span><span>Defter nasıl dolar?</span><span>Ücretli staj</span></div>
+      <div class="inp">Sorunu yaz…<b>↑</b></div>
+    </section>
+    <!-- belgeler -->
+    <section class="t" style="grid-column:1/3">
+      <h3>Belgelerim<span class="r">3 / 3 yüklendi</span></h3>
+      <div style="margin-top:6px">
+        <div class="row"><span class="ft"></span><div><div class="r-n">Staj başvuru formu</div><div class="r-s">v1 · 8 Ara · firma imzası sistemde okunamadı</div></div><span class="pill p-bad ml">Elle inceleniyor</span><button class="btn o">Değiştir</button></div>
+        <div class="row"><span class="ft"></span><div><div class="r-n">Başvuru Excel dosyası</div><div class="r-s">v1 · 8 Ara</div></div><span class="pill p-ok ml">Tamam</span></div>
+        <div class="row"><span class="ft"></span><div><div class="r-n">Ek 2 · Ücret formu</div><div class="r-s">v1 · 8 Ara · ücretli staj</div></div><span class="pill p-ok ml">Tamam</span></div>
+      </div>
+    </section>
+    <!-- bildirimler -->
+    <section class="t">
+      <h3>Bildirimler<span class="r">1 yeni</span></h3>
+      <div style="margin-top:6px">
+        <div class="row" style="align-items:flex-start"><span class="dot bad" style="margin-top:3px;width:8px;height:8px"></span><div><div class="r-n" style="font-size:13px">Başvurun incelemeye alındı</div><div class="r-s">Bugün 09:05</div></div></div>
+        <div class="row" style="align-items:flex-start"><span class="dot" style="margin-top:3px;width:8px;height:8px;background:#c9cdd3"></span><div><div style="font-size:13px;font-weight:600">Ön kontrol tamamlandı, 1 madde elle bakılacak</div><div class="r-s">8 Ara 10:20</div></div></div>
+        <div class="row" style="align-items:flex-start"><span class="dot" style="margin-top:3px;width:8px;height:8px;background:#c9cdd3"></span><div><div style="font-size:13px;font-weight:600">2027 yaz dönemi başvuruları açıldı</div><div class="r-s">1 Ara</div></div></div>
+      </div>
+    </section>
+    <!-- staj bilgisi -->
+    <section class="t" style="background:var(--nane)">
+      <h3>Staj yerim</h3>
+      <div style="font-size:19px;font-weight:800;margin:8px 0 6px;letter-spacing:-.02em">Ege Akuakültür A.Ş.</div>
+      <div class="kv"><span>Şehir</span><b>İzmir</b></div>
+      <div class="kv"><span>Ücret</span><b>Ücretli · Ek 2</b></div>
+      <div class="kv"><span>Yetkili</span><b>Su ürünleri müh.</b></div>
+    </section>
+    <!-- sıradaki adımlar -->
+    <section class="t" style="background:var(--gok)">
+      <h3>Sıradaki adımlar</h3>
+      <div style="margin-top:8px">
+        <div class="chk"><i class="y"></i>Başvuruyu gönder</div>
+        <div class="chk x"><i></i>Komisyon onayı</div>
+        <div class="chk x"><i></i>Sigorta girişi (büro yapar)</div>
+        <div class="chk x"><i></i>Defteri her gün doldur</div>
+      </div>
+    </section>
+    <!-- iletişim -->
+    <section class="t">
+      <h3>Sorumlular</h3>
+      <div style="margin-top:4px">
+        <div class="row"><span class="av" style="background:var(--lila)">HG</span><div><div class="r-n" style="font-size:13px">Doç. Dr. H. Güneş</div><div class="r-s">Staj komisyonu</div></div><button class="btn o ml" style="height:32px;padding:0 12px">Yaz</button></div>
+        <div class="row"><span class="av" style="background:var(--nane)">AD</span><div><div class="r-n" style="font-size:13px">Dr. A. Demir</div><div class="r-s">Danışman</div></div><button class="btn o ml" style="height:32px;padding:0 12px">Yaz</button></div>
+      </div>
+      <div class="drop" style="padding:8px 12px"><span class="qr"></span><span>Belgeyi telefondan taramak için kodu okut</span></div>
+    </section>
+  </main>
+</div>
+
+<!-- KOMİSYON -->
+<div class="screen" id="komisyon">
+  <header>
+    <div class="logo"><i></i>staj</div>
+    <div class="tabs"><span class="on">Genel bakış</span><span>Başvurular</span><span>Sigorta</span><span>Sorular</span><span>Ayarlar</span></div>
+    <div class="srch"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Öğrenci, firma, numara<kbd>⌘K</kbd></div>
+    <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10 21h4"/></svg><b></b></div>
+    <div class="me"><i>HG</i><div>Doç. Dr. H. Güneş<small>Staj komisyonu · 2027 Yaz</small></div></div>
+  </header>
+  <main style="grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:112px minmax(0,1fr) minmax(0,1fr)">
+    <div class="kpi" style="background:var(--lila)"><div class="k">İnceleme bekliyor<span>→</span></div><div class="v">2<small>en eskisi 7 gün</small></div></div>
+    <div class="kpi" style="background:var(--seftali)"><div class="k">Düzeltmede<span>→</span></div><div class="v">1<small>öğrencide</small></div></div>
+    <div class="kpi" style="background:var(--nane)"><div class="k">Büroya hazır<span>→</span></div><div class="v">3<small>sigorta için</small></div></div>
+    <div class="kpi" style="background:var(--gok)"><div class="k">Cevapsız soru<span>→</span></div><div class="v">3<small>asistandan aktarılan</small></div></div>
+
+    <!-- sıradaki inceleme -->
+    <section class="t" style="grid-column:1/3;grid-row:2/4;padding:20px">
+      <h3>Sıradaki inceleme<span class="pill p-n" style="margin-left:8px">1 / 2</span><span class="r">J / K ile geç</span></h3>
+      <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:18px;margin-top:14px;flex:1;min-height:0">
+        <div class="doc"><div class="paper">
+          <div class="hd"></div>
+          <div class="ln" style="width:90%"></div><div class="ln" style="width:75%"></div><div class="ln" style="width:85%"></div><div class="ln" style="width:60%"></div>
+          <div class="ln" style="width:88%;margin-top:18px"></div><div class="ln" style="width:70%"></div><div class="ln" style="width:80%"></div>
+          <div class="stamp">EGE AKUAKÜLTÜR<br>A.Ş. · İZMİR</div><div class="sig"></div>
+          <div class="hl"><span>Firma imzası?</span></div>
+        </div></div>
+        <div style="display:flex;flex-direction:column;gap:12px;min-height:0">
+          <div style="display:flex;align-items:center;gap:12px"><span class="av" style="background:var(--lila);width:44px;height:44px">EK</span><div><div style="font-size:20px;font-weight:800;letter-spacing:-.02em">Elif Kaya</div><div class="r-s">Ege Akuakültür A.Ş. · 5 Tem – 13 Ağu · ücretli</div></div></div>
+          <div class="cl">
+            <div><span class="dot bad">?</span>Firma imzası</div><div><span class="dot warn">!</span>Kaşe silik</div>
+            <div><span class="dot ok">✓</span>Öğrenci imzası</div><div><span class="dot ok">✓</span>Tarihler · 29 gün</div>
+            <div><span class="dot ok">✓</span>Form 2026-1</div><div><span class="dot ok">✓</span>T.C. kimlik</div>
+            <div><span class="dot ok">✓</span>Telefon</div><div><span class="dot ok">✓</span>Ek 2 formu</div>
+          </div>
+          <div class="note">“İmza kaşenin üzerinde kalıyor, ıslak imzalı orijinali elimde.”<small>Öğrencinin açıklaması · 8 Ara</small></div>
+          <div style="display:flex;gap:8px;margin-top:auto;flex-wrap:wrap"><button class="btn g">Onayla</button><button class="btn o">Düzeltme iste</button><button class="btn o">Orijinali iste</button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- sigorta -->
+    <section class="t" style="background:var(--ink);color:#fff">
+      <h3 style="color:#9aa1ab">Sigorta için büroya<span class="r" style="background:#23272e;color:#c9cdd3">3 seçili</span></h3>
+      <div style="margin-top:10px;font-size:13px">
+        <div class="row" style="border-color:#2a2f36;padding:8px 0"><span class="av" style="background:var(--nane);color:var(--ink);width:28px;height:28px;font-size:10px">CÖ</span><b>Can Öztürk</b><span class="ml" style="color:#9aa1ab">Balıkesir</span></div>
+        <div class="row" style="border-color:#2a2f36;padding:8px 0"><span class="av" style="background:var(--gok);color:var(--ink);width:28px;height:28px;font-size:10px">AÇ</span><b>Ayşe Çelik</b><span class="ml" style="color:#9aa1ab">Muğla</span></div>
+        <div class="row" style="border-color:#2a2f36;padding:8px 0"><span class="av" style="background:var(--seftali);color:var(--ink);width:28px;height:28px;font-size:10px">BK</span><b>Burak Koç</b><span class="ml" style="color:#9aa1ab">Sinop</span></div>
+      </div>
+      <div style="font-size:12px;color:#9aa1ab;margin-top:6px">sigorta_[gönderim-tarihi].xlsx · e-posta ile</div>
+      <button class="btn" style="margin-top:auto;background:var(--nane);color:var(--ink);align-self:flex-start">Büroya gönder →</button>
+    </section>
+
+    <!-- sorular -->
+    <section class="t">
+      <h3>Öğrenci soruları<span class="r">3</span></h3>
+      <div style="margin-top:4px">
+        <div class="row"><div><div style="font-size:13px;font-weight:700">Yurt dışında staj sayılır mı?</div><div class="r-s">Mert Y. · asistan yanıtlayamadı</div></div></div>
+        <div class="row"><div><div style="font-size:13px;font-weight:700">İki firmada bölerek yapabilir miyim?</div><div class="r-s">Zeynep A. · 2 gün önce</div></div></div>
+        <div class="row"><div><div style="font-size:13px;font-weight:700">Defter el yazısı mı olmalı?</div><div class="r-s">Deniz A. · 3 gün önce</div></div></div>
+      </div>
+    </section>
+
+    <!-- tüm başvurular -->
+    <section class="t">
+      <h3>Tüm başvurular<span class="r">9</span></h3>
+      <div style="margin-top:4px;font-size:13px">
+        <div class="row" style="padding:7px 0"><b>Mert Yılmaz</b><span class="pill p-ok ml">9/9 hazır</span></div>
+        <div class="row" style="padding:7px 0"><b>Zeynep Arslan</b><span class="pill p-warn ml">Düzeltmede</span></div>
+        <div class="row" style="padding:7px 0"><b>Deniz Aydın</b><span class="pill p-n ml">Staj sonu</span></div>
+        <div class="row" style="padding:7px 0"><b>Selin Şahin</b><span class="pill p-ok ml">Tamamlandı</span></div>
+      </div>
+    </section>
+
+    <!-- haftalık -->
+    <section class="t">
+      <h3>Bu dönem<span class="r">Ara 2026</span></h3>
+      <div style="display:flex;gap:18px;margin-top:10px">
+        <div><div style="font-size:26px;font-weight:800;letter-spacing:-.03em">%78</div><div class="r-s">maddeler kuralla geçti</div></div>
+        <div><div style="font-size:26px;font-weight:800;letter-spacing:-.03em">1,6 gün</div><div class="r-s">ortalama karar</div></div>
+      </div>
+      <div class="bar"><div style="height:30%"></div><div style="height:55%"></div><div style="height:40%"></div><div style="height:80%"></div><div class="h" style="height:65%"></div><div style="height:20%"></div><div style="height:10%"></div></div>
+    </section>
+  </main>
+</div>
+</body>
+</html>

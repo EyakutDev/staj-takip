@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Yön F · Komut</title>
+<meta name="viewport" content="width=device-width">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0e0f12;--p1:#14161b;--p2:#1b1e25;--hair:#262a33;--ink:#e8e9ed;--soft:#8a8f9c;--dim:#5d626e;--ac:#8b9cff;--ac-bg:rgba(139,156,255,.12);--ok:#4cc38a;--warn:#f2a65a;--bad:#f2555a}
+*{box-sizing:border-box;margin:0;min-width:0}
+body{background:#999;font:14px/1.5 "IBM Plex Sans",system-ui,sans-serif;color:var(--ink)}
+.screen{width:1440px;height:900px;background:var(--bg);overflow:hidden;margin:0 auto 40px;display:grid;grid-template-columns:232px minmax(0,1fr);position:relative}
+.nav{background:var(--p1);border-right:1px solid var(--hair);padding:14px 10px;display:flex;flex-direction:column;gap:2px}
+.ws{display:flex;align-items:center;gap:8px;padding:6px 8px 14px;font-weight:600}
+.ws i{width:22px;height:22px;border-radius:6px;background:var(--ac)}
+.search{display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:7px 10px;border:1px solid var(--hair);border-radius:8px;color:var(--dim)}
+.search kbd{margin-left:auto}
+kbd{font:500 11px "IBM Plex Mono";color:var(--soft);border:1px solid var(--hair);border-radius:4px;padding:0 5px;background:var(--p2)}
+.ni{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:6px;color:var(--soft);font-weight:500}
+.ni.on{background:var(--p2);color:var(--ink)}
+.ni b{margin-left:auto;font-weight:500;color:var(--dim);font-size:12px}
+.ni i{width:14px;height:14px;border-radius:4px;border:1.5px solid currentColor}
+.grp{font-size:12px;color:var(--dim);padding:14px 8px 4px;font-weight:500}
+.main{display:flex;flex-direction:column;overflow:hidden}
+.bar{height:48px;border-bottom:1px solid var(--hair);display:flex;align-items:center;gap:10px;padding:0 20px;color:var(--soft)}
+.bar b{color:var(--ink);font-weight:600}
+.bar .r{margin-left:auto;display:flex;gap:8px}
+.btn{height:30px;padding:0 12px;border-radius:7px;border:1px solid var(--hair);background:var(--p2);color:var(--ink);font:500 13px "IBM Plex Sans";display:inline-flex;align-items:center;gap:8px}
+.btn.pri{background:var(--ac);border-color:var(--ac);color:#0e0f12;font-weight:600}
+.mono{font-family:"IBM Plex Mono";color:var(--dim);font-size:12px}
+/* öğrenci: kayıt ayrıntısı */
+.det{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 300px;overflow:hidden}
+.body{padding:28px 48px;overflow:hidden}
+h1{font-size:26px;font-weight:600;letter-spacing:-.01em;margin-top:4px}
+.lead{color:var(--soft);font-size:15px;margin-top:8px;max-width:70ch}
+.sec{margin-top:28px;font-size:12px;color:var(--soft);font-weight:600;display:flex;justify-content:space-between;padding-bottom:6px;border-bottom:1px solid var(--hair)}
+.sub{display:grid;grid-template-columns:18px minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:9px 4px;border-bottom:1px solid var(--hair)}
+.ring{width:14px;height:14px;border-radius:50%;border:2px solid var(--ok);position:relative}
+.ring.done{background:var(--ok)}
+.ring.half{border-color:var(--warn);background:conic-gradient(var(--warn) 0 50%,transparent 50%)}
+.ring.q{border-color:var(--bad);border-style:dashed}
+.ring.todo{border-color:var(--dim)}
+.tag{font-size:12px;padding:1px 8px;border-radius:5px;border:1px solid var(--hair);color:var(--soft);white-space:nowrap}
+.tag.bad{color:var(--bad);border-color:rgba(242,85,90,.35);background:rgba(242,85,90,.08)}
+.tag.ok{color:var(--ok);border-color:rgba(76,195,138,.3)}
+.act{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:10px;padding:10px 0;color:var(--soft)}
+.act .av{width:22px;height:22px;border-radius:50%;background:var(--p2);border:1px solid var(--hair);font-size:10px;display:grid;place-items:center;color:var(--ink)}
+.act b{color:var(--ink);font-weight:500}
+.cmt{background:var(--p1);border:1px solid var(--hair);border-radius:10px;padding:10px 12px;margin-top:6px;color:var(--ink)}
+.props{border-left:1px solid var(--hair);padding:24px 20px;background:var(--p1)}
+.pr{display:grid;grid-template-columns:96px minmax(0,1fr);padding:7px 0;align-items:center}
+.pr span{color:var(--dim)}
+.st{display:inline-flex;align-items:center;gap:8px;font-weight:500}
+.st i{width:12px;height:12px;border-radius:50%;border:2px solid var(--warn);background:conic-gradient(var(--warn) 0 33%,transparent 33%)}
+.ask{margin-top:20px;border:1px solid var(--hair);border-radius:10px;padding:10px 12px;color:var(--dim);display:flex;justify-content:space-between}
+/* komisyon listesi */
+.list{flex:1;overflow:hidden}
+.gh{display:flex;align-items:center;gap:10px;padding:8px 20px;background:var(--p1);border-bottom:1px solid var(--hair);font-weight:600;font-size:13px}
+.gh span{color:var(--dim);font-weight:500}
+.row{display:grid;grid-template-columns:16px 76px 18px minmax(0,220px) minmax(0,1fr) auto 90px 70px;gap:12px;align-items:center;padding:0 20px;height:42px;border-bottom:1px solid var(--hair)}
+.row.sel{background:var(--ac-bg)}
+.row .n{font-weight:500}
+.row .f{color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cb{width:14px;height:14px;border-radius:4px;border:1.5px solid var(--dim)}
+.cb.on{background:var(--ac);border-color:var(--ac)}
+.av2{width:20px;height:20px;border-radius:50%;background:#2a2f3a;font-size:9px;display:grid;place-items:center}
+/* komut paleti */
+.veil{position:absolute;inset:0;background:rgba(5,6,8,.55)}
+.pal{position:absolute;left:50%;top:150px;width:640px;transform:translateX(-50%);background:var(--p2);border:1px solid #333845;border-radius:14px;box-shadow:0 40px 80px -20px rgba(0,0,0,.7);overflow:hidden}
+.pal .in{display:flex;align-items:center;gap:10px;padding:16px 18px;border-bottom:1px solid var(--hair);font-size:17px}
+.pal .in .chip{font-size:12px;padding:2px 8px;border-radius:5px;background:var(--ac-bg);color:var(--ac)}
+.pal .in .cur{width:2px;height:20px;background:var(--ac)}
+.pal .sec2{padding:10px 18px 4px;font-size:12px;color:var(--dim)}
+.cmd{display:flex;align-items:center;gap:12px;padding:10px 18px;font-size:14px}
+.cmd.on{background:rgba(139,156,255,.14)}
+.cmd i{width:16px;height:16px;border-radius:4px;border:1.5px solid var(--soft)}
+.cmd .k{margin-left:auto;display:flex;gap:4px}
+.cmd small{color:var(--dim)}
+.pal .ft{display:flex;gap:16px;padding:10px 18px;border-top:1px solid var(--hair);color:var(--dim);font-size:12px}
+</style>
+</head>
+<body>
+
+<div class="screen" id="ogrenci">
+  <aside class="nav">
+    <div class="ws"><i></i>Staj Takip</div>
+    <div class="search">Ara<kbd>⌘K</kbd></div>
+    <div class="ni on"><i></i>Başvurum</div>
+    <div class="ni"><i></i>Belgeler<b>3</b></div>
+    <div class="ni"><i></i>Staj defteri</div>
+    <div class="ni"><i></i>Bildirimler<b>1</b></div>
+    <div class="grp">Yardım</div>
+    <div class="ni"><i></i>Asistana sor<b>?</b></div>
+    <div class="ni"><i></i>Staj yönergesi</div>
+  </aside>
+  <div class="main">
+    <div class="bar"><span>Başvurum</span><span>›</span><b>b-1042</b><div class="r"><button class="btn">Belge yükle <kbd>U</kbd></button><button class="btn">Komisyona yaz <kbd>C</kbd></button></div></div>
+    <div class="det">
+      <div class="body">
+        <span class="mono">STJ-1042 · 2027 Yaz</span>
+        <h1>Ege Akuakültür A.Ş. stajı · başvuru</h1>
+        <p class="lead">Komisyon inceliyor. Firma imzası sistemde okunamadı; açıklaman eklendi. Senden şu an bir şey beklenmiyor.</p>
+
+        <div class="sec"><span>Aşamalar</span><span>2 / 6</span></div>
+        <div class="sub"><span class="ring done"></span><span>Başvuru ve ön kontrol</span><span class="tag ok">tamam</span><span class="mono">8 Ara</span></div>
+        <div class="sub"><span class="ring half"></span><span>Komisyon incelemesi</span><span class="tag">sürüyor</span><span class="mono">14 Ara</span></div>
+        <div class="sub"><span class="ring todo"></span><span style="color:var(--soft)">Sigorta için büroya iletim</span><span></span><span class="mono">—</span></div>
+        <div class="sub"><span class="ring todo"></span><span style="color:var(--soft)">Staj · 5 Tem – 13 Ağu 2027</span><span></span><span class="mono">29 gün</span></div>
+        <div class="sub"><span class="ring todo"></span><span style="color:var(--soft)">Defter ve sicil fişi</span><span></span><span class="mono">—</span></div>
+
+        <div class="sec"><span>Belgeler</span><span>3</span></div>
+        <div class="sub"><span class="ring q"></span><span>Staj başvuru formu <span class="mono">v1</span></span><span class="tag bad">imza okunamadı</span><span class="mono">8 Ara</span></div>
+        <div class="sub"><span class="ring done"></span><span>Başvuru Excel dosyası <span class="mono">v1</span></span><span class="tag ok">tamam</span><span class="mono">8 Ara</span></div>
+        <div class="sub"><span class="ring done"></span><span>Ek 2 · Ücret formu <span class="mono">v1</span></span><span class="tag ok">tamam</span><span class="mono">8 Ara</span></div>
+
+        <div class="sec"><span>Etkinlik</span><span></span></div>
+        <div class="act"><span class="av">HG</span><span><b>H. Güneş</b> incelemeye aldı</span><span class="mono">14 Ara 09:05</span></div>
+        <div class="act"><span class="av">EK</span><span><b>Sen</b> açıklama ekledin<div class="cmt">İmza kaşenin üzerinde kalıyor, ıslak imzalı orijinali elimde.</div></span><span class="mono">8 Ara 10:22</span></div>
+      </div>
+      <aside class="props">
+        <div class="pr"><span>Durum</span><span class="st"><i></i>İnceleniyor</span></div>
+        <div class="pr"><span>Firma</span>Ege Akuakültür A.Ş.</div>
+        <div class="pr"><span>Şehir</span>İzmir</div>
+        <div class="pr"><span>Tarih</span>5 Tem – 13 Ağu 2027</div>
+        <div class="pr"><span>Süre</span>29 iş günü</div>
+        <div class="pr"><span>Ücret</span>Ücretli · Ek 2</div>
+        <div class="pr"><span>Komisyon</span>Doç. Dr. H. Güneş</div>
+        <div class="pr"><span>Danışman</span>Dr. Öğr. Üyesi A. Demir</div>
+        <div class="ask">Asistana sor…<kbd>?</kbd></div>
+      </aside>
+    </div>
+  </div>
+</div>
+
+<div class="screen" id="komisyon">
+  <aside class="nav">
+    <div class="ws"><i></i>Staj Takip</div>
+    <div class="search">Ara veya komut<kbd>⌘K</kbd></div>
+    <div class="ni on"><i></i>Gelen kutusu<b>7</b></div>
+    <div class="ni"><i></i>Sigorta gönderimi<b>3</b></div>
+    <div class="ni"><i></i>Öğrenci soruları<b>3</b></div>
+    <div class="grp">Görünümler</div>
+    <div class="ni"><i></i>Okunamayanlar<b>1</b></div>
+    <div class="ni"><i></i>Ücretli stajlar<b>2</b></div>
+    <div class="ni"><i></i>2026 Yaz arşivi</div>
+    <div class="grp">Ayarlar</div>
+    <div class="ni"><i></i>Kurallar ve tatiller</div>
+  </aside>
+  <div class="main">
+    <div class="bar"><b>Gelen kutusu</b><span class="mono">7 kayıt · durum gruplu</span><div class="r"><button class="btn">Filtre <kbd>F</kbd></button><button class="btn pri">3 öğrenciyi büroya gönder</button></div></div>
+    <div class="list">
+      <div class="gh"><span class="ring half" style="width:12px;height:12px"></span>İnceleniyor <span>2</span></div>
+      <div class="row sel"><span class="cb"></span><span class="mono">STJ-1042</span><span class="ring q"></span><span class="n">Elif Kaya</span><span class="f">Ege Akuakültür A.Ş. · İzmir · açıklama var</span><span class="tag bad">1 okunamadı</span><span class="mono">ücretli</span><span class="mono">8 Ara</span></div>
+      <div class="row"><span class="cb"></span><span class="mono">STJ-1043</span><span class="ring done"></span><span class="n">Mert Yılmaz</span><span class="f">Karadeniz Balıkçılık Ltd. · Trabzon</span><span class="tag ok">9/9</span><span class="mono">ücretsiz</span><span class="mono">13 Ara</span></div>
+      <div class="gh"><span class="ring" style="width:12px;height:12px;border-color:var(--warn)"></span>Düzeltmede <span>1</span></div>
+      <div class="row"><span class="cb"></span><span class="mono">STJ-1044</span><span class="ring q"></span><span class="n">Zeynep Arslan</span><span class="f">Akdeniz Su Ürünleri Koop. · Mersin</span><span class="tag bad">eski form</span><span class="mono">ücretsiz</span><span class="mono">9 Ara</span></div>
+      <div class="gh"><span class="ring done" style="width:12px;height:12px"></span>Büroya hazır <span>3</span></div>
+      <div class="row"><span class="cb on"></span><span class="mono">STJ-1045</span><span class="ring done"></span><span class="n">Can Öztürk</span><span class="f">Marmara Kültür Balıkçılığı · Balıkesir</span><span class="tag ok">onaylı</span><span class="mono">ücretsiz</span><span class="mono">10 Ara</span></div>
+      <div class="row"><span class="cb on"></span><span class="mono">STJ-1046</span><span class="ring done"></span><span class="n">Ayşe Çelik</span><span class="f">Bodrum Deniz Ürünleri · Muğla</span><span class="tag ok">onaylı</span><span class="mono">ücretli</span><span class="mono">10 Ara</span></div>
+      <div class="row"><span class="cb on"></span><span class="mono">STJ-1047</span><span class="ring done"></span><span class="n">Burak Koç</span><span class="f">Sinop Su Ürünleri A.Ş. · Sinop</span><span class="tag ok">onaylı</span><span class="mono">ücretsiz</span><span class="mono">10 Ara</span></div>
+      <div class="gh"><span class="ring" style="width:12px;height:12px;border-color:var(--ac)"></span>Staj sonu <span>1</span></div>
+      <div class="row"><span class="cb"></span><span class="mono">STJ-0981</span><span class="ring half"></span><span class="n">Deniz Aydın</span><span class="f">Defter · sayfa 7 ve 14 bulanık</span><span class="tag">2 uyarı</span><span class="mono">ücretsiz</span><span class="mono">11 Ara</span></div>
+    </div>
+  </div>
+  <div class="veil"></div>
+  <div class="pal">
+    <div class="in"><span class="chip">STJ-1042 · Elif Kaya</span><span>onay</span><span class="cur"></span></div>
+    <div class="sec2">Eylemler</div>
+    <div class="cmd on"><i></i>Başvuruyu onayla<small>imza elle doğrulandı</small><span class="k"><kbd>⌘</kbd><kbd>↵</kbd></span></div>
+    <div class="cmd"><i></i>Düzeltme iste…<small>gerekçe yazılır</small><span class="k"><kbd>D</kbd></span></div>
+    <div class="cmd"><i></i>Orijinal belgeyi elden iste<span class="k"><kbd>O</kbd></span></div>
+    <div class="sec2">Toplu</div>
+    <div class="cmd"><i></i>Seçili 3 öğrenciyi sigorta için büroya gönder<span class="k"><kbd>⇧</kbd><kbd>S</kbd></span></div>
+    <div class="sec2">Git</div>
+    <div class="cmd"><i></i>Başvuru formunu aç · imza alanına yakınlaş<span class="k"><kbd>G</kbd><kbd>B</kbd></span></div>
+    <div class="ft"><span>↑↓ gez</span><span>↵ çalıştır</span><span>Esc kapat</span></div>
+  </div>
+</div>
+</body>
+</html>

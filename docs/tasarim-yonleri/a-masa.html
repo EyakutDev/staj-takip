@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Yön A · Masa</title>
+<meta name="viewport" content="width=device-width">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e7e4df;--panel:#fff;--ink:#141210;--soft:#6b655d;--rule:#141210;--hair:#cfcac2;--brick:#c8371e;--brick-bg:#f6e3dd;--ok:#2f6b3a}
+*{box-sizing:border-box;margin:0;min-width:0}
+body{background:#999;font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;color:var(--ink)}
+.screen{width:1440px;height:900px;background:var(--bg);overflow:hidden;margin:0 auto 40px;display:flex;flex-direction:column}
+/* üst gezinme — yan menü yok */
+.top{display:flex;align-items:center;gap:40px;height:64px;padding:0 48px;border-bottom:2px solid var(--rule)}
+.logo{font-weight:800;font-size:19px;letter-spacing:-.02em}
+.logo small{font-weight:500;color:var(--soft);font-size:13px;margin-left:8px;letter-spacing:0}
+.nav{display:flex;gap:28px;font-size:15px;font-weight:500}
+.nav a{color:var(--soft);text-decoration:none;padding:20px 0;border-bottom:3px solid transparent}
+.nav a.on{color:var(--ink);border-color:var(--brick)}
+.user{margin-left:auto;font-size:14px;color:var(--soft)}
+.user b{color:var(--ink);font-weight:600}
+.body{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:0}
+.main{padding:40px 48px;overflow:hidden}
+.margin{border-left:2px solid var(--rule);padding:40px 32px;background:#efede9}
+h1{font-size:48px;line-height:1.04;font-weight:800;letter-spacing:-.03em}
+.lede{font-size:18px;color:var(--soft);margin-top:12px;max-width:60ch}
+.lede b{color:var(--ink);font-weight:600}
+h2{font-size:13px;font-weight:700;margin:36px 0 0;padding-bottom:8px;border-bottom:2px solid var(--rule);display:flex;justify-content:space-between}
+h2 span{font-weight:500;color:var(--soft)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td,th{text-align:left;padding:13px 12px 13px 0;border-bottom:1px solid var(--hair);vertical-align:top}
+th{font-size:13px;font-weight:600;color:var(--soft);padding-top:10px}
+td.n{font-variant-numeric:tabular-nums;color:var(--soft)}
+.flag{color:var(--brick);font-weight:600}
+.ok{color:var(--ok);font-weight:600}
+.muted{color:var(--soft)}
+tr.hot td{background:var(--brick-bg)}
+tr.hot td:first-child{box-shadow:inset 4px 0 0 var(--brick);padding-left:14px}
+/* aşama cetveli */
+.steps{display:grid;grid-template-columns:repeat(6,1fr);margin-top:28px;border-top:2px solid var(--rule)}
+.step{padding:14px 12px 0 0;border-right:1px solid var(--hair);margin-right:12px;font-size:14px}
+.step:last-child{border:0}
+.step b{display:block;font-size:15px;font-weight:600}
+.step i{font-style:normal;color:var(--soft);font-size:13px}
+.step.done b{color:var(--soft);text-decoration:line-through;text-decoration-thickness:1px}
+.step.now{position:relative}
+.step.now::before{content:"";position:absolute;top:-2px;left:0;right:12px;height:6px;background:var(--brick)}
+.step.now b{color:var(--brick)}
+.box{background:var(--panel);border:2px solid var(--rule);padding:20px}
+.box h3{font-size:22px;line-height:1.15;font-weight:700;letter-spacing:-.01em}
+.box p{color:var(--soft);font-size:15px;margin-top:8px}
+.note{list-style:none;padding:0;margin-top:8px}
+.note li{padding:12px 0;border-bottom:1px solid var(--hair);font-size:14px}
+.note li b{display:block;font-size:15px;font-weight:600}
+.note time{font-size:13px;color:var(--soft)}
+.ask{margin-top:28px}
+.ask label{font-size:13px;font-weight:700;display:block;padding-bottom:8px;border-bottom:2px solid var(--rule)}
+.ask input{width:100%;margin-top:12px;height:48px;border:2px solid var(--rule);background:#fff;padding:0 14px;font:inherit;font-size:16px}
+.ask p{font-size:13px;color:var(--soft);margin-top:8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:48px;padding:0 22px;font:inherit;font-weight:700;font-size:15px;border:2px solid var(--rule);background:var(--ink);color:#fff;cursor:pointer}
+.btn.alt{background:#fff;color:var(--ink)}
+.btn.warn{background:var(--brick);border-color:var(--brick)}
+.big{font-size:64px;font-weight:800;line-height:1;letter-spacing:-.04em}
+.verdict{border-top:6px solid var(--brick);background:#fff;padding:20px;border-left:2px solid var(--rule);border-right:2px solid var(--rule);border-bottom:2px solid var(--rule)}
+.quote{font-size:15px;border-left:3px solid var(--ink);padding-left:12px;margin-top:16px}
+textarea{width:100%;height:84px;border:2px solid var(--rule);padding:10px;font:inherit;font-size:15px;margin-top:20px;resize:none}
+.row{display:flex;gap:8px;margin-top:10px}.row .btn{flex:1}
+.tabs{display:flex;gap:0;margin-top:24px;border-bottom:2px solid var(--rule)}
+.tabs span{padding:10px 18px 10px 0;margin-right:18px;font-weight:600;font-size:15px;color:var(--soft)}
+.tabs span.on{color:var(--ink);box-shadow:inset 0 -4px 0 var(--brick)}
+.doc{display:grid;grid-template-columns:200px minmax(0,1fr);gap:28px;margin-top:20px}
+.thumb{background:#fff;border:1px solid var(--hair);aspect-ratio:1/1.414;padding:16px;position:relative;box-shadow:4px 4px 0 var(--hair)}
+.thumb i{display:block;height:5px;background:#e7e4df;margin:6px 0}
+.thumb .sig{position:absolute;bottom:22px;right:14px;width:70px;height:40px;border:2px solid var(--brick);background:var(--brick-bg)}
+.thumb .cap{position:absolute;bottom:-26px;left:0;font-size:13px;color:var(--soft)}
+.kbd{font-size:12px;border:1px solid var(--soft);padding:0 5px;border-radius:3px;color:var(--soft);margin-left:6px}
+</style>
+</head>
+<body>
+
+<!-- ÖĞRENCİ -->
+<div class="screen" id="ogrenci">
+  <div class="top">
+    <div class="logo">Staj Takip<small>Su Ürünleri Fakültesi</small></div>
+    <nav class="nav"><a class="on">Durumum</a><a>Başvuru</a><a>Staj defteri</a><a>Sorular</a></nav>
+    <div class="user"><b>Elif Kaya</b> · 2210501012</div>
+  </div>
+  <div class="body">
+    <div class="main">
+      <h1>Başvurun komisyonda.<br>Senden bir şey beklenmiyor.</h1>
+      <p class="lede">Firma imzası sistemde okunamadı; yazdığın açıklama komisyona iletildi. <b>Ege Akuakültür A.Ş.</b> · 5 Tem – 13 Ağu 2027 · ücretli</p>
+
+      <div class="steps">
+        <div class="step done"><b>Başvuru</b><i>8 Ara gönderildi</i></div>
+        <div class="step now"><b>Komisyon</b><i>14 Ara'dan beri</i></div>
+        <div class="step"><b>Sigorta</b><i>büroya iletim</i></div>
+        <div class="step"><b>Staj</b><i>5 Tem 2027</i></div>
+        <div class="step"><b>Defter ve sicil</b><i>staj sonu</i></div>
+        <div class="step"><b>Not girişi</b><i>danışman</i></div>
+      </div>
+
+      <h2>Belgelerim <span>3 belge · ücretli staj</span></h2>
+      <table>
+        <tr><th style="width:38%">Belge</th><th>Sürüm</th><th>Sistemin gördüğü</th><th>Komisyon</th></tr>
+        <tr class="hot"><td><b>Staj başvuru formu</b></td><td class="n">v1 · 8 Ara</td><td><span class="flag">Firma imzası okunamadı</span><br><span class="muted">Kaşe silik</span></td><td>İnceliyor</td></tr>
+        <tr><td><b>Başvuru Excel dosyası</b></td><td class="n">v1 · 8 Ara</td><td class="ok">Sorun yok</td><td>İnceliyor</td></tr>
+        <tr><td><b>Ek 2 · Ücret formu</b></td><td class="n">v1 · 8 Ara</td><td class="ok">Sorun yok</td><td>İnceliyor</td></tr>
+      </table>
+
+      <h2>Staj bilgileri <span>Başvuru b-1042</span></h2>
+      <table>
+        <tr><th>Firma</th><th>Şehir</th><th>Tarih</th><th>Süre</th><th>Danışman</th></tr>
+        <tr><td><b>Ege Akuakültür A.Ş.</b></td><td>İzmir</td><td class="n">5 Tem – 13 Ağu 2027</td><td class="n">29 iş günü</td><td>Dr. Öğr. Üyesi A. Demir</td></tr>
+      </table>
+    </div>
+
+    <aside class="margin">
+      <div class="box">
+        <h3>Sıradaki adım: komisyon kararı</h3>
+        <p>Onaylanırsa dosyan sigorta için staj bürosuna gider. Düzeltme istenirse yalnızca ilgili belgeyi yeniden yüklersin.</p>
+      </div>
+
+      <h2 style="margin-top:28px">Bildirimler <span>1 yeni</span></h2>
+      <ul class="note">
+        <li><b>Başvurun incelemeye alındı</b><time>14 Ara · 09:05</time></li>
+        <li><b>Açıklaman komisyona iletildi</b><time>8 Ara · 10:22</time></li>
+        <li><b>Sorun cevaplandı: bayram tatili sayılır mı?</b><time>6 Ara · 12:00</time></li>
+      </ul>
+
+      <div class="ask">
+        <label>Staj asistanına sor</label>
+        <input placeholder="Örn. 5 Tem – 23 Tem arası yeterli mi?">
+        <p>Yanıtlar staj yönergesine dayanır, kaynağı gösterilir.</p>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<!-- KOMİSYON -->
+<div class="screen" id="komisyon">
+  <div class="top">
+    <div class="logo">Staj Takip<small>Komisyon</small></div>
+    <nav class="nav"><a class="on">Gelen kutusu <span class="muted">· 2</span></a><a>Sigorta gönderimi</a><a>Öğrenci soruları</a><a>Ayarlar</a></nav>
+    <div class="user"><b>Doç. Dr. H. Güneş</b></div>
+  </div>
+  <div class="body">
+    <div class="main">
+      <p class="muted" style="font-size:14px">Gelen kutusu → 1 / 2 <span class="kbd">J</span><span class="kbd">K</span> ile sonraki/önceki</p>
+      <h1 style="font-size:40px;margin-top:6px">Elif Kaya</h1>
+      <p class="lede" style="margin-top:6px">2210501012 · Ege Akuakültür A.Ş., İzmir · 5 Tem – 13 Ağu 2027 · ücretli</p>
+
+      <div class="tabs"><span class="on">Başvuru formu · v1</span><span>Excel</span><span>Ek 2 · Ücret</span></div>
+
+      <div class="doc">
+        <div class="thumb"><i style="width:60%"></i><i></i><i style="width:80%"></i><i></i><i style="width:70%"></i><i></i><i style="width:50%"></i><div class="sig"></div><span class="cap">Belgeyi büyüt →</span></div>
+        <table>
+          <tr><th style="width:44%">Kontrol maddesi</th><th>Sonuç</th><th>Kim baktı</th></tr>
+          <tr class="hot"><td><b>Firma yetkilisi imzası</b><br><span class="muted">İmza kaşe ile çakışıyor</span></td><td class="flag">Okunamadı</td><td class="muted">Yapay zekâ</td></tr>
+          <tr class="hot"><td><b>Firma kaşesi okunabilir</b><br><span class="muted">Firma adı kısmen okunuyor</span></td><td class="flag">Uyarı</td><td class="muted">Yapay zekâ</td></tr>
+          <tr><td>Öğrenci imzası</td><td class="ok">Tamam</td><td class="muted">Yapay zekâ</td></tr>
+          <tr><td>Staj tarihleri ve süre</td><td class="ok">Tamam · 29 iş günü</td><td class="muted">Kural</td></tr>
+          <tr><td>Form sürümü güncel</td><td class="ok">Tamam · 2026-1</td><td class="muted">Kural</td></tr>
+          <tr><td>T.C. kimlik ve telefon biçimi</td><td class="ok">Tamam</td><td class="muted">Kural</td></tr>
+          <tr><td>Sayfa düzeni</td><td class="ok">Tamam</td><td class="muted">Yapay zekâ</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <aside class="margin">
+      <div class="verdict">
+        <p class="muted" style="font-size:13px;font-weight:600">Sistemin önerisi</p>
+        <p class="big" style="margin-top:6px">7 / 9</p>
+        <p style="font-size:17px;font-weight:600;margin-top:6px">madde tamam. İmzaya bir göz atın.</p>
+        <div class="quote">“Firma yetkilisinin imzası kaşenin üzerinde. Islak imzalı orijinali elimde.”<br><span class="muted" style="font-size:13px">Öğrencinin açıklaması</span></div>
+      </div>
+      <textarea placeholder="Düzeltme gerekçesi — öğrenci bu metni görür"></textarea>
+      <div class="row"><button class="btn">Onayla</button><button class="btn warn">Düzeltmeye gönder</button></div>
+      <button class="btn alt" style="width:100%;margin-top:8px">Orijinal belgeyi iste</button>
+
+      <h2 style="margin-top:28px">Geçmiş</h2>
+      <ul class="note">
+        <li>İncelemeye alındı · H. Güneş<br><time>14 Ara 09:05</time></li>
+        <li>Öğrenci “yine de gönder” dedi<br><time>8 Ara 10:22</time></li>
+      </ul>
+    </aside>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Yön E · Mobil ve odak</title>
+<meta name="viewport" content="width=device-width">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--co:#2340ff;--co2:#1a2fd1;--sun:#ffc83d;--ink:#10132b;--soft:#6a6f8f;--hair:#e7e8f2;--bg:#f5f6fb;--ok:#17a364;--bad:#ff4d6d}
+*{box-sizing:border-box;margin:0;min-width:0}
+body{background:#999;font:16px/1.5 Sora,system-ui,sans-serif;color:var(--ink)}
+.screen{width:1440px;height:900px;overflow:hidden;margin:0 auto 40px;position:relative}
+#ogrenci{background:var(--co);display:grid;grid-template-columns:330px repeat(3,300px);gap:32px;align-items:center;padding:0 48px}
+.intro{color:#fff}
+.intro h1{font-size:40px;line-height:1.06;font-weight:800;letter-spacing:-.02em}
+.intro p{color:#c9d0ff;font-size:17px;margin-top:16px}
+.intro ul{list-style:none;padding:0;margin-top:24px;display:grid;gap:10px}
+.intro li{display:flex;gap:10px;align-items:center;font-size:15px}
+.intro li i{width:24px;height:24px;border-radius:8px;background:var(--sun);flex:none}
+.phone{width:300px;height:680px;border-radius:44px;background:#0b0d1f;padding:10px;box-shadow:0 40px 80px -30px rgba(0,0,0,.55)}
+.ph{width:100%;height:100%;border-radius:36px;background:var(--bg);overflow:hidden;display:flex;flex-direction:column;position:relative}
+.sb{height:40px;display:flex;justify-content:space-between;align-items:center;padding:0 24px;font-size:12px;font-weight:700}
+.notch{position:absolute;top:10px;left:50%;width:96px;height:26px;border-radius:14px;background:#0b0d1f;transform:translateX(-50%)}
+.pc{flex:1;padding:6px 16px 0;display:flex;flex-direction:column;gap:12px;overflow:hidden}
+.hi{font-size:13px;color:var(--soft)}
+.hi b{display:block;font-size:22px;color:var(--ink);letter-spacing:-.01em}
+.st{background:var(--co);color:#fff;border-radius:24px;padding:18px}
+.st small{color:#c9d0ff;font-size:12px}
+.st h2{font-size:22px;line-height:1.15;margin-top:4px}
+.st .dots{display:flex;gap:5px;margin-top:14px}
+.st .dots span{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.25)}
+.st .dots .d{background:#fff}.st .dots .n{background:var(--sun)}
+.st p{font-size:13px;color:#dfe3ff;margin-top:10px}
+.mini{background:#fff;border-radius:20px;padding:6px 14px}
+.mi{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--hair);font-size:14px}
+.mi:last-child{border:0}
+.mi i{width:10px;height:10px;border-radius:50%;background:var(--ok);flex:none}
+.mi i.kot{background:var(--bad)}
+.mi span{margin-left:auto;font-size:12px;color:var(--soft)}
+.tab{height:72px;background:#fff;border-top:1px solid var(--hair);display:flex;justify-content:space-around;align-items:center;font-size:11px;color:var(--soft);font-weight:600}
+.tab div{display:flex;flex-direction:column;align-items:center;gap:4px}
+.tab div i{width:22px;height:22px;border-radius:7px;background:var(--hair)}
+.tab .on{color:var(--co)}.tab .on i{background:var(--co)}
+/* tarama */
+.cam{flex:1;background:#2b2e45;position:relative;margin:0 -16px;display:grid;place-items:center}
+.sheet{width:210px;height:290px;background:#f3f3ee;transform:rotate(-4deg);position:relative;box-shadow:0 10px 30px rgba(0,0,0,.4);padding:18px}
+.sheet i{display:block;height:4px;background:#d7d7cf;margin:7px 0}
+.corner{position:absolute;width:26px;height:26px;border:4px solid var(--sun)}
+.c1{top:-8px;left:-8px;border-right:0;border-bottom:0}.c2{top:-8px;right:-8px;border-left:0;border-bottom:0}.c3{bottom:-8px;left:-8px;border-right:0;border-top:0}.c4{bottom:-8px;right:-8px;border-left:0;border-top:0}
+.sig{position:absolute;bottom:22px;right:18px;width:70px;height:36px;border:2px dashed var(--bad);border-radius:6px}
+.hint{position:absolute;top:16px;left:16px;right:16px;background:rgba(16,19,43,.8);color:#fff;border-radius:14px;padding:10px 12px;font-size:12px}
+.shut{height:120px;display:flex;align-items:center;justify-content:center;gap:40px;background:#0b0d1f;margin:0 -16px}
+.shut b{width:66px;height:66px;border-radius:50%;background:#fff;box-shadow:0 0 0 5px rgba(255,255,255,.3)}
+.shut span{color:#aab;font-size:12px}
+/* asistan */
+.b{max-width:85%;padding:10px 12px;border-radius:18px 18px 18px 6px;background:#fff;font-size:13px}
+.b.me{align-self:flex-end;background:var(--co);color:#fff;border-radius:18px 18px 6px 18px}
+.b small{display:block;color:var(--soft);font-size:11px;margin-top:6px;border-top:1px solid var(--hair);padding-top:6px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips span{font-size:12px;padding:6px 10px;border-radius:999px;background:#fff;border:1px solid var(--hair)}
+.inp{margin:auto -4px 12px;background:#fff;border-radius:999px;height:48px;display:flex;align-items:center;padding:0 6px 0 16px;font-size:13px;color:var(--soft);border:1px solid var(--hair)}
+.inp b{margin-left:auto;width:36px;height:36px;border-radius:50%;background:var(--co)}
+/* komisyon odak modu */
+#komisyon{background:var(--bg);display:flex;flex-direction:column}
+.fb{height:72px;display:flex;align-items:center;gap:20px;padding:0 40px;background:#fff;border-bottom:1px solid var(--hair)}
+.fb b{font-size:16px}
+.prog{flex:1;max-width:520px;height:10px;border-radius:5px;background:var(--hair);position:relative;overflow:hidden}
+.prog span{position:absolute;inset:0 auto 0 0;width:28%;background:var(--co);border-radius:5px}
+.fb .x{margin-left:auto;font-size:14px;color:var(--soft)}
+.focus{flex:1;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:48px;padding:40px 60px;align-items:center}
+.zoom{background:#fff;border-radius:28px;padding:24px;box-shadow:0 30px 60px -30px rgba(16,19,43,.35)}
+.zoom .crop{height:360px;border-radius:18px;background:#f3f3ee;position:relative;overflow:hidden}
+.zoom .crop .stamp{position:absolute;left:50%;top:50%;width:200px;height:200px;border-radius:50%;border:5px solid rgba(40,70,200,.35);transform:translate(-50%,-50%)}
+.zoom .crop .stamp::after{content:"EGE AKUAKÜLTÜR A.Ş. · İZMİR";position:absolute;inset:0;display:grid;place-items:center;font-size:12px;color:rgba(40,70,200,.45);font-weight:700}
+.zoom .crop .ink{position:absolute;left:34%;top:44%;width:180px;height:60px;border-bottom:4px solid rgba(20,20,40,.55);border-radius:0 0 60% 40%;transform:rotate(-8deg)}
+.zoom .cap{display:flex;justify-content:space-between;font-size:13px;color:var(--soft);margin-top:12px}
+.q small{font-size:14px;color:var(--soft);font-weight:600}
+.q h1{font-size:46px;line-height:1.05;font-weight:800;letter-spacing:-.02em;margin-top:6px}
+.q p{font-size:17px;color:var(--soft);margin-top:12px}
+.q blockquote{margin-top:18px;background:#fff;border-left:4px solid var(--sun);border-radius:12px;padding:12px 16px;font-size:15px}
+.choices{display:grid;gap:10px;margin-top:24px}
+.ch{height:64px;border-radius:18px;border:2px solid var(--hair);background:#fff;display:flex;align-items:center;padding:0 20px;font:600 17px Sora;gap:14px}
+.ch kbd{width:32px;height:32px;border-radius:9px;background:var(--bg);display:grid;place-items:center;font:700 14px Sora;color:var(--soft)}
+.ch.y{background:var(--co);border-color:var(--co);color:#fff}.ch.y kbd{background:rgba(255,255,255,.18);color:#fff}
+.ch span{margin-left:auto;font-size:13px;font-weight:500;color:var(--soft)}.ch.y span{color:#c9d0ff}
+.queue{height:96px;background:#fff;border-top:1px solid var(--hair);display:flex;align-items:center;gap:12px;padding:0 40px}
+.qi{height:60px;border-radius:14px;border:1px solid var(--hair);padding:8px 14px;font-size:13px;min-width:180px}
+.qi b{display:block;font-size:14px}
+.qi.on{border:2px solid var(--co)}
+.qi.done{opacity:.45}
+</style>
+</head>
+<body>
+
+<div class="screen" id="ogrenci">
+  <div class="intro">
+    <h1>Öğrenci tarafı telefondan kullanılmak üzere tasarlandı.</h1>
+    <p>Belge tarama, durum takibi ve asistan tek elle kullanılır. Komisyon tarafı masaüstünde odak modunda çalışır.</p>
+    <ul><li><i></i>Kamerayla tara, sistem kenarları bulsun</li><li><i></i>İmza alanını çekmeden önce uyarır</li><li><i></i>Bildirimler telefona gelir</li></ul>
+  </div>
+
+  <div class="phone"><div class="ph"><span class="notch"></span><div class="sb"><span>9:41</span><span>●●●</span></div>
+    <div class="pc">
+      <div class="hi">Merhaba<b>Elif Kaya</b></div>
+      <div class="st"><small>Başvuru b-1042</small><h2>Komisyon inceliyor</h2>
+        <div class="dots"><span class="d"></span><span class="n"></span><span></span><span></span><span></span><span></span></div>
+        <p>Senden bir şey beklenmiyor. İmza için yazdığın açıklama iletildi.</p></div>
+      <div class="mini">
+        <div class="mi"><i class="kot"></i>Başvuru formu<span>elle inceleme</span></div>
+        <div class="mi"><i></i>Excel dosyası<span>tamam</span></div>
+        <div class="mi"><i></i>Ek 2 · Ücret<span>tamam</span></div>
+      </div>
+      <div class="mini" style="padding:14px"><span style="font-size:12px;color:var(--soft)">Staj</span><div style="font-weight:700;font-size:15px">5 Tem – 13 Ağu 2027</div><div style="font-size:13px;color:var(--soft)">Ege Akuakültür A.Ş. · 29 iş günü</div></div>
+    </div>
+    <div class="tab"><div class="on"><i></i>Durum</div><div><i></i>Belgeler</div><div><i></i>Tara</div><div><i></i>Sor</div></div>
+  </div></div>
+
+  <div class="phone"><div class="ph"><span class="notch"></span><div class="sb" style="background:#2b2e45;color:#fff"><span>9:41</span><span>●●●</span></div>
+    <div class="pc" style="padding-bottom:0;gap:0">
+      <div class="cam">
+        <div class="hint"><b style="color:var(--sun)">İmza alanı:</b> firma kaşesi imzanın üzerine gelmesin. Gerekirse imzayı kaşenin yanına attırın.</div>
+        <div class="sheet"><i style="width:60%"></i><i></i><i style="width:80%"></i><i></i><i style="width:70%"></i><i></i><i style="width:50%"></i><div class="sig"></div><span class="corner c1"></span><span class="corner c2"></span><span class="corner c3"></span><span class="corner c4"></span></div>
+      </div>
+      <div class="shut"><span>Galeri</span><b></b><span>Sayfa 1/2</span></div>
+    </div>
+  </div></div>
+
+  <div class="phone"><div class="ph"><span class="notch"></span><div class="sb"><span>9:41</span><span>●●●</span></div>
+    <div class="pc">
+      <div class="hi">Staj asistanı<b>Ne sormak istersin?</b></div>
+      <div class="b me">5 Tem – 23 Tem yeterli mi?</div>
+      <div class="b">Hafta sonları ve tatiller hariç 14 iş günü. Yönerge en az 20 istiyor; bitişi 2 Ağu'ya uzatabilirsin.<small>Staj yönergesi md. 5 · tatil takvimi 2027</small></div>
+      <div class="chips"><span>Hangi belgeler?</span><span>Sigorta ne zaman?</span><span>Defter nasıl?</span></div>
+      <div class="inp">Sorunu yaz<b></b></div>
+    </div>
+    <div class="tab"><div><i></i>Durum</div><div><i></i>Belgeler</div><div><i></i>Tara</div><div class="on"><i></i>Sor</div></div>
+  </div></div>
+</div>
+
+<div class="screen" id="komisyon">
+  <div class="fb"><b>Odak modu</b><div class="prog"><span></span></div><span style="font-size:14px;font-weight:600">2 / 7 karar</span><span class="x">Esc ile listeye dön</span></div>
+  <div class="focus">
+    <div class="zoom">
+      <div class="crop"><div class="stamp"></div><div class="ink"></div></div>
+      <div class="cap"><span>Başvuru formu · sayfa 1 · imza alanı, 4× yakın</span><span>Tüm belgeyi göster ↗</span></div>
+    </div>
+    <div class="q">
+      <small>Elif Kaya · Ege Akuakültür A.Ş. · yapay zekâ bu maddeden emin değil</small>
+      <h1>Firma yetkilisinin imzası var mı?</h1>
+      <p>İmza kaşe ile çakışıyor. Diğer 8 madde otomatik olarak geçti.</p>
+      <blockquote>“İmza kaşenin üzerinde. Islak imzalı orijinali elimde.” <span style="color:var(--soft);font-size:13px">— öğrenci</span></blockquote>
+      <div class="choices">
+        <button class="ch y"><kbd>Y</kbd>Var, başvuruyu onayla<span>sonrakine geç</span></button>
+        <button class="ch"><kbd>N</kbd>Yok, düzeltme iste<span>gerekçe sorulur</span></button>
+        <button class="ch"><kbd>O</kbd>Orijinal belgeyi elden iste</button>
+      </div>
+    </div>
+  </div>
+  <div class="queue">
+    <div class="qi done"><b>Zeynep Arslan</b>düzeltme istendi</div>
+    <div class="qi on"><b>Elif Kaya</b>1 soru</div>
+    <div class="qi"><b>Mert Yılmaz</b>0 soru · tek tıkla onay</div>
+    <div class="qi"><b>Deniz Aydın</b>defter · 2 sayfa</div>
+    <div class="qi"><b>+3 başvuru</b>büroya hazır</div>
+  </div>
+</div>
+</body>
+</html>
