@@ -2,241 +2,355 @@
 
 import clsx from "clsx";
 import { useMemo, useState } from "react";
-import { CheckCircle2, CircleAlert, Download, OctagonX, Paperclip, Send, Upload } from "lucide-react";
-import { Buton, Kart, KartBaslik } from "@/components/ui";
-import {
-  BELGE_ETIKETLERI,
-  RESMI_TATILLER_2027,
-  STAJ_KURALLARI,
-  gerekliBasvuruBelgeleri,
-} from "@/lib/config/staj-kurallari";
-import { basvuruOnKontrol, gonderimEngelliMi, isGunuSay } from "@/lib/domain/kurallar";
-import type { BelgeTuru } from "@/lib/domain/types";
+import { ArrowRight, Check, CheckCircle2, FileDown, Upload } from "lucide-react";
+import { Avatar, Buton, Chip, EtiketliGirdi, Panel, PanelBaslik, SayfaBasligi, Segment } from "@/components/ui";
+import { BELGE_ETIKETLERI, STAJ_KURALLARI, gerekliBasvuruBelgeleri } from "@/lib/config/staj-kurallari";
+import { aralikTatilleri, gunFarki, haftaGunu, isGunuSay, takvimPenceresiDenetle } from "@/lib/domain/kurallar";
+import { bitisTarihiBul } from "@/lib/domain/tarih-ayarlayici";
+import type { BelgeTuru, Ogrenci } from "@/lib/domain/types";
 
-export function BasvuruFormu() {
-  const [form, setForm] = useState({
-    ad: "Elif",
-    soyad: "Kaya",
-    numara: "202313709012",
-    tcKimlik: "10000000146",
-    telefon: "0500 000 00 01",
-    firma: "Kuzey Yazılım A.Ş.",
-    firmaSehir: "Balıkesir",
-    baslangic: "2027-07-05",
-    bitis: "2027-08-02",
-    ucretli: true,
-  });
-  const [dosyalar, setDosyalar] = useState<Partial<Record<BelgeTuru, string>>>({
-    BASVURU_FORMU: "staj_basvuru_formu.pdf",
-  });
+const BELGE_ADI: Record<BelgeTuru, string> = {
+  ...BELGE_ETIKETLERI,
+  BASVURU_FORMU: "EK-1 Zorunlu staj kabul formu",
+  BASVURU_EXCEL: "EK-3 Staj başvuru listesi (Excel)",
+};
+
+const trTarih = (iso: string) => iso.split("-").reverse().join(".");
+const gunAy = (iso: string) =>
+  new Date(`${iso}T00:00:00Z`).toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+const ISO = /^\d{4}-\d{2}-\d{2}$/;
+
+type Seviye = "ok" | "uyari" | "engel" | "bekliyor";
+interface Kontrol {
+  baslik: string;
+  alt: string;
+  seviye: Seviye;
+}
+
+/**
+ * Başvuru (UYGULAMA_PLANI 3.2). Varsayılan yol "formu sistem doldursun": öğrenci yalnızca staj
+ * bilgilerini girer, bitiş tarihini sistem hesaplar, EK-1 önceden doldurulmuş gelir.
+ * Kendi doldurduğu formu yükleyecek öğrenci için bitiş tarihi elle girilir.
+ */
+export function BasvuruFormu({ ogrenci, bugun, ilkDosyalar }: { ogrenci: Ogrenci; bugun: string; ilkDosyalar: Partial<Record<BelgeTuru, string>> }) {
+  const [firma, setFirma] = useState("Kuzey Yazılım A.Ş.");
+  const [baslangic, setBaslangic] = useState("2027-07-05");
+  const [cumartesi, setCumartesi] = useState<"H" | "E">("H");
+  const [ucretli, setUcretli] = useState<"ucretli" | "ucretsiz">("ucretli");
+  const [kendiFormum, setKendiFormum] = useState(false);
+  const [elleBitis, setElleBitis] = useState("2027-08-02");
+  const [dosyalar, setDosyalar] = useState<Partial<Record<BelgeTuru, string>>>(ilkDosyalar);
   const [aciklama, setAciklama] = useState("");
   const [gonderildi, setGonderildi] = useState(false);
 
-  const gerekli = gerekliBasvuruBelgeleri(form.ucretli);
-  const bulgular = useMemo(
-    () =>
-      basvuruOnKontrol({
-        ...form,
-        yuklenenBelgeler: Object.keys(dosyalar) as BelgeTuru[],
-        tatiller: RESMI_TATILLER_2027,
-      }),
-    [form, dosyalar],
-  );
-  const engelli = gonderimEngelliMi(bulgular);
-  const uyariVar = bulgular.some((b) => b.siddet === "UYARI");
-  const gonderilebilir = !engelli && (!uyariVar || aciklama.trim().length >= 10);
-  const isGunu =
-    form.baslangic && form.bitis && form.bitis >= form.baslangic
-      ? isGunuSay(form.baslangic, form.bitis, RESMI_TATILLER_2027)
-      : null;
+  const cmt = cumartesi === "E";
+  const gerekli = gerekliBasvuruBelgeleri(ucretli === "ucretli");
+  const basGecerli = ISO.test(baslangic);
 
-  const guncelle = (alan: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) =>
-    setForm((f) => ({ ...f, [alan]: e.target.value }));
+  const hesap = useMemo(() => (basGecerli ? bitisTarihiBul(baslangic, { cumartesi: cmt }) : null), [baslangic, cmt, basGecerli]);
+  const bitis = kendiFormum ? elleBitis : hesap?.bitis ?? "";
+  const tarihlerGecerli = basGecerli && ISO.test(bitis) && bitis >= baslangic;
+  const isGunu = tarihlerGecerli ? isGunuSay(baslangic, bitis, aralikTatilleri(baslangic, bitis), { cumartesi: cmt }) : 0;
+  const atlanan = tarihlerGecerli && hesap && !kendiFormum ? hesap.atlananTatiller : [];
+
+  const kontroller = useMemo<Kontrol[]>(() => {
+    const k: Kontrol[] = [];
+    if (!tarihlerGecerli) return [{ baslik: "Staj tarihleri", alt: "Başlangıç ve bitiş tarihini gir", seviye: "engel" }];
+
+    const pencere = takvimPenceresiDenetle(baslangic, bitis);
+    if (pencere.durum === "ERKEN")
+      k.push({ baslik: "Bahar bütünlemesiyle çakışıyor", alt: `En erken ${gunAy(pencere.enErken)} başlayabilir (md. 26)`, seviye: "uyari" });
+    else if (pencere.durum === "GEC")
+      k.push({ baslik: "Güz yarıyılıyla çakışıyor", alt: `En geç ${gunAy(pencere.enGec)} bitmeli (md. 26)`, seviye: "uyari" });
+    else
+      k.push({
+        baslik: "Tarihler yaz dönemine uygun",
+        alt: pencere.durum === "BILINMIYOR" ? `Bütünlemeden sonra başlıyor · ${pencere.neden}` : "Bütünlemeden sonra başlıyor, güzden önce bitiyor",
+        seviye: "ok",
+      });
+
+    if (haftaGunu(baslangic) !== 1)
+      k.push({ baslik: "Başlangıç pazartesi değil", alt: "Özel bir durum yoksa staj pazartesi başlar (el kitabı)", seviye: "uyari" });
+
+    const sonGun = new Date(`${baslangic}T00:00:00Z`);
+    sonGun.setUTCDate(sonGun.getUTCDate() - STAJ_KURALLARI.basvuruEnGecGunOnce);
+    const sonGunIso = sonGun.toISOString().slice(0, 10);
+    const kalan = gunFarki(bugun, sonGunIso);
+    k.push(
+      kalan >= 0
+        ? { baslik: "Zamanında yükleme", alt: `Son gün ${gunAy(sonGunIso)} · ${kalan} gün var`, seviye: "ok" }
+        : { baslik: "Yükleme süresi geçti", alt: `Belgeler başlangıçtan en az ${STAJ_KURALLARI.basvuruEnGecGunOnce} gün önce yüklenmeliydi (md. 21)`, seviye: "uyari" },
+    );
+
+    if (kendiFormum)
+      k.push({
+        baslik: "Formdaki ücret alanı",
+        alt: `${ucretli === "ucretli" ? "Ücretli" : "Ücretsiz"} seçtin; EK-1'de ücret alanına ${ucretli === "ucretli" ? "E" : "H"} yazılmalı (md. 14)`,
+        seviye: "uyari",
+      });
+
+    for (const tur of gerekli)
+      if (!dosyalar[tur]) k.push({ baslik: `${BELGE_ADI[tur]} yüklenmedi`, alt: "Göndermek için gerekli", seviye: "engel" });
+
+    k.push({ baslik: "İmza ve kaşe kontrolü", alt: "Belgeler gönderildikten sonra yapılır", seviye: "bekliyor" });
+    return k;
+  }, [tarihlerGecerli, baslangic, bitis, bugun, kendiFormum, ucretli, gerekli, dosyalar]);
+
+  const tamGun = isGunu === STAJ_KURALLARI.isGunuSayisi;
+  const engel = kontroller.some((k) => k.seviye === "engel") || !firma.trim();
+  const uyari = !tamGun || kontroller.some((k) => k.seviye === "uyari");
+  const gonderilebilir = !engel && (!uyari || aciklama.trim().length >= 10);
 
   if (gonderildi) {
     return (
-      <Kart className="mx-auto max-w-lg px-8 py-12 text-center">
-        <CheckCircle2 className="mx-auto size-10 text-emerald-600" />
-        <h2 className="mt-4 text-lg font-semibold">Başvurun gönderildi</h2>
-        <p className="mt-2 text-sm text-soluk">
-          Komisyon incelemeye aldığında ve karar verdiğinde bildirim alacaksın.
-          {uyariVar && " Yazdığın açıklama komisyona iletildi; belgen manuel incelenecek."}
-        </p>
-        <Buton varyant="ikincil" className="mt-6" onClick={() => setGonderildi(false)}>
-          Forma dön (demo)
-        </Buton>
-      </Kart>
+      <>
+        <SayfaBasligi baslik="Başvurun gönderildi" aciklama="2027 yaz stajı" />
+        <Panel className="mx-auto mt-6 w-full max-w-lg px-8 py-12 text-center">
+          <CheckCircle2 className="mx-auto size-10 text-ok" />
+          <h2 className="mt-4 text-lg font-semibold">Komisyon sıraya aldı</h2>
+          <p className="mt-2 text-ink-3">
+            Karar verildiğinde bildirim alacaksın.
+            {uyari && " Yazdığın açıklama komisyona iletildi."}
+          </p>
+          <Buton className="mt-6" onClick={() => setGonderildi(false)}>
+            Forma dön (demo)
+          </Buton>
+        </Panel>
+      </>
     );
   }
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
-      <div className="space-y-6">
-        <Kart>
-          <KartBaslik
-            baslik="1. Kişisel bilgiler"
-            aciklama="Öğrenci bilgi sisteminden otomatik gelecek (şimdilik elle)"
-          />
-          <div className="grid gap-4 p-5 sm:grid-cols-2">
-            <Alan etiket="Ad" value={form.ad} onChange={guncelle("ad")} />
-            <Alan etiket="Soyad" value={form.soyad} onChange={guncelle("soyad")} />
-            <Alan etiket="Öğrenci numarası" value={form.numara} onChange={guncelle("numara")} />
-            <Alan etiket="T.C. kimlik no" value={form.tcKimlik} onChange={guncelle("tcKimlik")} hata={bulgular.some((b) => b.alan === "tcKimlik")} />
-            <Alan etiket="Telefon" value={form.telefon} onChange={guncelle("telefon")} hata={bulgular.some((b) => b.alan === "telefon")} />
-          </div>
-        </Kart>
+    <>
+      <SayfaBasligi
+        baslik="Yeni başvuru"
+        aciklama="2027 yaz stajı"
+        sag={
+          <>
+            <Buton>Taslağı kaydet</Buton>
+            <Buton varyant="sig" disabled={!gonderilebilir} onClick={() => setGonderildi(true)}>
+              Komisyona gönder <ArrowRight className="size-4" />
+            </Buton>
+          </>
+        }
+      />
 
-        <Kart>
-          <KartBaslik baslik="2. Staj bilgileri" aciklama="Kurallar fakültenin staj yönergesine göre kontrol edilir" />
-          <div className="grid gap-4 p-5 sm:grid-cols-2">
-            <Alan etiket="Firma adı" value={form.firma} onChange={guncelle("firma")} />
-            <Alan etiket="Şehir" value={form.firmaSehir} onChange={guncelle("firmaSehir")} />
-            <Alan etiket="Başlangıç" type="date" value={form.baslangic} onChange={guncelle("baslangic")} />
-            <Alan
-              etiket="Bitiş"
-              type="date"
-              value={form.bitis}
-              onChange={guncelle("bitis")}
-              hata={bulgular.some((b) => b.alan === "bitis")}
-              ipucu={isGunu !== null ? `${isGunu} iş günü (hafta sonu ve resmî tatiller hariç)` : undefined}
-            />
-            <fieldset className="sm:col-span-2">
-              <legend className="mb-2 text-xs font-medium text-soluk">Stajda ücret alacak mısın?</legend>
-              <div className="inline-flex rounded-lg border border-cizgi p-1">
-                {[
-                  { deger: false, etiket: "Ücretsiz" },
-                  { deger: true, etiket: "Ücretli" },
-                ].map((s) => (
-                  <button
-                    key={s.etiket}
-                    type="button"
-                    onClick={() => setForm((f) => ({ ...f, ucretli: s.deger }))}
-                    className={clsx(
-                      "rounded-md px-4 py-1.5 text-sm",
-                      form.ucretli === s.deger ? "bg-vurgu-600 text-white" : "text-soluk hover:text-metin",
-                    )}
-                  >
-                    {s.etiket}
-                  </button>
-                ))}
+      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_380px]">
+        <Panel className="flex flex-col gap-3.5 px-6 py-[22px]">
+          <div className="flex items-center gap-3 rounded-[20px] bg-surface px-3.5 py-2.5">
+            <Avatar ad={`${ogrenci.ad} ${ogrenci.soyad}`} boyut={30} />
+            <div className="min-w-0 flex-1 text-[13px]">
+              <span className="font-semibold">
+                {ogrenci.ad} {ogrenci.soyad}
+              </span>
+              <span className="font-mono text-ink-5"> · {ogrenci.numara} · {ogrenci.telefon}</span>
+            </div>
+            <Chip ton="n">Profilinden</Chip>
+          </div>
+
+          <div className="font-semibold">1 · Staj bilgileri</div>
+          <EtiketliGirdi etiket="Firma adı" value={firma} onChange={(e) => setFirma(e.target.value)} dogru={firma.trim().length > 1} />
+          <div className="grid gap-2.5 sm:grid-cols-2">
+            <EtiketliGirdi etiket="Başlama tarihi" type="date" value={baslangic} onChange={(e) => setBaslangic(e.target.value)} />
+            {kendiFormum ? (
+              <EtiketliGirdi etiket="Bitiş tarihi" type="date" value={elleBitis} onChange={(e) => setElleBitis(e.target.value)} />
+            ) : (
+              <div className="relative h-14 rounded-[18px] bg-signal-bg px-4 pt-6 text-[15px]">
+                <span className="absolute left-4 top-2 text-xs font-medium text-signal">Bitiş tarihi · sistem hesapladı</span>
+                <span className="font-mono">{hesap ? trTarih(hesap.bitis) : "—"}</span>
               </div>
-              <p className="mt-2 text-xs text-soluk">
-                Ücretli stajda <strong>Ek 2 · Ücret formu</strong> da gerekir ({gerekli.length} belge).
-              </p>
-            </fieldset>
-          </div>
-        </Kart>
-
-        <Kart>
-          <KartBaslik
-            baslik="3. Belgeler"
-            aciklama={`Güncel form sürümü: ${STAJ_KURALLARI.guncelFormSurumu}`}
-            sag={
-              <a className="inline-flex items-center gap-1 text-xs font-medium text-vurgu-700" href="#">
-                <Download className="size-3.5" /> Boş şablonları indir
-              </a>
-            }
-          />
-          <ul className="divide-y divide-cizgi">
-            {gerekli.map((tur) => (
-              <li key={tur} className="flex items-center gap-3 px-5 py-3.5">
-                <Paperclip className="size-4 text-soluk" />
-                <div className="flex-1">
-                  <p className="text-sm font-medium">{BELGE_ETIKETLERI[tur]}</p>
-                  <p className="text-xs text-soluk">{dosyalar[tur] ?? "PDF, JPG veya XLSX · en fazla 10 MB"}</p>
-                </div>
-                <label className="inline-flex h-8 cursor-pointer items-center gap-2 rounded-lg border border-cizgi px-3 text-xs font-medium hover:bg-zemin">
-                  <Upload className="size-3.5" />
-                  {dosyalar[tur] ? "Değiştir" : "Yükle"}
-                  <input
-                    type="file"
-                    className="sr-only"
-                    onChange={(e) => {
-                      const ad = e.target.files?.[0]?.name;
-                      if (ad) setDosyalar((d) => ({ ...d, [tur]: ad }));
-                    }}
-                  />
-                </label>
-              </li>
-            ))}
-          </ul>
-        </Kart>
-      </div>
-
-      {/* Canlı ön kontrol paneli */}
-      <div className="lg:sticky lg:top-20 lg:self-start">
-        <Kart>
-          <KartBaslik baslik="Ön kontrol" aciklama="Göndermeden önce sistemin gördükleri" />
-          <div className="space-y-2 p-5">
-            {bulgular.length === 0 && (
-              <p className="flex items-center gap-2 text-sm text-emerald-700">
-                <CheckCircle2 className="size-4" /> Her şey hazır görünüyor.
-              </p>
             )}
-            {bulgular.map((b) => (
-              <div
-                key={b.kod + b.alan}
-                className={clsx(
-                  "flex gap-2 rounded-lg p-3 text-xs",
-                  b.siddet === "ENGEL" ? "bg-red-50 text-red-800" : "bg-orange-50 text-orange-800",
-                )}
-              >
-                {b.siddet === "ENGEL" ? <OctagonX className="size-4 shrink-0" /> : <CircleAlert className="size-4 shrink-0" />}
-                {b.mesaj}
-              </div>
-            ))}
-            <p className="pt-1 text-[11px] text-soluk">
-              İmza ve kaşe kontrolü belge yüklendikten sonra yapay zekâ ile yapılacak (sonraki faz).
-            </p>
           </div>
 
-          {!engelli && uyariVar && (
-            <div className="border-t border-cizgi p-5">
-              <label className="text-xs font-medium" htmlFor="aciklama">
-                Uyarılara rağmen belgelerin doğruysa komisyona açıkla
+          <SoruSatiri soru="Cumartesi çalışılacak mı?">
+            <Segment
+              className="w-[300px]"
+              deger={cumartesi}
+              degistir={setCumartesi}
+              secenekler={[
+                { deger: "H", etiket: "Hayır" },
+                { deger: "E", etiket: "Evet" },
+              ]}
+            />
+          </SoruSatiri>
+          <SoruSatiri soru="Bu stajdan ücret alacak mısın?">
+            <Segment
+              className="w-[300px]"
+              deger={ucretli}
+              degistir={setUcretli}
+              secenekler={[
+                { deger: "ucretli", etiket: "Ücretli" },
+                { deger: "ucretsiz", etiket: "Ücretsiz" },
+              ]}
+            />
+          </SoruSatiri>
+
+          <div className="mt-1.5 font-semibold">2 · EK-1&apos;i imzalat</div>
+          {kendiFormum ? (
+            <div className="rounded-[20px] bg-surface px-4 py-3 text-[13px] text-ink-3">
+              Kendi doldurduğun formu yükleyeceksin; 25 maddenin hepsi denetlenecek.{" "}
+              <button className="font-semibold text-signal" onClick={() => setKendiFormum(false)}>
+                Sistem doldursun
+              </button>
+            </div>
+          ) : (
+            <div className="flex items-center gap-3.5 rounded-[20px] bg-surface px-3.5 py-3">
+              <SayfaIkonu />
+              <div className="min-w-0 flex-1">
+                <div className="font-semibold">Önceden doldurulmuş EK-1</div>
+                <div className="text-[12.5px] text-ink-5">
+                  Bilgilerin ve tarihler hazır gelir; firmaya imzalatıp kaşelet, tarayıp yükle.{" "}
+                  <button className="font-medium text-signal" onClick={() => setKendiFormum(true)}>
+                    Kendi formumu yükleyeceğim
+                  </button>
+                </div>
+              </div>
+              <Buton boyut="kucuk" disabled title="PDF üretimi henüz yok">
+                <FileDown className="size-3.5" /> PDF · yakında
+              </Buton>
+            </div>
+          )}
+
+          <div className="mt-1.5 font-semibold">3 · Belgeler</div>
+          {gerekli.map((tur) => (
+            <BelgeSatiri
+              key={tur}
+              tur={tur}
+              dosya={dosyalar[tur]}
+              yeni={tur === "EK2_UCRET_FORMU"}
+              yukle={(ad) => setDosyalar((d) => ({ ...d, [tur]: ad }))}
+            />
+          ))}
+        </Panel>
+
+        <Panel className="flex flex-col self-start">
+          <PanelBaslik baslik="Ön kontrol" sag="siz yazdıkça" />
+          <div className="flex items-center gap-5 px-[22px] pb-3.5 pt-2">
+            <Halka deger={isGunu} hedef={STAJ_KURALLARI.isGunuSayisi} />
+            <div>
+              <div className="text-[15px] font-semibold">
+                {!tarihlerGecerli ? "Tarih bekleniyor" : tamGun ? "Süre tam uygun" : `${isGunu} iş günü`}
+              </div>
+              <div className="mt-0.5 text-[13px] text-ink-3">
+                {atlanan.length > 0 && `${atlanan.map((t) => t.ad).join(", ")} düşüldü. `}
+                Yaz stajı tam {STAJ_KURALLARI.isGunuSayisi} iş günü olmalı{cmt ? "; cumartesiler sayılıyor" : ""}.
+              </div>
+            </div>
+          </div>
+          <div className="px-[22px]">
+            {kontroller.map((k) => (
+              <KontrolSatiri key={k.baslik} kontrol={k} />
+            ))}
+          </div>
+
+          {!engel && uyari && (
+            <div className="px-[22px] pb-[22px] pt-2">
+              <label className="text-[13px] font-semibold" htmlFor="aciklama">
+                Uyarılara rağmen göndereceksen komisyona açıkla
               </label>
               <textarea
                 id="aciklama"
                 rows={3}
                 value={aciklama}
                 onChange={(e) => setAciklama(e.target.value)}
-                placeholder="Ör. İmzam var, kaşenin altında kalıyor."
-                className="mt-2 w-full rounded-lg border border-cizgi p-2.5 text-sm outline-none focus:border-vurgu-500"
+                placeholder="Örneğin: Firma stajı salı başlatıyor, pazartesi resmî izin günü."
+                className="mt-2 w-full rounded-[18px] bg-card px-3.5 py-3 shadow-edge-in outline-none focus:shadow-[inset_0_0_0_2px_var(--ink)]"
               />
             </div>
           )}
+          {engel && <p className="px-[22px] pb-[22px] pt-2 text-[13px] text-ember">Kırmızı maddeler tamamlanmadan gönderilemez.</p>}
+        </Panel>
+      </div>
+    </>
+  );
+}
 
-          <div className="border-t border-cizgi p-5">
-            <Buton className="w-full" disabled={!gonderilebilir} onClick={() => setGonderildi(true)}>
-              <Send className="size-4" />
-              {uyariVar && !engelli ? "Açıklamayla incelemeye gönder" : "Başvuruyu gönder"}
-            </Buton>
-            {engelli && <p className="mt-2 text-center text-xs text-red-700">Kırmızı maddeler düzeltilmeden gönderilemez.</p>}
-            <Buton varyant="hayalet" className="mt-2 w-full">Taslak olarak kaydet</Buton>
-          </div>
-        </Kart>
+function SoruSatiri({ soru, children }: { soru: string; children: React.ReactNode }) {
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      <div className="flex-1 font-semibold">{soru}</div>
+      {children}
+    </div>
+  );
+}
+
+function SayfaIkonu() {
+  return (
+    <span className="relative h-[46px] w-[38px] shrink-0 rounded-lg bg-card shadow-edge after:absolute after:inset-x-2 after:top-3 after:h-0.5 after:bg-[#dcdbd6] after:shadow-[0_7px_0_#e6e5e1,0_14px_0_#e6e5e1]" />
+  );
+}
+
+function BelgeSatiri({ tur, dosya, yeni, yukle }: { tur: BelgeTuru; dosya?: string; yeni: boolean; yukle: (ad: string) => void }) {
+  return (
+    <label
+      className={clsx(
+        "flex cursor-pointer items-center gap-3.5 rounded-[20px] px-3.5 py-3",
+        dosya ? "bg-surface" : yeni ? "bg-card shadow-[inset_0_0_0_1.5px_var(--signal)]" : "shadow-[inset_0_0_0_1.5px_#d6d5d0]",
+      )}
+    >
+      <SayfaIkonu />
+      <div className="min-w-0 flex-1">
+        <div className="font-semibold">{BELGE_ADI[tur]}</div>
+        <div className="truncate text-[12.5px] text-ink-5">
+          {dosya ?? (yeni ? "Ücretli seçtiğin için eklendi · PDF ya da fotoğraf" : "Sürükle, seç ya da telefondan tara")}
+        </div>
+      </div>
+      {dosya ? (
+        <Chip ton="ok">Yüklendi</Chip>
+      ) : (
+        <span className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-signal">
+          <Upload className="size-4" /> Yükle
+        </span>
+      )}
+      <input
+        type="file"
+        className="sr-only"
+        onChange={(e) => {
+          const ad = e.target.files?.[0]?.name;
+          if (ad) yukle(ad);
+        }}
+      />
+    </label>
+  );
+}
+
+const SEVIYE: Record<Seviye, { renk: string; isaret: React.ReactNode }> = {
+  ok: { renk: "bg-ok", isaret: <Check className="size-3" strokeWidth={3} /> },
+  uyari: { renk: "bg-amber", isaret: "!" },
+  engel: { renk: "bg-ember", isaret: "×" },
+  bekliyor: { renk: "bg-[#c9c8c2]", isaret: "…" },
+};
+
+function KontrolSatiri({ kontrol }: { kontrol: Kontrol }) {
+  const s = SEVIYE[kontrol.seviye];
+  return (
+    <div className="flex items-start gap-3 border-t border-edge py-[11px] first:border-0">
+      <span className={clsx("mt-0.5 grid size-[22px] shrink-0 place-items-center rounded-full text-[11px] font-bold text-white", s.renk)}>
+        {s.isaret}
+      </span>
+      <div>
+        <div className={clsx("font-medium", kontrol.seviye === "bekliyor" && "text-ink-5")}>{kontrol.baslik}</div>
+        <div className="text-[12.5px] text-ink-5">{kontrol.alt}</div>
       </div>
     </div>
   );
 }
 
-function Alan({
-  etiket,
-  hata,
-  ipucu,
-  ...p
-}: React.ComponentProps<"input"> & { etiket: string; hata?: boolean; ipucu?: string }) {
+/** Halka gösterge: ortada iş günü sayısı. Tam hedefte yeşil, değilse sarı. */
+function Halka({ deger, hedef }: { deger: number; hedef: number }) {
+  const oran = Math.min(1, deger / hedef);
+  const renk = deger === hedef ? "var(--ok)" : "var(--amber)";
   return (
-    <label className="block">
-      <span className="mb-1.5 block text-xs font-medium text-soluk">{etiket}</span>
-      <input
-        className={clsx(
-          "h-10 w-full rounded-lg border bg-yuzey px-3 text-sm outline-none transition focus:border-vurgu-500 focus:ring-2 focus:ring-vurgu-100",
-          hata ? "border-orange-300" : "border-cizgi",
-        )}
-        {...p}
-      />
-      {ipucu && <span className="mt-1 block text-[11px] text-soluk">{ipucu}</span>}
-    </label>
+    <div
+      className="relative grid size-[132px] shrink-0 place-items-center rounded-full after:absolute after:inset-[11px] after:rounded-full after:bg-card"
+      style={{ background: `conic-gradient(${renk} 0 ${oran * 100}%, var(--surface-2) 0)` }}
+      role="img"
+      aria-label={`${deger} iş günü`}
+    >
+      <div className="relative z-10 text-center">
+        <b className="block text-[40px] font-[650] leading-none tracking-[-0.04em]">{deger}</b>
+        <small className="text-xs text-ink-5">iş günü</small>
+      </div>
+    </div>
   );
 }

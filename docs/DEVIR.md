@@ -131,7 +131,10 @@ npm run build
 - Ekranlar: öğrenci ana sayfası bitti (hero, rakam sayacı, süreç listesi, asistan kartı).
   Asistan sohbeti ortak parçalara ayrıldı (`components/asistan/sohbet.tsx`); sağ alttaki pencere
   ana sayfa dışındaki öğrenci sayfalarında.
-- Sırada: başvuru → komisyon kuyruk/inceleme → sigorta → sorular → asistan sayfası → firma.
+- Başvuru ekranı bitti: "formu sistem doldursun" akışı (bitiş tarihini `bitisTarihiBul` hesaplar,
+  cumartesi ve ücret segmentleri), "kendi formumu yükleyeceğim" yolu, halka gösterge ve canlı ön
+  kontrol. **Önceden doldurulmuş EK-1 PDF üretimi yok**; düğme "yakında" olarak duruyor.
+- Sırada: komisyon kuyruk/inceleme → sigorta → sorular → asistan sayfası → firma.
 - Ekranlar sahte "bugün" olarak `DEMO_BUGUN` (19.12.2026) kullanır; sayfalar statik kalsın diye.
 
 **Kalan uyumsuzluklar:**
