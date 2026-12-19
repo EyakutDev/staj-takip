@@ -3,12 +3,16 @@ import { SayfaBasligi } from "@/components/ui";
 import type { Mesaj } from "@/components/asistan/sohbet";
 import { KAYNAK_OZETI, yanitUret } from "@/lib/asistan/yanitlayici";
 import { KAYNAK_SAYISI } from "@/lib/asistan/kaynaklar";
-import { aktifOgrenciBasvurusu as b, demoAsistanBaglami as baglam, soruGruplari } from "@/lib/mock-data";
+import { Suspense } from "react";
+import { asistanBaglami, ogrencininBasvurusu, soruGruplariOku } from "@/lib/veri/okuma";
 import { AsistanEkrani } from "./asistan-ekrani";
 
 const ONERILER = ["Son yükleme günüm ne?", "Cumartesi çalışırsam ne değişir?", "Sigorta girişini ne zaman kontrol etmeliyim?"];
 
-export default function AsistanSayfasi() {
+/** Oturumdaki öğrencinin sohbeti ve soruları istek anında okunur. */
+async function AsistanIcerigi() {
+  const [b, soruGruplari] = await Promise.all([ogrencininBasvurusu(), soruGruplariOku()]);
+  const baglam = asistanBaglami(b);
   // Demo: öğrencinin bu sayfadaki önceki konuşması (yanıtlar yanıtlayıcıdan üretilir, elle yazılmaz).
   const sorular = ["9 Ağustos'ta başlarsam stajım ne zaman biter? Cumartesi çalışmayacağım."];
   const gecmis: Mesaj[] = sorular.flatMap((s): Mesaj[] => [
@@ -16,6 +20,10 @@ export default function AsistanSayfasi() {
     { kimden: "asistan", yanit: yanitUret(s, baglam) },
   ]);
   const ad = `${b.ogrenci.ad} ${b.ogrenci.soyad}`;
+  return <AsistanEkrani gecmis={gecmis} baglam={baglam} oneriler={ONERILER} ogrenci={ad} ilkGruplar={soruGruplari} />;
+}
+
+export default function AsistanSayfasi() {
   const [gun, ay, yil] = KAYNAK_OZETI.guncelleme.split("-").reverse();
 
   return (
@@ -30,7 +38,9 @@ export default function AsistanSayfasi() {
           </span>
         }
       />
-      <AsistanEkrani gecmis={gecmis} baglam={baglam} oneriler={ONERILER} ogrenci={ad} ilkGruplar={soruGruplari} />
+      <Suspense fallback={<div aria-hidden="true" className="h-[640px] animate-pulse rounded-[26px] bg-card" />}>
+        <AsistanIcerigi />
+      </Suspense>
     </>
   );
 }

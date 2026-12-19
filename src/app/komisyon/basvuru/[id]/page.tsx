@@ -1,10 +1,10 @@
 import { Suspense } from "react";
-import { basvurular } from "@/lib/mock-data";
+import { basvurulariOku } from "@/lib/veri/okuma";
 import { IncelemeEkrani } from "../../inceleme-ekrani";
 
-/** Sahte veri sabit olduğu için başvuru sayfaları derlemede üretilir. */
-export function generateStaticParams() {
-  return basvurular.map((b) => ({ id: b.id }));
+/** Bilinen başvuruların sayfaları derlemede üretilir; sonradan gelenler istek anında çizilir. */
+export async function generateStaticParams() {
+  return (await basvurulariOku()).map((b) => ({ id: b.id }));
 }
 
 export default function BasvuruDetaySayfasi({ params, searchParams }: PageProps<"/komisyon/basvuru/[id]">) {

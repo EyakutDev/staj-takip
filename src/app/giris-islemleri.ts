@@ -26,8 +26,3 @@ export async function girisYap(form: FormData) {
   });
   redirect(hedef);
 }
-
-export async function cikisYap() {
-  (await cookies()).delete(OTURUM_CEREZI);
-  redirect("/");
-}

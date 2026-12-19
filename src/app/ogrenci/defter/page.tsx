@@ -5,7 +5,8 @@ import { BELGE_CHIP, DurumRozeti } from "@/components/ui/durum-rozeti";
 import { BELGE_ETIKETLERI } from "@/lib/config/staj-kurallari";
 import { DURUM_BILGISI, OGRENCI_HERO } from "@/lib/domain/durum";
 import type { Belge } from "@/lib/domain/types";
-import { aktifOgrenciBasvurusu } from "@/lib/mock-data";
+import { Suspense } from "react";
+import { ogrencininBasvurusu } from "@/lib/veri/okuma";
 
 const TESLIM_BELGELERI = [
   { tur: "STAJ_DEFTERI", ikon: BookOpen, aciklama: "İmzalı ve kaşeli sayfaları tek PDF olarak hazırla." },
@@ -20,7 +21,16 @@ const HAZIRLIK_LISTESI = [
 ];
 
 export default function DefterSayfasi() {
-  const { durum, belgeler, firma, baslangic, bitis, donem } = aktifOgrenciBasvurusu;
+  return (
+    <Suspense fallback={<div aria-hidden="true" className="h-[640px] animate-pulse rounded-[26px] bg-card" />}>
+      <DefterIcerigi />
+    </Suspense>
+  );
+}
+
+/** Oturumdaki öğrencinin başvurusu istek anında okunur. */
+async function DefterIcerigi() {
+  const { durum, belgeler, firma, baslangic, bitis, donem } = await ogrencininBasvurusu();
   const defterAsamasi = durum === "STAJDA" || durum === "STAJ_SONU_INCELEME" ||
     durum === "STAJ_SONU_DUZELTME" || durum === "TAMAMLANDI";
   const baslik = durum === "STAJDA" ? "Staj defterini hazırla"

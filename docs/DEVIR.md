@@ -103,8 +103,8 @@ npm run db:migrate  # şema değişince yeni geçiş üretir (prisma migrate dev
 | `src/lib/denetci/` | **EK-1 denetçisi:** ortak arayüz (`Ek1Denetci`), sahte ve OpenAI uygulaması, okunamayan alanların ayrımı |
 | `src/lib/sunucu/` | API yolları için ortak istek denetimi (aynı köken, yerel adres, gövde) ve varsayılan model adı |
 | `prisma/schema.prisma`, `prisma/migrations/` | Veri modeli (Prisma 7) ve geçişler; `prisma.config.ts` CLI ayarı |
-| `src/lib/oturum/` | **Oturum:** imzalı çerez jetonu (`jeton.ts`, proxy ile ortak), `gecerliKullanici`/`rolGerekli` (`sunucu.ts`); giriş/çıkış `src/app/giris-islemleri.ts`, kapı `src/proxy.ts` |
-| `src/lib/veri/` | **Veri deposu:** `VeriDeposu` arayüzü, sahte (mock-data) ve Prisma uygulaması, `veriDeposu()` seçici, demo aktarımı (seed), zaman dönüşümü |
+| `src/lib/oturum/` | **Oturum:** imzalı çerez jetonu (`jeton.ts`, proxy ile ortak), `gecerliKullanici`/`rolGerekli` (`sunucu.ts`); giriş `src/app/giris-islemleri.ts`, çıkış `src/app/cikis/route.ts`, kapı `src/proxy.ts` |
+| `src/lib/veri/` | **Veri deposu:** `VeriDeposu` arayüzü, sahte (mock-data) ve Prisma uygulaması, `veriDeposu()` seçici, demo aktarımı (seed), zaman dönüşümü; ekranların okuduğu önbellekli işlevler `okuma.ts` |
 | `src/lib/asistan/` | Asistan arayüzü, yerel tarih hesabı, kaynak seçimi ve doğrulaması, demo soru kayıtları |
 | `src/lib/mock-data.ts` | Sentetik başvurular (Bilgisayar Müh.). EK-1 kontrolleri kural denetiminden hesaplanır |
 | `src/lib/ornek-ek1.ts` | Sentetik EK-1 okumaları: 1 doğru form + bilerek hatalı 12 örnek (S00–S12), beklenen yanlış maddeleriyle |
@@ -269,9 +269,9 @@ npm run db:migrate  # şema değişince yeni geçiş üretir (prisma migrate dev
 8. [ ] Veritabanı, giriş, dosya yükleme, Excel ve e-posta. Alt adımlar:
    - [x] **8a Veritabanı:** (20.12.2026) Prisma 7.10.1 + yerel PostgreSQL, şema, ilk geçiş, veri
      deposu arayüzü (sahte + Prisma), seed. Ekranlar henüz depoya geçmedi (8b ile birlikte).
-   - [~] **8b Giriş:** Demo hesaplar + imzalı oturum çerezi, `src/proxy.ts` ile rol denetimi,
-     API'lerde rol denetimi (bitti, 20.12.2026). Kalan: ekranların `veriDeposu()`'na geçmesi ve
-     öğrenci ekranlarının oturumdaki öğrenciyi göstermesi.
+   - [x] **8b Giriş:** (20.12.2026) Demo hesaplar + imzalı oturum çerezi, `src/proxy.ts` ile rol
+     denetimi, API'lerde rol denetimi. Ekranlar `src/lib/veri/okuma.ts` üzerinden veri deposundan
+     okuyor; öğrenci ekranları oturumdaki öğrencinin başvurusunu gösteriyor.
    - [ ] **8c Dosya yükleme** ve PDF görüntüleyici.
    - [ ] **8d Excel** (exceljs) ve **e-posta** (geliştirmede yalnızca Mailpit).
 
@@ -283,6 +283,27 @@ npm run db:migrate  # şema değişince yeni geçiş üretir (prisma migrate dev
 ---
 
 ## Devir günlüğü (en yeni en üstte)
+
+### 20.12.2026 · Claude (iş 8b-2: ekranlar veri deposundan okuyor)
+- **Yapılanlar:** Ekranlar `mock-data` yerine `src/lib/veri/okuma.ts`'deki işlevlerden okuyor
+  (komisyon kuyrukları, inceleme, firmalar, sigorta, sorular, danışman, menü sayaçları).
+  Bunlar `'use cache'` + `cacheLife("minutes")` + `cacheTag` ile önbellekli: sayfalar statik
+  iskeletle çiziliyor, veritabanı her istekte sorgulanmıyor. Etiketler `basvurular`, `sorular`,
+  `sigorta`; 8c'de veri değiştiren işlemler bunları `updateTag` ile tazelemeli.
+- **Öğrenci:** `ogrencininBasvurusu()` oturumdaki öğrencinin son başvurusunu verir (Suspense
+  içinde, istek anında). Ana sayfa, başvuru, defter, asistan sayfası, yüzen asistan ve
+  `/api/asistan`'ın kişisel tarih hesapları bu başvurudan. VARSAYIM: başvurusu olmayan öğrenci
+  için ekran yok, 404 verir (10 demo öğrencinin hepsinin başvurusu var).
+- **Çıkış düzeltmesi:** Sunucu eylemiyle çıkışta Next önceki panelin ekranını gizli olarak
+  sayfada tutuyordu (ortak bilgisayarda önceki kullanıcının verisi DOM'da kalıyordu). Çıkış artık
+  düz form ile `POST /cikis`: çerezi siler, sayfa baştan yüklenir. Başka siteden gelen istek 403.
+- **Mock-data'da kalanlar:** yalnızca `DEMO_BUGUN`, `DEMO_DONEM` ve firma sorun bildirimleri
+  (sabit demo ayarları; Codex'in tarayıcıda tuttuğu firma notları/onayları da hâlâ tarayıcıda).
+- **Doğrulama:** 248 test, tsc, lint temiz; build hem veritabanıyla hem `DATABASE_URL` boşken
+  geçiyor. Üretim derlemesinde tarayıcıda: veritabanında bir soyadı geçici değiştirilip öğrenci
+  kartı, başvuru formu ve dosya adlarında görüldü (sonra seed ile geri alındı); asistan API kişisel
+  yanıtı, komisyon 9 sayfa ve menü sayaçları, danışman listesi, çıkışta eski ekranın kalmadığı.
+- **Nerede kalındı:** Sıradaki 8c (dosya yükleme ve PDF görüntüleyici).
 
 ### 20.12.2026 · Claude (iş 8b-1: giriş ve rol denetimi)
 - **Yapılanlar:** Giriş ekranı demo hesaplarla oturum açıyor (Elif Kaya, Doç. Dr. H. Güneş,

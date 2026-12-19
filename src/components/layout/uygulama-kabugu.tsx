@@ -1,12 +1,11 @@
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
 import { LogOut } from "lucide-react";
-import { cikisYap } from "@/app/giris-islemleri";
 import { Avatar } from "@/components/ui";
 import { gecerliKullanici } from "@/lib/oturum/sunucu";
 import { listedekiler } from "@/lib/domain/kuyruk";
 import { sekmedekiler } from "@/lib/domain/sorular";
-import { basvurular, demoFirmaGruplari, soruGruplari } from "@/lib/mock-data";
+import { basvurulariOku, firmaGruplariOku, ogrencininBasvurusu, soruGruplariOku } from "@/lib/veri/okuma";
 import { YanMenu, YanMenuStatik, type MenuSayaclari, type PanelRolu } from "./yan-menu";
 
 /** Kenar menüsünün altındaki kullanıcı kartı: oturumdaki kullanıcı ve çıkış düğmesi. */
@@ -20,7 +19,8 @@ async function KullaniciKarti() {
         <p className="truncate font-semibold">{kullanici.ad}</p>
         <p className={kullanici.rol === "OGRENCI" ? "font-mono text-xs text-ink-5" : "text-xs text-ink-5"}>{kullanici.alt}</p>
       </div>
-      <form action={cikisYap}>
+      {/* Düz form: çıkışta sayfa baştan yüklenir, önceki kullanıcının ekranı bellekte kalmaz. */}
+      <form action="/cikis" method="post">
         <button type="submit" title="Çıkış yap" aria-label="Çıkış yap" className="p-1 text-ink-5 hover:text-ink">
           <LogOut className="size-4" />
         </button>
@@ -33,28 +33,29 @@ function KartIskeleti() {
   return <div aria-hidden="true" className="mt-auto h-[58px] rounded-[18px] bg-card shadow-edge" />;
 }
 
-/** Menü sayaçları sahte veriden; veritabanı gelince sorguya dönüşecek. */
-function sayaclar(rol: PanelRolu): MenuSayaclari {
-  if (rol === "komisyon") {
-    return {
-      "/komisyon": { n: listedekiler(basvurular, "inceleme").length, bekliyor: true },
-      "/komisyon/duzeltme": { n: listedekiler(basvurular, "duzeltme").length },
-      "/komisyon/staj-sonu": { n: listedekiler(basvurular, "stajsonu").length, bekliyor: true },
-      "/komisyon/sigorta": { n: basvurular.filter((b) => b.durum === "ONAYLANDI").length },
-      "/komisyon/sorular": { n: sekmedekiler(soruGruplari, "aktarilan").length, bekliyor: true },
-      "/komisyon/firmalar": { n: demoFirmaGruplari.length },
-    };
-  }
-  if (rol === "ogrenci") {
-    const b = basvurular[0];
-    return { "/ogrenci/basvuru": { n: b.belgeler.length } };
-  }
-  return {};
+/** Komisyon menüsünün sayaçları (önbellekli ortak veriden). */
+async function komisyonSayaclari(): Promise<MenuSayaclari> {
+  const [basvurular, soruGruplari, firmalar] = await Promise.all([basvurulariOku(), soruGruplariOku(), firmaGruplariOku()]);
+  return {
+    "/komisyon": { n: listedekiler(basvurular, "inceleme").length, bekliyor: true },
+    "/komisyon/duzeltme": { n: listedekiler(basvurular, "duzeltme").length },
+    "/komisyon/staj-sonu": { n: listedekiler(basvurular, "stajsonu").length, bekliyor: true },
+    "/komisyon/sigorta": { n: basvurular.filter((b) => b.durum === "ONAYLANDI").length },
+    "/komisyon/sorular": { n: sekmedekiler(soruGruplari, "aktarilan").length, bekliyor: true },
+    "/komisyon/firmalar": { n: firmalar.length },
+  };
+}
+
+/** Öğrenci menüsü: başvuru sayacı oturumdaki öğrencinin belgelerinden gelir (istek anında). */
+async function OgrenciMenusu() {
+  const b = await ogrencininBasvurusu();
+  return <YanMenu rol="ogrenci" sayaclar={{ "/ogrenci/basvuru": { n: b.belgeler.length } }} ilkSorular={[]} />;
 }
 
 /** K yerleşimi: 240px kenar menüsü (logo, menü, altta kullanıcı kartı) ve sağda ana alan. */
-export function UygulamaKabugu({ rol, children }: { rol: PanelRolu; children: ReactNode }) {
-  const s = sayaclar(rol);
+export async function UygulamaKabugu({ rol, children }: { rol: PanelRolu; children: ReactNode }) {
+  const s = rol === "komisyon" ? await komisyonSayaclari() : {};
+  const ilkSorular = rol === "komisyon" ? await soruGruplariOku() : [];
 
   return (
     <div className="grid min-h-screen grid-cols-1 bg-board lg:grid-cols-[240px_minmax(0,1fr)]">
@@ -65,7 +66,7 @@ export function UygulamaKabugu({ rol, children }: { rol: PanelRolu; children: Re
         </Link>
 
         <Suspense fallback={<YanMenuStatik rol={rol} sayaclar={s} />}>
-          <YanMenu rol={rol} sayaclar={s} ilkSorular={rol === "komisyon" ? soruGruplari : []} />
+          {rol === "ogrenci" ? <OgrenciMenusu /> : <YanMenu rol={rol} sayaclar={s} ilkSorular={ilkSorular} />}
         </Suspense>
 
         <Suspense fallback={<KartIskeleti />}>

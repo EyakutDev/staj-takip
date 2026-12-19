@@ -1,10 +1,10 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { demoFirmaGruplari } from "@/lib/mock-data";
+import { firmaGruplariOku } from "@/lib/veri/okuma";
 import { FirmaDetayi } from "../firma-detayi";
 
-export function generateStaticParams() {
-  return demoFirmaGruplari.map(({ id }) => ({ id }));
+export async function generateStaticParams() {
+  return (await firmaGruplariOku()).map(({ id }) => ({ id }));
 }
 
 export default function FirmaSayfasi({ params }: PageProps<"/komisyon/firmalar/[id]">) {
@@ -17,7 +17,7 @@ export default function FirmaSayfasi({ params }: PageProps<"/komisyon/firmalar/[
 
 async function Detay({ params }: Pick<PageProps<"/komisyon/firmalar/[id]">, "params">) {
   const { id } = await params;
-  const firma = demoFirmaGruplari.find((f) => f.id === id);
+  const firma = (await firmaGruplariOku()).find((f) => f.id === id);
   if (!firma) notFound();
   return <FirmaDetayi firma={firma} />;
 }

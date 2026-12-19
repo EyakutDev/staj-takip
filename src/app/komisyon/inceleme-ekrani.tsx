@@ -3,7 +3,8 @@ import { Panel, SayfaBasligi } from "@/components/ui";
 import Link from "next/link";
 import { basvuruYolu, firmaYolu } from "@/lib/domain/firmalar";
 import { KUYRUK_LISTELERI, kuyrukListesiBul, listedekiler, type KuyrukListesi } from "@/lib/domain/kuyruk";
-import { basvuruBul, basvurular, demoFirmaGruplari, DEMO_DONEM } from "@/lib/mock-data";
+import { DEMO_DONEM } from "@/lib/mock-data";
+import { basvurulariOku, firmaGruplariOku } from "@/lib/veri/okuma";
 import { Inceleme } from "./basvuru/[id]/inceleme";
 import { Kuyruk } from "./kuyruk";
 
@@ -11,8 +12,9 @@ import { Kuyruk } from "./kuyruk";
  * Komisyon inceleme ekranı (UYGULAMA_PLANI 3.3): solda kuyruk, ortada belge, sağda karar.
  * `seciliId` verilmezse listenin ilk başvurusu açılır.
  */
-export function IncelemeEkrani({ liste, seciliId, firmaSirasi }: { liste?: KuyrukListesi; seciliId?: string; firmaSirasi?: string }) {
-  const secili = seciliId ? basvuruBul(seciliId) : undefined;
+export async function IncelemeEkrani({ liste, seciliId, firmaSirasi }: { liste?: KuyrukListesi; seciliId?: string; firmaSirasi?: string }) {
+  const [basvurular, demoFirmaGruplari] = await Promise.all([basvurulariOku(), firmaGruplariOku()]);
+  const secili = seciliId ? basvurular.find((b) => b.id === seciliId) : undefined;
   if (seciliId && !secili) notFound();
 
   const listeAdi = liste ?? (secili && kuyrukListesiBul(secili.durum)) ?? "inceleme";

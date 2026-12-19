@@ -9,7 +9,9 @@ import { resmiTatiller } from "@/lib/config/staj-kurallari";
 import { ANA_ASAMALAR, DURUM_BILGISI, OGRENCI_HERO, asamaIndeksi } from "@/lib/domain/durum";
 import { gunFarki, isGunuSay } from "@/lib/domain/kurallar";
 import type { Basvuru, Belge } from "@/lib/domain/types";
-import { DEMO_BUGUN, aktifOgrenciBasvurusu as b, demoAsistanBaglami, soruGruplari } from "@/lib/mock-data";
+import { Suspense } from "react";
+import { DEMO_BUGUN } from "@/lib/mock-data";
+import { asistanBaglami, ogrencininBasvurusu, yanitArsiviOku } from "@/lib/veri/okuma";
 
 const kisaTarih = (iso: string, yil = false) =>
   new Date(`${iso}T00:00:00Z`).toLocaleDateString("tr-TR", {
@@ -26,6 +28,16 @@ const uzunTarih = (iso: string) => {
 };
 
 export default function OgrenciAnaSayfa() {
+  return (
+    <Suspense fallback={<div aria-hidden="true" className="h-[640px] animate-pulse rounded-[26px] bg-card" />}>
+      <AnaSayfaIcerigi />
+    </Suspense>
+  );
+}
+
+/** Oturumdaki öğrencinin başvurusu istek anında okunur. */
+async function AnaSayfaIcerigi() {
+  const [b, arsiv] = await Promise.all([ogrencininBasvurusu(), yanitArsiviOku()]);
   const asama = asamaIndeksi(b.durum);
   const hero = OGRENCI_HERO[b.durum];
   const kalan = Math.max(0, gunFarki(DEMO_BUGUN, b.baslangic));
@@ -97,8 +109,8 @@ export default function OgrenciAnaSayfa() {
           }}
           oneriler={ORNEK_SORULAR.slice(0, 2)}
           ogrenci={`${b.ogrenci.ad} ${b.ogrenci.soyad}`}
-          arsiv={soruGruplari.filter((g) => g.yanit?.arsivde)}
-          baglam={demoAsistanBaglami}
+          arsiv={arsiv}
+          baglam={asistanBaglami(b)}
         />
       </div>
     </>

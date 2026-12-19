@@ -1,11 +1,15 @@
 import { SayfaBasligi } from "@/components/ui";
 import { STAJ_KURALLARI } from "@/lib/config/staj-kurallari";
 import { aylaraTopla, donemOzeti, haftalikKararlar } from "@/lib/domain/istatistik";
-import { DEMO_BUGUN, basvurular, eskiBasvuruSayisi, eskiKararlar, sigortaGecmisi } from "@/lib/mock-data";
+import { DEMO_BUGUN } from "@/lib/mock-data";
+import { basvurulariOku, eskiKararlariOku, sigortaGecmisiOku } from "@/lib/veri/okuma";
 import { DonemPaneli } from "./donem-paneli";
 import { TopluGonderim } from "./toplu-gonderim";
 
-export default function SigortaSayfasi() {
+export default async function SigortaSayfasi() {
+  const [basvurular, eskiKararlar, sigortaGecmisi] = await Promise.all([basvurulariOku(), eskiKararlariOku(), sigortaGecmisiOku()]);
+  // Eski kararlarda her onay bir başvurudur; düzeltilenler sonra onaylananlar arasındadır.
+  const eskiBasvuruSayisi = eskiKararlar.filter((k) => k.islem === "Onaylandı").length;
   const hazir = basvurular.filter((b) => b.durum === "ONAYLANDI");
   const ozet = donemOzeti(basvurular, "2027 Yaz");
   const haftalar = haftalikKararlar([...eskiKararlar, ...basvurular.flatMap((b) => b.gecmis)], DEMO_BUGUN, 8);

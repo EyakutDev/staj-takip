@@ -1,21 +1,24 @@
 import { ClipboardCheck } from "lucide-react";
 import { Chip, Panel, SayfaBasligi } from "@/components/ui";
-import { basvurular } from "@/lib/mock-data";
+import { basvurulariOku } from "@/lib/veri/okuma";
 import { NotTakibi, type NotTakibiSatiri } from "./not-takibi";
 
-const liste: NotTakibiSatiri[] = basvurular
-  .filter((b) => b.durum === "TAMAMLANDI")
-  .map((b) => ({
-    id: b.id,
-    ad: `${b.ogrenci.ad} ${b.ogrenci.soyad}`,
-    numara: b.ogrenci.numara,
-    firma: b.firma,
-    baslangic: b.baslangic,
-    bitis: b.bitis,
-    donem: b.donem,
-  }));
+async function notListesi(): Promise<NotTakibiSatiri[]> {
+  return (await basvurulariOku())
+    .filter((b) => b.durum === "TAMAMLANDI")
+    .map((b) => ({
+      id: b.id,
+      ad: `${b.ogrenci.ad} ${b.ogrenci.soyad}`,
+      numara: b.ogrenci.numara,
+      firma: b.firma,
+      baslangic: b.baslangic,
+      bitis: b.bitis,
+      donem: b.donem,
+    }));
+}
 
-export default function DanismanSayfasi() {
+export default async function DanismanSayfasi() {
+  const liste = await notListesi();
   return (
     <>
       <SayfaBasligi baslik="Not girişi takibi" aciklama="Komisyonun tamamladığı stajlar" />
