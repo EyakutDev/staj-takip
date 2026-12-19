@@ -76,11 +76,11 @@ export const sahteYanitlayici: Yanitlayici = {
     const tarihler = tarihleriBul(soru);
     if (tarihler.length === 2 && (s.includes("gün") || s.includes("yeter"))) {
       const n = isGunuSay(tarihler[0], tarihler[1], RESMI_TATILLER_2027);
-      const yeterli = n >= STAJ_KURALLARI.minimumIsGunu;
+      const tam = n === STAJ_KURALLARI.isGunuSayisi;
       return {
         tur: "YANIT",
         metin: `${tarihler[0]} ile ${tarihler[1]} arası hafta sonları ve resmî tatiller hariç ${n} iş günü ediyor. ${
-          yeterli ? "Bu süre yönergedeki alt sınırı karşılıyor." : `Yönerge en az ${STAJ_KURALLARI.minimumIsGunu} iş günü istiyor; bitiş tarihini uzatman gerekir.`
+          tam ? `Yaz stajı tam ${STAJ_KURALLARI.isGunuSayisi} iş günü olmalı; bu aralık uygun.` : `Yaz stajı tam ${STAJ_KURALLARI.isGunuSayisi} iş günü olmalı; bitiş tarihini buna göre ayarlaman gerekir.`
         }`,
         kaynaklar: [{ ...YONERGE, madde: "Madde 5 (örnek)" }, { baslik: "Resmî tatil takvimi 2027", guncelleme: "2026-10-01" }],
         dogrulandi: true,

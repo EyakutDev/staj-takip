@@ -1,5 +1,14 @@
-import { gerekliBasvuruBelgeleri, BELGE_ETIKETLERI, STAJ_KURALLARI } from "../config/staj-kurallari";
+import { YAZ_STAJ_PENCERELERI } from "../config/akademik-takvim";
+import {
+  BELGE_ETIKETLERI,
+  STAJ_KURALLARI,
+  gerekliBasvuruBelgeleri,
+  resmiTatiller,
+} from "../config/staj-kurallari";
+import { tcKimlikBicimiGecerli, telefonBicimiGecerli } from "./bicim";
 import type { BelgeTuru, Bulgu } from "./types";
+
+export { tcKimlikBicimiGecerli, telefonBicimiGecerli };
 
 /**
  * Kesin (deterministik) kurallar. Yapay zekâya gerek olmayan her şey burada,
@@ -7,40 +16,85 @@ import type { BelgeTuru, Bulgu } from "./types";
  * görsel ve belirsiz alanlar için kullanılacak.
  */
 
-/** T.C. kimlik numarası algoritma kontrolü.
- *  Not: Bu yalnızca BİÇİM doğrulamasıdır; numaranın öğrenciye ait olduğunu kanıtlamaz. */
-export function tcKimlikBicimiGecerli(tc: string): boolean {
-  if (!/^[1-9]\d{10}$/.test(tc)) return false;
-  const d = tc.split("").map(Number);
-  const tek = d[0] + d[2] + d[4] + d[6] + d[8];
-  const cift = d[1] + d[3] + d[5] + d[7];
-  const onuncu = (((tek * 7 - cift) % 10) + 10) % 10;
-  if (onuncu !== d[9]) return false;
-  const toplam = d.slice(0, 10).reduce((a, b) => a + b, 0);
-  return toplam % 10 === d[10];
-}
-
-/** Türkiye cep telefonu biçimi: 05XX XXX XX XX (boşluk/tire serbest). */
-export function telefonBicimiGecerli(tel: string): boolean {
-  const sade = tel.replace(/[\s\-()]/g, "").replace(/^\+90/, "0");
-  return /^05\d{9}$/.test(sade);
-}
-
 function isoGun(d: Date): string {
   return d.toISOString().slice(0, 10);
 }
 
-/** Hafta sonu ve resmî tatiller hariç iş günü sayısı (başlangıç ve bitiş dahil). */
-export function isGunuSay(baslangic: string, bitis: string, tatiller: string[] = []): number {
+function utc(iso: string): Date {
+  return new Date(`${iso}T00:00:00Z`);
+}
+
+/** İki ISO tarih arasındaki takvim günü farkı (bitis − baslangic). */
+export function gunFarki(baslangic: string, bitis: string): number {
+  return Math.round((utc(bitis).getTime() - utc(baslangic).getTime()) / 86_400_000);
+}
+
+/** ISO tarihin haftanın hangi günü olduğu: 0 pazar … 6 cumartesi. */
+export function haftaGunu(iso: string): number {
+  return utc(iso).getUTCDay();
+}
+
+export interface IsGunuSecenegi {
+  /** Md. 13/26: Cumartesi alanı "E" ise cumartesiler de iş günü sayılır. */
+  cumartesi?: boolean;
+}
+
+/**
+ * İş günü sayısı (başlangıç ve bitiş dahil). Pazarlar ve verilen tatiller düşülür;
+ * cumartesi seçili değilse cumartesiler de düşülür. Cumartesi seçiliyse cumartesiye
+ * denk gelen tatil de düşülür (KARARLAR 20).
+ */
+export function isGunuSay(
+  baslangic: string,
+  bitis: string,
+  tatiller: string[] = [],
+  secenek: IsGunuSecenegi = {},
+): number {
   const tatilSeti = new Set(tatiller);
-  const bas = new Date(`${baslangic}T00:00:00Z`);
-  const bit = new Date(`${bitis}T00:00:00Z`);
+  const bit = utc(bitis);
   let sayac = 0;
-  for (let d = new Date(bas); d <= bit; d.setUTCDate(d.getUTCDate() + 1)) {
+  for (let d = utc(baslangic); d <= bit; d.setUTCDate(d.getUTCDate() + 1)) {
     const gun = d.getUTCDay();
-    if (gun !== 0 && gun !== 6 && !tatilSeti.has(isoGun(d))) sayac++;
+    if (gun === 0) continue;
+    if (gun === 6 && !secenek.cumartesi) continue;
+    if (tatilSeti.has(isoGun(d))) continue;
+    sayac++;
   }
   return sayac;
+}
+
+/** Aralığın kapsadığı yılların resmî ve dinî tatilleri. */
+export function aralikTatilleri(baslangic: string, bitis: string): string[] {
+  const ilk = Number(baslangic.slice(0, 4));
+  const son = Number(bitis.slice(0, 4));
+  const liste: string[] = [];
+  for (let y = ilk; y <= son; y++) liste.push(...resmiTatiller(y));
+  return liste;
+}
+
+export type PencereSonucu =
+  | { durum: "UYGUN" }
+  | { durum: "ERKEN"; enErken: string }
+  | { durum: "GEC"; enGec: string; guzBaslangici: string | null }
+  | { durum: "BILINMIYOR"; neden: string };
+
+/**
+ * Md. 26: Staj bahar bütünlemesi bittikten sonra başlar, sonraki güz yarıyılı başlamadan biter.
+ * Takvim yayımlanmamışsa (ör. 2027 bitişi) karar verilemez.
+ */
+export function takvimPenceresiDenetle(baslangic: string, bitis: string): PencereSonucu {
+  const yil = Number(baslangic.slice(0, 4));
+  const p = YAZ_STAJ_PENCERELERI[yil];
+  if (!p) return { durum: "BILINMIYOR", neden: `${yil} yılı için akademik takvim tanımlı değil.` };
+  if (baslangic < p.enErkenBaslangic) return { durum: "ERKEN", enErken: p.enErkenBaslangic };
+  if (p.enGecBitis === null) {
+    return {
+      durum: "BILINMIYOR",
+      neden: `${yil}-${String(yil + 1).slice(2)} güz yarıyılı başlangıcı henüz yayımlanmadı.`,
+    };
+  }
+  if (bitis > p.enGecBitis) return { durum: "GEC", enGec: p.enGecBitis, guzBaslangici: p.guzBaslangici };
+  return { durum: "UYGUN" };
 }
 
 export interface OnKontrolGirdisi {
@@ -49,9 +103,12 @@ export interface OnKontrolGirdisi {
   baslangic: string;
   bitis: string;
   ucretli: boolean;
+  /** Cumartesi çalışılacak mı (md. 13). */
+  cumartesi?: boolean;
   yuklenenBelgeler: BelgeTuru[];
   formSurumu?: string;
   bugun?: string;
+  /** Verilmezse aralığın yıllarına ait tatil takvimi kullanılır. */
   tatiller?: string[];
 }
 
@@ -86,7 +143,7 @@ export function basvuruOnKontrol(g: OnKontrolGirdisi): Bulgu[] {
     bulgular.push({
       kod: "TELEFON_BICIM",
       alan: "telefon",
-      mesaj: "Telefon numarası 05XX XXX XX XX biçiminde olmalı.",
+      mesaj: "Telefon numarası 05XX XXX XX XX biçiminde bir cep telefonu olmalı.",
       siddet: "UYARI",
     });
   }
@@ -100,22 +157,53 @@ export function basvuruOnKontrol(g: OnKontrolGirdisi): Bulgu[] {
         siddet: "ENGEL",
       });
     } else {
-      const isGunu = isGunuSay(g.baslangic, g.bitis, g.tatiller);
-      if (isGunu < STAJ_KURALLARI.minimumIsGunu) {
+      const tatiller = g.tatiller ?? aralikTatilleri(g.baslangic, g.bitis);
+      const isGunu = isGunuSay(g.baslangic, g.bitis, tatiller, { cumartesi: g.cumartesi });
+      if (isGunu !== STAJ_KURALLARI.isGunuSayisi) {
         bulgular.push({
           kod: "TARIH_SURE",
           alan: "bitis",
-          mesaj: `Seçilen aralık ${isGunu} iş günü. Yönergeye göre en az ${STAJ_KURALLARI.minimumIsGunu} iş günü gerekiyor.`,
+          mesaj: `Seçilen aralık ${isGunu} iş günü. Yaz stajı tam ${STAJ_KURALLARI.isGunuSayisi} iş günü olmalı.`,
+          siddet: "UYARI",
+        });
+      }
+
+      const pencere = takvimPenceresiDenetle(g.baslangic, g.bitis);
+      if (pencere.durum === "ERKEN" || pencere.durum === "GEC") {
+        bulgular.push({
+          kod: "TARIH_TAKVIM",
+          alan: pencere.durum === "ERKEN" ? "baslangic" : "bitis",
+          mesaj:
+            pencere.durum === "ERKEN"
+              ? `Staj bahar bütünlemesi bittikten sonra, en erken ${pencere.enErken} tarihinde başlayabilir.`
+              : `Staj güz yarıyılı başlamadan, en geç ${pencere.enGec} tarihinde bitmeli.`,
           siddet: "UYARI",
         });
       }
     }
+
+    if (haftaGunu(g.baslangic) !== 1) {
+      bulgular.push({
+        kod: "TARIH_PAZARTESI",
+        alan: "baslangic",
+        mesaj: "Özel bir durum yoksa staj pazartesi başlar (bölüm staj el kitabı).",
+        siddet: "UYARI",
+      });
+    }
+
     const bugun = g.bugun ?? isoGun(new Date());
     if (g.baslangic < bugun) {
       bulgular.push({
         kod: "TARIH_GECMIS",
         alan: "baslangic",
         mesaj: "Başlangıç tarihi geçmişte kalıyor.",
+        siddet: "UYARI",
+      });
+    } else if (gunFarki(bugun, g.baslangic) < STAJ_KURALLARI.basvuruEnGecGunOnce) {
+      bulgular.push({
+        kod: "TESLIM_SURESI",
+        alan: "baslangic",
+        mesaj: `Belgeler staj başlangıcından en az ${STAJ_KURALLARI.basvuruEnGecGunOnce} gün önce yüklenmeli.`,
         siddet: "UYARI",
       });
     }

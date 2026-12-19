@@ -78,11 +78,21 @@ hocaya veya fakülteye sorulmalı; diğerleri teknik kararlar ve değiştirilebi
     düşülür. Cumartesi “E” ise cumartesiye denk gelen tatil de düşülür. Hafta sonuna denk gelen
     tatil, cumartesi sayılmıyorsa sonucu değiştirmez. Güz başlangıcı yayımlanmadıysa asistan bunu söyler.
 
+21. **Arife ve 28 Ekim bütün gün tatil sayılır (varsayım).** Kural belgesinin bayram tablosu arifeyi
+    bayram aralığına katıyor ve yarım gün hükmü yok. Hocaya sorulacak; değişirse yalnızca
+    `staj-kurallari.ts` güncellenir.
+
+22. **Pazartesi başlangıcı denetim maddesi değil, ön kontrol uyarısıdır.** El kitabı "özel bir durum
+    yoksa" diyor ve denetim kurallarında yok. Başvuru formunda uyarı verir, EK-1 denetimini etkilemez.
+
+23. **Md. 25'te değerleri model okur, karşılaştırmayı kod yapar.** Model başlık kutusunun beş alanını
+    okur; iki geçerli sürümle karşılaştırma `formSurumuBul` ile yapılır. Karar türü belgedeki gibi
+    "Modelle karar" olarak kaydedilir.
+
 ## Varsayımlar (doğrulanacak)
 
-- En az **20 iş günü** staj süresi. Yönergeden kontrol edilecek (`config/staj-kurallari.ts`).
-- Güncel form sürümü **“2026-1”**. Uydurma bir değer.
-- 2027 bayram tarihleri yaklaşık değerler.
+- Md. 21'deki 20 gün takvim günü olarak sayılır.
+- Ramazan Bayramı 2027 tarihleri (8–11 Mart, arife dahil) doğrulanmadı.
 - Ücretli stajda 3, ücretsiz stajda 2 belge (görüşmeden).
 
 ## Kuruma sorulacaklar

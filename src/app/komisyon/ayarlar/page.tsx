@@ -10,11 +10,12 @@ export default function AyarlarSayfasi() {
       />
       <div className="grid gap-6 lg:grid-cols-2">
         <Kart>
-          <KartBaslik baslik="Staj kuralları" aciklama="⚠ Değerler yönergeden doğrulanacak" />
+          <KartBaslik baslik="Staj kuralları" aciklama="Kaynak: EK-1 denetim kuralları (sürüm 1)" />
           <dl className="divide-y divide-cizgi text-sm">
             {[
               ["Bölüm", STAJ_KURALLARI.bolum],
-              ["En az iş günü", STAJ_KURALLARI.minimumIsGunu],
+              ["Staj süresi (iş günü)", `tam ${STAJ_KURALLARI.isGunuSayisi}`],
+              ["Teslim süresi", `başlangıçtan en az ${STAJ_KURALLARI.basvuruEnGecGunOnce} gün önce`],
               ["Güncel form sürümü", STAJ_KURALLARI.guncelFormSurumu],
               ["Staj bürosu e-posta", STAJ_KURALLARI.stajBurosuEposta],
             ].map(([k, v]) => (

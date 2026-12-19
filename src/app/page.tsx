@@ -37,7 +37,7 @@ export default function Giris() {
           </span>
           <h1 className="text-3xl font-semibold tracking-tight">Staj Takip Sistemi</h1>
           <p className="mt-2 text-soluk">
-            Su Ürünleri Fakültesi · Başvurudan not girişine kadar tüm staj süreci tek yerde
+            Bilgisayar Mühendisliği · Başvurudan not girişine kadar tüm staj süreci tek yerde
           </p>
         </div>
 

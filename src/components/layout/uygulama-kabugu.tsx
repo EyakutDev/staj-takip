@@ -22,7 +22,7 @@ export function UygulamaKabugu({ rol, children }: { rol: PanelRolu; children: Re
           </span>
           <span className="leading-tight">
             <span className="block text-sm font-semibold">Staj Takip</span>
-            <span className="block text-xs text-kenar-soluk">Su Ürünleri Fakültesi</span>
+            <span className="block text-xs text-kenar-soluk">Bilgisayar Mühendisliği</span>
           </span>
         </Link>
 

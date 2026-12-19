@@ -68,9 +68,12 @@ npm run build
 
 | Yol | İçerik |
 |---|---|
-| `src/lib/domain/kurallar.ts` | Kesin kurallar: TC kimlik, telefon, `isGunuSay`, ön kontrol |
+| `src/lib/domain/bicim.ts` | Ortak biçim kuralları: boş değer, E/H, tarih, e-posta, telefon, öğrenci no, TC, ad soyad |
+| `src/lib/domain/denetim.ts` | **EK-1 kural denetimi:** madde madde doğru/yanlış/belirsiz ve gerekçe (`ek1KuralDenetimi`) |
+| `src/lib/domain/kurallar.ts` | `isGunuSay` (cumartesi seçenekli), takvim penceresi, başvuru ön kontrolü |
+| `src/lib/config/akademik-takvim.ts` | Yaz stajı pencereleri 2023–2027 (md. 26) |
 | `src/lib/domain/durum.ts` | Başvuru durum makinesi (rol bazlı geçişler) |
-| `src/lib/config/staj-kurallari.ts` | Bölüm ayarları ve 2027 resmî tatilleri (**güncellenecek**, aşağıya bak) |
+| `src/lib/config/staj-kurallari.ts` | Bölüm ayarları, form sürümleri, yıllara göre resmî ve dinî tatiller (`resmiTatiller(yil)`) |
 | `src/lib/asistan/yanitlayici.ts` | Asistan arayüzü ve şimdilik sahte yanıtlayıcı |
 | `src/lib/mock-data.ts` | Sentetik veri (**Bilgisayar Müh.'e taşınacak**) |
 | `src/app/{ogrenci,komisyon,danisman}` | Sayfalar |
@@ -104,30 +107,27 @@ npm run build
 ## Şu anki durum
 
 **Çalışan:** Sahte veriyle tıklanabilir bir prototip (öğrenci, komisyon ve danışman ekranları).
-13 birim testi geçiyor (18.12.2026). Eski tasarım ve 4 renk teması kullanılıyor.
+Eski tasarım ve 4 renk teması kullanılıyor. 113 birim testi geçiyor; tsc, lint ve build temiz (19.12.2026).
 
-**Kodda kural belgesiyle çelişen yerler (henüz düzeltilmedi):**
+**Kural motoru (iş 2 bitti):**
 
-- `staj-kurallari.ts` dosyasında:
-  - `bolum` alanı hâlâ "Su Ürünleri Fakültesi"; Bilgisayar Müh. olmalı.
-  - `minimumIsGunu: 20` "en az 20" olarak çalışıyor; tam 20 olmalı.
-  - `basvuruEnGecGunOnce: 15`; 20 olmalı (md. 21).
-  - Kurban Bayramı 16–19 Mayıs girilmiş; kural belgesinde 15–19 Mayıs 2027.
-- Kodda henüz olmayanlar:
-  - cumartesi kuralı,
-  - akademik takvim penceresi,
-  - pazartesi başlangıcı,
-  - öğrenci numarası, e-posta ve telefon biçimleri,
-  - kaşe istisnası,
-  - form başlık kutusu sürümleri.
-- README hâlâ "Su Ürünleri Fakültesi" diyor.
+- EK-1'in kuralla karar verilen 18 maddesi (1–8, 11–18, 21, 26) ve okunduysa md. 25 kodlandı.
+  Model maddeleri (0, 9, 10, 19, 20, 22) denetçi arayüzünü bekliyor (iş 7).
+- Tam 20 iş günü, cumartesi, tatiller, takvim penceresi, md. 21 teslim süresi (20 gün) ve
+  pazartesi başlangıcı (yalnızca ön kontrolde uyarı) var.
+- Arayüz henüz `ek1KuralDenetimi`'ni kullanmıyor; başvuru formu yalnızca `basvuruOnKontrol` çağırıyor.
+
+**Kalan uyumsuzluklar:**
+
+- `mock-data.ts` hâlâ Su Ürünleri verisi (iş 4). Başvuru formundaki örnek değerler de eski.
+- Ramazan Bayramı 2027 tarihleri (8–11 Mart) doğrulanmadı; yaz stajını etkilemez.
 
 **Depo:** Tüm proje 19.12.2026'da GitHub'a push edildi.
 
 ## Sıradaki işler (sırayla)
 
 1. [x] **Depo:** Tüm proje GitHub'a push edildi (19.12.2026).
-2. [ ] **Kurallar:** `docs/denetim_kurallari.html` maddelerini `src/lib/domain/` altında kodla.
+2. [x] **Kurallar:** (19.12.2026, bkz. devir günlüğü) `docs/denetim_kurallari.html` maddelerini `src/lib/domain/` altında kodla.
    - Belgedeki doğru ve yanlış örnekleri test yap.
    - Kapsam: tam 20 iş günü, cumartesi, tatiller, takvim penceresi, pazartesi başlangıcı, md. 21
      teslim süresi, TC kimlik, öğrenci no, telefon ve e-posta biçimleri, form sürümü.
@@ -149,6 +149,21 @@ npm run build
 ---
 
 ## Devir günlüğü (en yeni en üstte)
+
+### 19.12.2026 · Claude (2. oturum)
+- **Yapılanlar:**
+  - Yerel kopya GitHub'daki `main` ile eşlendi; `origin` uzak deposu tanımlandı.
+  - İş 2: EK-1 kural denetimi kodlandı. Yeni dosyalar `bicim.ts`, `denetim.ts`,
+    `akademik-takvim.ts`; testleri `bicim.test.ts`, `denetim.test.ts`. Belgedeki doğru ve yanlış
+    örneklerin hepsi test.
+  - `staj-kurallari.ts`: bölüm Bilgisayar Müh., tam 20 iş günü, teslim 20 gün, form sürümleri
+    Rev 00/Rev 01, tatiller yıllara göre (Kurban 2027: 15–19 Mayıs).
+  - `basvuruOnKontrol`: tam 20 iş günü, cumartesi, takvim penceresi, pazartesi ve teslim süresi uyarıları.
+  - Arayüzdeki "Su Ürünleri Fakültesi" yazıları, ayarlar sayfası ve asistanın süre yanıtı güncellendi.
+  - Kararlar 21–23 eklendi (arife, pazartesi, md. 25).
+- **Kod:** 113/113 test geçiyor; tsc, lint ve build temiz.
+- **Nerede kalındı:** Sıradaki iş 3 (tarih ayarlayıcı, `bitisTarihiBul`). `isGunuSay` cumartesi
+  seçeneğiyle hazır, `resmiTatiller(yil)` kullanılabilir.
 
 ### 19.12.2026 · Claude
 - **Yapılanlar:**

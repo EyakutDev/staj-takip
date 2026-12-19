@@ -9,7 +9,7 @@ const serif = Source_Serif_4({ variable: "--font-serif", subsets: ["latin", "lat
 const jakarta = Plus_Jakarta_Sans({ variable: "--font-jakarta", subsets: ["latin", "latin-ext"] });
 
 export const metadata: Metadata = {
-  title: "Staj Takip · Su Ürünleri Fakültesi",
+  title: "Staj Takip · Bilgisayar Mühendisliği",
   description: "Staj başvuru, inceleme ve takip sistemi",
 };
 
