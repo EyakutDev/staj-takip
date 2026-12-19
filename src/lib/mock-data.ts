@@ -12,6 +12,7 @@ import type {
   Belge,
   BekleyenSoru,
   Bildirim,
+  IslemKaydi,
   KontrolMaddesi,
   Ogrenci,
   SigortaGonderimi,
@@ -367,6 +368,26 @@ export const ogrenciBildirimleri: Bildirim[] = [
   { id: "n2", tarih: "2026-12-08T10:22:00", baslik: "Başvurun gönderildi", metin: "İmza için yazdığın açıklama komisyona iletildi.", okundu: true },
   { id: "n3", tarih: "2026-12-06T12:00:00", baslik: "Sorunuz cevaplanmıştır", metin: "“Bayram tatili staj süresine sayılır mı?” sorun yetkili tarafından yanıtlandı.", okundu: true },
 ];
+
+/**
+ * Listede yer almayan, daha önce karara bağlanmış 2027 başvurularının sentetik karar kaydı.
+ * Sigorta geçmişindeki 43 öğrenciyle (11 + 18 + 14) tutarlıdır; dönem grafiği bunu da sayar.
+ * [haftanın pazartesisi, onay, düzeltme]
+ */
+const ESKI_HAFTALAR: [string, number, number][] = [
+  ["2026-10-26", 6, 2],
+  ["2026-11-02", 5, 1],
+  ["2026-11-09", 9, 3],
+  ["2026-11-16", 9, 2],
+  ["2026-11-23", 8, 1],
+  ["2026-11-30", 6, 2],
+];
+export const eskiKararlar: Pick<IslemKaydi, "tarih" | "islem">[] = ESKI_HAFTALAR.flatMap(([pzt, onay, duzeltme]) => [
+  ...Array.from({ length: onay }, (_, i) => ({ tarih: `${pzt}T${String(9 + (i % 8)).padStart(2, "0")}:00:00`, islem: "Onaylandı" })),
+  ...Array.from({ length: duzeltme }, (_, i) => ({ tarih: `${pzt}T${String(10 + i).padStart(2, "0")}:30:00`, islem: "Düzeltmeye gönderildi" })),
+]);
+/** Eski kararlardaki başvuru sayısı (her onay bir başvuru; düzeltilenler sonra onaylananlar arasında). */
+export const eskiBasvuruSayisi = ESKI_HAFTALAR.reduce((t, [, onay]) => t + onay, 0);
 
 export const sigortaGecmisi: SigortaGonderimi[] = [
   { id: "g3", tarih: "2026-12-01T11:30:00", alici: "staj-burosu@ornek.edu.tr", ogrenciSayisi: 14, gonderen: "H. Güneş", durum: "GONDERILDI" },

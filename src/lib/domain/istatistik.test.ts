@@ -1,0 +1,72 @@
+import { describe, expect, it } from "vitest";
+import { aylaraTopla, donemOzeti, haftalikKararlar } from "./istatistik";
+import type { Basvuru, IslemKaydi, KontrolMaddesi } from "./types";
+
+function b(id: string, gecmis: [string, string][], kontroller: Partial<KontrolMaddesi>[] = [], donem = "2027 Yaz"): Basvuru {
+  return {
+    id,
+    donem,
+    firma: "F",
+    firmaSehir: "X",
+    durum: "ONAYLANDI",
+    guncellenme: "2026-12-10",
+    baslangic: "2027-07-05",
+    bitis: "2027-08-02",
+    ucretli: false,
+    ogrenci: { id, ad: "A", soyad: "B", numara: "202313709001", eposta: "a@ornek", telefon: "0500 000 00 00", danisman: "X" },
+    belgeler: [
+      {
+        id: `${id}-d`,
+        tur: "BASVURU_FORMU",
+        durum: "KABUL",
+        surumler: [],
+        kontroller: kontroller.map((k, i) => ({ id: `md-${i}`, baslik: "", sonuc: "TAMAM", kaynak: "KURAL", ...k })),
+      },
+    ],
+    gecmis: gecmis.map(([tarih, islem]): IslemKaydi => ({ tarih, islem, kullanici: "K" })),
+  };
+}
+
+describe("dönem istatistikleri", () => {
+  it("başvuru sayısı, kuralla geçen oran ve ortalama karar süresi", () => {
+    const liste = [
+      b("1", [["2026-12-01T10:00:00", "Başvuru gönderildi"], ["2026-12-03T10:00:00", "Onaylandı"]], [{}, {}, { sonuc: "EKSIK" }, { kaynak: "YAPAY_ZEKA", sonuc: "UYARI" }]),
+      b("2", [["2026-12-02T10:00:00", "Başvuru gönderildi"], ["2026-12-03T10:00:00", "Düzeltmeye gönderildi"]], [{}]),
+      b("3", [["2026-12-05T10:00:00", "Başvuru gönderildi"]]),
+      b("eski", [["2025-12-01T10:00:00", "Onaylandı"]], [], "2026 Yaz"),
+    ];
+    // Kural maddeleri: 4, doğru 3 → %75. Karar süreleri 2 ve 1 gün → 1,5.
+    expect(donemOzeti(liste, "2027 Yaz")).toEqual({ basvuru: 3, kurallaGecenYuzde: 75, ortalamaKararGunu: 1.5 });
+  });
+
+  it("karar yoksa oran ve süre boş", () => {
+    expect(donemOzeti([b("1", [["2026-12-01T10:00:00", "Başvuru gönderildi"]])], "2027 Yaz")).toEqual({
+      basvuru: 1,
+      kurallaGecenYuzde: null,
+      ortalamaKararGunu: null,
+    });
+  });
+
+  it("kararlar pazartesi başlayan haftalara düşer, boş haftalar sıfır", () => {
+    const liste = [b("1", [["2026-12-14T09:00:00", "Onaylandı"], ["2026-12-20T09:00:00", "Düzeltmeye gönderildi"], ["2026-12-01T09:00:00", "Onaylandı"]])];
+    const h = haftalikKararlar(liste.flatMap((x) => x.gecmis), "2026-12-19", 3);
+    expect(h).toEqual([
+      { baslangic: "2026-11-30", onay: 1, duzeltme: 0 },
+      { baslangic: "2026-12-07", onay: 0, duzeltme: 0 },
+      { baslangic: "2026-12-14", onay: 1, duzeltme: 1 },
+    ]);
+  });
+
+  it("haftalar aylara toplanır", () => {
+    expect(
+      aylaraTopla([
+        { baslangic: "2026-11-23", onay: 2, duzeltme: 1 },
+        { baslangic: "2026-11-30", onay: 1, duzeltme: 0 },
+        { baslangic: "2026-12-07", onay: 3, duzeltme: 2 },
+      ]),
+    ).toEqual([
+      { baslangic: "2026-11-01", onay: 3, duzeltme: 1 },
+      { baslangic: "2026-12-01", onay: 3, duzeltme: 2 },
+    ]);
+  });
+});

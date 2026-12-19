@@ -146,7 +146,14 @@ npm run build
     `akademik-takvim.ts`'e girilmeli. md. 26'yı bu durumda doğru saymak kullanıcı kararıdır.
   - "Geçmiş: benzer N durumda Sayılır dedin" satırı yok; karar geçmişi veritabanıyla gelecek.
   - Firmalar sayfaları henüz yok; kuyruktaki firma başlığı bağlantısız.
-- Sırada: sigorta → sorular → asistan sayfası → firma.
+- Sigorta ekranı bitti: gönderilecek liste (onay kutuları, `sigorta_<gün>.xlsx` adı), kaydırarak
+  gönder (`components/ui/etkilesim.tsx`: `KaydirarakOnayla`, `Toast`), dönem sayıları, haftalık/aylık
+  yığılmış karar grafiği ve son gönderimler. Hesaplar `lib/domain/istatistik.ts`'te, testli.
+  - Grafikte "ret" yok: alan modelinde ret durumu yok; onay ve düzeltme gösteriliyor.
+  - Listede olmayan eski 2027 kararları sentetik (`eskiKararlar`, sigorta geçmişindeki 43 öğrenciyle
+    tutarlı). Veritabanı gelince gerçek işlem kayıtları kullanılacak.
+  - **Excel dosyası üretilmiyor, e-posta gitmiyor:** gönderim demo; yalnızca listeden düşürür.
+- Sırada: sorular → asistan sayfası → firma.
 - Ekranlar sahte "bugün" olarak `DEMO_BUGUN` (19.12.2026) kullanır; sayfalar statik kalsın diye.
 
 **Kalan uyumsuzluklar:**

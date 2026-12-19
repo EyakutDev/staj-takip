@@ -1,17 +1,27 @@
 import { SayfaBasligi } from "@/components/ui";
-import { basvurular, sigortaGecmisi } from "@/lib/mock-data";
 import { STAJ_KURALLARI } from "@/lib/config/staj-kurallari";
+import { aylaraTopla, donemOzeti, haftalikKararlar } from "@/lib/domain/istatistik";
+import { DEMO_BUGUN, basvurular, eskiBasvuruSayisi, eskiKararlar, sigortaGecmisi } from "@/lib/mock-data";
+import { DonemPaneli } from "./donem-paneli";
 import { TopluGonderim } from "./toplu-gonderim";
 
 export default function SigortaSayfasi() {
   const hazir = basvurular.filter((b) => b.durum === "ONAYLANDI");
+  const ozet = donemOzeti(basvurular, "2027 Yaz");
+  const haftalar = haftalikKararlar([...eskiKararlar, ...basvurular.flatMap((b) => b.gecmis)], DEMO_BUGUN, 8);
+
   return (
     <>
-      <SayfaBasligi
-        baslik="Sigorta için toplu gönderim"
-        aciklama="Onaylanan öğrencileri seç, Excel'i önizle ve fakülte staj bürosuna tek işlemle gönder."
-      />
-      <TopluGonderim hazir={hazir} gecmis={sigortaGecmisi} varsayilanAlici={STAJ_KURALLARI.stajBurosuEposta} />
+      <SayfaBasligi baslik="Sigorta gönderimi" aciklama="onaylanan ve büroya iletilmeyenler" />
+      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_400px]">
+        <TopluGonderim hazir={hazir} gecmis={sigortaGecmisi} alici={STAJ_KURALLARI.stajBurosuEposta} bugun={DEMO_BUGUN} />
+        <DonemPaneli
+          ozet={{ ...ozet, basvuru: ozet.basvuru + eskiBasvuruSayisi }}
+          haftalar={haftalar}
+          aylar={aylaraTopla(haftalar)}
+          gecmis={sigortaGecmisi}
+        />
+      </div>
     </>
   );
 }
