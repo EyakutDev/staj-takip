@@ -282,6 +282,12 @@ export const basvurular: Basvuru[] = [
   },
 ];
 
+/**
+ * Demo verinin "bugün"ü. Ekranlar gerçek saat yerine bunu kullanır; böylece sayfalar statik
+ * çizilir ve sayaçlar veriyle tutarlı kalır. Veritabanı gelince kaldırılacak.
+ */
+export const DEMO_BUGUN = "2026-12-19";
+
 /** Öğrenci paneli demo kullanıcısı: Elif Kaya */
 export const aktifOgrenciBasvurusu = basvurular[0];
 

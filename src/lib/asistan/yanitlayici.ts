@@ -22,6 +22,13 @@ export interface Yanitlayici {
   yanitla(soru: string): Promise<AsistanYaniti>;
 }
 
+/** Arayüzde öneri olarak gösterilen sorular. */
+export const ORNEK_SORULAR = [
+  "Formu ne zamana kadar yüklemeliyim?",
+  "Ücretli stajda hangi belgeler gerekiyor?",
+  "2027-07-05 ile 2027-08-02 arası kaç iş günü?",
+];
+
 const YONERGE: Kaynak = { baslik: "Staj Yönergesi", guncelleme: "2026-09-01" };
 
 const SSS: { anahtarlar: string[]; yanit: string; kaynak: Kaynak; dogrulandi: boolean }[] = [

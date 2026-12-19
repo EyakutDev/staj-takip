@@ -114,14 +114,28 @@ export function gecisYap(mevcut: BasvuruDurumu, hedef: BasvuruDurumu, rol: Rol):
 }
 
 /** Öğrenci zaman çizelgesinde gösterilen ana aşamalar (düzeltme döngüleri hariç). */
-export const ANA_ASAMALAR: { durumlar: BasvuruDurumu[]; etiket: string }[] = [
-  { durumlar: ["TASLAK", "GONDERILDI"], etiket: "Başvuru" },
-  { durumlar: ["INCELENIYOR", "DUZELTME_BEKLIYOR"], etiket: "Komisyon incelemesi" },
-  { durumlar: ["ONAYLANDI", "BUROYA_ILETILDI"], etiket: "Sigorta" },
-  { durumlar: ["STAJDA"], etiket: "Staj" },
-  { durumlar: ["STAJ_SONU_INCELEME", "STAJ_SONU_DUZELTME"], etiket: "Defter ve sicil fişi" },
-  { durumlar: ["TAMAMLANDI"], etiket: "Tamamlandı" },
+export const ANA_ASAMALAR: { durumlar: BasvuruDurumu[]; etiket: string; kisa: string }[] = [
+  { durumlar: ["TASLAK", "GONDERILDI"], etiket: "Başvuru", kisa: "Başvuru" },
+  { durumlar: ["INCELENIYOR", "DUZELTME_BEKLIYOR"], etiket: "Komisyon incelemesi", kisa: "Komisyon" },
+  { durumlar: ["ONAYLANDI", "BUROYA_ILETILDI"], etiket: "Sigorta", kisa: "Sigorta" },
+  { durumlar: ["STAJDA"], etiket: "Staj", kisa: "Staj" },
+  { durumlar: ["STAJ_SONU_INCELEME", "STAJ_SONU_DUZELTME"], etiket: "Defter ve sicil fişi", kisa: "Defter" },
+  { durumlar: ["TAMAMLANDI"], etiket: "Tamamlandı", kisa: "Not" },
 ];
+
+/** Öğrenci ana sayfasındaki hero: tek cümlelik durum ve iki kısa not. */
+export const OGRENCI_HERO: Record<BasvuruDurumu, { baslik: string; notlar: string[] }> = {
+  TASLAK: { baslik: "Başvurun taslakta", notlar: ["Kaldığın yerden devam et"] },
+  GONDERILDI: { baslik: "Başvurun gönderildi", notlar: ["Komisyon sıraya aldı", "Senden bir şey beklenmiyor"] },
+  INCELENIYOR: { baslik: "Başvurun komisyonda", notlar: ["Karar genelde 1–2 iş günü", "Senden bir şey beklenmiyor"] },
+  DUZELTME_BEKLIYOR: { baslik: "Düzeltme istendi", notlar: ["Yalnızca işaretli maddeleri düzelt"] },
+  ONAYLANDI: { baslik: "Başvurun onaylandı", notlar: ["Sigorta için büroya iletilecek"] },
+  BUROYA_ILETILDI: { baslik: "Sigorta girişin yapılıyor", notlar: ["İşe giriş bildirgeni e-Devlet'ten kontrol et"] },
+  STAJDA: { baslik: "Stajdasın", notlar: ["Bitince defterini yükle"] },
+  STAJ_SONU_INCELEME: { baslik: "Defterin komisyonda", notlar: ["Senden bir şey beklenmiyor"] },
+  STAJ_SONU_DUZELTME: { baslik: "Defter düzeltmesi istendi", notlar: ["Yalnızca işaretli sayfaları yükle"] },
+  TAMAMLANDI: { baslik: "Stajın tamamlandı", notlar: ["Danışmanının not girişi bekleniyor"] },
+};
 
 export function asamaIndeksi(durum: BasvuruDurumu): number {
   return ANA_ASAMALAR.findIndex((a) => a.durumlar.includes(durum));
