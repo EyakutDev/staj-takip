@@ -109,7 +109,7 @@ npm run build
 ## Şu anki durum
 
 **Çalışan:** Sahte veriyle tıklanabilir bir prototip (öğrenci, komisyon ve danışman ekranları).
-Eski tasarım ve 4 renk teması kullanılıyor. 148 birim testi geçiyor; tsc, lint ve build temiz (19.12.2026).
+148 birim testi geçiyor; tsc, lint ve build temiz (19.12.2026).
 
 **Kural motoru (iş 2 bitti):**
 
@@ -120,6 +120,16 @@ Eski tasarım ve 4 renk teması kullanılıyor. 148 birim testi geçiyor; tsc, l
 - Tarih ayarlayıcı (iş 3 bitti) `bitisTarihiBul` hazır; arayüz ve asistan henüz kullanmıyor
   (başvuru ekranı iş 5'te, asistan iş 6'da bağlanacak).
 - Arayüz henüz `ek1KuralDenetimi`'ni kullanmıyor; başvuru formu yalnızca `basvuruOnKontrol` çağırıyor.
+
+**Tasarım (iş 5, sürüyor):**
+
+- Yapıldı: K tasarım dili (`globals.css` tokenları), ortak bileşenler (`components/ui`: Panel,
+  Chip, Buton, Segment, EtiketliGirdi, MaddeCubugu, Avatar, SayfaBasligi = üst çubuk), kabuk
+  (240px kenar menüsü, sayaçlar, kullanıcı kartı), giriş sayfası. Tema seçici kaldırıldı.
+- Geçiş: eski renk adları (`zemin`, `yuzey`, `vurgu-*`…) `globals.css`'te K renklerine bağlı;
+  ekranlar taşındıkça kaldırılacak.
+- Sırada: ekranlar tek tek (öğrenci ana sayfa → başvuru → komisyon kuyruk/inceleme → sigorta →
+  sorular → asistan → firma).
 
 **Kalan uyumsuzluklar:**
 
@@ -141,7 +151,7 @@ Eski tasarım ve 4 renk teması kullanılıyor. 148 birim testi geçiyor; tsc, l
 3. [x] **Tarih ayarlayıcı:** (19.12.2026, `tarih-ayarlayici.ts`) Başlangıç tarihi ve cumartesi seçeneğinden tam 20 iş günlük bitiş
    tarihini bulan fonksiyon. Atlanan tatilleri de döndürür. Testlerle yazılır.
 4. [x] **Sentetik veri:** (19.12.2026, `mock-data.ts`, `ornek-ek1.ts`) Bilgisayar Müh. ve EK-1'e taşı. Bilerek hatalı birkaç örnek EK-1 hazırla.
-5. [ ] **Tasarım:** K tasarımını `docs/UYGULAMA_PLANI.md` dosyasına göre uygula, tema seçiciyi kaldır.
+5. [ ] **Tasarım:** (sürüyor; dil, bileşenler ve kabuk bitti, ekranlar sırada) K tasarımını `docs/UYGULAMA_PLANI.md` dosyasına göre uygula, tema seçiciyi kaldır.
    Önce tasarım dili ve ortak bileşenler, sonra ekranlar tek tek.
 6. [ ] **Asistan:** `docs/kaynaklar/metin/` kaynaklarıyla çalışan OpenAI yanıtlayıcısı. Hesap
    sorularında tarih fonksiyonu çağrılır. Alıntı doğrulaması yapılır, olmazsa soru komisyona aktarılır.
