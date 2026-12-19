@@ -153,7 +153,19 @@ npm run build
   - Listede olmayan eski 2027 kararları sentetik (`eskiKararlar`, sigorta geçmişindeki 43 öğrenciyle
     tutarlı). Veritabanı gelince gerçek işlem kayıtları kullanılacak.
   - **Excel dosyası üretilmiyor, e-posta gitmiyor:** gönderim demo; yalnızca listeden düşürür.
-- Sırada: sorular → asistan sayfası → firma.
+- Sorular ekranı bitti: sekmeler Aktarılan / Kontrol / Arşiv; benzer sorular grup olarak, aktarılma
+  nedeniyle (kaynak bulunamadı, yetersiz, çelişkili). Sağda öğrenci soruları, NEDEN kutusu (asistanın
+  baktığı kaynaklar), komisyon yanıtı, "Asistana taslak yazdır", iki anahtar (hepsine gönder, arşive
+  ekle), "Öğrenci böyle görecek" önizlemesi ve ⌘↵. Kontrol sekmesinde otomatik yanıt "Doğru" ya da
+  "Düzelt" ile arşive girer (Yetkili inceledi / Yetkili düzeltti).
+  - Veri modeli: `BekleyenSoru` yerine `SoruGrubu` (`types.ts`); kurallar `lib/domain/sorular.ts`, testli.
+    Sekme veriden türetilir, ayrı durum alanı yok. Ortak `Anahtar` bileşeni `etkilesim.tsx`'te.
+  - Gruplama ve taslaklar şimdilik veride hazır (İş 6'da asistan yapacak). "Bakılan" kaynaklar
+    `docs/kaynaklar/metin/`'de gerçekten geçen maddeler; taslaklar onaylı kural değil, öneri metni.
+  - Hepsine gönder kapalıysa yanıt yalnızca ilk soran öğrenciye gider (benim kararım, değiştirilebilir).
+  - Yanıtlar kalıcı değil, sayfa yenilenince sıfırlanır; menüdeki sayaç da değişmez. "Kaynağa madde
+    ekle" devre dışı (yakında).
+- Sırada: asistan sayfası → firma.
 - Ekranlar sahte "bugün" olarak `DEMO_BUGUN` (19.12.2026) kullanır; sayfalar statik kalsın diye.
 
 **Kalan uyumsuzluklar:**

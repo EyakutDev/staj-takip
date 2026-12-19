@@ -144,3 +144,39 @@ export function Toast({ icerik, kapat, sure = 4500 }: { icerik: ToastIcerik | nu
     </div>
   );
 }
+
+/** Açma/kapama anahtarı; etiket ve isteğe bağlı küçük açıklamayla. */
+export function Anahtar({
+  acik,
+  degistir,
+  etiket,
+  aciklama,
+}: {
+  acik: boolean;
+  degistir: (acik: boolean) => void;
+  etiket: ReactNode;
+  aciklama?: ReactNode;
+}) {
+  return (
+    <label className="flex cursor-pointer items-start gap-3">
+      <button
+        type="button"
+        role="switch"
+        aria-checked={acik}
+        onClick={() => degistir(!acik)}
+        className={clsx("relative mt-px h-5 w-[34px] shrink-0 rounded-full transition", acik ? "bg-ok" : "bg-ink/15")}
+      >
+        <span
+          className={clsx(
+            "absolute top-[3px] size-[14px] rounded-full bg-white shadow-[0_1px_2px_rgba(0,0,0,.25)] transition-all",
+            acik ? "left-[17px]" : "left-[3px]",
+          )}
+        />
+      </button>
+      <span className="min-w-0">
+        <span className="block text-sm">{etiket}</span>
+        {aciklama && <span className="mt-0.5 block text-xs text-ink-5">{aciklama}</span>}
+      </span>
+    </label>
+  );
+}

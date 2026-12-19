@@ -126,12 +126,55 @@ export interface SigortaGonderimi {
   durum: "GONDERILDI" | "HATA";
 }
 
-export interface BekleyenSoru {
+/** Asistanın soruyu neden komisyona aktardığı (UYGULAMA_PLANI 3.7). */
+export type AktarmaNedeni = "KAYNAK_YOK" | "KAYNAK_YETERSIZ" | "CELISKI";
+
+/** Yanıt durumları (UYGULAMA_PLANI 4.3). */
+export type YanitDurumu = "OTOMATIK" | "YETKILI_INCELEDI" | "YETKILI_DUZELTTI" | "KOMISYON_ONAYLI";
+
+export interface OgrenciSorusu {
   id: string;
   ogrenci: string;
-  soru: string;
+  metin: string;
   tarih: string;
-  otomatikYanit?: string;
-  durum: "CEVAPSIZ" | "OTOMATIK_YANIT" | "YETKILI_INCELEDI" | "YETKILI_DUZELTTI";
-  benzerSoruSayisi: number;
+}
+
+export interface SoruYaniti {
+  metin: string;
+  durum: YanitDurumu;
+  /** Kaynak rozetleri, örneğin "Denetim kuralları · md. 26". */
+  kaynaklar: string[];
+  /** Tarih fonksiyonu hesapladı, model değil. */
+  hesap?: boolean;
+  /** Yanıtı veren ya da onaylayan yetkili; otomatik yanıtta yok. */
+  yetkili?: string;
+  tarih: string;
+  /** Kaç öğrenciye gitti. */
+  alici: number;
+  /** Onaylı yanıt arşivinde mi: asistan benzer sorulara bunu verir. */
+  arsivde: boolean;
+}
+
+/**
+ * Benzer öğrenci sorularının grubu. Gruplama şimdilik veride hazır geliyor; yapay zekâ fazında
+ * asistan benzerliğe göre gruplayacak.
+ */
+export interface SoruGrubu {
+  id: string;
+  baslik: string;
+  ogrenciSayisi: number;
+  /** Gruptaki öğrenci soruları (çok kalabalık gruplarda örnekler). */
+  sorular: OgrenciSorusu[];
+  /** Asistan yanıt vermeyip komisyona aktardıysa. */
+  aktarma?: {
+    neden: AktarmaNedeni;
+    tarih: string;
+    /** Asistanın baktığı en yakın kaynaklar ve ne dedikleri. */
+    bakilan: { ad: string; konu: string }[];
+    aciklama: string;
+    /** "Asistana taslak yazdır" ile gelen taslak (şimdilik hazır metin). */
+    taslak: string;
+  };
+  yanit?: SoruYaniti;
+  kapsam: string;
 }

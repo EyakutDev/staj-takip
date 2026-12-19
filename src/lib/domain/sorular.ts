@@ -1,0 +1,121 @@
+import type { AktarmaNedeni, SoruGrubu, YanitDurumu } from "./types";
+
+/**
+ * Komisyon soruları (UYGULAMA_PLANI 3.7). Grubun sekmesi veriden türetilir:
+ * - aktarılan: asistan yanıt vermedi, komisyon henüz yanıtlamadı;
+ * - kontrol: asistan otomatik yanıt verdi, yetkili bakmadı;
+ * - arşiv: yetkili yanıtladı ya da otomatik yanıtı inceledi.
+ */
+export type SoruSekmesi = "aktarilan" | "kontrol" | "arsiv";
+
+export const AKTARMA_NEDENI: Record<AktarmaNedeni, { etiket: string; uyari: boolean }> = {
+  KAYNAK_YOK: { etiket: "Kaynak bulunamadı", uyari: false },
+  KAYNAK_YETERSIZ: { etiket: "Kaynak yetersiz", uyari: false },
+  CELISKI: { etiket: "Kaynaklar çelişkili", uyari: true },
+};
+
+export const YANIT_DURUMU: Record<YanitDurumu, string> = {
+  OTOMATIK: "Otomatik yanıt",
+  YETKILI_INCELEDI: "Yetkili inceledi",
+  YETKILI_DUZELTTI: "Yetkili düzeltti",
+  KOMISYON_ONAYLI: "Komisyon onaylı",
+};
+
+export function soruSekmesi(g: SoruGrubu): SoruSekmesi {
+  if (!g.yanit) return "aktarilan";
+  return g.yanit.durum === "OTOMATIK" ? "kontrol" : "arsiv";
+}
+
+/** Gruptaki en son sorunun tarihi. */
+export function sonSoruTarihi(g: SoruGrubu): string {
+  return g.sorular.reduce((son, s) => (s.tarih > son ? s.tarih : son), "");
+}
+
+/** Sekmedeki gruplar: aktarılanlar son soruya, arşiv yanıt tarihine göre en yeni önce; kontrolde en kalabalık önce. */
+export function sekmedekiler(gruplar: SoruGrubu[], sekme: SoruSekmesi): SoruGrubu[] {
+  const liste = gruplar.filter((g) => soruSekmesi(g) === sekme);
+  if (sekme === "arsiv") return liste.sort((a, b) => (b.yanit!.tarih > a.yanit!.tarih ? 1 : -1));
+  if (sekme === "kontrol") return liste.sort((a, b) => b.ogrenciSayisi - a.ogrenciSayisi);
+  return liste.sort((a, b) => (sonSoruTarihi(b) > sonSoruTarihi(a) ? 1 : -1));
+}
+
+/**
+ * Başlıktaki "bu hafta N soru · M'i asistan yanıtladı". Son soru tarihi son 7 gündeki gruplar
+ * sayılır; komisyona aktarılmamış gruplar asistanın yanıtladıklarıdır.
+ */
+export function haftaOzeti(gruplar: SoruGrubu[], bugun: string): { soru: number; asistan: number } {
+  const sinir = new Date(`${bugun}T00:00:00Z`);
+  sinir.setUTCDate(sinir.getUTCDate() - 6);
+  const esik = sinir.toISOString().slice(0, 10);
+  let soru = 0;
+  let asistan = 0;
+  for (const g of gruplar) {
+    if (sonSoruTarihi(g).slice(0, 10) < esik) continue;
+    soru += g.ogrenciSayisi;
+    if (!g.aktarma) asistan += g.ogrenciSayisi;
+  }
+  return { soru, asistan };
+}
+
+/** Komisyon aktarılan gruba yanıt verir. Hepsine gönderilmezse yalnızca ilk soran öğrenciye gider. */
+export function komisyonYanitla(
+  g: SoruGrubu,
+  metin: string,
+  secim: { hepsine: boolean; arsive: boolean },
+  yetkili: string,
+  tarih: string,
+): SoruGrubu {
+  const temiz = metin.trim();
+  if (!temiz) throw new Error("Yanıt boş olamaz.");
+  return {
+    ...g,
+    yanit: {
+      metin: temiz,
+      durum: "KOMISYON_ONAYLI",
+      kaynaklar: [],
+      yetkili,
+      tarih,
+      alici: secim.hepsine ? g.ogrenciSayisi : 1,
+      arsivde: secim.arsive,
+    },
+  };
+}
+
+/** Yetkili otomatik yanıtı inceler; metni değiştirdiyse "Yetkili düzeltti" olur. */
+export function otomatikYanitiIncele(g: SoruGrubu, yeniMetin: string, yetkili: string, tarih: string): SoruGrubu {
+  if (!g.yanit || g.yanit.durum !== "OTOMATIK") throw new Error("Bu grupta incelenecek otomatik yanıt yok.");
+  const temiz = yeniMetin.trim();
+  if (!temiz) throw new Error("Yanıt boş olamaz.");
+  const duzeltildi = temiz !== g.yanit.metin.trim();
+  return {
+    ...g,
+    yanit: {
+      ...g.yanit,
+      metin: temiz,
+      durum: duzeltildi ? "YETKILI_DUZELTTI" : "YETKILI_INCELEDI",
+      yetkili,
+      tarih,
+      arsivde: true,
+    },
+  };
+}
+
+/** Yanıtı sıradaki istemeyen öğrenci: hepsine gönderilmezse ilk soran. */
+export function ilkSoran(g: SoruGrubu): string | undefined {
+  return [...g.sorular].sort((a, b) => (a.tarih > b.tarih ? 1 : -1))[0]?.ogrenci;
+}
+
+const BIRLER = ["", "i", "si", "ü", "ü", "i", "sı", "si", "i", "u"];
+const ONLAR = ["", "u", "si", "u", "ı", "si", "ı", "i", "i", "ı"];
+
+/** Sayıya iyelik eki: "40'ı", "20'si", "3'ü" (son okunan sözcüğe göre). */
+export function iyelikEki(n: number): string {
+  const sayi = Math.abs(Math.trunc(n));
+  let ek: string;
+  if (sayi === 0) ek = "ı";
+  else if (sayi % 10) ek = BIRLER[sayi % 10];
+  else if (sayi % 100) ek = ONLAR[(sayi % 100) / 10];
+  else if (sayi % 1000) ek = "ü";
+  else ek = "i";
+  return `${n}'${ek}`;
+}

@@ -10,12 +10,12 @@ import { ek1KuralDenetimi, kontrolMaddelerineCevir, maddeKimligi, type Ek1Okuma 
 import type {
   Basvuru,
   Belge,
-  BekleyenSoru,
   Bildirim,
   IslemKaydi,
   KontrolMaddesi,
   Ogrenci,
   SigortaGonderimi,
+  SoruGrubu,
 } from "./domain/types";
 import { DOGRU_EK1 } from "./ornek-ek1";
 
@@ -395,10 +395,156 @@ export const sigortaGecmisi: SigortaGonderimi[] = [
   { id: "g1", tarih: "2026-11-03T09:45:00", alici: "staj-burosu@ornek.edu.tr", ogrenciSayisi: 11, gonderen: "H. Güneş", durum: "GONDERILDI" },
 ];
 
-export const bekleyenSorular: BekleyenSoru[] = [
-  { id: "q1", ogrenci: "Mert Yılmaz", soru: "Staj sırasında bütünleme sınavım çıkarsa ne olur?", tarih: "2026-12-14T20:11:00", durum: "CEVAPSIZ", benzerSoruSayisi: 3 },
-  { id: "q2", ogrenci: "Selin Güler", soru: "Yurt dışında staj yapabilir miyim?", tarih: "2026-12-13T18:40:00", durum: "OTOMATIK_YANIT", otomatikYanit: "Yurt dışı stajı yapılabilir; EK-1'de \"Yurtdışı Stajı mı?\" alanı E işaretlenir ve SGK işlemlerini öğrenci kendisi yaptırır (EK-1 formu).", benzerSoruSayisi: 1 },
-  { id: "q3", ogrenci: "Can Öztürk", soru: "Hafta sonu çalıştığım günler sayılıyor mu?", tarih: "2026-12-12T09:15:00", durum: "YETKILI_INCELEDI", otomatikYanit: "Cumartesi günleri firma çalışıyorsa sayılabilir; pazar günleri sayılmaz.", benzerSoruSayisi: 5 },
+const KAPSAM = "Bilgisayar Müh. · 2027 yaz";
+
+/**
+ * Öğrenci soruları, benzerliğe göre gruplanmış. Aktarılan grupların "bakılan" kaynakları
+ * docs/kaynaklar/metin/ altındaki belgelerde gerçekten geçen maddelerdir; taslaklar komisyonun
+ * düzenleyeceği öneri metinleridir, onaylı kural değildir.
+ */
+export const soruGruplari: SoruGrubu[] = [
+  {
+    id: "sg-rapor",
+    baslik: "Stajda rapor alırsam eksik günler ne olur?",
+    ogrenciSayisi: 4,
+    sorular: [
+      { id: "s1", ogrenci: "Elif Kaya", metin: "Stajda 2 gün hasta olursam ne olur?", tarih: "2026-12-16T10:12:00" },
+      { id: "s2", ogrenci: "Mert Yılmaz", metin: "Raporlu günlerim stajdan sayılır mı?", tarih: "2026-12-16T21:40:00" },
+      { id: "s3", ogrenci: "Selin Güler", metin: "Kaçırdığım günleri sonra tamamlayabilir miyim?", tarih: "2026-12-17T14:05:00" },
+      { id: "s4", ogrenci: "Zeynep Arslan", metin: "Rapor alırsam bitiş tarihim değişir mi?", tarih: "2026-12-18T09:30:00" },
+    ],
+    aktarma: {
+      neden: "KAYNAK_YOK",
+      tarih: "2026-12-16T10:12:30",
+      bakilan: [
+        { ad: "Fakülte yönergesi md. 7/g", konu: "eksik stajın tekrarı" },
+        { ad: "EK-1 taahhüdü", konu: "tarih değişikliği 5 gün önce bildirilir" },
+      ],
+      aciklama: "İkisi de raporlu günleri düzenlemiyor, bu yüzden tahmin yürütmedi.",
+      taslak:
+        "Raporlu günler staj gününden sayılmaz; eksik günler stajın sonuna eklenir. Bitiş tarihin değişeceği için mfstaj@ornek.edu.tr adresine dilekçe gönder ve bize haber ver.",
+    },
+    kapsam: KAPSAM,
+  },
+  {
+    id: "sg-bolme",
+    baslik: "Staj iki ayrı firmaya bölünebilir mi?",
+    ogrenciSayisi: 2,
+    sorular: [
+      { id: "s5", ogrenci: "Can Öztürk", metin: "10 gün bir firmada, 10 gün başka firmada yapabilir miyim?", tarih: "2026-12-15T11:20:00" },
+      { id: "s6", ogrenci: "Deniz Aydın", metin: "Stajımı iki firmaya bölebilir miyim?", tarih: "2026-12-15T16:45:00" },
+    ],
+    aktarma: {
+      neden: "KAYNAK_YETERSIZ",
+      tarih: "2026-12-15T11:20:30",
+      bakilan: [
+        { ad: "Fakülte yönergesi md. 6", konu: "10 günden az staj yapılamaz" },
+        { ad: "El kitabı 2025", konu: "toplam 40 iş günü, iki staj" },
+      ],
+      aciklama: "Md. 6 bölmeye izin veriyor gibi okunabilir ama bölüm esaslarında açık bir hüküm yok; tahmin yürütmedi.",
+      taslak:
+        "Her staj tek firmada ve kesintisiz 20 iş günü olarak yapılır. Bölmen gereken özel bir durum varsa başvurmadan önce komisyona yaz.",
+    },
+    kapsam: KAPSAM,
+  },
+  {
+    id: "sg-teslim",
+    baslik: "Belgeyi 15 gün mü, 20 gün önce mi yüklemeliyim?",
+    ogrenciSayisi: 3,
+    sorular: [
+      { id: "s7", ogrenci: "Ayşe Çelik", metin: "El kitabında 15 gün yazıyor, formda 20. Hangisi geçerli?", tarih: "2026-12-14T09:10:00" },
+      { id: "s8", ogrenci: "Burak Koç", metin: "Başvuruyu en geç ne zaman yüklemeliyim?", tarih: "2026-12-14T13:25:00" },
+      { id: "s9", ogrenci: "Kerem Polat", metin: "Staja 18 gün kala yüklersem kabul edilir mi?", tarih: "2026-12-14T19:50:00" },
+    ],
+    aktarma: {
+      neden: "CELISKI",
+      tarih: "2026-12-14T09:10:30",
+      bakilan: [
+        { ad: "Denetim kuralları md. 21", konu: "başlangıçtan en az 20 gün önce" },
+        { ad: "El kitabı 2025", konu: "en geç 15, en erken 30 gün önce" },
+      ],
+      aciklama: "Kaynaklar farklı süre veriyor; ikisini de gösterip komisyona aktardı.",
+      taslak:
+        "Belgelerini staj başlangıcından en az 20 gün önce yükle. Sistem başvuruları bu süreyle denetliyor (Denetim kuralları md. 21).",
+    },
+    kapsam: KAPSAM,
+  },
+  {
+    id: "sg-cumartesi",
+    baslik: "Cumartesi çalışırsam stajım ne zaman biter?",
+    ogrenciSayisi: 14,
+    sorular: [
+      { id: "s10", ogrenci: "Duru Yalçın", metin: "5 Temmuz'da başlayıp cumartesi de çalışırsam ne zaman biter?", tarih: "2026-12-18T15:02:00" },
+      { id: "s11", ogrenci: "Mert Yılmaz", metin: "Cumartesi günleri sayılırsa staj kaç gün kısalır?", tarih: "2026-12-17T11:48:00" },
+      { id: "s12", ogrenci: "Ayşe Çelik", metin: "Firma cumartesi açık, bitiş tarihim ne olur?", tarih: "2026-12-16T08:30:00" },
+    ],
+    yanit: {
+      metin:
+        "İşletme cumartesi çalışıyorsa cumartesi de iş günü sayılır. Örneğin 5 Temmuz 2027 Pazartesi başlayan staj 28 Temmuz 2027'de biter; 15 Temmuz düşüldü. Kendi tarihlerin için tarih ayarlayıcıyı kullan.",
+      durum: "OTOMATIK",
+      kaynaklar: ["El kitabı 2025", "Denetim kuralları · md. 26"],
+      hesap: true,
+      tarih: "2026-12-18T15:02:01",
+      alici: 14,
+      arsivde: false,
+    },
+    kapsam: KAPSAM,
+  },
+  {
+    id: "sg-ek2",
+    baslik: "Ek 2 hangi durumda gerekiyor?",
+    ogrenciSayisi: 6,
+    sorular: [
+      { id: "s13", ogrenci: "Can Öztürk", metin: "Ücretsiz stajda EK-2 doldurmam gerekiyor mu?", tarih: "2026-12-17T10:15:00" },
+      { id: "s14", ogrenci: "Duru Yalçın", metin: "EK-2'yi ne zaman yüklüyoruz?", tarih: "2026-12-15T12:40:00" },
+    ],
+    yanit: {
+      metin: "EK-2 yalnızca ücretli stajda gerekir. Başvuruda EK-1 ve EK-3 ile birlikte yüklenir.",
+      durum: "OTOMATIK",
+      kaynaklar: ["El kitabı 2025", "Bölüm staj sayfası"],
+      tarih: "2026-12-17T10:15:01",
+      alici: 6,
+      arsivde: false,
+    },
+    kapsam: KAPSAM,
+  },
+  {
+    id: "sg-yurtdisi",
+    baslik: "Yurt dışında staj yapabilir miyim?",
+    ogrenciSayisi: 1,
+    sorular: [{ id: "s15", ogrenci: "Selin Güler", metin: "Yurt dışında staj yapabilir miyim?", tarih: "2026-12-13T18:40:00" }],
+    yanit: {
+      metin:
+        "Yapabilirsin. Yurt dışı stajları yurt içi staj hükümlerine tabidir; fakültenin kaza sigortası işlemleri yurt dışında uygulanmaz.",
+      durum: "YETKILI_INCELEDI",
+      kaynaklar: ["Fakülte yönergesi · md. 5/b"],
+      yetkili: "Doç. Dr. H. Güneş",
+      tarih: "2026-12-14T09:00:00",
+      alici: 1,
+      arsivde: true,
+    },
+    kapsam: KAPSAM,
+  },
+  {
+    id: "sg-haftasonu",
+    baslik: "Hafta sonu çalıştığım günler sayılıyor mu?",
+    ogrenciSayisi: 5,
+    sorular: [
+      { id: "s16", ogrenci: "Can Öztürk", metin: "Hafta sonu çalıştığım günler sayılıyor mu?", tarih: "2026-12-11T09:15:00" },
+      { id: "s17", ogrenci: "Burak Koç", metin: "Pazar günü çalışırsam staj gününe eklenir mi?", tarih: "2026-12-11T17:20:00" },
+    ],
+    yanit: {
+      metin:
+        "Pazar günleri staj süresinden sayılmaz. Cumartesi, işletme o gün çalışıyorsa iş günü sayılır; bunu formda belirt, sicil fişine de yazdır.",
+      durum: "KOMISYON_ONAYLI",
+      kaynaklar: ["Fakülte yönergesi · md. 5/a", "El kitabı 2025"],
+      yetkili: "Doç. Dr. H. Güneş",
+      tarih: "2026-12-12T10:30:00",
+      alici: 5,
+      arsivde: true,
+    },
+    kapsam: KAPSAM,
+  },
 ];
 
 export function basvuruBul(id: string): Basvuru | undefined {
