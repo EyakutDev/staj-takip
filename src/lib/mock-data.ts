@@ -477,6 +477,7 @@ export const soruGruplari: SoruGrubu[] = [
       { id: "s10", ogrenci: "Duru Yalçın", metin: "5 Temmuz'da başlayıp cumartesi de çalışırsam ne zaman biter?", tarih: "2026-12-18T15:02:00" },
       { id: "s11", ogrenci: "Mert Yılmaz", metin: "Cumartesi günleri sayılırsa staj kaç gün kısalır?", tarih: "2026-12-17T11:48:00" },
       { id: "s12", ogrenci: "Ayşe Çelik", metin: "Firma cumartesi açık, bitiş tarihim ne olur?", tarih: "2026-12-16T08:30:00" },
+      { id: "s18", ogrenci: "Elif Kaya", metin: "Cumartesi de çalışırsam 28 Temmuz'da bitirebilir miyim?", tarih: "2026-12-15T20:05:00" },
     ],
     yanit: {
       metin:
@@ -505,6 +506,25 @@ export const soruGruplari: SoruGrubu[] = [
       tarih: "2026-12-17T10:15:01",
       alici: 6,
       arsivde: false,
+    },
+    kapsam: KAPSAM,
+  },
+  {
+    id: "sg-belgeler",
+    baslik: "Ücretli stajda hangi belgeler gerekiyor?",
+    ogrenciSayisi: 9,
+    sorular: [
+      { id: "s19", ogrenci: "Elif Kaya", metin: "Ücretli stajda ne yüklemeliyim?", tarih: "2026-12-08T11:20:00" },
+      { id: "s20", ogrenci: "Burak Koç", metin: "Ücretli stajda kaç belge yükleniyor?", tarih: "2026-12-07T15:00:00" },
+    ],
+    yanit: {
+      metin: "Ücretsiz stajda EK-1 ve EK-3 (Excel listesi) yüklenir. Ücretli stajda bunlara EK-2 eklenir; toplam 3 belge.",
+      durum: "KOMISYON_ONAYLI",
+      kaynaklar: ["Bölüm staj sayfası", "Staj el kitabı 2025"],
+      yetkili: "Doç. Dr. H. Güneş",
+      tarih: "2026-12-08T14:00:00",
+      alici: 9,
+      arsivde: true,
     },
     kapsam: KAPSAM,
   },

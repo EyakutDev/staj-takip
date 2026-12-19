@@ -1,4 +1,4 @@
-import type { AktarmaNedeni, SoruGrubu, YanitDurumu } from "./types";
+import type { AktarmaNedeni, OgrenciSorusu, SoruGrubu, SoruYaniti, YanitDurumu } from "./types";
 
 /**
  * Komisyon soruları (UYGULAMA_PLANI 3.7). Grubun sekmesi veriden türetilir:
@@ -118,4 +118,27 @@ export function iyelikEki(n: number): string {
   else if (sayi % 1000) ek = "ü";
   else ek = "i";
   return `${n}'${ek}`;
+}
+
+/** Öğrencinin "Sorularım" listesindeki bir soru: kendi yazdığı metin ve grubun durumu. */
+export interface OgrencininSorusu {
+  soru: OgrenciSorusu;
+  /** "Komisyonda" ya da yanıt durumu. */
+  durum: "KOMISYONDA" | YanitDurumu;
+  yanit?: SoruYaniti;
+}
+
+/** Öğrencinin sorduğu sorular, en yeni önce. Yanıt yalnızca o öğrenciye ulaştıysa gösterilir. */
+export function ogrencininSorulari(ogrenci: string, gruplar: SoruGrubu[]): OgrencininSorusu[] {
+  return gruplar
+    .flatMap((g) =>
+      g.sorular
+        .filter((s) => s.ogrenci === ogrenci)
+        .map((soru): OgrencininSorusu => {
+          // Hepsine gönderilmeyen komisyon yanıtı yalnızca ilk sorana gider.
+          const ulasti = g.yanit && (g.yanit.alici >= g.ogrenciSayisi || ilkSoran(g) === ogrenci);
+          return ulasti ? { soru, durum: g.yanit!.durum, yanit: g.yanit } : { soru, durum: "KOMISYONDA" };
+        }),
+    )
+    .sort((a, b) => (b.soru.tarih > a.soru.tarih ? 1 : -1));
 }

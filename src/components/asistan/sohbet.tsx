@@ -1,18 +1,21 @@
 "use client";
 
 import clsx from "clsx";
-import { useEffect, useRef, useState } from "react";
-import { ArrowUp, BadgeCheck, FileText, Forward } from "lucide-react";
-import { sahteYanitlayici, type AsistanYaniti } from "@/lib/asistan/yanitlayici";
+import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
+import { ArrowUp, BadgeCheck, CircleAlert, FileText, Forward } from "lucide-react";
+import { sahteYanitlayici, type AsistanYaniti, type SoruBaglami, type TarihHesabi } from "@/lib/asistan/yanitlayici";
 
 /*
  * Staj asistanı sohbetinin ortak parçaları (K · Canlı). Ana sayfa kartı, sağ alttaki küçük
- * pencere ve ileride asistan sayfası aynı parçaları kullanır.
+ * pencere ve asistan sayfası aynı parçaları kullanır.
  */
 
 export type Mesaj = { kimden: "ogrenci"; metin: string } | { kimden: "asistan"; yanit: AsistanYaniti };
 
-export function useSohbet(baslangic: Mesaj[] = []) {
+export function useSohbet(
+  baslangic: Mesaj[] = [],
+  secenek: { baglam?: SoruBaglami; yanitGelince?: (soru: string, yanit: AsistanYaniti) => void } = {},
+) {
   const [mesajlar, setMesajlar] = useState<Mesaj[]>(baslangic);
   const [bekliyor, setBekliyor] = useState(false);
 
@@ -20,37 +23,70 @@ export function useSohbet(baslangic: Mesaj[] = []) {
     if (!soru.trim() || bekliyor) return;
     setMesajlar((m) => [...m, { kimden: "ogrenci", metin: soru }]);
     setBekliyor(true);
-    const yanit = await sahteYanitlayici.yanitla(soru);
+    const yanit = await sahteYanitlayici.yanitla(soru, secenek.baglam);
     setMesajlar((m) => [...m, { kimden: "asistan", yanit }]);
     setBekliyor(false);
+    secenek.yanitGelince?.(soru, yanit);
   }
 
   return { mesajlar, bekliyor, sor };
 }
 
-/** Mesajlar; yeni mesajda en alta kayar. */
-export function MesajListesi({ mesajlar, bekliyor, className }: { mesajlar: Mesaj[]; bekliyor: boolean; className?: string }) {
+/** `**kalın**` işaretli metni çizer. */
+export function ZenginMetin({ metin }: { metin: string }) {
+  return (
+    <>
+      {metin.split(/\*\*(.+?)\*\*/g).map((parca, i) =>
+        i % 2 ? (
+          <b key={i} className="font-semibold">
+            {parca}
+          </b>
+        ) : (
+          <Fragment key={i}>{parca}</Fragment>
+        ),
+      )}
+    </>
+  );
+}
+
+/** Mesajlar; yeni mesajda en alta kayar. `genis`: asistan sayfasındaki balonsuz düzen. */
+export function MesajListesi({
+  mesajlar,
+  bekliyor,
+  genis,
+  className,
+}: {
+  mesajlar: Mesaj[];
+  bekliyor: boolean;
+  genis?: boolean;
+  className?: string;
+}) {
   const altRef = useRef<HTMLDivElement>(null);
-  const ilk = useRef(true);
+  // İlk çizimde sayfayı kaydırma; yalnızca yeni mesajda. (Durum anahtarı, geliştirme modunda
+  // efektin iki kez çalışmasına karşı da korur.)
+  const sonDurum = useRef(`${mesajlar.length}-${bekliyor}`);
   useEffect(() => {
-    // İlk çizimde sayfayı kaydırma; yalnızca yeni mesajda.
-    if (ilk.current) {
-      ilk.current = false;
-      return;
-    }
+    const durum = `${mesajlar.length}-${bekliyor}`;
+    if (durum === sonDurum.current) return;
+    sonDurum.current = durum;
     altRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }, [mesajlar, bekliyor]);
 
   return (
-    <div className={clsx("flex flex-col gap-2", className)}>
+    <div className={clsx("flex flex-col", genis ? "gap-5" : "gap-2", className)}>
       {mesajlar.map((m, i) =>
         m.kimden === "ogrenci" ? (
           <div
             key={i}
-            className="max-w-[88%] self-end rounded-[20px] rounded-br-md bg-ink px-3.5 py-2.5 text-[13.5px] text-white"
+            className={clsx(
+              "max-w-[88%] self-end rounded-[20px] rounded-br-md bg-ink text-white",
+              genis ? "max-w-[78%] px-4 py-3 text-[14.5px]" : "px-3.5 py-2.5 text-[13.5px]",
+            )}
           >
             {m.metin}
           </div>
+        ) : genis ? (
+          <AsistanMesaji key={i} yanit={m.yanit} />
         ) : (
           <AsistanBalonu key={i} yanit={m.yanit} />
         ),
@@ -67,43 +103,164 @@ export function MesajListesi({ mesajlar, bekliyor, className }: { mesajlar: Mesa
   );
 }
 
-export function AsistanBalonu({ yanit }: { yanit: AsistanYaniti }) {
+/** Yanıtın gövdesi: metin, hesap kartı, ek metin, sarı not ve kaynak rozetleri. */
+function YanitGovdesi({ yanit, genis }: { yanit: AsistanYaniti; genis?: boolean }) {
   const aktarildi = yanit.tur === "YETKILIYE_AKTARILDI";
   return (
-    <div
-      className={clsx(
-        "max-w-[88%] rounded-[20px] rounded-bl-md px-3.5 py-2.5 text-[13.5px]",
-        aktarildi ? "bg-amber-bg text-ink-2" : "bg-surface",
-      )}
-    >
+    <>
       {aktarildi && (
         <p className="mb-1 flex items-center gap-1 text-xs font-semibold text-amber">
           <Forward className="size-3.5" /> Komisyona aktarıldı
         </p>
       )}
-      <p>{yanit.metin}</p>
+      <p>
+        <ZenginMetin metin={yanit.metin} />
+      </p>
       {yanit.tur === "YANIT" && (
-        <div className="mt-2 flex flex-wrap items-center gap-1.5">
-          {yanit.kaynaklar.map((k, i) => (
-            <span
-              key={i}
-              className="inline-flex items-center gap-1 rounded-full bg-card px-2 py-0.5 text-[11.5px] text-signal shadow-edge"
-            >
-              <FileText className="size-3" />
-              {k.baslik}
-              {k.madde && ` · ${k.madde}`}
-            </span>
-          ))}
-          {yanit.dogrulandi && (
-            <span className="inline-flex items-center gap-1 text-[11.5px] font-medium text-ok">
-              <BadgeCheck className="size-3" /> Komisyon onaylı
-            </span>
+        <>
+          {yanit.hesap && <TakvimKarti hesap={yanit.hesap} genis={genis} />}
+          {yanit.ek && (
+            <p className="mt-3">
+              <ZenginMetin metin={yanit.ek} />
+            </p>
           )}
-        </div>
+          {yanit.not && (
+            <p className="mt-3 flex items-start gap-2 rounded-[14px] bg-amber-bg px-3.5 py-2.5 text-[13px] text-amber">
+              <CircleAlert className="mt-px size-4 shrink-0" />
+              {yanit.not}
+            </p>
+          )}
+          <div className="mt-3 flex flex-wrap items-center gap-1.5">
+            {yanit.kaynaklar.map((k, i) => (
+              <span
+                key={i}
+                className="inline-flex items-center gap-1 rounded-full bg-card px-2.5 py-0.5 text-[12px] text-ink-3 shadow-edge"
+              >
+                <FileText className="size-3" />
+                {k.baslik}
+                {k.madde && ` · ${k.madde}`}
+              </span>
+            ))}
+            {yanit.dogrulandi && (
+              <span className="inline-flex items-center gap-1 text-[11.5px] font-medium text-ok">
+                <BadgeCheck className="size-3" /> Komisyon onaylı
+              </span>
+            )}
+          </div>
+        </>
       )}
+    </>
+  );
+}
+
+export function AsistanBalonu({ yanit }: { yanit: AsistanYaniti }) {
+  return (
+    <div
+      className={clsx(
+        "max-w-[88%] rounded-[20px] rounded-bl-md px-3.5 py-2.5 text-[13.5px]",
+        yanit.tur === "YETKILIYE_AKTARILDI" ? "bg-amber-bg text-ink-2" : "bg-surface",
+      )}
+    >
+      <YanitGovdesi yanit={yanit} />
     </div>
   );
 }
+
+/** Asistan sayfasındaki yanıt: solda logo, balonsuz geniş metin. */
+function AsistanMesaji({ yanit }: { yanit: AsistanYaniti }) {
+  return (
+    <div className="flex items-start gap-3">
+      <i className="k-logo mt-0.5 size-[30px] shrink-0 rounded-[10px]" />
+      <div className="min-w-0 max-w-[640px] flex-1 text-[14.5px] leading-relaxed">
+        <YanitGovdesi yanit={yanit} genis />
+      </div>
+    </div>
+  );
+}
+
+const GUN_BASLIK = ["Pt", "Sa", "Ça", "Pe", "Cu", "Ct", "Pz"];
+const isoGun = (d: Date) => d.toISOString().slice(0, 10);
+
+/** Takvim şeridi: başlangıç haftasından bitiş gününe kadar; iş günleri mavi, düşülen tatiller kırmızı. */
+export function TakvimKarti({ hesap, genis }: { hesap: TarihHesabi; genis?: boolean }) {
+  const tatiller = new Set(hesap.atlananTatiller.map((t) => t.tarih));
+  const bas = new Date(`${hesap.baslangic}T00:00:00Z`);
+  const ilk = new Date(bas);
+  ilk.setUTCDate(ilk.getUTCDate() - ((bas.getUTCDay() + 6) % 7));
+  const hucreler: ReactNode[] = [];
+  for (const d = new Date(ilk); isoGun(d) <= hesap.bitis; d.setUTCDate(d.getUTCDate() + 1)) {
+    const iso = isoGun(d);
+    const gun = d.getUTCDay();
+    const aralikta = iso >= hesap.baslangic;
+    const sayilir = gun !== 0 && (gun !== 6 || hesap.cumartesi);
+    hucreler.push(
+      <span
+        key={iso}
+        title={aralikta ? iso : undefined}
+        className={clsx(
+          "grid h-[26px] place-items-center rounded-[8px] font-mono text-[11.5px]",
+          !aralikta && "invisible",
+          aralikta && iso === hesap.bitis && "bg-signal font-semibold text-white",
+          aralikta && iso !== hesap.bitis && tatiller.has(iso) && "font-semibold text-ember shadow-[inset_0_0_0_1.5px_var(--ember)]",
+          aralikta && iso !== hesap.bitis && !tatiller.has(iso) && sayilir && "bg-signal-bg text-signal",
+          aralikta && !sayilir && "text-ink-5",
+        )}
+      >
+        {d.getUTCDate()}
+      </span>,
+    );
+  }
+  const aralik = `${kisa(hesap.baslangic)} – ${kisa(hesap.bitis)} ${hesap.bitis.slice(0, 4)}`;
+
+  return (
+    <div
+      className={clsx(
+        "mt-3 grid gap-4 rounded-[22px] bg-surface p-4 shadow-edge",
+        genis ? "sm:grid-cols-[auto_minmax(0,1fr)] sm:items-center" : "",
+      )}
+    >
+      <div>
+        <div className="grid grid-cols-7 gap-1" style={{ width: genis ? 236 : 220 }}>
+          {GUN_BASLIK.map((g) => (
+            <span key={g} className="text-center text-[10.5px] text-ink-5">
+              {g}
+            </span>
+          ))}
+          {hucreler}
+        </div>
+        <div className="mt-2.5 flex gap-3 text-[11px] text-ink-5">
+          <span className="flex items-center gap-1">
+            <i className="size-2.5 rounded-[3px] bg-signal-bg" /> iş günü
+          </span>
+          <span className="flex items-center gap-1">
+            <i className="size-2.5 rounded-[3px] shadow-[inset_0_0_0_1.5px_var(--ember)]" /> resmî tatil
+          </span>
+        </div>
+      </div>
+      <div className="min-w-0">
+        <p className="text-xs text-ink-5">{aralik}</p>
+        <p className="text-[26px] font-[650] leading-tight tracking-[-0.03em]">{hesap.isGunu} iş günü</p>
+        {hesap.atlananTatiller.map((t) => (
+          <p key={t.tarih} className="mt-2 flex items-center gap-2 rounded-full bg-card px-2 py-1 text-[13px] shadow-edge">
+            <span className="rounded-full bg-ember-bg px-2 font-mono text-[11.5px] font-semibold text-ember">−1</span>
+            <span className="truncate">
+              {kisa(t.tarih)} {haftaKisa(t.tarih)} · {t.ad}
+            </span>
+          </p>
+        ))}
+        <p className="mt-2.5 flex items-center gap-2 text-[12px] text-ink-5">
+          <span className="rounded-md bg-card px-1.5 py-px font-mono text-[10.5px] font-semibold text-ink-3 shadow-edge">HESAP</span>
+          Tarih fonksiyonu hesapladı, model değil
+        </p>
+      </div>
+    </div>
+  );
+}
+
+const kisa = (iso: string) =>
+  new Date(`${iso}T00:00:00Z`).toLocaleDateString("tr-TR", { day: "numeric", month: "short", timeZone: "UTC" });
+const haftaKisa = (iso: string) =>
+  new Date(`${iso}T00:00:00Z`).toLocaleDateString("tr-TR", { weekday: "short", timeZone: "UTC" });
 
 /** Öneri soruları. */
 export function Oneriler({ sorular, sor }: { sorular: string[]; sor: (s: string) => void }) {
@@ -124,7 +281,7 @@ export function Oneriler({ sorular, sor }: { sorular: string[]; sor: (s: string)
 }
 
 /** Yazma kutusu: yuvarlak, sağda siyah gönder düğmesi. */
-export function SoruKutusu({ sor, bekliyor }: { sor: (s: string) => void; bekliyor: boolean }) {
+export function SoruKutusu({ sor, bekliyor, ipucu = "Bir şey sor…" }: { sor: (s: string) => void; bekliyor: boolean; ipucu?: string }) {
   const [girdi, setGirdi] = useState("");
   return (
     <form
@@ -138,7 +295,7 @@ export function SoruKutusu({ sor, bekliyor }: { sor: (s: string) => void; bekliy
       <input
         value={girdi}
         onChange={(e) => setGirdi(e.target.value)}
-        placeholder="Bir şey sor…"
+        placeholder={ipucu}
         aria-label="Asistana sor"
         className="min-w-0 flex-1 bg-transparent outline-none placeholder:text-ink-5"
       />

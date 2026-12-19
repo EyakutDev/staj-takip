@@ -165,7 +165,23 @@ npm run build
   - Hepsine gönder kapalıysa yanıt yalnızca ilk soran öğrenciye gider (benim kararım, değiştirilebilir).
   - Yanıtlar kalıcı değil, sayfa yenilenince sıfırlanır; menüdeki sayaç da değişmez. "Kaynağa madde
     ekle" devre dışı (yakında).
-- Sırada: asistan sayfası → firma.
+- Öğrenci asistan sayfası bitti (`/ogrenci/asistan`, menüde "Asistan"): geniş sohbet, tarih ayarlayıcı
+  ve Sorularım. Sağ alttaki küçük pencere bu sayfada gizli.
+  - **Hesap yanıtı:** "9 Ağustos'ta başlarsam ne zaman biter?" gibi sorular `bitisTarihiBul` ile
+    yanıtlanır. Yanıtta takvim şeridi, "20 iş günü", düşülen tatil (−1 · 30 Ağu Pzt · Zafer Bayramı),
+    HESAP etiketi ve son yükleme günü var. Güz takvimi yayımlanmadığı için sarı not çıkar.
+  - Yanıtlayıcı (`lib/asistan/yanitlayici.ts`, testli): Türkçe tarih okuma ("9 Ağustos",
+    09.08.2027), cumartesi niyeti, kişisel sorular (başvurudaki başlangıçtan son yükleme günü,
+    cumartesi farkı). Kaynak rozetleri artık KAYNAKLAR.md'deki gerçek belgeler; eski "(örnek)"
+    maddeler ve otomatik yanıtlardaki yanlış "Komisyon onaylı" işareti kaldırıldı.
+  - Tarih ayarlayıcı son hesap sorusunu gösterir; o yazın tatilleri "düşüldü / aralık dışı".
+    "Bu tarihleri başvuruma aktar" `/ogrenci/basvuru?baslangic=…&cumartesi=E|H` ile formu doldurur
+    (başvuru sayfası artık kısmi ön işleme, ◐).
+  - Sorularım `ogrencininSorulari` ile soru gruplarından gelir; komisyona aktarılan yeni soru
+    listeye "Komisyonda" olarak eklenir (yalnızca sayfada, kalıcı değil). Komisyon sorular
+    ekranındaki yanıtlar buraya yansımaz; ortak kayıt veritabanıyla gelecek.
+  - Son yükleme yanıtı 20 günü esas alır ve el kitabının 15 gününü notta söyler (çelişki açık).
+- Sırada: firma sayfaları → defter, ayarlar, danışman ekranlarının K'ya geçmesi.
 - Ekranlar sahte "bugün" olarak `DEMO_BUGUN` (19.12.2026) kullanır; sayfalar statik kalsın diye.
 
 **Kalan uyumsuzluklar:**

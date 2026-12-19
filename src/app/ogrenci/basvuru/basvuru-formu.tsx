@@ -33,10 +33,23 @@ interface Kontrol {
  * bilgilerini girer, bitiş tarihini sistem hesaplar, EK-1 önceden doldurulmuş gelir.
  * Kendi doldurduğu formu yükleyecek öğrenci için bitiş tarihi elle girilir.
  */
-export function BasvuruFormu({ ogrenci, bugun, ilkDosyalar }: { ogrenci: Ogrenci; bugun: string; ilkDosyalar: Partial<Record<BelgeTuru, string>> }) {
+export function BasvuruFormu({
+  ogrenci,
+  bugun,
+  ilkDosyalar,
+  ilkBaslangic = "2027-07-05",
+  ilkCumartesi = "H",
+}: {
+  ogrenci: Ogrenci;
+  bugun: string;
+  ilkDosyalar: Partial<Record<BelgeTuru, string>>;
+  /** Asistanın tarih ayarlayıcısından aktarılan tarihler. */
+  ilkBaslangic?: string;
+  ilkCumartesi?: "H" | "E";
+}) {
   const [firma, setFirma] = useState("Kuzey Yazılım A.Ş.");
-  const [baslangic, setBaslangic] = useState("2027-07-05");
-  const [cumartesi, setCumartesi] = useState<"H" | "E">("H");
+  const [baslangic, setBaslangic] = useState(ilkBaslangic);
+  const [cumartesi, setCumartesi] = useState<"H" | "E">(ilkCumartesi);
   const [ucretli, setUcretli] = useState<"ucretli" | "ucretsiz">("ucretli");
   const [kendiFormum, setKendiFormum] = useState(false);
   const [elleBitis, setElleBitis] = useState("2027-08-02");

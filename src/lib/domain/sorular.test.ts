@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { haftaOzeti, ilkSoran, iyelikEki, komisyonYanitla, otomatikYanitiIncele, sekmedekiler, soruSekmesi } from "./sorular";
+import { haftaOzeti, ilkSoran, iyelikEki, ogrencininSorulari, komisyonYanitla, otomatikYanitiIncele, sekmedekiler, soruSekmesi } from "./sorular";
 import type { SoruGrubu } from "./types";
 
 const aktarilan: SoruGrubu = {
@@ -55,5 +55,13 @@ describe("sorular", () => {
     expect([40, 20, 3, 6, 9, 10, 100, 1000, 14, 0].map(iyelikEki)).toEqual([
       "40'ı", "20'si", "3'ü", "6'sı", "9'u", "10'u", "100'ü", "1000'i", "14'ü", "0'ı",
     ]);
+  });
+
+  it("öğrencinin soruları: yanıt ulaşmadıysa komisyonda görünür", () => {
+    expect(ogrencininSorulari("Elif", [aktarilan, otomatik]).map((x) => x.durum)).toEqual(["KOMISYONDA"]);
+    const yalnizIlk = komisyonYanitla(aktarilan, "Yanıt", { hepsine: false, arsive: false }, "H. Güneş", "t");
+    expect(ogrencininSorulari("Elif", [yalnizIlk])[0].durum).toBe("KOMISYON_ONAYLI");
+    expect(ogrencininSorulari("Mert", [yalnizIlk])[0].durum).toBe("KOMISYONDA");
+    expect(ogrencininSorulari("Duru", [otomatik])[0]).toMatchObject({ durum: "OTOMATIK", yanit: { metin: "28 Temmuz" } });
   });
 });

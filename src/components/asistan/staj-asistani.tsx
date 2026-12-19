@@ -3,18 +3,18 @@
 import { useState } from "react";
 import { usePathname } from "next/navigation";
 import { X } from "lucide-react";
-import { ORNEK_SORULAR } from "@/lib/asistan/yanitlayici";
+import { ORNEK_SORULAR, type SoruBaglami } from "@/lib/asistan/yanitlayici";
 import { MesajListesi, Oneriler, SoruKutusu, useSohbet } from "./sohbet";
 
 
 /** Ana sayfa dışındaki öğrenci sayfalarında sağ altta duran küçük sohbet penceresi. */
-export function StajAsistani() {
+export function StajAsistani({ baglam }: { baglam?: SoruBaglami }) {
   const yol = usePathname();
   const [acik, setAcik] = useState(false);
-  const { mesajlar, bekliyor, sor } = useSohbet();
+  const { mesajlar, bekliyor, sor } = useSohbet([], { baglam });
 
-  // Ana sayfada asistan kartı zaten var.
-  if (yol === "/ogrenci") return null;
+  // Ana sayfada asistan kartı, asistan sayfasında sohbetin kendisi var.
+  if (yol === "/ogrenci" || yol === "/ogrenci/asistan") return null;
 
   return (
     <>

@@ -94,6 +94,7 @@ export default function OgrenciAnaSayfa() {
             dogrulandi: false,
           }}
           oneriler={ORNEK_SORULAR.slice(0, 2)}
+          baglam={{ baslangic: b.baslangic }}
         />
       </div>
     </>

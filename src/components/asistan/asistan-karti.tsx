@@ -1,15 +1,25 @@
 "use client";
 
 import { Panel, PanelBaslik } from "@/components/ui";
-import type { AsistanYaniti } from "@/lib/asistan/yanitlayici";
+import type { AsistanYaniti, SoruBaglami } from "@/lib/asistan/yanitlayici";
 import { MesajListesi, Oneriler, SoruKutusu, useSohbet } from "./sohbet";
 
 /** Öğrenci ana sayfasındaki asistan kartı: son soru ve kaynaklı yanıtı, öneriler, yazma kutusu. */
-export function AsistanKarti({ sonSoru, sonYanit, oneriler }: { sonSoru: string; sonYanit: AsistanYaniti; oneriler: string[] }) {
+export function AsistanKarti({
+  sonSoru,
+  sonYanit,
+  oneriler,
+  baglam,
+}: {
+  sonSoru: string;
+  sonYanit: AsistanYaniti;
+  oneriler: string[];
+  baglam?: SoruBaglami;
+}) {
   const { mesajlar, bekliyor, sor } = useSohbet([
     { kimden: "ogrenci", metin: sonSoru },
     { kimden: "asistan", yanit: sonYanit },
-  ]);
+  ], { baglam });
 
   return (
     <Panel className="flex flex-col">

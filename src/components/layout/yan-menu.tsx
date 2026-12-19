@@ -25,6 +25,7 @@ const MENULER: Record<PanelRolu, { href: string; etiket: string; ikon: typeof In
     { href: "/ogrenci", etiket: "Ana sayfa", ikon: House },
     { href: "/ogrenci/basvuru", etiket: "Başvurum", ikon: FileText },
     { href: "/ogrenci/defter", etiket: "Staj defteri", ikon: BookOpen },
+    { href: "/ogrenci/asistan", etiket: "Asistan", ikon: MessageCircle },
   ],
   komisyon: [
     { href: "/komisyon", etiket: "İncelenecek", ikon: Inbox },
