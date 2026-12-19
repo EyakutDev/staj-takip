@@ -4,14 +4,15 @@ import { useState } from "react";
 import { usePathname } from "next/navigation";
 import { X } from "lucide-react";
 import { ORNEK_SORULAR, type SoruBaglami } from "@/lib/asistan/yanitlayici";
+import type { SoruGrubu } from "@/lib/domain/types";
 import { MesajListesi, Oneriler, SoruKutusu, useSohbet } from "./sohbet";
 
 
 /** Ana sayfa dışındaki öğrenci sayfalarında sağ altta duran küçük sohbet penceresi. */
-export function StajAsistani({ baglam }: { baglam?: SoruBaglami }) {
+export function StajAsistani({ ogrenci, arsiv, baglam }: { ogrenci: string; arsiv: SoruGrubu[]; baglam: SoruBaglami }) {
   const yol = usePathname();
   const [acik, setAcik] = useState(false);
-  const { mesajlar, bekliyor, sor } = useSohbet([], { baglam });
+  const { mesajlar, bekliyor, sor } = useSohbet([], { ogrenci, arsiv, baglam });
 
   // Ana sayfada asistan kartı, asistan sayfasında sohbetin kendisi var.
   if (yol === "/ogrenci" || yol === "/ogrenci/asistan") return null;
@@ -19,7 +20,7 @@ export function StajAsistani({ baglam }: { baglam?: SoruBaglami }) {
   return (
     <>
       {acik && (
-        <div className="fixed bottom-24 right-6 z-30 flex h-[520px] w-[380px] flex-col overflow-hidden rounded-pane bg-card shadow-[0_0_0_1px_var(--edge),0_16px_32px_-16px_rgba(23,24,26,.35)]">
+        <div className="fixed bottom-24 right-6 z-30 flex h-[520px] max-h-[calc(100dvh-7rem)] w-[min(380px,calc(100vw-3rem))] flex-col overflow-hidden rounded-pane bg-card shadow-[0_0_0_1px_var(--edge),0_16px_32px_-16px_rgba(23,24,26,.35)]">
           <div className="flex items-center gap-2.5 px-[22px] pb-2.5 pt-[18px]">
             <i className="k-logo size-[30px] rounded-[10px]" />
             <h3 className="text-[15px] font-semibold">Staj asistanı</h3>

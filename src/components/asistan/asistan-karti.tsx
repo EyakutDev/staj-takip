@@ -2,6 +2,7 @@
 
 import { Panel, PanelBaslik } from "@/components/ui";
 import type { AsistanYaniti, SoruBaglami } from "@/lib/asistan/yanitlayici";
+import type { SoruGrubu } from "@/lib/domain/types";
 import { MesajListesi, Oneriler, SoruKutusu, useSohbet } from "./sohbet";
 
 /** Öğrenci ana sayfasındaki asistan kartı: son soru ve kaynaklı yanıtı, öneriler, yazma kutusu. */
@@ -9,17 +10,21 @@ export function AsistanKarti({
   sonSoru,
   sonYanit,
   oneriler,
+  ogrenci,
+  arsiv,
   baglam,
 }: {
   sonSoru: string;
   sonYanit: AsistanYaniti;
   oneriler: string[];
-  baglam?: SoruBaglami;
+  ogrenci: string;
+  arsiv: SoruGrubu[];
+  baglam: SoruBaglami;
 }) {
   const { mesajlar, bekliyor, sor } = useSohbet([
     { kimden: "ogrenci", metin: sonSoru },
     { kimden: "asistan", yanit: sonYanit },
-  ], { baglam });
+  ], { ogrenci, arsiv, baglam });
 
   return (
     <Panel className="flex flex-col">

@@ -9,7 +9,7 @@ import { resmiTatiller } from "@/lib/config/staj-kurallari";
 import { ANA_ASAMALAR, DURUM_BILGISI, OGRENCI_HERO, asamaIndeksi } from "@/lib/domain/durum";
 import { gunFarki, isGunuSay } from "@/lib/domain/kurallar";
 import type { Basvuru, Belge } from "@/lib/domain/types";
-import { DEMO_BUGUN, aktifOgrenciBasvurusu as b } from "@/lib/mock-data";
+import { DEMO_BUGUN, aktifOgrenciBasvurusu as b, demoAsistanBaglami, soruGruplari } from "@/lib/mock-data";
 
 const kisaTarih = (iso: string, yil = false) =>
   new Date(`${iso}T00:00:00Z`).toLocaleDateString("tr-TR", {
@@ -96,7 +96,9 @@ export default function OgrenciAnaSayfa() {
             dogrulandi: false,
           }}
           oneriler={ORNEK_SORULAR.slice(0, 2)}
-          baglam={{ baslangic: b.baslangic }}
+          ogrenci={`${b.ogrenci.ad} ${b.ogrenci.soyad}`}
+          arsiv={soruGruplari.filter((g) => g.yanit?.arsivde)}
+          baglam={demoAsistanBaglami}
         />
       </div>
     </>

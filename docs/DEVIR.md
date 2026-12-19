@@ -76,7 +76,7 @@ npm run build
 | `src/lib/domain/durum.ts` | Başvuru durum makinesi (rol bazlı geçişler) |
 | `src/lib/domain/firmalar.ts` | Firma eşleştirmesi, EK-1 firma alanlarının karşılaştırması ve onaylı değer eşleşmesi |
 | `src/lib/config/staj-kurallari.ts` | Bölüm ayarları, form sürümleri, yıllara göre adlı tatil takvimi (`tatilTakvimi`, `resmiTatiller`) |
-| `src/lib/asistan/yanitlayici.ts` | Asistan arayüzü ve şimdilik sahte yanıtlayıcı |
+| `src/lib/asistan/` | Asistan arayüzü, yerel tarih hesabı, kaynak seçimi ve doğrulaması, demo soru kayıtları |
 | `src/lib/mock-data.ts` | Sentetik başvurular (Bilgisayar Müh.). EK-1 kontrolleri kural denetiminden hesaplanır |
 | `src/lib/ornek-ek1.ts` | Sentetik EK-1 okumaları: 1 doğru form + bilerek hatalı 12 örnek (S00–S12), beklenen yanlış maddeleriyle |
 | `src/app/{ogrenci,komisyon,danisman}` | Sayfalar |
@@ -118,8 +118,7 @@ npm run build
   Model maddeleri (0, 9, 10, 19, 20, 22) denetçi arayüzünü bekliyor (iş 7).
 - Tam 20 iş günü, cumartesi, tatiller, takvim penceresi, md. 21 teslim süresi (20 gün) ve
   pazartesi başlangıcı (yalnızca ön kontrolde uyarı) var.
-- Tarih ayarlayıcı (iş 3 bitti) `bitisTarihiBul` hazır; arayüz ve asistan henüz kullanmıyor
-  (başvuru ekranı iş 5'te, asistan iş 6'da bağlanacak).
+- Tarih ayarlayıcı (iş 3 bitti) `bitisTarihiBul` başvuru formu ve asistanda kullanılıyor.
 - Arayüz henüz `ek1KuralDenetimi`'ni kullanmıyor; başvuru formu yalnızca `basvuruOnKontrol` çağırıyor.
 
 **Tasarım (iş 5, tamamlandı):**
@@ -162,11 +161,11 @@ npm run build
   "Düzelt" ile arşive girer (Yetkili inceledi / Yetkili düzeltti).
   - Veri modeli: `BekleyenSoru` yerine `SoruGrubu` (`types.ts`); kurallar `lib/domain/sorular.ts`, testli.
     Sekme veriden türetilir, ayrı durum alanı yok. Ortak `Anahtar` bileşeni `etkilesim.tsx`'te.
-  - Gruplama ve taslaklar şimdilik veride hazır (İş 6'da asistan yapacak). "Bakılan" kaynaklar
-    `docs/kaynaklar/metin/`'de gerçekten geçen maddeler; taslaklar onaylı kural değil, öneri metni.
+  - Demo arşivindeki eski örnekler korunuyor. Yeni aktarımlarda benzer açık sorular gruplanıyor.
+    "Bakılan" kaynaklar ve komisyonun kullanabildiği alıntı taslağı doğrulanmış metinden geliyor.
   - Hepsine gönder kapalıysa yanıt yalnızca ilk soran öğrenciye gider (benim kararım, değiştirilebilir).
-  - Yanıtlar kalıcı değil, sayfa yenilenince sıfırlanır; menüdeki sayaç da değişmez. "Kaynağa madde
-    ekle" devre dışı (yakında).
+  - Yanıtlar ve menü sayacı aynı tarayıcıda güncellenir ve yenilemede korunur.
+    "Kaynağa madde ekle" devre dışı (yakında).
 - Öğrenci asistan sayfası bitti (`/ogrenci/asistan`, menüde "Asistan"): geniş sohbet, tarih ayarlayıcı
   ve Sorularım. Sağ alttaki küçük pencere bu sayfada gizli.
   - **Hesap yanıtı:** "9 Ağustos'ta başlarsam ne zaman biter?" gibi sorular `bitisTarihiBul` ile
@@ -179,9 +178,8 @@ npm run build
   - Tarih ayarlayıcı son hesap sorusunu gösterir; o yazın tatilleri "düşüldü / aralık dışı".
     "Bu tarihleri başvuruma aktar" `/ogrenci/basvuru?baslangic=…&cumartesi=E|H` ile formu doldurur
     (başvuru sayfası artık kısmi ön işleme, ◐).
-  - Sorularım `ogrencininSorulari` ile soru gruplarından gelir; komisyona aktarılan yeni soru
-    listeye "Komisyonda" olarak eklenir (yalnızca sayfada, kalıcı değil). Komisyon sorular
-    ekranındaki yanıtlar buraya yansımaz; ortak kayıt veritabanıyla gelecek.
+  - Sorularım ve komisyon kuyruğu aynı tarayıcıdaki grup kayıtlarından beslenir. Komisyon yanıtı
+    öğrenciye yansır. Arşive alınan yanıt aynı soru tekrar sorulduğunda kullanılır.
   - Son yükleme yanıtı 20 günü esas alır ve el kitabının 15 gününü notta söyler (çelişki açık).
 - Firma sayfaları bitti (`/komisyon/firmalar`, `/komisyon/firmalar/[id]`): dönem, şehir, tutarsızlık,
   sıralama ve arama filtreleri; firma özeti, staj zaman çizelgesi, durum tablosu, önceki yıllar ve
@@ -203,7 +201,14 @@ npm run build
   işaretlenen listelerinde gösterilir. Danışman notu OBS'ye girdikten sonra satırı işaretleyebilir
   ve işareti geri alabilir. İşaretler tarayıcıda saklanır. OBS bağlantısı ve danışman kapsamı için
   kurum kararı bekleniyor.
-- Sırada: kaynaklı OpenAI yanıtlayıcısı ve alıntı doğrulaması (iş 6).
+- OpenAI yanıtlayıcısı ve alıntı doğrulaması tamamlandı (iş 6). `/api/asistan` öğrenci profili
+  göndermeden yalnızca soru ve kaynak parçalarını sunucu tarafında işler. Modelin seçtiği alıntılar
+  ilgili kaynak parçasında boşluk ve Unicode normalizasyonu dışında birebir aranır. Geçersiz
+  alıntıda yanıt gösterilmez. Kural yanıtlarında modelin serbest metni kullanılmaz.
+- Canlı OpenAI çağrısı için yerel çalıştırmada `OPENAI_API_KEY` gerekir. Anahtarsız demo,
+  deterministik hesaplar ve sınırlı kaynak alıntılarıyla çalışır. Tarayıcılar arası komisyon kuyruğu
+  ve kurum erişimi veritabanı ve yetki aşamasında ele alınacak.
+- Sırada: EK-1 denetçisi (iş 7).
 - Ekranlar sahte "bugün" olarak `DEMO_BUGUN` (19.12.2026) kullanır; sayfalar statik kalsın diye.
 
 **Kalan uyumsuzluklar:**
@@ -228,8 +233,8 @@ npm run build
 4. [x] **Sentetik veri:** (19.12.2026, `mock-data.ts`, `ornek-ek1.ts`) Bilgisayar Müh. ve EK-1'e taşı. Bilerek hatalı birkaç örnek EK-1 hazırla.
 5. [x] **Tasarım:** `docs/UYGULAMA_PLANI.md` dosyasındaki prototip ekranları K tasarımına geçti.
    Tema seçici kaldırıldı. Komisyonun ayrıntılı staj sonu incelemesi sonraki fazda.
-6. [ ] **Asistan:** `docs/kaynaklar/metin/` kaynaklarıyla çalışan OpenAI yanıtlayıcısı. Hesap
-   sorularında tarih fonksiyonu çağrılır. Alıntı doğrulaması yapılır, olmazsa soru komisyona aktarılır.
+6. [x] **Asistan:** Kaynaklı OpenAI yanıtlayıcısı, yerel tarih hesapları, alıntı doğrulaması
+   ve tarayıcı içi komisyon aktarımı eklendi. Canlı anahtarla kaynaklı soru seti ölçümü bekliyor.
 7. [ ] **Denetçi:** EK-1 denetimi için sahte ve OpenAI uygulamaları (tek arayüz).
 8. [ ] Veritabanı (PostgreSQL + Prisma), giriş ve yetkiler, dosya yükleme, Excel ve e-posta.
 
@@ -241,6 +246,16 @@ npm run build
 ---
 
 ## Devir günlüğü (en yeni en üstte)
+
+### 19.12.2026 · Codex (OpenAI yanıtlayıcısı)
+- **Yapılanlar:** Öğrenci sohbetleri deterministik hesap, onaylı arşiv ve sunucu tarafındaki OpenAI
+  kaynak seçimini kullanıyor. Kaynak metinleriyle eşleşmeyen alıntılar eleniyor. Doğrulanamayan
+  sorular komisyon kuyruğuna, kaynaklı otomatik yanıtlar Kontrol sekmesine geliyor.
+- **Dosyalar:** `src/app/api/asistan/`, `src/lib/asistan/`, öğrenci sohbetleri, komisyon soruları,
+  menü sayacı, bağımlılık kilidi ve README.
+- **Doğrulama:** 182/182 test, lint ve üretim derlemesi geçti. API taşıma katmanı sahte HTTP
+  yanıtlarıyla, öğrenci ve komisyon akışı Chrome'da denendi. Canlı API anahtarı bu oturumda yoktu.
+- **Sıradaki iş:** EK-1 denetçisinin ortak arayüzünü ve uygulamalarını geliştir (iş 7).
 
 ### 19.12.2026 · Codex (danışman ekranı)
 - **Yapılanlar:** Danışman ekranı K tasarımına geçti. Komisyonun tamamladığı stajlar listeleniyor.

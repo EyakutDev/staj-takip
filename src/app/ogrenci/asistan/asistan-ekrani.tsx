@@ -8,7 +8,9 @@ import { MesajListesi, Oneriler, SoruKutusu, useSohbet, type Mesaj } from "@/com
 import { Chip, Panel, PanelBaslik, Segment, type ChipTonu } from "@/components/ui";
 import type { AsistanYaniti, SoruBaglami } from "@/lib/asistan/yanitlayici";
 import { tatilTakvimi } from "@/lib/config/staj-kurallari";
-import { YANIT_DURUMU, type OgrencininSorusu } from "@/lib/domain/sorular";
+import { YANIT_DURUMU, ogrencininSorulari, type OgrencininSorusu } from "@/lib/domain/sorular";
+import { useSoruGruplari } from "@/lib/asistan/soru-kaydi";
+import type { SoruGrubu } from "@/lib/domain/types";
 import { bitisTarihiBul } from "@/lib/domain/tarih-ayarlayici";
 
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
@@ -21,32 +23,29 @@ export function AsistanEkrani({
   baglam,
   oneriler,
   ogrenci,
-  sorularim: ilkSorular,
+  ilkGruplar,
 }: {
   gecmis: Mesaj[];
   baglam: SoruBaglami;
   oneriler: string[];
   ogrenci: string;
-  sorularim: OgrencininSorusu[];
+  ilkGruplar: SoruGrubu[];
 }) {
   // Tarih ayarlayıcı son hesap sorusunun tarihleriyle açılır; yeni hesap gelince onu gösterir.
   const sonHesap = [...gecmis].reverse().find((m) => m.kimden === "asistan" && m.yanit.tur === "YANIT" && m.yanit.hesap);
   const ilkHesap = sonHesap?.kimden === "asistan" && sonHesap.yanit.tur === "YANIT" ? sonHesap.yanit.hesap : undefined;
   const [baslangic, setBaslangic] = useState(ilkHesap?.baslangic ?? baglam.baslangic ?? "");
   const [cumartesi, setCumartesi] = useState<"H" | "E">(ilkHesap?.cumartesi ? "E" : "H");
-  const [sorularim, setSorularim] = useState(ilkSorular);
+  const gruplar = useSoruGruplari(ilkGruplar);
+  const sorularim = ogrencininSorulari(ogrenci, gruplar);
 
-  const yanitGelince = (soru: string, yanit: AsistanYaniti) => {
+  const yanitGelince = (yanit: AsistanYaniti) => {
     if (yanit.tur === "YANIT" && yanit.hesap) {
       setBaslangic(yanit.hesap.baslangic);
       setCumartesi(yanit.hesap.cumartesi ? "E" : "H");
     }
-    if (yanit.tur === "YETKILIYE_AKTARILDI") {
-      const simdi = new Date().toISOString().slice(0, 19);
-      setSorularim((s) => [{ soru: { id: `yeni-${simdi}`, ogrenci, metin: soru, tarih: simdi }, durum: "KOMISYONDA" }, ...s]);
-    }
   };
-  const { mesajlar, bekliyor, sor } = useSohbet(gecmis, { baglam, yanitGelince });
+  const { mesajlar, bekliyor, sor } = useSohbet(gecmis, { ogrenci, arsiv: ilkGruplar, baglam, yanitGelince });
 
   return (
     <div className="grid gap-4 xl:h-[calc(100dvh-104px)] xl:min-h-[680px] xl:grid-cols-[minmax(0,1fr)_380px]">

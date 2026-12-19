@@ -3,7 +3,9 @@
 import clsx from "clsx";
 import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowUp, BadgeCheck, CircleAlert, FileText, Forward } from "lucide-react";
-import { sahteYanitlayici, type AsistanYaniti, type SoruBaglami, type TarihHesabi } from "@/lib/asistan/yanitlayici";
+import { ASISTAN_HATASI, SORU_UZUNLUGU, yerelYanitUret, type AsistanYaniti, type Kaynak, type SoruBaglami, type TarihHesabi } from "@/lib/asistan/yanitlayici";
+import { arsivYaniti, asistanSorusunuKaydet } from "@/lib/asistan/soru-kaydi";
+import type { SoruGrubu } from "@/lib/domain/types";
 
 /*
  * Staj asistanı sohbetinin ortak parçaları (K · Canlı). Ana sayfa kartı, sağ alttaki küçük
@@ -13,20 +15,43 @@ import { sahteYanitlayici, type AsistanYaniti, type SoruBaglami, type TarihHesab
 export type Mesaj = { kimden: "ogrenci"; metin: string } | { kimden: "asistan"; yanit: AsistanYaniti };
 
 export function useSohbet(
-  baslangic: Mesaj[] = [],
-  secenek: { baglam?: SoruBaglami; yanitGelince?: (soru: string, yanit: AsistanYaniti) => void } = {},
+  baslangic: Mesaj[],
+  secenek: { ogrenci: string; arsiv: SoruGrubu[]; baglam: SoruBaglami; yanitGelince?: (yanit: AsistanYaniti) => void },
 ) {
   const [mesajlar, setMesajlar] = useState<Mesaj[]>(baslangic);
   const [bekliyor, setBekliyor] = useState(false);
 
   async function sor(soru: string) {
-    if (!soru.trim() || bekliyor) return;
+    soru = soru.trim();
+    if (!soru || soru.length > SORU_UZUNLUGU || bekliyor) return;
     setMesajlar((m) => [...m, { kimden: "ogrenci", metin: soru }]);
     setBekliyor(true);
-    const yanit = await sahteYanitlayici.yanitla(soru, secenek.baglam);
+    let yanit: AsistanYaniti;
+    try {
+      const yerel = yerelYanitUret(soru, secenek.baglam) ?? arsivYaniti(soru, secenek.arsiv);
+      if (yerel) {
+        yanit = yerel;
+      } else {
+        const response = await fetch("/api/asistan", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ soru }),
+        });
+        yanit = await response.json() as AsistanYaniti;
+        try {
+          asistanSorusunuKaydet(soru, secenek.ogrenci, yanit);
+        } catch {
+          if (yanit.tur === "YETKILIYE_AKTARILDI") {
+            yanit = { tur: "HATA", metin: "Soru komisyon listesine kaydedilemedi. Tarayıcı ayarlarını kontrol edip tekrar dene." };
+          }
+        }
+      }
+    } catch {
+      yanit = { tur: "HATA", metin: ASISTAN_HATASI };
+    }
     setMesajlar((m) => [...m, { kimden: "asistan", yanit }]);
     setBekliyor(false);
-    secenek.yanitGelince?.(soru, yanit);
+    secenek.yanitGelince?.(yanit);
   }
 
   return { mesajlar, bekliyor, sor };
@@ -116,6 +141,7 @@ function YanitGovdesi({ yanit, genis }: { yanit: AsistanYaniti; genis?: boolean 
       <p>
         <ZenginMetin metin={yanit.metin} />
       </p>
+      {(yanit.tur === "YANIT" || yanit.tur === "YETKILIYE_AKTARILDI") && <DogrulananAlintilar kaynaklar={yanit.kaynaklar} />}
       {yanit.tur === "YANIT" && (
         <>
           {yanit.hesap && <TakvimKarti hesap={yanit.hesap} genis={genis} />}
@@ -131,7 +157,7 @@ function YanitGovdesi({ yanit, genis }: { yanit: AsistanYaniti; genis?: boolean 
             </p>
           )}
           <div className="mt-3 flex flex-wrap items-center gap-1.5">
-            {yanit.kaynaklar.map((k, i) => (
+            {yanit.kaynaklar.filter((k) => !k.alinti).map((k, i) => (
               <span
                 key={i}
                 className="inline-flex items-center gap-1 rounded-full bg-card px-2.5 py-0.5 text-[12px] text-ink-3 shadow-edge"
@@ -150,6 +176,23 @@ function YanitGovdesi({ yanit, genis }: { yanit: AsistanYaniti; genis?: boolean 
         </>
       )}
     </>
+  );
+}
+
+function DogrulananAlintilar({ kaynaklar }: { kaynaklar?: Kaynak[] }) {
+  const alintilar = kaynaklar?.filter((k) => k.alinti) ?? [];
+  if (!alintilar.length) return null;
+  return (
+    <div className="mt-3 flex flex-col gap-2">
+      {alintilar.map((k) => (
+        <figure key={`${k.baslik}-${k.alinti}`} className="rounded-[14px] bg-card px-3 py-2 shadow-edge">
+          <blockquote className="border-l-2 border-signal/45 pl-2.5 text-[13px]">“{k.alinti}”</blockquote>
+          <figcaption className="mt-1.5 flex items-center gap-1 text-xs text-ink-5">
+            <FileText className="size-3 shrink-0" aria-hidden="true" /> {k.baslik}{k.madde && ` · ${k.madde}`}
+          </figcaption>
+        </figure>
+      ))}
+    </div>
   );
 }
 
@@ -294,6 +337,7 @@ export function SoruKutusu({ sor, bekliyor, ipucu = "Bir şey sor…" }: { sor: 
     >
       <input
         value={girdi}
+        maxLength={SORU_UZUNLUGU}
         onChange={(e) => setGirdi(e.target.value)}
         placeholder={ipucu}
         aria-label="Asistana sor"

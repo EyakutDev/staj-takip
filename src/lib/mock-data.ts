@@ -368,6 +368,10 @@ export const demoFirmaSorunBildirimleri = [
 
 /** Öğrenci paneli demo kullanıcısı: Elif Kaya */
 export const aktifOgrenciBasvurusu = basvurular[0];
+export const demoAsistanBaglami = {
+  baslangic: aktifOgrenciBasvurusu.baslangic,
+  cumartesi: aktifOgrenciBasvurusu.ek1?.cumartesi === "E",
+};
 
 export const ogrenciBildirimleri: Bildirim[] = [
   { id: "n1", tarih: "2026-12-14T09:05:00", baslik: "Başvurun incelemeye alındı", metin: "Komisyon belgelerini inceliyor.", okundu: false },

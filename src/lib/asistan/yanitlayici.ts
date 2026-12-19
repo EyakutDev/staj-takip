@@ -1,12 +1,10 @@
-import { RESMI_TATILLER_2027, STAJ_KURALLARI } from "../config/staj-kurallari";
+import { resmiTatiller, STAJ_KURALLARI } from "../config/staj-kurallari";
 import { isGunuSay } from "../domain/kurallar";
 import { bitisTarihiBul, type AtlananTatil } from "../domain/tarih-ayarlayici";
+import type { AktarmaNedeni } from "../domain/types";
 
 /**
- * Staj asistanının arayüzü. Şimdilik anahtar kelimeyle çalışan SAHTE bir yanıtlayıcı var.
- * Yapay zekâ fazında aynı arayüzü uygulayan, kaynakları ve onaylı yanıt arşivini kullanan
- * gerçek sürüm takılacak; arayüz kodu değişmeyecek.
- *
+ * Staj asistanının yanıt türleri ve deterministik hesapları.
  * Tarih hesabını model yapmaz: hesap soruları `bitisTarihiBul` ile yanıtlanır (KARARLAR 8).
  * Yanıtlardaki bilgiler docs/kaynaklar/KAYNAKLAR.md'deki resmî belgelerden alınmıştır.
  */
@@ -14,6 +12,7 @@ export interface Kaynak {
   baslik: string;
   madde?: string;
   guncelleme: string;
+  alinti?: string;
 }
 
 /** Asistanın tarih fonksiyonuyla yaptığı hesap; yanıtta takvim şeridi olarak çizilir. */
@@ -40,8 +39,11 @@ export type AsistanYaniti =
       /** Sarı not: yayımlanmamış bilgi, kaynak çelişkisi. */
       not?: string;
     }
-  | { tur: "KAPSAM_DISI"; metin: string }
-  | { tur: "YETKILIYE_AKTARILDI"; metin: string };
+  | { tur: "KAPSAM_DISI" | "HATA"; metin: string }
+  | { tur: "YETKILIYE_AKTARILDI"; metin: string; neden?: AktarmaNedeni; kaynaklar?: Kaynak[] };
+
+export const SORU_UZUNLUGU = 600;
+export const ASISTAN_HATASI = "Asistana şu anda ulaşılamıyor. Biraz sonra tekrar dene.";
 
 /** Öğrencinin kendi kaydından gelen bilgiler (kişisel sorular için). Modele TC gibi bilgiler gitmez. */
 export interface SoruBaglami {
@@ -56,12 +58,12 @@ export interface Yanitlayici {
 /** Arayüzde öneri olarak gösterilen sorular. */
 export const ORNEK_SORULAR = [
   "Formu ne zamana kadar yüklemeliyim?",
-  "Ücretli stajda hangi belgeler gerekiyor?",
+  "Staj defterine kaç sayfa yazmalıyım?",
   "2027-07-05 ile 2027-08-02 arası kaç iş günü?",
 ];
 
-/** Asistanın okuduğu resmî kaynak sayısı ve indirildikleri gün (KAYNAKLAR.md). */
-export const KAYNAK_OZETI = { sayi: 12, guncelleme: "2026-12-18" };
+/** Asistanın kaynaklarının indirildiği gün (KAYNAKLAR.md). */
+export const KAYNAK_OZETI = { guncelleme: "2026-12-18" };
 
 const INDIRME = KAYNAK_OZETI.guncelleme;
 export const KAYNAKLAR = {
@@ -73,32 +75,6 @@ export const KAYNAKLAR = {
   basvuruSureci: { baslik: "Staj başvuru süreci", guncelleme: INDIRME },
   ek1: { baslik: "EK-1 formu", guncelleme: INDIRME },
 } satisfies Record<string, Kaynak>;
-
-const SSS: { anahtarlar: string[]; yanit: string; kaynaklar: Kaynak[] }[] = [
-  {
-    anahtarlar: ["ücret", "ek 2", "ek2", "ek-2", "maaş", "hangi belge"],
-    yanit: "Ücretsiz stajda EK-1 ve EK-3 (Excel listesi) yüklenir. Ücretli stajda bunlara EK-2 eklenir; toplam 3 belge.",
-    kaynaklar: [KAYNAKLAR.bolumSayfasi, KAYNAKLAR.elKitabi],
-  },
-  {
-    anahtarlar: ["sigorta", "işe giriş", "bildirge", "sgk"],
-    yanit:
-      "Sigorta girişini fakülte yapar. Staja yaklaşık 3 gün kala e-Devlet'ten 4A işe giriş bildirgeni kontrol et; sigorta girişi olmadan staja başlanmaz. Yurt dışı stajında SGK girişi istenmez.",
-    kaynaklar: [KAYNAKLAR.basvuruSureci],
-  },
-  {
-    anahtarlar: ["defter"],
-    yanit:
-      "Evet, 12 punto Arial, Calibri, Tahoma ya da Times New Roman ile bilgisayarda yazabilirsin. Her iş günü için en az bir sayfa yaz; her sayfayı işyeri sorumlusuna imzalatıp kaşelet.",
-    kaynaklar: [{ ...KAYNAKLAR.elKitabi, madde: "Staj defteri" }],
-  },
-  {
-    anahtarlar: ["sicil", "zarf"],
-    yanit:
-      "Staj sicil fişini işyeri doldurur ve kapalı zarf içinde sana verir ya da postalar. Defterle birlikte komisyon üyelerinden birine elden teslim edilir; kargo kabul edilmez.",
-    kaynaklar: [{ ...KAYNAKLAR.yonerge, madde: "md. 7/c" }, KAYNAKLAR.elKitabi],
-  },
-];
 
 const KAPSAM_DISI = ["e-posta şifre", "şifremi", "wifi", "yemekhane", "harç", "ders kaydı"];
 
@@ -215,8 +191,8 @@ function bitisYaniti(baslangic: string, cumartesi: boolean): AsistanYaniti {
   };
 }
 
-/** Yanıtı üretir (eşzamanlı). Arayüz `sahteYanitlayici` üzerinden çağırır. */
-export function yanitUret(soru: string, baglam: SoruBaglami = {}): AsistanYaniti {
+/** Tarih ve kişisel başvuru hesapları model kullanılmadan çözülür. */
+export function yerelYanitUret(soru: string, baglam: SoruBaglami = {}): AsistanYaniti | undefined {
   const s = soru.toLocaleLowerCase("tr-TR");
 
   if (KAPSAM_DISI.some((k) => s.includes(k))) {
@@ -231,11 +207,17 @@ export function yanitUret(soru: string, baglam: SoruBaglami = {}): AsistanYaniti
 
   // İki tarih: aradaki iş günü sayısı.
   if (tarihler.length === 2 && (s.includes("gün") || s.includes("yeter"))) {
-    const n = isGunuSay(tarihler[0], tarihler[1], RESMI_TATILLER_2027);
+    const [ilk, son] = tarihler;
+    const ilkYil = Number(ilk.slice(0, 4));
+    const sonYil = Number(son.slice(0, 4));
+    if (son < ilk || sonYil - ilkYil > 1) return { tur: "HATA", metin: "Lütfen geçerli bir staj tarih aralığı yaz." };
+    const tatiller = sonYil === ilkYil ? resmiTatiller(ilkYil) : [...resmiTatiller(ilkYil), ...resmiTatiller(sonYil)];
+    const cumartesi = niyet ?? baglam.cumartesi ?? false;
+    const n = isGunuSay(ilk, son, tatiller, { cumartesi });
     const tam = n === STAJ_KURALLARI.isGunuSayisi;
     return {
       tur: "YANIT",
-      metin: `${uzunTarih(tarihler[0])} ile ${uzunTarih(tarihler[1])} arası hafta sonları ve resmî tatiller hariç **${n} iş günü** ediyor. ${
+      metin: `${uzunTarih(ilk)} ile ${uzunTarih(son)} arası **${n} iş günü** ediyor. ${
         tam
           ? `Yaz stajı tam ${STAJ_KURALLARI.isGunuSayisi} iş günü olmalı; bu aralık uygun.`
           : `Yaz stajı tam ${STAJ_KURALLARI.isGunuSayisi} iş günü olmalı; bitiş tarihini buna göre ayarlaman gerekir.`
@@ -246,17 +228,17 @@ export function yanitUret(soru: string, baglam: SoruBaglami = {}): AsistanYaniti
   }
 
   // Tek tarih: bitiş tarihi hesabı.
-  if (tarihler.length === 1 && /biter|bitiş|bitir|ne zaman|kaç/u.test(s)) {
+  if (tarihler.length === 1 && /biter|bitiş|bitir|başla.*ne zaman/u.test(s) && !/defter|sicil|sigorta/u.test(s)) {
     return bitisYaniti(tarihler[0], niyet ?? baglam.cumartesi ?? false);
   }
 
   // Kişisel: kendi başvurusundaki tarihten.
-  if (baglam.baslangic && /son yükleme|son gün|ne zamana kadar|en geç/u.test(s)) {
+  if (baglam.baslangic && /yükleme günüm|yükleme tarihim|başvurumun son|belgelerimi.*(?:ne zaman|en geç)|formu ne zamana kadar yüklemeliyim/u.test(s)) {
     const son = gunEkle(baglam.baslangic, -STAJ_KURALLARI.basvuruEnGecGunOnce);
     return {
       tur: "YANIT",
       metin: `Başvurundaki başlangıç tarihi ${uzunTarih(baglam.baslangic)}. Belgelerini en geç **${uzunTarih(son)}** yüklemelisin; başlangıçtan ${STAJ_KURALLARI.basvuruEnGecGunOnce} gün önce.`,
-      not: "Staj el kitabı en geç 15 gün önce diyor; sistem denetim kurallarındaki 20 günü esas alıyor. Çelişki komisyona soruldu.",
+      not: "Staj el kitabı en geç 15 gün önce diyor. Bu hesap denetim kurallarındaki 20 günü kullanıyor. Teslim için komisyona danışabilirsin.",
       kaynaklar: [{ ...KAYNAKLAR.denetim, madde: "md. 21" }, KAYNAKLAR.ek1],
       dogrulandi: false,
     };
@@ -275,18 +257,13 @@ export function yanitUret(soru: string, baglam: SoruBaglami = {}): AsistanYaniti
     };
   }
 
-  const eslesen = SSS.find((x) => x.anahtarlar.some((k) => s.includes(k)));
-  if (eslesen) return { tur: "YANIT", metin: eslesen.yanit, kaynaklar: eslesen.kaynaklar, dogrulandi: false };
-
-  return {
-    tur: "YETKILIYE_AKTARILDI",
-    metin: "Bu soruya kaynaklarda güvenilir bir yanıt bulamadım, bu yüzden tahmin yürütmüyorum. Sorunu staj komisyonuna ilettim; yanıtlandığında bildirim alacaksın.",
-  };
+  return undefined;
 }
 
-export const sahteYanitlayici: Yanitlayici = {
-  async yanitla(soru, baglam) {
-    await new Promise((r) => setTimeout(r, 500));
-    return yanitUret(soru, baglam);
-  },
-};
+/** Örnek konuşma için eşzamanlı yerel yanıtlayıcı. */
+export function yanitUret(soru: string, baglam: SoruBaglami = {}): AsistanYaniti {
+  return yerelYanitUret(soru, baglam) ?? {
+    tur: "YETKILIYE_AKTARILDI",
+    metin: "Bu soru için kaynak doğrulaması gerekiyor.",
+  };
+}

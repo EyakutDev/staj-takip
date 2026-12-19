@@ -3,19 +3,23 @@
 import clsx from "clsx";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { Bot, Check, Sparkles } from "lucide-react";
-import { Avatar, Buton, Chip, Kbd, Panel, Segment, tarihYaz } from "@/components/ui";
+import { Avatar, Buton, Chip, Kbd, Panel, SayfaBasligi, Segment, tarihYaz } from "@/components/ui";
 import { Anahtar, Toast, type ToastIcerik } from "@/components/ui/etkilesim";
 import {
   AKTARMA_NEDENI,
   YANIT_DURUMU,
   ilkSoran,
+  haftaOzeti,
+  iyelikEki,
   komisyonYanitla,
   otomatikYanitiIncele,
   sekmedekiler,
   soruSekmesi,
+  sonSoruTarihi,
   type SoruSekmesi,
 } from "@/lib/domain/sorular";
 import type { SoruGrubu, SoruYaniti } from "@/lib/domain/types";
+import { soruGrubunuKaydet, useSoruGruplari } from "@/lib/asistan/soru-kaydi";
 
 const kisaTarih = (iso: string) => tarihYaz(iso).replace(/ \d{4}$/, "");
 
@@ -36,7 +40,7 @@ function useGonderKisayolu(gonder: () => void, etkin: boolean) {
 
 /** Sorular ekranı (UYGULAMA_PLANI 3.7): solda gruplar, sağda seçili grubun yanıtı. */
 export function SoruEkrani({ ilkGruplar, yetkili, bugun }: { ilkGruplar: SoruGrubu[]; yetkili: string; bugun: string }) {
-  const [gruplar, setGruplar] = useState(ilkGruplar);
+  const gruplar = useSoruGruplari(ilkGruplar);
   const [sekme, setSekme] = useState<SoruSekmesi>("aktarilan");
   const [seciliId, setSeciliId] = useState<string>();
   const [toast, setToast] = useState<ToastIcerik | null>(null);
@@ -48,12 +52,24 @@ export function SoruEkrani({ ilkGruplar, yetkili, bugun }: { ilkGruplar: SoruGru
   // "Aktarılan" sekmesinin altında kontrol bekleyen otomatik yanıtlar da durur (tasarımdaki gibi).
   const gorunen = sekme === "aktarilan" ? [...aktarilan, ...kontrol] : sekme === "kontrol" ? kontrol : arsiv;
   const secili = gorunen.find((g) => g.id === seciliId) ?? gorunen[0];
+  const sonGun = [bugun, ...gruplar.map((g) => sonSoruTarihi(g).slice(0, 10))].sort().at(-1)!;
+  const hafta = haftaOzeti(gruplar, sonGun);
 
-  const simdi = () => `${bugun}T${new Date().toTimeString().slice(0, 8)}`;
-  const guncelle = (yeni: SoruGrubu) => setGruplar((eski) => eski.map((g) => (g.id === yeni.id ? yeni : g)));
+  const simdi = () => new Date().toISOString();
+  function guncelle(yeni: SoruGrubu) {
+    try {
+      soruGrubunuKaydet(yeni);
+      return true;
+    } catch {
+      setToast({ baslik: "Yanıt kaydedilemedi", alt: "Tarayıcı ayarlarını kontrol edip tekrar dene." });
+      return false;
+    }
+  }
 
   return (
-    <div className="grid gap-4 xl:h-[calc(100dvh-104px)] xl:min-h-[640px] xl:grid-cols-[360px_minmax(0,1fr)]">
+    <>
+      <SayfaBasligi baslik="Sorular" aciklama={`son 7 günde ${hafta.soru} soru · ${iyelikEki(hafta.asistan)} asistan yanıtladı`} />
+      <div className="grid gap-4 xl:h-[calc(100dvh-104px)] xl:min-h-[640px] xl:grid-cols-[360px_minmax(0,1fr)]">
       <Panel className="flex min-h-0 flex-col gap-3 p-3">
         <Segment
           koyu={false}
@@ -104,7 +120,7 @@ export function SoruEkrani({ ilkGruplar, yetkili, bugun }: { ilkGruplar: SoruGru
             bugun={bugun}
             yanitla={(metin, secim) => {
               const yeni = komisyonYanitla(secili, metin, secim, yetkili, simdi());
-              guncelle(yeni);
+              if (!guncelle(yeni)) return;
               setToast({
                 baslik: `${yeni.yanit!.alici} öğrenciye yanıt gönderildi`,
                 alt: secim.arsive ? "Onaylı yanıt olarak arşive eklendi." : "Arşive eklenmedi; asistan bu yanıtı kullanmayacak.",
@@ -117,7 +133,7 @@ export function SoruEkrani({ ilkGruplar, yetkili, bugun }: { ilkGruplar: SoruGru
             g={secili}
             incele={(metin) => {
               const yeni = otomatikYanitiIncele(secili, metin, yetkili, simdi());
-              guncelle(yeni);
+              if (!guncelle(yeni)) return;
               setToast({ baslik: "Yanıt arşive eklendi", alt: `${YANIT_DURUMU[yeni.yanit!.durum]} · ${yeni.ogrenciSayisi} öğrenci` });
             }}
           />
@@ -126,7 +142,8 @@ export function SoruEkrani({ ilkGruplar, yetkili, bugun }: { ilkGruplar: SoruGru
         )}
       </Panel>
       <Toast icerik={toast} kapat={toastKapat} />
-    </div>
+      </div>
+    </>
   );
 }
 
@@ -289,14 +306,12 @@ function AktarilanDetay({
           <span className="mr-1.5 rounded-md bg-card px-1.5 py-px font-mono text-[10.5px] font-semibold tracking-wide text-ink-3 shadow-edge">
             NEDEN
           </span>
-          Asistan en yakın kaynaklara baktı:{" "}
-          {a.bakilan.map((k, i) => (
-            <span key={k.ad}>
-              {i > 0 && (i === a.bakilan.length - 1 ? " ve " : ", ")}
-              <b className="font-semibold">{k.ad}</b> ({k.konu})
-            </span>
-          ))}
-          . {a.aciklama}
+          {a.aciklama}
+          {a.bakilan.length > 0 && (
+            <ul className="mt-2 space-y-1.5">
+              {a.bakilan.map((k, i) => <li key={`${k.ad}-${i}`}><b className="font-semibold">{k.ad}</b> · {k.konu}</li>)}
+            </ul>
+          )}
         </div>
 
         <div className="flex flex-col gap-2.5">
@@ -307,9 +322,10 @@ function AktarilanDetay({
             <button
               type="button"
               onClick={() => setMetin(a.taslak)}
-              className="ml-auto inline-flex items-center gap-1.5 text-[13px] font-semibold text-signal hover:underline"
+              disabled={!a.taslak}
+              className="ml-auto inline-flex items-center gap-1.5 text-[13px] font-semibold text-signal enabled:hover:underline disabled:text-ink-5"
             >
-              <Sparkles className="size-3.5" /> Asistana taslak yazdır
+              <Sparkles className="size-3.5" /> Kaynak taslağını kullan
             </button>
           </div>
           <textarea

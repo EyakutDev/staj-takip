@@ -3,6 +3,9 @@
 import clsx from "clsx";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useSoruGruplari } from "@/lib/asistan/soru-kaydi";
+import { sekmedekiler } from "@/lib/domain/sorular";
+import type { SoruGrubu } from "@/lib/domain/types";
 import {
   BookOpen,
   Building2,
@@ -41,8 +44,12 @@ const MENULER: Record<PanelRolu, { href: string; etiket: string; ikon: typeof In
 };
 
 /** Aktif sayfayı vurgulayan menü (URL'ye bağlı olduğu için Suspense içinde render edilir). */
-export function YanMenu({ rol, sayaclar }: { rol: PanelRolu; sayaclar: MenuSayaclari }) {
-  return <MenuListesi rol={rol} sayaclar={sayaclar} yol={usePathname()} />;
+export function YanMenu({ rol, sayaclar, ilkSorular }: { rol: PanelRolu; sayaclar: MenuSayaclari; ilkSorular: SoruGrubu[] }) {
+  const gruplar = useSoruGruplari(ilkSorular);
+  const canli = rol === "komisyon"
+    ? { ...sayaclar, "/komisyon/sorular": { n: sekmedekiler(gruplar, "aktarilan").length, bekliyor: true } }
+    : sayaclar;
+  return <MenuListesi rol={rol} sayaclar={canli} yol={usePathname()} />;
 }
 
 /** Ön-render sırasında gösterilen, vurgusuz menü. */

@@ -46,7 +46,7 @@ export function UygulamaKabugu({ rol, children }: { rol: PanelRolu; children: Re
         </Link>
 
         <Suspense fallback={<YanMenuStatik rol={rol} sayaclar={s} />}>
-          <YanMenu rol={rol} sayaclar={s} />
+          <YanMenu rol={rol} sayaclar={s} ilkSorular={rol === "komisyon" ? soruGruplari : []} />
         </Suspense>
 
         <div className="mt-auto flex items-center gap-2.5 rounded-[18px] bg-card p-2.5 shadow-edge">
