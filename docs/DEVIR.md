@@ -70,10 +70,11 @@ npm run build
 |---|---|
 | `src/lib/domain/bicim.ts` | Ortak biçim kuralları: boş değer, E/H, tarih, e-posta, telefon, öğrenci no, TC, ad soyad |
 | `src/lib/domain/denetim.ts` | **EK-1 kural denetimi:** madde madde doğru/yanlış/belirsiz ve gerekçe (`ek1KuralDenetimi`) |
+| `src/lib/domain/tarih-ayarlayici.ts` | `bitisTarihiBul`: başlangıçtan tam 20 iş günlük bitiş, atlanan tatiller (adlarıyla), takvim penceresi |
 | `src/lib/domain/kurallar.ts` | `isGunuSay` (cumartesi seçenekli), takvim penceresi, başvuru ön kontrolü |
 | `src/lib/config/akademik-takvim.ts` | Yaz stajı pencereleri 2023–2027 (md. 26) |
 | `src/lib/domain/durum.ts` | Başvuru durum makinesi (rol bazlı geçişler) |
-| `src/lib/config/staj-kurallari.ts` | Bölüm ayarları, form sürümleri, yıllara göre resmî ve dinî tatiller (`resmiTatiller(yil)`) |
+| `src/lib/config/staj-kurallari.ts` | Bölüm ayarları, form sürümleri, yıllara göre adlı tatil takvimi (`tatilTakvimi`, `resmiTatiller`) |
 | `src/lib/asistan/yanitlayici.ts` | Asistan arayüzü ve şimdilik sahte yanıtlayıcı |
 | `src/lib/mock-data.ts` | Sentetik veri (**Bilgisayar Müh.'e taşınacak**) |
 | `src/app/{ogrenci,komisyon,danisman}` | Sayfalar |
@@ -107,7 +108,7 @@ npm run build
 ## Şu anki durum
 
 **Çalışan:** Sahte veriyle tıklanabilir bir prototip (öğrenci, komisyon ve danışman ekranları).
-Eski tasarım ve 4 renk teması kullanılıyor. 113 birim testi geçiyor; tsc, lint ve build temiz (19.12.2026).
+Eski tasarım ve 4 renk teması kullanılıyor. 127 birim testi geçiyor; tsc ve lint temiz (19.12.2026).
 
 **Kural motoru (iş 2 bitti):**
 
@@ -115,6 +116,8 @@ Eski tasarım ve 4 renk teması kullanılıyor. 113 birim testi geçiyor; tsc, l
   Model maddeleri (0, 9, 10, 19, 20, 22) denetçi arayüzünü bekliyor (iş 7).
 - Tam 20 iş günü, cumartesi, tatiller, takvim penceresi, md. 21 teslim süresi (20 gün) ve
   pazartesi başlangıcı (yalnızca ön kontrolde uyarı) var.
+- Tarih ayarlayıcı (iş 3 bitti) `bitisTarihiBul` hazır; arayüz ve asistan henüz kullanmıyor
+  (başvuru ekranı iş 5'te, asistan iş 6'da bağlanacak).
 - Arayüz henüz `ek1KuralDenetimi`'ni kullanmıyor; başvuru formu yalnızca `basvuruOnKontrol` çağırıyor.
 
 **Kalan uyumsuzluklar:**
@@ -131,7 +134,7 @@ Eski tasarım ve 4 renk teması kullanılıyor. 113 birim testi geçiyor; tsc, l
    - Belgedeki doğru ve yanlış örnekleri test yap.
    - Kapsam: tam 20 iş günü, cumartesi, tatiller, takvim penceresi, pazartesi başlangıcı, md. 21
      teslim süresi, TC kimlik, öğrenci no, telefon ve e-posta biçimleri, form sürümü.
-3. [ ] **Tarih ayarlayıcı:** Başlangıç tarihi ve cumartesi seçeneğinden tam 20 iş günlük bitiş
+3. [x] **Tarih ayarlayıcı:** (19.12.2026, `tarih-ayarlayici.ts`) Başlangıç tarihi ve cumartesi seçeneğinden tam 20 iş günlük bitiş
    tarihini bulan fonksiyon. Atlanan tatilleri de döndürür. Testlerle yazılır.
 4. [ ] **Sentetik veri:** Bilgisayar Müh. ve EK-1'e taşı. Bilerek hatalı birkaç örnek EK-1 hazırla.
 5. [ ] **Tasarım:** K tasarımını `docs/UYGULAMA_PLANI.md` dosyasına göre uygula, tema seçiciyi kaldır.
@@ -152,6 +155,11 @@ Eski tasarım ve 4 renk teması kullanılıyor. 113 birim testi geçiyor; tsc, l
 
 ### 19.12.2026 · Claude (2. oturum)
 - **Yapılanlar:**
+  - İş 3: `bitisTarihiBul(baslangic, { cumartesi, tatiller, isGunu })` yazıldı. Bitiş tarihini,
+    atlanan tatilleri adlarıyla, başlangıcın iş günü/pazartesi olup olmadığını, takvim penceresini
+    ve tatil takviminin o yıl için tam olup olmadığını döndürür. UYGULAMA_PLANI 4.2'deki ve kural
+    belgesindeki örnekler test edildi (14 test).
+  - Tatil listesi adlı hâle getirildi (`tatilTakvimi(yil)`); tarihler değişmedi.
   - Yerel kopya GitHub'daki `main` ile eşlendi; `origin` uzak deposu tanımlandı.
   - İş 2: EK-1 kural denetimi kodlandı. Yeni dosyalar `bicim.ts`, `denetim.ts`,
     `akademik-takvim.ts`; testleri `bicim.test.ts`, `denetim.test.ts`. Belgedeki doğru ve yanlış
@@ -161,9 +169,8 @@ Eski tasarım ve 4 renk teması kullanılıyor. 113 birim testi geçiyor; tsc, l
   - `basvuruOnKontrol`: tam 20 iş günü, cumartesi, takvim penceresi, pazartesi ve teslim süresi uyarıları.
   - Arayüzdeki "Su Ürünleri Fakültesi" yazıları, ayarlar sayfası ve asistanın süre yanıtı güncellendi.
   - Kararlar 21–23 eklendi (arife, pazartesi, md. 25).
-- **Kod:** 113/113 test geçiyor; tsc, lint ve build temiz.
-- **Nerede kalındı:** Sıradaki iş 3 (tarih ayarlayıcı, `bitisTarihiBul`). `isGunuSay` cumartesi
-  seçeneğiyle hazır, `resmiTatiller(yil)` kullanılabilir.
+- **Kod:** 127/127 test geçiyor; tsc ve lint temiz.
+- **Nerede kalındı:** Sıradaki iş 4 (sentetik veriyi Bilgisayar Müh. ve EK-1'e taşımak).
 
 ### 19.12.2026 · Claude
 - **Yapılanlar:**

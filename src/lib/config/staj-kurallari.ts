@@ -65,32 +65,62 @@ export function gerekliBasvuruBelgeleri(ucretli: boolean): BelgeTuru[] {
   return ucretli ? [...temel, "EK2_UCRET_FORMU"] : temel;
 }
 
-/** Her yıl aynı güne denk gelen resmî tatiller (AA-GG). */
-const SABIT_TATILLER = ["01-01", "04-23", "05-01", "05-19", "07-15", "08-30", "10-29"];
-
-/**
- * Dinî bayramlar, arife günü dahil (denetim kurallarındaki "Yaz dönemine düşen bayramlar"
- * tablosu arifeyi de aralığa katıyor).
- *
- * VARSAYIM: Arife ve 28 Ekim yarım gündür; kural belgesinde yarım gün hükmü yok, bu yüzden
- * bütün gün tatil sayılır. Hocaya sorulacak (KARARLAR → "Kuruma sorulacaklar").
- * Ramazan Bayramı tarihleri Diyanet takviminden doğrulanmalı; yaz stajını etkilemez.
- */
-const DINI_BAYRAMLAR: Record<number, string[]> = {
-  2023: ["04-20", "04-21", "04-22", "04-23", "06-27", "06-28", "06-29", "06-30", "07-01"],
-  2024: ["04-09", "04-10", "04-11", "04-12", "06-15", "06-16", "06-17", "06-18", "06-19"],
-  2025: ["03-29", "03-30", "03-31", "04-01", "06-05", "06-06", "06-07", "06-08", "06-09"],
-  2026: ["03-19", "03-20", "03-21", "03-22", "05-26", "05-27", "05-28", "05-29", "05-30"],
-  2027: ["03-08", "03-09", "03-10", "03-11", "05-15", "05-16", "05-17", "05-18", "05-19"],
+/** Her yıl aynı güne denk gelen resmî tatiller (AA-GG → ad). */
+const SABIT_TATILLER: Record<string, string> = {
+  "01-01": "Yılbaşı",
+  "04-23": "Ulusal Egemenlik ve Çocuk Bayramı",
+  "05-01": "Emek ve Dayanışma Günü",
+  "05-19": "Atatürk'ü Anma, Gençlik ve Spor Bayramı",
+  "07-15": "Demokrasi ve Millî Birlik Günü",
+  "08-30": "Zafer Bayramı",
+  // VARSAYIM: 28 Ekim yarım gün; bütün gün sayılır (aşağıya bak).
+  "10-28": "Cumhuriyet Bayramı arifesi",
+  "10-29": "Cumhuriyet Bayramı",
 };
 
-/** 28 Ekim yarım gün (bkz. yukarıdaki varsayım). */
-const YARIM_GUN_SABIT = ["10-28"];
+/**
+ * Dinî bayramlar: arife günü (AA-GG) ve bayram gün sayısı. Denetim kurallarındaki "Yaz dönemine
+ * düşen bayramlar" tablosu arifeyi de bayram aralığına katıyor.
+ *
+ * VARSAYIM: Arife ve 28 Ekim yarım gündür; kural belgesinde yarım gün hükmü yok, bu yüzden
+ * bütün gün tatil sayılır (KARARLAR 21). Ramazan Bayramı 2027 Diyanet takviminden
+ * doğrulanmalı; yaz stajını etkilemez.
+ */
+const DINI_BAYRAMLAR: Record<number, { ramazanArife: string; kurbanArife: string }> = {
+  2023: { ramazanArife: "04-20", kurbanArife: "06-27" },
+  2024: { ramazanArife: "04-09", kurbanArife: "06-15" },
+  2025: { ramazanArife: "03-29", kurbanArife: "06-05" },
+  2026: { ramazanArife: "03-19", kurbanArife: "05-26" },
+  2027: { ramazanArife: "03-08", kurbanArife: "05-15" },
+};
+
+function gunEkle(yil: number, aaGg: string, gun: number): string {
+  const [ay, g] = aaGg.split("-").map(Number);
+  return new Date(Date.UTC(yil, ay - 1, g + gun)).toISOString().slice(0, 10);
+}
+
+/** Bir yılın resmî ve dinî tatilleri: ISO tarih → ad. Aynı güne iki tatil düşerse adlar birleşir. */
+export function tatilTakvimi(yil: number): Map<string, string> {
+  const takvim = new Map<string, string>();
+  const ekle = (tarih: string, ad: string) => {
+    const onceki = takvim.get(tarih);
+    takvim.set(tarih, onceki ? `${onceki} · ${ad}` : ad);
+  };
+  for (const [aaGg, ad] of Object.entries(SABIT_TATILLER)) ekle(`${yil}-${aaGg}`, ad);
+
+  const dini = DINI_BAYRAMLAR[yil];
+  if (dini) {
+    ekle(gunEkle(yil, dini.ramazanArife, 0), "Ramazan Bayramı arifesi");
+    for (let i = 1; i <= 3; i++) ekle(gunEkle(yil, dini.ramazanArife, i), `Ramazan Bayramı ${i}. gün`);
+    ekle(gunEkle(yil, dini.kurbanArife, 0), "Kurban Bayramı arifesi");
+    for (let i = 1; i <= 4; i++) ekle(gunEkle(yil, dini.kurbanArife, i), `Kurban Bayramı ${i}. gün`);
+  }
+  return new Map([...takvim].sort(([a], [b]) => a.localeCompare(b)));
+}
 
 /** Bir yılın resmî ve dinî tatilleri, ISO biçiminde ve sıralı. */
 export function resmiTatiller(yil: number): string[] {
-  const gunler = new Set([...SABIT_TATILLER, ...YARIM_GUN_SABIT, ...(DINI_BAYRAMLAR[yil] ?? [])]);
-  return [...gunler].map((g) => `${yil}-${g}`).sort();
+  return [...tatilTakvimi(yil).keys()];
 }
 
 /** Dinî bayram tarihleri girilmiş yıllar. Diğer yıllarda yalnızca sabit tatiller bilinir. */
