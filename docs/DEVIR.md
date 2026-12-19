@@ -103,6 +103,7 @@ npm run db:migrate  # şema değişince yeni geçiş üretir (prisma migrate dev
 | `src/lib/denetci/` | **EK-1 denetçisi:** ortak arayüz (`Ek1Denetci`), sahte ve OpenAI uygulaması, okunamayan alanların ayrımı |
 | `src/lib/sunucu/` | API yolları için ortak istek denetimi (aynı köken, yerel adres, gövde) ve varsayılan model adı |
 | `prisma/schema.prisma`, `prisma/migrations/` | Veri modeli (Prisma 7) ve geçişler; `prisma.config.ts` CLI ayarı |
+| `src/lib/oturum/` | **Oturum:** imzalı çerez jetonu (`jeton.ts`, proxy ile ortak), `gecerliKullanici`/`rolGerekli` (`sunucu.ts`); giriş/çıkış `src/app/giris-islemleri.ts`, kapı `src/proxy.ts` |
 | `src/lib/veri/` | **Veri deposu:** `VeriDeposu` arayüzü, sahte (mock-data) ve Prisma uygulaması, `veriDeposu()` seçici, demo aktarımı (seed), zaman dönüşümü |
 | `src/lib/asistan/` | Asistan arayüzü, yerel tarih hesabı, kaynak seçimi ve doğrulaması, demo soru kayıtları |
 | `src/lib/mock-data.ts` | Sentetik başvurular (Bilgisayar Müh.). EK-1 kontrolleri kural denetiminden hesaplanır |
@@ -268,8 +269,9 @@ npm run db:migrate  # şema değişince yeni geçiş üretir (prisma migrate dev
 8. [ ] Veritabanı, giriş, dosya yükleme, Excel ve e-posta. Alt adımlar:
    - [x] **8a Veritabanı:** (20.12.2026) Prisma 7.10.1 + yerel PostgreSQL, şema, ilk geçiş, veri
      deposu arayüzü (sahte + Prisma), seed. Ekranlar henüz depoya geçmedi (8b ile birlikte).
-   - [ ] **8b Giriş:** Demo hesaplar + sunucu oturumu, her sayfada rol denetimi (kullanıcı kararı
-     20.12.2026; gerçek giriş yöntemi kuruma sorulacak, varsayım olarak işaretli).
+   - [~] **8b Giriş:** Demo hesaplar + imzalı oturum çerezi, `src/proxy.ts` ile rol denetimi,
+     API'lerde rol denetimi (bitti, 20.12.2026). Kalan: ekranların `veriDeposu()`'na geçmesi ve
+     öğrenci ekranlarının oturumdaki öğrenciyi göstermesi.
    - [ ] **8c Dosya yükleme** ve PDF görüntüleyici.
    - [ ] **8d Excel** (exceljs) ve **e-posta** (geliştirmede yalnızca Mailpit).
 
@@ -281,6 +283,24 @@ npm run db:migrate  # şema değişince yeni geçiş üretir (prisma migrate dev
 ---
 
 ## Devir günlüğü (en yeni en üstte)
+
+### 20.12.2026 · Claude (iş 8b-1: giriş ve rol denetimi)
+- **Yapılanlar:** Giriş ekranı demo hesaplarla oturum açıyor (Elif Kaya, Doç. Dr. H. Güneş,
+  Dr. Öğr. Üyesi A. Demir). Oturum: imzalı, 8 saatlik, httpOnly çerez (HMAC-SHA256, Web Crypto);
+  sunucuda oturum tablosu yok, çıkış çerezi siler. `src/proxy.ts` (Next 16'da middleware'in yeni
+  adı) oturumsuz isteği girişe, başka rolün paneline gideni kendi paneline yollar. Kenar
+  menüsündeki kullanıcı kartı oturumdan geliyor, "Rol değiştir" yerine "Çıkış yap" var.
+  `/api/ek1-denetim` yalnızca komisyon, `/api/asistan` yalnızca öğrenci oturumuyla çalışıyor.
+- **Ortak demo kullanıcıları:** `src/lib/veri/demo-kullanicilar.ts` (seed ve sahte depo aynı
+  listeyi kullanır); `VeriDeposu.kullanici(id)` eklendi.
+- **Sır:** `OTURUM_SIRRI` `.env.local`'de; yoksa yalnızca yerel demo için sabit yedek. Demo
+  girişte herkes her hesaba girebildiği için bu bir açık değil; gerçek girişte zorunlu olmalı.
+- **Doğrulama:** 246 test (jeton, API rol denetimi, veritabanıyla kullanıcı eşleşmesi), tsc,
+  lint, build temiz. Üretim derlemesinde tarayıcıda: oturumsuz yönlendirme, komisyon ve öğrenci
+  girişi, rol dışı panele erişim, API rol denetimi, çıkış.
+- **Açık:** Mobil görünümde kenar menüsü gizli olduğu için çıkış düğmesi de görünmüyor (önceki
+  "Rol değiştir" de öyleydi). Danışmanın yalnızca kendi öğrencilerini görmesi kuruma soruluyor;
+  şimdilik hepsini görüyor. Büro rolünün ekranı yok, girişte listelenmiyor.
 
 ### 20.12.2026 · Claude (iş 8a: veritabanı katmanı)
 - **Kararlar (kullanıcı):** Yerel PostgreSQL'de ayrı `staj_takip` veritabanı; giriş için demo

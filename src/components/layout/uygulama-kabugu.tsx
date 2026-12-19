@@ -1,17 +1,37 @@
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
 import { LogOut } from "lucide-react";
+import { cikisYap } from "@/app/giris-islemleri";
 import { Avatar } from "@/components/ui";
+import { gecerliKullanici } from "@/lib/oturum/sunucu";
 import { listedekiler } from "@/lib/domain/kuyruk";
 import { sekmedekiler } from "@/lib/domain/sorular";
 import { basvurular, demoFirmaGruplari, soruGruplari } from "@/lib/mock-data";
 import { YanMenu, YanMenuStatik, type MenuSayaclari, type PanelRolu } from "./yan-menu";
 
-const KULLANICI: Record<PanelRolu, { ad: string; alt: string; mono?: boolean }> = {
-  ogrenci: { ad: "Elif Kaya", alt: "202313709012", mono: true },
-  komisyon: { ad: "Doç. Dr. H. Güneş", alt: "Staj komisyonu" },
-  danisman: { ad: "Dr. Öğr. Üyesi A. Demir", alt: "Danışman" },
-};
+/** Kenar menüsünün altındaki kullanıcı kartı: oturumdaki kullanıcı ve çıkış düğmesi. */
+async function KullaniciKarti() {
+  const kullanici = await gecerliKullanici();
+  if (!kullanici) return <KartIskeleti />;
+  return (
+    <div className="mt-auto flex items-center gap-2.5 rounded-[18px] bg-card p-2.5 shadow-edge">
+      <Avatar ad={kullanici.ad} />
+      <div className="min-w-0 flex-1 leading-tight">
+        <p className="truncate font-semibold">{kullanici.ad}</p>
+        <p className={kullanici.rol === "OGRENCI" ? "font-mono text-xs text-ink-5" : "text-xs text-ink-5"}>{kullanici.alt}</p>
+      </div>
+      <form action={cikisYap}>
+        <button type="submit" title="Çıkış yap" aria-label="Çıkış yap" className="p-1 text-ink-5 hover:text-ink">
+          <LogOut className="size-4" />
+        </button>
+      </form>
+    </div>
+  );
+}
+
+function KartIskeleti() {
+  return <div aria-hidden="true" className="mt-auto h-[58px] rounded-[18px] bg-card shadow-edge" />;
+}
 
 /** Menü sayaçları sahte veriden; veritabanı gelince sorguya dönüşecek. */
 function sayaclar(rol: PanelRolu): MenuSayaclari {
@@ -34,7 +54,6 @@ function sayaclar(rol: PanelRolu): MenuSayaclari {
 
 /** K yerleşimi: 240px kenar menüsü (logo, menü, altta kullanıcı kartı) ve sağda ana alan. */
 export function UygulamaKabugu({ rol, children }: { rol: PanelRolu; children: ReactNode }) {
-  const kullanici = KULLANICI[rol];
   const s = sayaclar(rol);
 
   return (
@@ -49,16 +68,9 @@ export function UygulamaKabugu({ rol, children }: { rol: PanelRolu; children: Re
           <YanMenu rol={rol} sayaclar={s} ilkSorular={rol === "komisyon" ? soruGruplari : []} />
         </Suspense>
 
-        <div className="mt-auto flex items-center gap-2.5 rounded-[18px] bg-card p-2.5 shadow-edge">
-          <Avatar ad={kullanici.ad} />
-          <div className="min-w-0 flex-1 leading-tight">
-            <p className="truncate font-semibold">{kullanici.ad}</p>
-            <p className={kullanici.mono ? "font-mono text-xs text-ink-5" : "text-xs text-ink-5"}>{kullanici.alt}</p>
-          </div>
-          <Link href="/" title="Rol değiştir" aria-label="Rol değiştir" className="p-1 text-ink-5 hover:text-ink">
-            <LogOut className="size-4" />
-          </Link>
-        </div>
+        <Suspense fallback={<KartIskeleti />}>
+          <KullaniciKarti />
+        </Suspense>
       </aside>
 
       <main className="flex min-w-0 flex-col gap-4 px-4 pb-6 pt-4 lg:pl-0 lg:pr-6">{children}</main>

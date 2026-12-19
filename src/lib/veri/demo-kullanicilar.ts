@@ -1,0 +1,76 @@
+import { STAJ_KURALLARI } from "../config/staj-kurallari";
+import type { Rol } from "../domain/types";
+import { basvurular } from "../mock-data";
+
+/** Sentetik kullanıcılar. Seed bunları veritabanına yazar; sahte depo doğrudan kullanır. */
+export interface DemoKullanici {
+  id: string;
+  eposta: string;
+  unvan: string | null;
+  ad: string;
+  soyad: string;
+  rol: Rol;
+  numara?: string;
+  telefon?: string;
+  danismanId?: string;
+}
+
+/** Ekranda ve oturumda görünen kullanıcı: ad ve altındaki satır (numara ya da görev). */
+export interface OturumKullanicisi {
+  id: string;
+  rol: Rol;
+  ad: string;
+  alt: string;
+}
+
+const UNVANLAR = ["Prof. Dr.", "Doç. Dr.", "Dr. Öğr. Üyesi", "Öğr. Gör."];
+
+/** "Doç. Dr. B. Şahin" → { unvan: "Doç. Dr.", ad: "B.", soyad: "Şahin" } */
+export function kisiAdiniAyir(tamAd: string) {
+  const unvan = UNVANLAR.find((u) => tamAd.startsWith(`${u} `));
+  const parcalar = (unvan ? tamAd.slice(unvan.length) : tamAd).trim().split(/\s+/);
+  const soyad = parcalar.pop() ?? "";
+  return { unvan: unvan ?? null, ad: parcalar.join(" "), soyad };
+}
+
+export const tamAd = (k: { unvan: string | null; ad: string; soyad: string }) =>
+  [k.unvan, k.ad, k.soyad].filter(Boolean).join(" ");
+
+const GOREV: Record<Rol, string> = {
+  OGRENCI: "Öğrenci",
+  KOMISYON: "Staj komisyonu",
+  BURO: "Staj bürosu",
+  DANISMAN: "Danışman",
+  YONETICI: "Yönetici",
+};
+
+export function oturumKullanicisi(k: Pick<DemoKullanici, "id" | "rol" | "unvan" | "ad" | "soyad"> & { numara?: string | null }): OturumKullanicisi {
+  return { id: k.id, rol: k.rol, ad: tamAd(k), alt: k.rol === "OGRENCI" && k.numara ? k.numara : GOREV[k.rol] };
+}
+
+const ASCII: Record<string, string> = { ç: "c", ğ: "g", ı: "i", ö: "o", ş: "s", ü: "u" };
+const epostaParcasi = (metin: string) =>
+  metin.toLocaleLowerCase("tr").replace(/[çğıöşü]/g, (h) => ASCII[h]).replace(/[^a-z0-9]/g, "");
+
+const ogrenciler = [...new Map(basvurular.map((b) => [b.ogrenci.id, b.ogrenci])).values()];
+
+const danismanlar: DemoKullanici[] = [...new Set(ogrenciler.map((o) => o.danisman))].map((ad, i) => {
+  const kisi = kisiAdiniAyir(ad);
+  return { id: `dan-${i + 1}`, rol: "DANISMAN", ...kisi, eposta: `${epostaParcasi(kisi.ad)}.${epostaParcasi(kisi.soyad)}@ornek.edu.tr` };
+});
+
+export const demoKullanicilar: DemoKullanici[] = [
+  { id: "kom-1", rol: "KOMISYON", eposta: "h.gunes@ornek.edu.tr", ...kisiAdiniAyir("Doç. Dr. H. Güneş") },
+  { id: "buro-1", rol: "BURO", eposta: STAJ_KURALLARI.stajBurosuEposta, unvan: null, ad: "Staj", soyad: "Bürosu" },
+  ...danismanlar,
+  ...ogrenciler.map((o): DemoKullanici => ({
+    id: o.id, rol: "OGRENCI", eposta: o.eposta, unvan: null, ad: o.ad, soyad: o.soyad, numara: o.numara, telefon: o.telefon,
+    danismanId: danismanlar.find((d) => tamAd(d) === o.danisman)?.id,
+  })),
+];
+
+/**
+ * Giriş ekranında gösterilen demo hesaplar. Ekranlar şimdilik bu hesapların verisine göre
+ * çizildi; diğer sentetik kullanıcılar veritabanında var ama girişte listelenmiyor.
+ */
+export const GIRIS_HESAPLARI = ["o1", "kom-1", "dan-1"] as const;

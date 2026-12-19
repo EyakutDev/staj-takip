@@ -1,5 +1,6 @@
 import { basvuruBul, basvurular, eskiKararlar, ogrenciBildirimleri, sigortaGecmisi, soruGruplari } from "../mock-data";
 import type { VeriDeposu } from "./depo";
+import { demoKullanicilar, oturumKullanicisi } from "./demo-kullanicilar";
 
 /** Demo bildirimlerinin sahibi: öğrenci paneli kullanıcısı Elif Kaya. */
 export const DEMO_OGRENCI_ID = "o1";
@@ -11,5 +12,9 @@ export const sahteDepo: VeriDeposu = {
   eskiKararlar: async () => eskiKararlar,
   sigortaGecmisi: async () => sigortaGecmisi,
   soruGruplari: async () => soruGruplari,
+  kullanici: async (id) => {
+    const k = demoKullanicilar.find((d) => d.id === id);
+    return k && oturumKullanicisi(k);
+  },
   bildirimler: async (kullaniciId) => (kullaniciId === DEMO_OGRENCI_ID ? ogrenciBildirimleri : []),
 };

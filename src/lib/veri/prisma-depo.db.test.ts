@@ -2,6 +2,7 @@ import { config } from "dotenv";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { PrismaClient } from "@/generated/prisma/client";
 import type { VeriDeposu } from "./depo";
+import { demoKullanicilar } from "./demo-kullanicilar";
 import { sahteDepo } from "./sahte-depo";
 
 // Yalnızca .env.local'de DATABASE_URL varsa ve `npm run db:seed` çalıştırılmışsa koşar.
@@ -34,6 +35,11 @@ describe.skipIf(!adres)("PostgreSQL deposu (seed sonrası)", () => {
     expect(await depo.sigortaGecmisi()).toEqual(await sahteDepo.sigortaGecmisi());
     expect(await depo.eskiKararlar()).toEqual(await sahteDepo.eskiKararlar());
     expect(await depo.bildirimler("o1")).toEqual(await sahteDepo.bildirimler("o1"));
+  });
+
+  it("demo kullanıcılarını aynı verir", async () => {
+    for (const { id } of demoKullanicilar) expect(await depo.kullanici(id)).toEqual(await sahteDepo.kullanici(id));
+    expect(await depo.kullanici("yok")).toBeUndefined();
   });
 
   it("öğrencileri danışmanlarına bağlar", async () => {

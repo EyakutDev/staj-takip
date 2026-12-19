@@ -1,5 +1,6 @@
 import { openAIEk1Denetci } from "@/lib/denetci/openai-ek1";
 import { ornekBul, sahteEk1Denetci, sentetikPdfAdi } from "@/lib/denetci/ornekler";
+import { gecerliKullanici } from "@/lib/oturum/sunucu";
 import { demoIstegi, govdeVar } from "@/lib/sunucu/demo-istegi";
 
 let modelIstekleri: number[] = [];
@@ -8,6 +9,8 @@ const hata = (mesaj: string, status: number) => Response.json({ hata: mesaj }, {
 export async function POST(request: Request) {
   const { ayniKoken, yerel } = demoIstegi(request);
   if (!ayniKoken) return hata("Denetçiye bu sayfadan erişilemiyor.", 403);
+  const kullanici = await gecerliKullanici();
+  if (kullanici?.rol !== "KOMISYON") return hata("Denetçiyi yalnızca komisyon kullanabilir.", 401);
   if (govdeVar(request)) return hata("Denetçi yalnızca uygulamadaki sentetik örnek kodlarını kabul eder.", 400);
 
   const { searchParams } = new URL(request.url);

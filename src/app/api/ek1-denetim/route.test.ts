@@ -2,7 +2,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { govdeVar } from "@/lib/sunucu/demo-istegi";
 import { POST } from "./route";
 
-const { responsesCreate } = vi.hoisted(() => ({ responsesCreate: vi.fn() }));
+const { responsesCreate, oturumdaki } = vi.hoisted(() => ({
+  responsesCreate: vi.fn(),
+  oturumdaki: vi.fn(),
+}));
+vi.mock("@/lib/oturum/sunucu", () => ({ gecerliKullanici: oturumdaki }));
 vi.mock("openai", () => ({
   default: class {
     responses = { create: responsesCreate };
@@ -20,6 +24,7 @@ function istek(sorgu: string, basliklar: Record<string, string> = {}, govde?: st
 describe("EK-1 denetim API'si", () => {
   beforeEach(() => {
     responsesCreate.mockReset();
+    oturumdaki.mockResolvedValue({ id: "kom-1", rol: "KOMISYON", ad: "Doç. Dr. H. Güneş", alt: "Staj komisyonu" });
     vi.stubEnv("OPENAI_API_KEY", "");
   });
   afterEach(() => vi.unstubAllEnvs());
@@ -38,6 +43,14 @@ describe("EK-1 denetim API'si", () => {
   it("gövde gönderilen isteği reddeder", async () => {
     const yanit = await POST(istek("ornek=S00&yontem=sahte", { "content-type": "application/pdf", "content-length": "8" }, "%PDF-1.7"));
     expect(yanit.status).toBe(400);
+  });
+
+  it.each([
+    ["oturum yokken", null],
+    ["öğrenci oturumunda", { id: "o1", rol: "OGRENCI", ad: "Elif Kaya", alt: "202313709012" }],
+  ])("%s denetimi çalıştırmaz", async (_, kullanici) => {
+    oturumdaki.mockResolvedValue(kullanici);
+    expect((await POST(istek("ornek=S00&yontem=sahte"))).status).toBe(401);
   });
 
   it("başka siteden gelen isteği reddeder", async () => {

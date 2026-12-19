@@ -1,4 +1,5 @@
 import type { Basvuru, Bildirim, IslemKaydi, SigortaGonderimi, SoruGrubu } from "../domain/types";
+import type { OturumKullanicisi } from "./demo-kullanicilar";
 
 /**
  * Ekranların veriye eriştiği tek arayüz. İki uygulaması var: sentetik demo veri
@@ -14,6 +15,8 @@ export interface VeriDeposu {
   /** Sigorta listesi gönderimleri, en yenisi önce. */
   sigortaGecmisi(): Promise<SigortaGonderimi[]>;
   soruGruplari(): Promise<SoruGrubu[]>;
+  /** Oturumdaki kullanıcının görünen bilgileri; hesap yoksa `undefined`. */
+  kullanici(id: string): Promise<OturumKullanicisi | undefined>;
   /** Kullanıcının bildirimleri, en yenisi önce. */
   bildirimler(kullaniciId: string): Promise<Bildirim[]>;
 }

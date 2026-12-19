@@ -1,6 +1,7 @@
 import { openAIYanitlayici, kaynakliYanitlayici } from "@/lib/asistan/openai-yanitlayici";
 import { SORU_UZUNLUGU, yerelYanitUret } from "@/lib/asistan/yanitlayici";
 import { demoAsistanBaglami as baglam } from "@/lib/mock-data";
+import { gecerliKullanici } from "@/lib/oturum/sunucu";
 import { demoIstegi } from "@/lib/sunucu/demo-istegi";
 
 const demo = kaynakliYanitlayici();
@@ -41,6 +42,8 @@ export async function POST(request: Request) {
   if (!ayniKoken) {
     return hata("Asistana bu sayfadan erişilemiyor.", 403);
   }
+  const kullanici = await gecerliKullanici();
+  if (kullanici?.rol !== "OGRENCI") return hata("Asistanı kullanmak için öğrenci olarak giriş yap.", 401);
   if (!request.headers.get("content-type")?.startsWith("application/json")) return hata("Soru biçimi geçersiz.", 415);
 
   const soru = await soruOku(request);

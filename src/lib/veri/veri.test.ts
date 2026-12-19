@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { basvurular, soruGruplari } from "../mock-data";
-import { kisiAdiniAyir } from "./demo-aktarimi";
+import { kisiAdiniAyir } from "./demo-kullanicilar";
 import { sahteDepo } from "./sahte-depo";
 import { gunYaz, zamanaCevir, zamanYaz } from "./zaman";
 
@@ -43,5 +43,8 @@ describe("sahte depo", () => {
     expect(await sahteDepo.basvuru("yok")).toBeUndefined();
     expect(await sahteDepo.bildirimler("o1")).toHaveLength(3);
     expect(await sahteDepo.bildirimler("o2")).toEqual([]);
+    expect(await sahteDepo.kullanici("o1")).toEqual({ id: "o1", rol: "OGRENCI", ad: "Elif Kaya", alt: "202313709012" });
+    expect(await sahteDepo.kullanici("dan-1")).toEqual({ id: "dan-1", rol: "DANISMAN", ad: "Dr. Öğr. Üyesi A. Demir", alt: "Danışman" });
+    expect(await sahteDepo.kullanici("yok")).toBeUndefined();
   });
 });
