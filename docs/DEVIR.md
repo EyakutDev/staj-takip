@@ -76,7 +76,8 @@ npm run build
 | `src/lib/domain/durum.ts` | Başvuru durum makinesi (rol bazlı geçişler) |
 | `src/lib/config/staj-kurallari.ts` | Bölüm ayarları, form sürümleri, yıllara göre adlı tatil takvimi (`tatilTakvimi`, `resmiTatiller`) |
 | `src/lib/asistan/yanitlayici.ts` | Asistan arayüzü ve şimdilik sahte yanıtlayıcı |
-| `src/lib/mock-data.ts` | Sentetik veri (**Bilgisayar Müh.'e taşınacak**) |
+| `src/lib/mock-data.ts` | Sentetik başvurular (Bilgisayar Müh.). EK-1 kontrolleri kural denetiminden hesaplanır |
+| `src/lib/ornek-ek1.ts` | Sentetik EK-1 okumaları: 1 doğru form + bilerek hatalı 12 örnek (S00–S12), beklenen yanlış maddeleriyle |
 | `src/app/{ogrenci,komisyon,danisman}` | Sayfalar |
 | `docs/UYGULAMA_PLANI.md` | **Uygulamanın nasıl olacağı:** tasarım dili, sayfa haritası, ekran ekran içerik, akışlar |
 | `docs/denetim_kurallari.html` | **EK-1 denetim kuralları, 25 madde (asıl kural kaynağı)** |
@@ -108,7 +109,7 @@ npm run build
 ## Şu anki durum
 
 **Çalışan:** Sahte veriyle tıklanabilir bir prototip (öğrenci, komisyon ve danışman ekranları).
-Eski tasarım ve 4 renk teması kullanılıyor. 127 birim testi geçiyor; tsc ve lint temiz (19.12.2026).
+Eski tasarım ve 4 renk teması kullanılıyor. 148 birim testi geçiyor; tsc, lint ve build temiz (19.12.2026).
 
 **Kural motoru (iş 2 bitti):**
 
@@ -122,7 +123,10 @@ Eski tasarım ve 4 renk teması kullanılıyor. 127 birim testi geçiyor; tsc ve
 
 **Kalan uyumsuzluklar:**
 
-- `mock-data.ts` hâlâ Su Ürünleri verisi (iş 4). Başvuru formundaki örnek değerler de eski.
+- Komisyon inceleme ekranı EK-1'in 25 maddesini (md-0 … md-26) gösteriyor; model maddeleri
+  sahte verideki sabit değerler. Sahte belge önizlemesi K tasarımında yenilenecek (iş 5).
+- Sentetik EK-1'ler şimdilik yalnızca veri (okunan alan değerleri). Model denetimi (iş 7) için
+  görsel/PDF örnek belge gerekecek; makinede LibreOffice ya da python-docx yok.
 - Ramazan Bayramı 2027 tarihleri (8–11 Mart) doğrulanmadı; yaz stajını etkilemez.
 
 **Depo:** Tüm proje 19.12.2026'da GitHub'a push edildi.
@@ -136,7 +140,7 @@ Eski tasarım ve 4 renk teması kullanılıyor. 127 birim testi geçiyor; tsc ve
      teslim süresi, TC kimlik, öğrenci no, telefon ve e-posta biçimleri, form sürümü.
 3. [x] **Tarih ayarlayıcı:** (19.12.2026, `tarih-ayarlayici.ts`) Başlangıç tarihi ve cumartesi seçeneğinden tam 20 iş günlük bitiş
    tarihini bulan fonksiyon. Atlanan tatilleri de döndürür. Testlerle yazılır.
-4. [ ] **Sentetik veri:** Bilgisayar Müh. ve EK-1'e taşı. Bilerek hatalı birkaç örnek EK-1 hazırla.
+4. [x] **Sentetik veri:** (19.12.2026, `mock-data.ts`, `ornek-ek1.ts`) Bilgisayar Müh. ve EK-1'e taşı. Bilerek hatalı birkaç örnek EK-1 hazırla.
 5. [ ] **Tasarım:** K tasarımını `docs/UYGULAMA_PLANI.md` dosyasına göre uygula, tema seçiciyi kaldır.
    Önce tasarım dili ve ortak bileşenler, sonra ekranlar tek tek.
 6. [ ] **Asistan:** `docs/kaynaklar/metin/` kaynaklarıyla çalışan OpenAI yanıtlayıcısı. Hesap
@@ -155,6 +159,15 @@ Eski tasarım ve 4 renk teması kullanılıyor. 127 birim testi geçiyor; tsc ve
 
 ### 19.12.2026 · Claude (2. oturum)
 - **Yapılanlar:**
+  - İş 4: Sahte veri Bilgisayar Müh.'e taşındı. 8 öğrenci (YYYY13709NNN numaralı), 6 uydurma
+    bilişim firması (".ornek" alan adları, 0000'lı telefonlar). Bütün staj tarihleri tam 20 iş günü,
+    yalnızca düzeltme bekleyen b-1044 bilerek hatalı.
+  - Başvuru formlarının kontrolleri artık `ek1KuralDenetimi` + `kontrolMaddelerineCevir` ile
+    hesaplanıyor; model maddeleri (0, 9, 10, 19, 20, 22) veride sabit.
+  - `ornek-ek1.ts`: kural belgesindeki yanlış örneklerden türetilmiş 12 hatalı + 1 doğru EK-1
+    okuması; her biri için beklenen yanlış/belirsiz maddeler testle doğrulanıyor.
+  - İnceleme ekranındaki vurgu kimlikleri `md-N` oldu; başvuru formu ve kabuktaki örnek değerler
+    güncellendi. `.claude/launch.json` eklendi (`npm run dev`, port 3000).
   - İş 3: `bitisTarihiBul(baslangic, { cumartesi, tatiller, isGunu })` yazıldı. Bitiş tarihini,
     atlanan tatilleri adlarıyla, başlangıcın iş günü/pazartesi olup olmadığını, takvim penceresini
     ve tatil takviminin o yıl için tam olup olmadığını döndürür. UYGULAMA_PLANI 4.2'deki ve kural
@@ -169,8 +182,8 @@ Eski tasarım ve 4 renk teması kullanılıyor. 127 birim testi geçiyor; tsc ve
   - `basvuruOnKontrol`: tam 20 iş günü, cumartesi, takvim penceresi, pazartesi ve teslim süresi uyarıları.
   - Arayüzdeki "Su Ürünleri Fakültesi" yazıları, ayarlar sayfası ve asistanın süre yanıtı güncellendi.
   - Kararlar 21–23 eklendi (arife, pazartesi, md. 25).
-- **Kod:** 127/127 test geçiyor; tsc ve lint temiz.
-- **Nerede kalındı:** Sıradaki iş 4 (sentetik veriyi Bilgisayar Müh. ve EK-1'e taşımak).
+- **Kod:** 148/148 test geçiyor; tsc, lint ve build temiz. İnceleme ekranı tarayıcıda denendi.
+- **Nerede kalındı:** Sıradaki iş 5 (K tasarımını `UYGULAMA_PLANI.md`'ye göre uygulamak).
 
 ### 19.12.2026 · Claude
 - **Yapılanlar:**

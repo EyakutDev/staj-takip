@@ -199,14 +199,14 @@ function SahteBelge({ basvuru, vurgulu, tur }: { basvuru: Basvuru; vurgulu: stri
       <p className="text-center text-xs font-semibold uppercase tracking-wide">
         {tur ? BELGE_ETIKETLERI[tur as keyof typeof BELGE_ETIKETLERI] : "Belge"}
       </p>
-      <p className={clsx("mt-1 text-center text-[10px] text-slate-400 rounded", v("k1"))}>Form sürümü 2026-1</p>
-      <div className={clsx("mt-6 grid grid-cols-2 gap-x-6 gap-y-2 rounded p-1", v("k2", "k3", "k4"))}>
+      <p className={clsx("mt-1 text-center text-[10px] text-slate-400 rounded", v("md-25"))}>KDYS.FR.0296 · Rev 01</p>
+      <div className={clsx("mt-6 grid grid-cols-2 gap-x-6 gap-y-2 rounded p-1", v("md-1", "md-2", "md-3", "md-4"))}>
         <span>Ad Soyad: <b>{o.ad} {o.soyad}</b></span>
         <span>No: <b>{o.numara}</b></span>
         <span>T.C.: <b>100•••••146</b></span>
         <span>Tel: <b>{o.telefon}</b></span>
       </div>
-      <div className={clsx("mt-4 grid grid-cols-2 gap-x-6 gap-y-2 rounded p-1", v("k5"))}>
+      <div className={clsx("mt-4 grid grid-cols-2 gap-x-6 gap-y-2 rounded p-1", v("md-5", "md-6", "md-7", "md-8", "md-12", "md-26"))}>
         <span>Firma: <b>{basvuru.firma}</b></span>
         <span>Şehir: <b>{basvuru.firmaSehir}</b></span>
         <span>Başlangıç: <b>{tarihYaz(basvuru.baslangic)}</b></span>
@@ -217,14 +217,14 @@ function SahteBelge({ basvuru, vurgulu, tur }: { basvuru: Basvuru; vurgulu: stri
           <div key={i} className="h-1.5 rounded bg-slate-100" style={{ width: `${70 + ((i * 13) % 30)}%` }} />
         ))}
       </div>
-      <div className={clsx("mt-12 grid grid-cols-2 gap-8 rounded p-1", v("k9"))}>
-        <div className={clsx("rounded border border-dashed border-slate-200 p-3 text-center", v("k6"))}>
-          <p className="font-serif text-lg italic text-slate-500">E. Kaya</p>
+      <div className={clsx("mt-12 grid grid-cols-2 gap-8 rounded p-1", v("md-0"))}>
+        <div className={clsx("rounded border border-dashed border-slate-200 p-3 text-center", v("md-21", "md-22"))}>
+          <p className="font-serif text-lg italic text-slate-500">{o.ad[0]}. {o.soyad}</p>
           <p className="mt-1 text-[10px] text-slate-400">Öğrenci imzası</p>
         </div>
-        <div className={clsx("relative rounded border border-dashed border-slate-200 p-3 text-center", v("k7", "k8"))}>
+        <div className={clsx("relative rounded border border-dashed border-slate-200 p-3 text-center", v("md-15", "md-16", "md-17", "md-18", "md-19", "md-20"))}>
           <span className="absolute left-1/2 top-1 grid size-14 -translate-x-1/2 place-items-center rounded-full border-2 border-blue-300/60 text-[7px] text-blue-400/70">
-            EGE AKUA…
+            {basvuru.firma.split(" ")[0].toLocaleUpperCase("tr-TR")}
           </span>
           <p className="font-serif text-lg italic text-slate-400/60">~ ~</p>
           <p className="mt-1 text-[10px] text-slate-400">Firma yetkilisi imza / kaşe</p>

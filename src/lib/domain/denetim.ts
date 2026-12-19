@@ -14,6 +14,7 @@ import {
   telefonTuru,
 } from "./bicim";
 import { aralikTatilleri, gunFarki, isGunuSay, takvimPenceresiDenetle } from "./kurallar";
+import type { KontrolMaddesi } from "./types";
 
 /**
  * EK-1 zorunlu staj kabul formu denetimi: docs/denetim_kurallari.html (sürüm 1, 25 madde).
@@ -384,4 +385,34 @@ export function ek1KuralDenetimi(o: Ek1Okuma, b: DenetimBaglami): MaddeKarari[] 
   ];
   if (o.baslikKutusu) kararlar.push(madde25(o));
   return kararlar.sort((x, y) => x.madde - y.madde);
+}
+
+const SONUC_ESLEME: Record<MaddeSonucu, KontrolMaddesi["sonuc"]> = {
+  DOGRU: "TAMAM",
+  YANLIS: "EKSIK",
+  BELIRSIZ: "UYARI",
+};
+
+/** Ekranlardaki kontrol maddesi kimliği: "md-4" gibi. */
+export const maddeKimligi = (madde: number) => `md-${madde}`;
+
+/**
+ * Denetim kararlarını ekranların kullandığı kontrol maddelerine çevirir.
+ * Doğru → TAMAM, yanlış → EKSIK, belirsiz → UYARI. Model maddeleri (`modelMaddeleri`) olduğu gibi
+ * eklenir; madde sırasına göre dizilir.
+ */
+export function kontrolMaddelerineCevir(
+  kararlar: MaddeKarari[],
+  modelMaddeleri: KontrolMaddesi[] = [],
+): KontrolMaddesi[] {
+  const baslik = new Map(EK1_MADDELERI.map((m) => [m.madde, m.baslik]));
+  const kuralMaddeleri: KontrolMaddesi[] = kararlar.map((k) => ({
+    id: maddeKimligi(k.madde),
+    baslik: `${k.madde}. ${baslik.get(k.madde) ?? ""}`,
+    sonuc: SONUC_ESLEME[k.sonuc],
+    aciklama: k.gerekce,
+    kaynak: k.kararTuru === "KURAL" ? "KURAL" : "YAPAY_ZEKA",
+  }));
+  const no = (id: string) => Number(id.replace("md-", ""));
+  return [...kuralMaddeleri, ...modelMaddeleri].sort((a, b) => no(a.id) - no(b.id));
 }

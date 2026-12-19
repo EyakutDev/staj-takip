@@ -5,7 +5,7 @@ import { YanMenu, YanMenuStatik, type PanelRolu } from "./yan-menu";
 import { TemaSecici } from "./tema-secici";
 
 const KULLANICI: Record<PanelRolu, { ad: string; rol: string }> = {
-  ogrenci: { ad: "Elif Kaya", rol: "Öğrenci · 2210501012" },
+  ogrenci: { ad: "Elif Kaya", rol: "Öğrenci · 202313709012" },
   komisyon: { ad: "Doç. Dr. H. Güneş", rol: "Staj komisyonu" },
   danisman: { ad: "Dr. Öğr. Üyesi A. Demir", rol: "Danışman" },
 };

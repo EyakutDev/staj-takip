@@ -17,13 +17,13 @@ export function BasvuruFormu() {
   const [form, setForm] = useState({
     ad: "Elif",
     soyad: "Kaya",
-    numara: "2210501012",
+    numara: "202313709012",
     tcKimlik: "10000000146",
-    telefon: "0532 111 22 33",
-    firma: "Ege Akuakültür A.Ş.",
-    firmaSehir: "İzmir",
+    telefon: "0500 000 00 01",
+    firma: "Kuzey Yazılım A.Ş.",
+    firmaSehir: "Balıkesir",
     baslangic: "2027-07-05",
-    bitis: "2027-07-23",
+    bitis: "2027-08-02",
     ucretli: true,
   });
   const [dosyalar, setDosyalar] = useState<Partial<Record<BelgeTuru, string>>>({

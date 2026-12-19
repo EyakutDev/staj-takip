@@ -1,7 +1,12 @@
 /**
- * SENTETİK örnek veri. Gerçek öğrenci veya firma bilgisi içermez.
+ * SENTETİK örnek veri. Gerçek öğrenci veya firma bilgisi içermez: numaralar ve TC kimlik
+ * numaraları uydurmadır (algoritmaya uyar), telefonlar 0000'lı, e-postalar ".ornek" alan adlıdır.
  * Veritabanı bağlanınca bu dosya seed betiğine dönüşecek.
+ *
+ * Başvuru formlarının kontrolleri elle yazılmaz: EK-1 okuması kural denetiminden
+ * (`ek1KuralDenetimi`) geçirilir; yalnızca model maddeleri (0, 9, 10, 19, 20, 22) burada verilir.
  */
+import { ek1KuralDenetimi, kontrolMaddelerineCevir, maddeKimligi, type Ek1Okuma } from "./domain/denetim";
 import type {
   Basvuru,
   Belge,
@@ -11,32 +16,93 @@ import type {
   Ogrenci,
   SigortaGonderimi,
 } from "./domain/types";
+import { DOGRU_EK1 } from "./ornek-ek1";
 
 const ogrenciler: Ogrenci[] = [
-  { id: "o1", ad: "Elif", soyad: "Kaya", numara: "2210501012", eposta: "elif.kaya@ogr.ornek.edu.tr", telefon: "0532 111 22 33", danisman: "Dr. Öğr. Üyesi A. Demir" },
-  { id: "o2", ad: "Mert", soyad: "Yılmaz", numara: "2210501027", eposta: "mert.yilmaz@ogr.ornek.edu.tr", telefon: "0541 222 33 44", danisman: "Dr. Öğr. Üyesi A. Demir" },
-  { id: "o3", ad: "Zeynep", soyad: "Arslan", numara: "2210501033", eposta: "zeynep.arslan@ogr.ornek.edu.tr", telefon: "0555 333 44 55", danisman: "Doç. Dr. B. Şahin" },
-  { id: "o4", ad: "Can", soyad: "Öztürk", numara: "2210501048", eposta: "can.ozturk@ogr.ornek.edu.tr", telefon: "0506 444 55 66", danisman: "Doç. Dr. B. Şahin" },
-  { id: "o5", ad: "Ayşe", soyad: "Çelik", numara: "2210501051", eposta: "ayse.celik@ogr.ornek.edu.tr", telefon: "0533 555 66 77", danisman: "Dr. Öğr. Üyesi A. Demir" },
-  { id: "o6", ad: "Burak", soyad: "Koç", numara: "2210501064", eposta: "burak.koc@ogr.ornek.edu.tr", telefon: "0544 666 77 88", danisman: "Doç. Dr. B. Şahin" },
-  { id: "o7", ad: "Deniz", soyad: "Aydın", numara: "2210501079", eposta: "deniz.aydin@ogr.ornek.edu.tr", telefon: "0535 777 88 99", danisman: "Dr. Öğr. Üyesi A. Demir" },
-  { id: "o8", ad: "Selin", soyad: "Güler", numara: "2210501082", eposta: "selin.guler@ogr.ornek.edu.tr", telefon: "0552 888 99 00", danisman: "Doç. Dr. B. Şahin" },
+  { id: "o1", ad: "Elif", soyad: "Kaya", numara: "202313709012", eposta: "elif.kaya@ogr.ornek.edu.tr", telefon: "0500 000 00 01", danisman: "Dr. Öğr. Üyesi A. Demir" },
+  { id: "o2", ad: "Mert", soyad: "Yılmaz", numara: "202313709027", eposta: "mert.yilmaz@ogr.ornek.edu.tr", telefon: "0500 000 00 02", danisman: "Dr. Öğr. Üyesi A. Demir" },
+  { id: "o3", ad: "Zeynep", soyad: "Arslan", numara: "202313709033", eposta: "zeynep.arslan@ogr.ornek.edu.tr", telefon: "0500 000 00 03", danisman: "Doç. Dr. B. Şahin" },
+  { id: "o4", ad: "Can", soyad: "Öztürk", numara: "202313709048", eposta: "can.ozturk@ogr.ornek.edu.tr", telefon: "0500 000 00 04", danisman: "Doç. Dr. B. Şahin" },
+  { id: "o5", ad: "Ayşe", soyad: "Çelik", numara: "202313709051", eposta: "ayse.celik@ogr.ornek.edu.tr", telefon: "0500 000 00 05", danisman: "Dr. Öğr. Üyesi A. Demir" },
+  { id: "o6", ad: "Burak", soyad: "Koç", numara: "202313709064", eposta: "burak.koc@ogr.ornek.edu.tr", telefon: "0500 000 00 06", danisman: "Doç. Dr. B. Şahin" },
+  { id: "o7", ad: "Deniz", soyad: "Aydın", numara: "202213709079", eposta: "deniz.aydin@ogr.ornek.edu.tr", telefon: "0500 000 00 07", danisman: "Dr. Öğr. Üyesi A. Demir" },
+  { id: "o8", ad: "Selin", soyad: "Güler", numara: "202213709082", eposta: "selin.guler@ogr.ornek.edu.tr", telefon: "0500 000 00 08", danisman: "Doç. Dr. B. Şahin" },
 ];
 
-const formKontrolleri = (ozel: Partial<Record<string, Partial<KontrolMaddesi>>> = {}): KontrolMaddesi[] => {
-  const temel: KontrolMaddesi[] = [
-    { id: "k1", baslik: "Form sürümü güncel", sonuc: "TAMAM", kaynak: "KURAL" },
-    { id: "k2", baslik: "Öğrenci bilgileri dolu", sonuc: "TAMAM", kaynak: "KURAL" },
-    { id: "k3", baslik: "T.C. kimlik no biçimi", sonuc: "TAMAM", kaynak: "KURAL" },
-    { id: "k4", baslik: "Telefon biçimi", sonuc: "TAMAM", kaynak: "KURAL" },
-    { id: "k5", baslik: "Staj tarihleri ve süre", sonuc: "TAMAM", kaynak: "KURAL" },
-    { id: "k6", baslik: "Öğrenci imzası", sonuc: "TAMAM", kaynak: "YAPAY_ZEKA" },
-    { id: "k7", baslik: "Firma yetkilisi imzası", sonuc: "TAMAM", kaynak: "YAPAY_ZEKA" },
-    { id: "k8", baslik: "Firma kaşesi okunabilir", sonuc: "TAMAM", kaynak: "YAPAY_ZEKA" },
-    { id: "k9", baslik: "Sayfa düzeni bozulmamış", sonuc: "TAMAM", kaynak: "YAPAY_ZEKA" },
+const TC = ["10000000146", "10000000214", "10000000382", "10000000450", "10000000528", "10000000696", "10000000764", "10000000832"];
+
+interface Firma {
+  ad: string;
+  sehir: string;
+  alan: string;
+  telefon: string;
+  eposta: string;
+  yetkili: string;
+  unvan: string;
+  yetkiliEposta: string;
+  yetkiliTelefon: string;
+}
+
+const firmalar: Firma[] = [
+  { ad: "Kuzey Yazılım A.Ş.", sehir: "Balıkesir", alan: "Kurumsal yazılım geliştirme", telefon: "0266 000 00 10", eposta: "ik@kuzeyyazilim.ornek", yetkili: "H. Alper Yılmaz", unvan: "Yazılım Geliştirme Müdürü", yetkiliEposta: "alper.yilmaz@kuzeyyazilim.ornek", yetkiliTelefon: "0266 000 00 11" },
+  { ad: "Ege Veri Teknolojileri Ltd. Şti.", sehir: "İzmir", alan: "Veri analitiği", telefon: "0232 000 00 20", eposta: "staj@egeveri.ornek", yetkili: "Gül Ertan", unvan: "İnsan Kaynakları Uzmanı", yetkiliEposta: "gul.ertan@egeveri.ornek", yetkiliTelefon: "0232 000 00 21" },
+  { ad: "Marmara Bulut Bilişim A.Ş.", sehir: "İstanbul", alan: "Bulut altyapı hizmetleri", telefon: "0850 000 00 30", eposta: "info@marmarabulut.ornek", yetkili: "Dr. Kerem Aksoy", unvan: "Teknik Direktör", yetkiliEposta: "kerem.aksoy@marmarabulut.ornek", yetkiliTelefon: "0216 000 00 31" },
+  { ad: "Anadolu Gömülü Sistemler Ltd. Şti.", sehir: "Ankara", alan: "Gömülü yazılım", telefon: "0312 000 00 40", eposta: "iletisim@anadolugomulu.ornek", yetkili: "Serap Duman", unvan: "Ar-Ge Müdürü", yetkiliEposta: "serap.duman@anadolugomulu.ornek", yetkiliTelefon: "0312 000 00 41" },
+  { ad: "Körfez Siber Güvenlik A.Ş.", sehir: "Kocaeli", alan: "Siber güvenlik", telefon: "0262 000 00 50", eposta: "ik@korfezsiber.ornek", yetkili: "Onur Taş", unvan: "Güvenlik Operasyonları Müdürü", yetkiliEposta: "onur.tas@korfezsiber.ornek", yetkiliTelefon: "0262 000 00 51" },
+  { ad: "Kazdağı Oyun Stüdyosu Ltd. Şti.", sehir: "Balıkesir", alan: "Oyun geliştirme", telefon: "0266 000 00 60", eposta: "studio@kazdagioyun.ornek", yetkili: "Ece Bulut", unvan: "Proje Yöneticisi", yetkiliEposta: "ece.bulut@kazdagioyun.ornek", yetkiliTelefon: "0266 000 00 61" },
+];
+
+const isoTr = (iso: string) => iso.split("-").reverse().join(".");
+
+/** Öğrenci ve firmadan EK-1 okuması üretir; `degisiklik` bilerek yapılan hataları ekler. */
+function ek1(oi: number, f: Firma, baslangic: string, bitis: string, ucretli: boolean, onay: string, degisiklik: Partial<Ek1Okuma> = {}): Ek1Okuma {
+  const o = ogrenciler[oi];
+  return {
+    ...DOGRU_EK1,
+    ogrenciNo: o.numara,
+    adSoyad: `${o.ad} ${o.soyad}`,
+    tcKimlik: TC[oi],
+    ogrenciEposta: o.eposta,
+    ogrenciTelefon: o.telefon,
+    firmaAdi: f.ad,
+    faaliyetAlani: f.alan,
+    firmaTelefon: f.telefon,
+    firmaEposta: f.eposta,
+    yetkiliAdSoyad: f.yetkili,
+    yetkiliUnvan: f.unvan,
+    yetkiliEposta: f.yetkiliEposta,
+    yetkiliTelefon: f.yetkiliTelefon,
+    baslangic: isoTr(baslangic),
+    bitis: isoTr(bitis),
+    ucret: ucretli ? "E" : "H",
+    onayTarihi: isoTr(onay),
+    ...degisiklik,
+  };
+}
+
+/** Model maddeleri (0, 9, 10, 19, 20, 22). Varsayılan: hepsi doğru. */
+function modelMaddeleri(ozel: Partial<Record<number, Partial<KontrolMaddesi>>> = {}): KontrolMaddesi[] {
+  const temel: [number, string][] = [
+    [0, "Belge türü"],
+    [9, "Çalışan sayısı"],
+    [10, "Mühendis sayısı"],
+    [19, "Kaşe"],
+    [20, "Yetkili imzası"],
+    [22, "Öğrenci imzası"],
   ];
-  return temel.map((k) => ({ ...k, ...ozel[k.id] }));
-};
+  return temel.map(([madde, baslik]) => ({
+    id: maddeKimligi(madde),
+    baslik: `${madde}. ${baslik}`,
+    sonuc: "TAMAM",
+    kaynak: "YAPAY_ZEKA",
+    ...ozel[madde],
+  }));
+}
+
+/** EK-1 kontrolleri: kural denetimi + model maddeleri. */
+function ek1Kontrolleri(okuma: Ek1Okuma, yuklemeTarihi: string, model: Partial<Record<number, Partial<KontrolMaddesi>>> = {}) {
+  return kontrolMaddelerineCevir(ek1KuralDenetimi(okuma, { yuklemeTarihi }), modelMaddeleri(model));
+}
 
 function belge(
   id: string,
@@ -66,19 +132,23 @@ export const basvurular: Basvuru[] = [
     id: "b-1042",
     ogrenci: ogrenciler[0],
     donem: "2027 Yaz",
-    firma: "Ege Akuakültür A.Ş.",
-    firmaSehir: "İzmir",
+    firma: firmalar[0].ad,
+    firmaSehir: firmalar[0].sehir,
     baslangic: "2027-07-05",
-    bitis: "2027-08-13",
+    bitis: "2027-08-02",
     ucretli: true,
     durum: "INCELENIYOR",
     ogrenciAciklamasi:
-      "Firma yetkilisinin imzası sayfanın altında, kaşenin üzerinde. Islak imzalı orijinali elimde.",
+      "Firma yetkilisinin imzası kaşenin üzerinde kaldı. Yetkilinin e-postası kaşede yok, firmaya sordum.",
     belgeler: [
-      belge("d1", "BASVURU_FORMU", "INCELEMEDE", formKontrolleri({
-        k7: { sonuc: "OKUNAMADI", aciklama: "İmza alanı kaşe ile çakışıyor; imza ayırt edilemedi." },
-        k8: { sonuc: "UYARI", aciklama: "Kaşe silik; firma adı kısmen okunuyor." },
-      })),
+      belge("d1", "BASVURU_FORMU", "INCELEMEDE", ek1Kontrolleri(
+        ek1(0, firmalar[0], "2027-07-05", "2027-08-02", true, "2026-12-07", { yetkiliEposta: "" }),
+        "2026-12-08",
+        {
+          20: { sonuc: "OKUNAMADI", aciklama: "İmza kaşe ile çakışıyor; imza ayırt edilemedi." },
+          19: { sonuc: "UYARI", aciklama: "Kaşe silik; firma adı kısmen okunuyor." },
+        },
+      )),
       belge("d2", "BASVURU_EXCEL", "INCELEMEDE", [
         { id: "x1", baslik: "Zorunlu sütunlar dolu", sonuc: "TAMAM", kaynak: "KURAL" },
         { id: "x2", baslik: "Formla tutarlı (tarih, firma)", sonuc: "TAMAM", kaynak: "KURAL" },
@@ -90,7 +160,7 @@ export const basvurular: Basvuru[] = [
     ],
     gecmis: [
       { tarih: "2026-12-08T10:12:00", kullanici: "Elif Kaya", islem: "Başvuru oluşturuldu" },
-      { tarih: "2026-12-08T10:20:00", kullanici: "Sistem", islem: "Ön kontrol", detay: "1 okunamayan, 1 uyarı" },
+      { tarih: "2026-12-08T10:20:00", kullanici: "Sistem", islem: "Ön kontrol", detay: "1 eksik, 1 okunamayan, 2 uyarı" },
       { tarih: "2026-12-08T10:22:00", kullanici: "Elif Kaya", islem: "Yine de gönderildi", detay: "Öğrenci açıklama ekledi" },
       { tarih: "2026-12-14T09:05:00", kullanici: "Komisyon · H. Güneş", islem: "İncelemeye alındı" },
     ],
@@ -100,14 +170,17 @@ export const basvurular: Basvuru[] = [
     id: "b-1043",
     ogrenci: ogrenciler[1],
     donem: "2027 Yaz",
-    firma: "Karadeniz Balıkçılık Ltd.",
-    firmaSehir: "Trabzon",
+    firma: firmalar[1].ad,
+    firmaSehir: firmalar[1].sehir,
     baslangic: "2027-07-12",
-    bitis: "2027-08-20",
+    bitis: "2027-08-09",
     ucretli: false,
     durum: "GONDERILDI",
     belgeler: [
-      belge("d4", "BASVURU_FORMU", "INCELEMEDE", formKontrolleri()),
+      belge("d4", "BASVURU_FORMU", "INCELEMEDE", ek1Kontrolleri(
+        ek1(1, firmalar[1], "2027-07-12", "2027-08-09", false, "2026-12-12"),
+        "2026-12-13",
+      )),
       belge("d5", "BASVURU_EXCEL", "INCELEMEDE", [
         { id: "x1", baslik: "Zorunlu sütunlar dolu", sonuc: "TAMAM", kaynak: "KURAL" },
       ]),
@@ -119,8 +192,8 @@ export const basvurular: Basvuru[] = [
     id: "b-1044",
     ogrenci: ogrenciler[2],
     donem: "2027 Yaz",
-    firma: "Akdeniz Su Ürünleri Kooperatifi",
-    firmaSehir: "Mersin",
+    firma: firmalar[2].ad,
+    firmaSehir: firmalar[2].sehir,
     baslangic: "2027-07-01",
     bitis: "2027-07-21",
     ucretli: false,
@@ -130,18 +203,20 @@ export const basvurular: Basvuru[] = [
         "d6",
         "BASVURU_FORMU",
         "DUZELTME",
-        formKontrolleri({
-          k1: { sonuc: "EKSIK", aciklama: "2023 sürümü form kullanılmış." },
-          k5: { sonuc: "UYARI", aciklama: "15 iş günü; yönerge en az 20 iş günü istiyor." },
-        }),
+        ek1Kontrolleri(
+          ek1(2, firmalar[2], "2027-07-01", "2027-07-21", false, "2026-12-04", {
+            baslikKutusu: { ...DOGRU_EK1.baslikKutusu!, revizyonNo: "00", revizyonTarihi: "14/07/2026" },
+          }),
+          "2026-12-05",
+        ),
         1,
-        "Lütfen güncel formu (2026-1) indirip tarihleri yönergeye göre düzelterek yeniden yükleyin.",
+        "Lütfen güncel formu (Rev 01) indirin. Staj tam 20 iş günü olmalı ve bahar bütünlemesinden sonra (en erken 03.07.2027) başlamalı.",
       ),
       belge("d7", "BASVURU_EXCEL", "KABUL"),
     ],
     gecmis: [
       { tarih: "2026-12-05T11:00:00", kullanici: "Zeynep Arslan", islem: "Başvuru gönderildi" },
-      { tarih: "2026-12-09T16:30:00", kullanici: "Komisyon · H. Güneş", islem: "Düzeltmeye gönderildi", detay: "Eski form, kısa süre" },
+      { tarih: "2026-12-09T16:30:00", kullanici: "Komisyon · H. Güneş", islem: "Düzeltmeye gönderildi", detay: "Başlık kutusu, iş günü, takvim" },
     ],
     guncellenme: "2026-12-09T16:30:00",
   },
@@ -149,14 +224,17 @@ export const basvurular: Basvuru[] = [
     id: `b-10${45 + n}`,
     ogrenci: ogrenciler[i],
     donem: "2027 Yaz",
-    firma: ["Marmara Kültür Balıkçılığı", "Bodrum Deniz Ürünleri", "Sinop Su Ürünleri A.Ş."][n],
-    firmaSehir: ["Balıkesir", "Muğla", "Sinop"][n],
+    firma: firmalar[3 + n].ad,
+    firmaSehir: firmalar[3 + n].sehir,
     baslangic: "2027-07-05",
-    bitis: "2027-08-13",
+    bitis: "2027-08-02",
     ucretli: n === 1,
     durum: "ONAYLANDI",
     belgeler: [
-      belge(`d${10 + n}a`, "BASVURU_FORMU", "KABUL", formKontrolleri()),
+      belge(`d${10 + n}a`, "BASVURU_FORMU", "KABUL", ek1Kontrolleri(
+        ek1(i, firmalar[3 + n], "2027-07-05", "2027-08-02", n === 1, "2026-12-01"),
+        "2026-12-02",
+      )),
       belge(`d${10 + n}b`, "BASVURU_EXCEL", "KABUL"),
     ],
     gecmis: [
@@ -169,10 +247,10 @@ export const basvurular: Basvuru[] = [
     id: "b-0981",
     ogrenci: ogrenciler[6],
     donem: "2026 Yaz",
-    firma: "Ege Akuakültür A.Ş.",
-    firmaSehir: "İzmir",
-    baslangic: "2026-07-06",
-    bitis: "2026-08-14",
+    firma: firmalar[0].ad,
+    firmaSehir: firmalar[0].sehir,
+    baslangic: "2026-08-03",
+    bitis: "2026-08-28",
     ucretli: false,
     durum: "STAJ_SONU_INCELEME",
     belgeler: [
@@ -192,10 +270,10 @@ export const basvurular: Basvuru[] = [
     id: "b-0975",
     ogrenci: ogrenciler[7],
     donem: "2026 Yaz",
-    firma: "Karadeniz Balıkçılık Ltd.",
-    firmaSehir: "Trabzon",
-    baslangic: "2026-07-01",
-    bitis: "2026-08-10",
+    firma: firmalar[1].ad,
+    firmaSehir: firmalar[1].sehir,
+    baslangic: "2026-07-20",
+    bitis: "2026-08-14",
     ucretli: true,
     durum: "TAMAMLANDI",
     belgeler: [belge("d30", "STAJ_DEFTERI", "KABUL"), belge("d31", "SICIL_FISI", "KABUL")],
@@ -221,7 +299,7 @@ export const sigortaGecmisi: SigortaGonderimi[] = [
 
 export const bekleyenSorular: BekleyenSoru[] = [
   { id: "q1", ogrenci: "Mert Yılmaz", soru: "Staj sırasında bütünleme sınavım çıkarsa ne olur?", tarih: "2026-12-14T20:11:00", durum: "CEVAPSIZ", benzerSoruSayisi: 3 },
-  { id: "q2", ogrenci: "Selin Güler", soru: "Yurt dışında staj yapabilir miyim?", tarih: "2026-12-13T18:40:00", durum: "OTOMATIK_YANIT", otomatikYanit: "Yönergenin 9. maddesine göre yurt dışı stajı komisyon onayı ile mümkündür.", benzerSoruSayisi: 1 },
+  { id: "q2", ogrenci: "Selin Güler", soru: "Yurt dışında staj yapabilir miyim?", tarih: "2026-12-13T18:40:00", durum: "OTOMATIK_YANIT", otomatikYanit: "Yurt dışı stajı yapılabilir; EK-1'de \"Yurtdışı Stajı mı?\" alanı E işaretlenir ve SGK işlemlerini öğrenci kendisi yaptırır (EK-1 formu).", benzerSoruSayisi: 1 },
   { id: "q3", ogrenci: "Can Öztürk", soru: "Hafta sonu çalıştığım günler sayılıyor mu?", tarih: "2026-12-12T09:15:00", durum: "YETKILI_INCELEDI", otomatikYanit: "Cumartesi günleri firma çalışıyorsa sayılabilir; pazar günleri sayılmaz.", benzerSoruSayisi: 5 },
 ];
 
