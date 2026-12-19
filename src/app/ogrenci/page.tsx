@@ -1,7 +1,9 @@
 import clsx from "clsx";
 import { Check, Clock3, Plus } from "lucide-react";
+import Link from "next/link";
 import { AsistanKarti } from "@/components/asistan/asistan-karti";
 import { Chip, Panel, PanelBaslik, SayfaBasligi, type ChipTonu } from "@/components/ui";
+import { BELGE_CHIP } from "@/components/ui/durum-rozeti";
 import { ORNEK_SORULAR } from "@/lib/asistan/yanitlayici";
 import { resmiTatiller } from "@/lib/config/staj-kurallari";
 import { ANA_ASAMALAR, DURUM_BILGISI, OGRENCI_HERO, asamaIndeksi } from "@/lib/domain/durum";
@@ -119,7 +121,7 @@ function RakamSayaci({ deger }: { deger: number }) {
   );
 }
 
-type Adim = { ad: string; durum: "bitti" | "acik" | "sirada"; chip?: { ton: ChipTonu; metin: string }; aciklama?: string };
+type Adim = { ad: string; durum: "bitti" | "acik" | "sirada"; chip?: { ton: ChipTonu; metin: string }; aciklama?: string; href?: string };
 
 function ek1Ozeti(ek1: Belge | undefined): Adim["chip"] {
   if (!ek1 || ek1.kontroller.length === 0) return { ton: "n", metin: "Yüklenmedi" };
@@ -131,13 +133,6 @@ function ek1Ozeti(ek1: Belge | undefined): Adim["chip"] {
     metin: `${dogru} / ${ek1.kontroller.length} · ${kalan} madde ${ek1.durum === "DUZELTME" ? "düzeltilecek" : "komisyonda"}`,
   };
 }
-
-const BELGE_CHIP: Record<Belge["durum"], { ton: ChipTonu; metin: string }> = {
-  YUKLENMEDI: { ton: "n", metin: "Yüklenmedi" },
-  INCELEMEDE: { ton: "sig", metin: "İncelemede" },
-  KABUL: { ton: "ok", metin: "Tamam" },
-  DUZELTME: { ton: "emb", metin: "Düzeltilecek" },
-};
 
 /** GOV.UK görev listesi düzeninde staj süreci. */
 function SurecListesi({ basvuru, ek1 }: { basvuru: Basvuru; ek1: Belge | undefined }) {
@@ -181,7 +176,7 @@ function SurecListesi({ basvuru, ek1 }: { basvuru: Basvuru; ek1: Belge | undefin
       ad: "Staj",
       adimlar: [
         { ad: "Staj", durum: asama > 3 ? "bitti" : asama === 3 ? "acik" : "sirada" },
-        { ad: "Defter ve sicil fişi", durum: asama > 4 ? "bitti" : asama === 4 ? "acik" : "sirada" },
+        { ad: "Defter ve sicil fişi", durum: asama > 4 ? "bitti" : asama === 4 ? "acik" : "sirada", href: "/ogrenci/defter" },
       ],
     },
   ];
@@ -207,6 +202,9 @@ function SurecListesi({ basvuru, ek1 }: { basvuru: Basvuru; ek1: Belge | undefin
 }
 
 function AdimSatiri({ adim }: { adim: Adim }) {
+  const ad = adim.href
+    ? <Link href={adim.href} className="font-medium text-signal hover:underline">{adim.ad}</Link>
+    : <span className={clsx("font-medium", adim.durum === "sirada" && "text-ink-5")}>{adim.ad}</span>;
   if (adim.durum === "acik") {
     return (
       <div className="flex items-start gap-3 rounded-[22px] bg-card py-3 pl-2.5 pr-3.5 shadow-[0_0_0_1.5px_var(--signal),0_8px_20px_-12px_rgba(34,49,221,.45)]">
@@ -215,7 +213,7 @@ function AdimSatiri({ adim }: { adim: Adim }) {
         </span>
         <div className="flex-1">
           <div className="flex items-center gap-2">
-            <span className="font-medium">{adim.ad}</span>
+            {ad}
             {adim.chip && (
               <Chip ton={adim.chip.ton} className="ml-auto">
                 {adim.chip.metin}
@@ -238,7 +236,7 @@ function AdimSatiri({ adim }: { adim: Adim }) {
       >
         {bitti ? <Check className="size-[15px]" strokeWidth={2.4} /> : <Plus className="size-[15px]" />}
       </span>
-      <span className={clsx("font-medium", !bitti && "text-ink-5")}>{adim.ad}</span>
+      {ad}
       {adim.chip && (
         <Chip ton={adim.chip.ton} className="ml-auto">
           {adim.chip.metin}

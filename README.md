@@ -21,6 +21,7 @@ Giriş ekranından bir rol seçerek demo olarak girilir.
 |---|---|---|
 | Öğrenci | `/ogrenci` | Durum, 6 aşamalı ilerleme çubuğu, belgeler, bildirimler, sağ altta asistan |
 | Öğrenci | `/ogrenci/basvuru` | Form, ücrete göre değişen belge listesi, **canlı ön kontrol**, “yine de gönder” |
+| Öğrenci | `/ogrenci/defter` | Staj sonu durumu, defter ve sicil fişi, teslim hazırlığı |
 | Komisyon | `/komisyon` | Filtreli gelen kutusu (inceleme / düzeltme / büroya hazır / staj sonu) |
 | Komisyon | `/komisyon/basvuru/[id]` | Belge + kontrol listesi yan yana, madde tıklanınca alan vurgulanır, karar ve işlem geçmişi |
 | Komisyon | `/komisyon/firmalar` | Firma listesi, staj zaman çizelgesi, EK-1 karşılaştırması ve firma bazlı inceleme |

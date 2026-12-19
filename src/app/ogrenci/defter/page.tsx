@@ -1,17 +1,142 @@
-import { BookOpenCheck } from "lucide-react";
-import { Kart, SayfaBasligi } from "@/components/ui";
+import Link from "next/link";
+import { ArrowLeft, ArrowUpRight, BookOpen, Building2, CalendarDays, Check, FileText } from "lucide-react";
+import { Chip, Panel, PanelBaslik, SayfaBasligi, tarihYaz } from "@/components/ui";
+import { BELGE_CHIP, DurumRozeti } from "@/components/ui/durum-rozeti";
+import { BELGE_ETIKETLERI } from "@/lib/config/staj-kurallari";
+import { DURUM_BILGISI, OGRENCI_HERO } from "@/lib/domain/durum";
+import type { Belge } from "@/lib/domain/types";
+import { aktifOgrenciBasvurusu } from "@/lib/mock-data";
+
+const TESLIM_BELGELERI = [
+  { tur: "STAJ_DEFTERI", ikon: BookOpen, aciklama: "İmzalı ve kaşeli sayfaları tek PDF olarak hazırla." },
+  { tur: "SICIL_FISI", ikon: FileText, aciklama: "İşyerinin doldurduğu sicil fişini kapalı zarfla teslim et." },
+] as const;
+
+const HAZIRLIK_LISTESI = [
+  "Her iş günü için defterine en az bir sayfa yaz.",
+  "Her sayfayı işyeri sorumlusuna imzalat ve kaşelet.",
+  "Son sayfaya staj videosunun bağlantısını ve karekodunu ekle.",
+  "Teslim tarihini ve yöntemini bölümün dönem duyurusundan kontrol et.",
+];
 
 export default function DefterSayfasi() {
+  const { durum, belgeler, firma, baslangic, bitis, donem } = aktifOgrenciBasvurusu;
+  const defterAsamasi = durum === "STAJDA" || durum === "STAJ_SONU_INCELEME" ||
+    durum === "STAJ_SONU_DUZELTME" || durum === "TAMAMLANDI";
+  const baslik = durum === "STAJDA" ? "Staj defterini hazırla"
+    : defterAsamasi ? OGRENCI_HERO[durum].baslik : "Defter teslimi staj sonunda";
+  const aciklama = durum === "STAJDA" ? "Çalışmalarını her iş günü kaydet. Staj sonunda defterini ve sicil fişini teslim için hazırla."
+    : defterAsamasi ? DURUM_BILGISI[durum].ogrenciMesaji
+    : "Teslim aşaması açıldığında defterinin ve sicil fişinin durumunu buradan takip edebilirsin.";
+
   return (
     <>
-      <SayfaBasligi baslik="Staj defteri" aciklama="Staj bitince defterini tarayıp buradan yükleyeceksin." />
-      <Kart className="flex flex-col items-center px-8 py-16 text-center">
-        <BookOpenCheck className="size-10 text-slate-300" />
-        <p className="mt-4 font-medium">Bu adım staj başladıktan sonra açılır</p>
-        <p className="mt-1 max-w-md text-sm text-soluk">
-          Faz 5&apos;te: sayfa sayfa yükleme, yapay zekâ özeti ve yalnızca reddedilen sayfaları yeniden yükleme.
-        </p>
-      </Kart>
+      <SayfaBasligi baslik="Staj defteri" aciklama="Defter ve sicil fişi" />
+
+      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
+        <section className="k-hero p-6 sm:px-7 sm:py-[26px]">
+          <div className="relative z-10">
+            <div className="mb-4 flex items-center gap-3">
+              <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-white/15">
+                <BookOpen className="size-5" aria-hidden="true" />
+              </span>
+              <span className="rounded-full bg-white/15 px-3 py-1 text-[13px] font-medium">
+                {defterAsamasi ? DURUM_BILGISI[durum].etiket : "Teslim beklemede"}
+              </span>
+            </div>
+            <h2 className="text-[30px] font-[650] leading-tight tracking-[-0.03em] sm:text-[34px]">{baslik}</h2>
+            <p className="mt-2 max-w-[58ch] text-[15px] text-white/85">{aciklama}</p>
+          </div>
+        </section>
+
+        <Panel className="flex flex-col">
+          <PanelBaslik baslik="Staj bilgilerin" sag={donem} />
+          <dl className="flex flex-col gap-3 px-[22px] pb-5">
+            <div className="flex items-start gap-2.5">
+              <Building2 className="mt-0.5 size-4 shrink-0 text-ink-5" aria-hidden="true" />
+              <div><dt className="text-xs text-ink-5">Firma</dt><dd className="font-semibold">{firma}</dd></div>
+            </div>
+            <div className="flex items-start gap-2.5">
+              <CalendarDays className="mt-0.5 size-4 shrink-0 text-ink-5" aria-hidden="true" />
+              <div><dt className="text-xs text-ink-5">Staj tarihleri</dt><dd className="text-[13px] font-semibold">{tarihYaz(baslangic)} – {tarihYaz(bitis)}</dd></div>
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-edge pt-3">
+              <dt className="text-[13px] text-ink-5">Başvuru durumu</dt>
+              <dd><DurumRozeti durum={durum} /></dd>
+            </div>
+          </dl>
+        </Panel>
+      </div>
+
+      <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
+        <Panel>
+          <PanelBaslik baslik="Teslim belgeleri" />
+          <ul className="flex flex-col gap-2.5 px-[22px] pb-3">
+            {TESLIM_BELGELERI.map(({ tur, ikon: Ikon, aciklama }) => {
+              const belge = belgeler.find((b) => b.tur === tur);
+              return <BelgeSatiri key={tur} ikon={Ikon} belge={belge} baslik={BELGE_ETIKETLERI[tur]} aciklama={aciklama} />;
+            })}
+          </ul>
+          <p className="mx-[22px] mb-5 mt-1 border-t border-edge pt-3 text-[13px] text-ink-3">
+            Bu prototipte belge durumları örnek kayıt üzerinden gösterilir.
+          </p>
+        </Panel>
+
+        <Panel>
+          <PanelBaslik baslik="Teslime hazırlık" />
+          <ul className="space-y-2.5 px-[22px] pb-4 text-[13px] text-ink-3">
+            {HAZIRLIK_LISTESI.map((metin) => (
+              <li key={metin} className="flex items-start gap-2.5">
+                <span className="grid size-[21px] shrink-0 place-items-center rounded-full bg-signal-bg text-signal">
+                  <Check className="size-3" aria-hidden="true" />
+                </span>
+                <span>{metin}</span>
+              </li>
+            ))}
+          </ul>
+          <a href="https://ceng.balikesir.edu.tr/staj" className="mx-[22px] mb-5 inline-flex items-center gap-1.5 text-[13px] font-semibold text-signal hover:underline">
+            Bölümün staj duyuruları <ArrowUpRight className="size-3.5" aria-hidden="true" />
+          </a>
+        </Panel>
+      </div>
+
+      <Link href="/ogrenci" className="inline-flex w-fit items-center gap-2 px-1 py-1 text-[13px] font-medium text-ink-3 hover:text-signal hover:underline">
+        <ArrowLeft className="size-4" aria-hidden="true" /> Staj sürecine dön
+      </Link>
     </>
+  );
+}
+
+function BelgeSatiri({ ikon: Ikon, belge, baslik, aciklama }: {
+  ikon: typeof BookOpen;
+  belge?: Belge;
+  baslik: string;
+  aciklama: string;
+}) {
+  const surum = belge?.surumler.at(-1);
+  const { ton, metin } = BELGE_CHIP[belge?.durum ?? "YUKLENMEDI"];
+
+  return (
+    <li className="rounded-[20px] bg-surface p-3.5">
+      <div className="flex items-start gap-3">
+        <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-card text-ink-3 shadow-edge">
+          <Ikon className="size-[18px]" aria-hidden="true" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+            <h3 className="font-semibold">{baslik}</h3>
+            <Chip ton={ton} className={ton === "n" ? "bg-card" : undefined}>{metin}</Chip>
+          </div>
+          <p className="mt-0.5 text-[13px] text-ink-3">
+            {surum ? <><span className="wrap-anywhere">{surum.dosyaAdi}</span> · {surum.sayfaSayisi} sayfa · v{surum.surum}</> : aciklama}
+          </p>
+        </div>
+      </div>
+      {belge?.komisyonNotu && (
+        <p className="mt-3 rounded-xl bg-amber-bg px-3 py-2 text-[13px] text-amber">
+          <strong>Komisyon notu</strong><br />{belge.komisyonNotu}
+        </p>
+      )}
+    </li>
   );
 }

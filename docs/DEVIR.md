@@ -191,7 +191,11 @@ npm run build
   - Firma notları ve alan onayları bu tarayıcıda saklanır. Farklı değerlerden hangisinin onaylanacağı
     komisyon tarafından seçilir. İncelemede eşleşen belirsiz alanlar yeniden sorulmaz. Eksik alanlar,
     açık kural ihlalleri ve kaşe her formda ayrıca incelenir.
-- Sırada: defter, ayarlar ve danışman ekranlarının K'ya geçmesi.
+- Öğrenci staj defteri ekranı bitti (`/ogrenci/defter`): staj aşamasına göre durum, firma ve tarih
+  özeti, defter ve sicil fişi durumları, varsa son sürüm ve komisyon notu, hazırlık listesi ve bölüm
+  duyurusu bağlantısı. Öğrenci ana sayfasındaki süreç satırı bu ekrana bağlandı. Dosya yükleme ve
+  komisyonun ayrıntılı staj sonu incelemesi sonraki fazda.
+- Sırada: ayarlar ve danışman ekranlarının K'ya geçmesi.
 - Ekranlar sahte "bugün" olarak `DEMO_BUGUN` (19.12.2026) kullanır; sayfalar statik kalsın diye.
 
 **Kalan uyumsuzluklar:**
@@ -214,7 +218,7 @@ npm run build
 3. [x] **Tarih ayarlayıcı:** (19.12.2026, `tarih-ayarlayici.ts`) Başlangıç tarihi ve cumartesi seçeneğinden tam 20 iş günlük bitiş
    tarihini bulan fonksiyon. Atlanan tatilleri de döndürür. Testlerle yazılır.
 4. [x] **Sentetik veri:** (19.12.2026, `mock-data.ts`, `ornek-ek1.ts`) Bilgisayar Müh. ve EK-1'e taşı. Bilerek hatalı birkaç örnek EK-1 hazırla.
-5. [ ] **Tasarım:** (sürüyor; firma sayfaları bitti, sırada defter, ayarlar ve danışman) K tasarımını `docs/UYGULAMA_PLANI.md` dosyasına göre uygula, tema seçiciyi kaldır.
+5. [ ] **Tasarım:** (sürüyor; firma ve öğrenci defter sayfaları bitti, sırada ayarlar ve danışman) K tasarımını `docs/UYGULAMA_PLANI.md` dosyasına göre uygula, tema seçiciyi kaldır.
    Önce tasarım dili ve ortak bileşenler, sonra ekranlar tek tek.
 6. [ ] **Asistan:** `docs/kaynaklar/metin/` kaynaklarıyla çalışan OpenAI yanıtlayıcısı. Hesap
    sorularında tarih fonksiyonu çağrılır. Alıntı doğrulaması yapılır, olmazsa soru komisyona aktarılır.
@@ -229,6 +233,15 @@ npm run build
 ---
 
 ## Devir günlüğü (en yeni en üstte)
+
+### 19.12.2026 · Codex (öğrenci defteri)
+- **Yapılanlar:** Öğrenci defter ekranı K tasarımına geçirildi. Staj aşaması, teslim belgeleri ve
+  teslim hazırlığı aynı ekranda. Ana sayfadaki süreç satırından ekrana ulaşılabiliyor.
+- **Dosyalar:** `src/app/ogrenci/defter/page.tsx`, `src/app/ogrenci/page.tsx`,
+  `src/components/ui/durum-rozeti.tsx` ve README.
+- **Doğrulama:** 175/175 test, lint ve üretim derlemesi geçti. Chrome'da ana sayfadan geçiş, menü vurgusu,
+  duyuru bağlantısı, geri dönüş ve 390 px görünüm denendi.
+- **Sıradaki iş:** Komisyon ayarlarını, ardından danışman ekranını K tasarımına geçir.
 
 ### 19.12.2026 · Codex
 - **Yapılanlar:** K tasarımına göre firma listesi ve firma detay sayfası eklendi. Başvurular firma adı
