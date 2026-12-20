@@ -320,11 +320,16 @@ bağlı başlatın (varsayılanı tüm ağ arayüzlerini dinler):
 18. [x] **Baştan sona deneme** (20.12.2026, kullanıcı istedi). Bulgular devir günlüğünde.
 19. [x] **Akışı tamamlama** (20.12.2026): öğrencinin "Staja başladım" ve "Defteri komisyona teslim
    et" adımları, düzeltme gerekçesinin başvuru ve ana sayfada gösterilmesi. Ayrıntı devir günlüğünde.
-20. [ ] **Sıradaki iş kullanıcıyla belirlenecek.** Denemeden kalan adaylar (öneri, karar değil):
-   - **Bildirim yok:** zil süs (tıklanınca bir şey açılmıyor, nokta hep yanık); kararlar `Bildirim`
-     kaydı yazmıyor; öğrenciye e-posta gitmiyor.
-   - **Tarayıcıda kalanlar:** aktarılan sorular ve komisyon yanıtları, danışman işaretleri
-     (localStorage). Başka bilgisayardaki kullanıcı görmez.
+20. [x] **Bildirimler ve tarayıcıda kalan verilerin taşınması** (20.12.2026): zil gerçek
+   bildirimleri gösteriyor; asistan soruları, komisyon yanıtları ve danışman işaretleri
+   veritabanında. Ayrıntı devir günlüğünde.
+21. [ ] **Sıradaki iş kullanıcıyla belirlenecek.** Kalan adaylar (öneri, karar değil):
+   - **Öğrenciye e-posta:** kararlar yalnızca uygulama içi bildirim yazıyor. Kanal
+     `KARARLAR.md`'de kuruma sorulacak açık soru; kullanıcıya sorulmadan eklenmedi.
+   - **Komisyona bildirim:** yeni başvuru, defter teslimi ve aktarılan soru komisyona bildirim
+     yazmıyor (menü sayaçları var).
+   - **Danışman kapsamı:** danışman ekranı bütün tamamlanan stajları listeliyor; yalnızca kendi
+     öğrencileri mi görmeli, karar verilmedi. İşaret API'si de aynı kapsamı kullanıyor.
    - **Mobil:** sigorta tablosu ve başvuru üst düğmeleri 375px'e sığmıyor; PWA (manifest, ikon) yok.
    - **Küçükler:** asistan her öğrencide sabit örnek konuşmayla açılıyor ve öğrencinin konuşması
      saklanmıyor; tamamlanan stajda "Staja kalan" sayacı kalıyor; komisyon kararında "Yüklenen belgeyi incele" maddeleri
@@ -340,6 +345,33 @@ bağlı başlatın (varsayılanı tüm ağ arayüzlerini dinler):
 ---
 
 ## Devir günlüğü (en yeni en üstte)
+
+### 20.12.2026 · Claude (iş 20: bildirim zili ve veri taşıma)
+
+- **Düzeltme:** önceki denemenin "kararlar `Bildirim` kaydı yazmıyor" bulgusu yanlıştı; komisyon
+  kararı ve sigorta gönderimi zaten yazıyordu. Eksik olan zilin bunları göstermemesiydi.
+- **20a · Zil:** `GET /api/bildirimler` (son 20 + okunmamış sayısı), `POST` hepsini okundu yapar
+  (veritabanı yoksa bir şey yapmaz). `BildirimZili` istemci bileşeni (`SayfaBasligi` istemci
+  sayfalarında da kullanıldığı için `fetch` ile okur); kırmızı nokta yalnızca okunmamış varken,
+  açılınca okundu, açıkken yeniler vurgulu, bağlantılı bildirim ilgili sayfaya gider, Escape ve
+  dışarı tıklama kapatır. `Bildirim` tipine `baglanti` eklendi.
+- **20b · Sorular:** `src/lib/asistan/soru-kaydi.ts` (localStorage) silindi. Gruplama mantığı saf
+  `soru-plani.ts`'e taşındı (5 test). `/api/asistan` yanıtı ürettiği istekte soruyu
+  `soru-yazici.ts` ile veritabanına yazar (danışma kilidi `pg_advisory_xact_lock`, öğrenci
+  bağlantısı korunur); aktarılan soru yazılamazsa öğrenciye "aktarıldı" denmez. Komisyonun
+  yanıtı ve otomatik yanıt incelemesi `POST /api/sorular/[id]` ile sunucuda hesaplanır, yanıtlayan
+  oturumdaki kullanıcıdır; yanıtta soran öğrencilere (tek kişiye yanıtta ilk sorana) "Sorunuz
+  cevaplanmıştır" bildirimi yazılır. Veritabanı yoksa sorular kaydedilmez, komisyon yanıtı 503.
+- **20c · Danışman:** göç `20261220210000_basvuru_not_girildi` (yalnızca boş olabilen
+  `Basvuru.notGirildi` ekler, `npm run db:deploy` ile uygulandı). `POST /api/basvurular/[id]/not`
+  `{ girildi }`, yalnızca DANISMAN ve TAMAMLANDI; işlem kaydı yazılır. Kural `not-plani.ts`
+  (4 test). Sayfadaki "yalnızca bu tarayıcıda saklanır" notu kaldırıldı.
+- **Doğrulama:** tsc, lint, 364 test, iki derleme geçti. Tarayıcıda: Elif'in zili (açılış,
+  okundu, yenilemede kalıcı, 375px'e sığıyor); Elif'in sorusu komisyona aktarıldı, komisyon
+  tarayıcı deposu boşken veritabanından gördü ve yanıtladı, Elif bildirim aldı, aynı soruya
+  arşivden "Komisyon onaylı" yanıt geldi; danışman işareti ve geri alması yenilemede kalıcı.
+- Not: Prisma göçünden sonra çalışan dev sunucusu eski istemciyi tutar; yeniden başlatılmalı.
+  Deneme sonrası `npm run db:seed` çalıştırıldı.
 
 ### 20.12.2026 · Claude (iş 19: akışı tamamlama)
 
