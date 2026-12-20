@@ -1,6 +1,6 @@
 import { openAIYanitlayici, kaynakliYanitlayici } from "@/lib/asistan/openai-yanitlayici";
 import { SORU_UZUNLUGU, yerelYanitUret } from "@/lib/asistan/yanitlayici";
-import { asistanBaglami, basvurulariOku } from "@/lib/veri/okuma";
+import { asistanBaglami, kullanicininBasvurulari } from "@/lib/veri/okuma";
 import { gecerliKullanici } from "@/lib/oturum/sunucu";
 import { demoIstegi } from "@/lib/sunucu/demo-istegi";
 
@@ -50,7 +50,7 @@ export async function POST(request: Request) {
   if (!soru || soru.length > SORU_UZUNLUGU) return hata(`En fazla ${SORU_UZUNLUGU} karakterlik bir soru yaz.`, 400);
 
   // Kişisel tarih hesapları oturumdaki öğrencinin son başvurusuna göre yapılır.
-  const basvuru = (await basvurulariOku()).filter((b) => b.ogrenci.id === kullanici.id).at(-1);
+  const basvuru = (await kullanicininBasvurulari(kullanici.id)).at(-1);
   const baglam = basvuru ? asistanBaglami(basvuru) : undefined;
   const yerel = yerelYanitUret(soru, baglam);
   if (yerel) return Response.json(yerel);

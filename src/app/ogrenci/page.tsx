@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { Check, Clock3, Plus } from "lucide-react";
+import { ArrowRight, Check, Clock3, Plus } from "lucide-react";
 import Link from "next/link";
 import { AsistanKarti } from "@/components/asistan/asistan-karti";
 import { Chip, Panel, PanelBaslik, SayfaBasligi, type ChipTonu } from "@/components/ui";
@@ -10,8 +10,10 @@ import { ANA_ASAMALAR, DURUM_BILGISI, OGRENCI_HERO, asamaIndeksi } from "@/lib/d
 import { gunFarki, isGunuSay } from "@/lib/domain/kurallar";
 import type { Basvuru, Belge } from "@/lib/domain/types";
 import { Suspense } from "react";
-import { DEMO_BUGUN } from "@/lib/mock-data";
-import { asistanBaglami, ogrencininBasvurusu, yanitArsiviOku } from "@/lib/veri/okuma";
+import { DEMO_BUGUN, DEMO_DONEM } from "@/lib/mock-data";
+import { asistanBaglami, ogrencininBasvurulari, yanitArsiviOku } from "@/lib/veri/okuma";
+import { yeniBasvuruAcilabilir } from "@/lib/basvuru/taslak-plani";
+import { notFound } from "next/navigation";
 
 const kisaTarih = (iso: string, yil = false) =>
   new Date(`${iso}T00:00:00Z`).toLocaleDateString("tr-TR", {
@@ -37,13 +39,16 @@ export default function OgrenciAnaSayfa() {
 
 /** Oturumdaki öğrencinin başvurusu istek anında okunur. */
 async function AnaSayfaIcerigi() {
-  const [b, arsiv] = await Promise.all([ogrencininBasvurusu(), yanitArsiviOku()]);
+  const [basvurular, arsiv] = await Promise.all([ogrencininBasvurulari(), yanitArsiviOku()]);
+  const b = basvurular.at(-1);
+  if (!b) notFound();
+  const yeniAcilabilir = Boolean(process.env.DATABASE_URL) && yeniBasvuruAcilabilir(basvurular.map((x) => x.durum));
   const asama = asamaIndeksi(b.durum);
   const hero = OGRENCI_HERO[b.durum];
   const kalan = Math.max(0, gunFarki(DEMO_BUGUN, b.baslangic));
   const isGunu = isGunuSay(b.baslangic, b.bitis, resmiTatiller(Number(b.baslangic.slice(0, 4))));
   const ek1 = b.belgeler.find((d) => d.tur === "BASVURU_FORMU");
-  const surum = Math.max(...b.belgeler.map((d) => d.surumler.length));
+  const surum = Math.max(0, ...b.belgeler.map((d) => d.surumler.length));
 
   return (
     <>
@@ -53,7 +58,7 @@ async function AnaSayfaIcerigi() {
         <section className="k-hero px-7 py-[26px]">
           <div className="flex items-center gap-2 text-[13px] text-white/70">
             <span className="size-[7px] rounded-full bg-[#7ef0b0] shadow-[0_0_0_4px_rgba(126,240,176,.2)]" />
-            Başvuru · {b.ucretli ? "EK-1, EK-3 ve Ek 2" : "EK-1 ve EK-3"} · {surum}. sürüm
+            Başvuru · {b.ucretli ? "EK-1, EK-3 ve Ek 2" : "EK-1 ve EK-3"} · {surum ? `${surum}. sürüm` : "belge yüklenmedi"}
           </div>
           <h2 className="mt-2.5 text-[34px] font-[650] leading-[1.1] tracking-[-0.03em]">{hero.baslik}</h2>
           <p className="mt-2 max-w-[52ch] text-[15px] text-white/80">{DURUM_BILGISI[b.durum].ogrenciMesaji}</p>
@@ -72,6 +77,12 @@ async function AnaSayfaIcerigi() {
             ))}
           </ol>
 
+          {yeniAcilabilir && (
+            <Link href="/ogrenci/basvuru"
+              className="mt-[18px] inline-flex h-[42px] items-center gap-2 rounded-full bg-white px-5 text-sm font-semibold text-ink hover:bg-white/90">
+              {DEMO_DONEM} stajı için yeni başvuru başlat <ArrowRight className="size-4" />
+            </Link>
+          )}
           <div className="mt-[18px] flex flex-wrap gap-2">
             {hero.notlar.map((n) => (
               <span key={n} className="rounded-full bg-white/12 px-3 py-[5px] text-[12.5px] backdrop-blur-sm">

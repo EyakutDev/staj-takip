@@ -13,25 +13,35 @@ import { veriDeposu } from ".";
  */
 export const VERI_ETIKETLERI = { basvurular: "basvurular", sorular: "sorular", sigorta: "sigorta", firmalar: "firmalar" } as const;
 
-export async function basvurulariOku() {
+/** Taslaklar dahil bütün başvurular: yalnızca öğrencinin kendi ekranları için. */
+async function tumBasvurulariOku() {
   "use cache";
   cacheLife("minutes");
   cacheTag(VERI_ETIKETLERI.basvurular);
   return veriDeposu().basvurular();
 }
 
+/** Taslak, öğrenci gönderene kadar yalnızca öğrencinindir: komisyon ve danışman görmez. */
+const gonderilmis = (b: Basvuru) => b.durum !== "TASLAK";
+
+/** Gönderilmiş başvurular (komisyon, danışman, sigorta, firma ekranları). */
+export async function basvurulariOku() {
+  return (await tumBasvurulariOku()).filter(gonderilmis);
+}
+
 export async function basvuruOku(id: string) {
   "use cache";
   cacheLife("minutes");
   cacheTag(VERI_ETIKETLERI.basvurular);
-  return veriDeposu().basvuru(id);
+  const b = await veriDeposu().basvuru(id);
+  return b && gonderilmis(b) ? b : undefined;
 }
 
 export async function firmaGruplariOku() {
   "use cache";
   cacheLife("minutes");
   cacheTag(VERI_ETIKETLERI.basvurular);
-  return firmaGruplari(await veriDeposu().basvurular());
+  return firmaGruplari((await veriDeposu().basvurular()).filter(gonderilmis));
 }
 
 export async function eskiKararlariOku() {
@@ -55,14 +65,25 @@ export async function sigortaGecmisiOku() {
   return veriDeposu().sigortaGecmisi();
 }
 
+/** Oturumdaki öğrencinin başvuruları (taslaklar dahil), eskiden yeniye. */
+export async function ogrencininBasvurulari() {
+  const kullanici = await rolGerekli("OGRENCI");
+  return kullanicininBasvurulari(kullanici.id);
+}
+
+/** Verilen öğrencinin başvuruları (taslaklar dahil); oturum denetimini çağıran yapar. */
+export async function kullanicininBasvurulari(ogrenciId: string) {
+  return (await tumBasvurulariOku()).filter((b) => b.ogrenci.id === ogrenciId);
+}
+
 /**
  * Oturumdaki öğrencinin en son başvurusu. Oturum çalışma anı verisidir: çağıran bileşen
  * `<Suspense>` içinde olmalı. Öğrenci oturumu yoksa girişe gönderir (proxy zaten engeller);
- * başvurusu yoksa 404. VARSAYIM: başvurusu olmayan öğrenci ekranı henüz yok.
+ * başvurusu yoksa 404. VARSAYIM: hiç başvurusu olmayan öğrenci ekranı henüz yok (demo
+ * öğrencilerinin hepsinin en az bir başvurusu var).
  */
 export async function ogrencininBasvurusu() {
-  const kullanici = await rolGerekli("OGRENCI");
-  const basvuru = (await basvurulariOku()).filter((b) => b.ogrenci.id === kullanici.id).at(-1);
+  const basvuru = (await ogrencininBasvurulari()).at(-1);
   if (!basvuru) notFound();
   return basvuru;
 }

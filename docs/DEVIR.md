@@ -125,7 +125,7 @@ bağlı başlatın (varsayılanı tüm ağ arayüzlerini dinler):
 | `src/lib/denetci/` | **EK-1 denetçisi:** ortak arayüz (`Ek1Denetci`), sahte ve OpenAI uygulaması, okunamayan alanların ayrımı |
 | `src/lib/sunucu/` | API yolları için ortak istek denetimi (aynı köken, yerel adres, gövde) ve varsayılan model adı |
 | `prisma/schema.prisma`, `prisma/migrations/` | Veri modeli (Prisma 7) ve geçişler; `prisma.config.ts` CLI ayarı |
-| `src/lib/basvuru/` | **Öğrenci gönderimi:** saf plan (`gonderim-plani.ts`) ve kilitli yazma (`gonderim.ts`); API `src/app/api/basvurular/[id]/gonder/`. Ön kontrol form ve sunucuda ortak: `src/lib/domain/basvuru-onkontrol.ts` |
+| `src/lib/basvuru/` | **Taslak:** saf kurallar (`taslak-plani.ts`: yeni başvuru açılabilir mi, istek, firma eşleşmesi) ve yazma (`taslak.ts`); API `POST /api/basvurular` (oluştur), `POST /api/basvurular/[id]/taslak` (kaydet). **Öğrenci gönderimi:** saf plan (`gonderim-plani.ts`) ve kilitli yazma (`gonderim.ts`); API `src/app/api/basvurular/[id]/gonder/`. Ön kontrol form ve sunucuda ortak: `src/lib/domain/basvuru-onkontrol.ts` |
 | `src/lib/firmalar/` | **Firma notu ve onayı:** grubu sunucuda yeniden hesaplama, bölüm denetimi, girdi denetimi, kayıt (`kayit.ts`); API `src/app/api/firmalar/[id]/{not,onay}/`; ekran kaynağı `komisyon/firmalar/firma-kaydi.ts` (`useFirmaKaydiKaynagi`) |
 | `src/lib/komisyon/` | **Komisyon kararı:** kararın etkisini hesaplayan saf plan (`karar-plani.ts`), tek işlemde kayıt (`karar.ts`); API `src/app/api/basvurular/[id]/karar/`; geçiş kuralı `komisyonGecisi` `domain/durum.ts`'de (ekranla ortak) |
 | `src/lib/sigorta/` | **Sigorta gönderimi:** Excel üretimi (`excel.ts`), seçim, satır kilidi, e-posta ve kayıt akışı (`gonderim.ts`); API `src/app/api/sigorta/` (gönder, `excel/` önizleme) |
@@ -309,10 +309,10 @@ bağlı başlatın (varsayılanı tüm ağ arayüzlerini dinler):
 10. [x] **Firma notları ve onayları veritabanında** (20.12.2026, kullanıcı seçti; karar 18'in
     tamamlanması): `FirmaNotu`, `FirmaOnayi` tabloları; karar kaydı firma onayını sunucuda denetler.
 11. [x] **Öğrencinin "Komisyona gönder" düğmesi gerçek akışta** (20.12.2026, kullanıcı seçti).
-12. [ ] **Sıradaki iş kullanıcıyla belirlenecek.** Adaylar (öneri, karar değil):
-   - Yeni başvuru oluşturma ve firma seçimi (canlıda firma adı şimdilik salt okunur; yeni ad
-     `Firma` kaydı ve şehir ister, firma gruplarını ve onaylarını etkiler).
-   - "Taslağı kaydet" düğmesi (hâlâ işlevsiz).
+12. [x] **Yeni başvuru ve taslak kaydı** (20.12.2026, kullanıcı seçti).
+13. [ ] **Sıradaki iş kullanıcıyla belirlenecek.** Adaylar (öneri, karar değil):
+   - Hiç başvurusu olmayan öğrenci ekranı (şimdilik 404; demo öğrencilerinin hepsinin başvurusu var).
+   - Önceden doldurulmuş EK-1 PDF'i ("PDF · yakında").
    - Canlı OpenAI ölçümleri (kullanıcının `OPENAI_API_KEY`'i gerekli).
    - Mobilde kenar menüsü ve çıkış düğmesi.
 
@@ -324,6 +324,35 @@ bağlı başlatın (varsayılanı tüm ağ arayüzlerini dinler):
 ---
 
 ## Devir günlüğü (en yeni en üstte)
+
+### 20.12.2026 · Claude (iş 12: yeni başvuru ve taslak kaydı)
+- **Taslak yalnızca öğrencinindir:** `okuma.ts`'te `basvurulariOku`, `basvuruOku` ve
+  `firmaGruplariOku` TASLAK'ı dışarıda bırakır (komisyon, danışman, sigorta, firma ekranları,
+  sayaçlar, karar ve firma kaydı). Öğrenci ekranları `ogrencininBasvurulari` /
+  `kullanicininBasvurulari` ile taslak dahil okur. Depolar değişmedi.
+- **Yeni başvuru:** VARSAYIM (belgelerde yok): öğrencinin bütün önceki başvuruları TAMAMLANDI
+  ise `DEMO_DONEM` için yeni başvuru açılır; yoksa süren stajı (ör. Deniz'in defteri) ekranlardan
+  kaybolurdu. Ana sayfada "… stajı için yeni başvuru başlat" bağlantısı, formda boş başvuru.
+  Kayıt firma ve tarih olmadan tutulamadığından ilk "Taslağı kaydet" kaydı oluşturur (firma adı
+  ve geçerli başlangıç gerekli); belge yükleme ondan sonra açılır. Öğrencinin satırı kilitlenir:
+  aynı anda üç istekte 1×201, 2×409.
+- **Firma:** Firma gruplarıyla aynı ad anahtarıyla (büyük/küçük harf, noktalama) kayıtlı firma
+  aranır; yoksa şehirle yeni `Firma` açılır (şehir yoksa 400). Taslakta firma değişince eski
+  kayıt başvurusu, notu, onayı kalmadıysa silinir. Firma yalnızca taslakta değişir; gönderilmiş
+  başvuruda salt okunur. Gönderirken taslak önce kaydedilir, ekrandaki firma kaybolmaz.
+- **Taslak kaydı:** Yalnızca biçim denetimi (kurallar gönderirken). Bitiş sistemce hesaplanır;
+  kendi formunda elle girilen kullanılır, form açılırken bitiş hesaptan farklıysa "kendi formum"
+  seçili gelir. Gönderilmiş başvuru taslak olarak kaydedilemez (409).
+- **Demo hesap:** Giriş ekranına Selin Güler (o8) eklendi; tek stajı (2026) tamamlandığı için
+  yeni başvuru akışı onunla denenir.
+- **Doğrulama:** 334 test (16 yeni), tsc, lint, build veritabanıyla ve veritabanısız. Üretim
+  derlemesinde Selin ile: boş formda kaydetme "Firma adını yaz."; yeni firmayla (şehirli) taslak
+  açıldı, yükleme alanları geldi; ana sayfa, defter ve asistan taslakla açıldı; firmayı "kuzey
+  yazılım aş" yapınca Kuzey Yazılım'a bağlandı, boşta kalan yeni firma silindi; taslak
+  komisyon, firma, sigorta ve danışman sayfalarında yoktu, doğrudan bağlantısı 404. EK-1 ve
+  EK-3 yüklenip gönderildi; kuyrukta ve Kuzey Yazılım firma sayfasında göründü. Şehirsiz yeni
+  firma 400, ikinci yeni başvuru 409, başkasının başvurusu 404, tamamlanmış başvuruya taslak
+  409, oturumsuz 401, başka site 403. Sonra seed ile demo veri geri yüklendi, dosyalar silindi.
 
 ### 20.12.2026 · Claude (iş 11: "Komisyona gönder" gerçek akışta)
 - **Ön kontrol tek yerde:** Formdaki "siz yazdıkça" kontrolü `basvuruOnKontrolu` işlevine

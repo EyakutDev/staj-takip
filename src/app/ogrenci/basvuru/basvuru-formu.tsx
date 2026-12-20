@@ -11,6 +11,7 @@ import { Avatar, Buton, Chip, EtiketliGirdi, Panel, PanelBaslik, SayfaBasligi, S
 import { STAJ_KURALLARI } from "@/lib/config/staj-kurallari";
 import { BASVURU_BELGE_ADI, basvuruOnKontrolu, type OnKontrol, type OnKontrolSeviyesi } from "@/lib/domain/basvuru-onkontrol";
 import { DURUM_BILGISI } from "@/lib/domain/durum";
+import { bitisTarihiBul } from "@/lib/domain/tarih-ayarlayici";
 import type { Basvuru, Belge, BelgeTuru } from "@/lib/domain/types";
 import { belgeYuklenebilirMi } from "@/lib/belgeler/dosya";
 
@@ -30,8 +31,11 @@ export function BasvuruFormu({
   ilkBaslangic,
   ilkCumartesi,
   canli = false,
+  yeni = false,
 }: {
   basvuru: Basvuru;
+  /** Henüz kaydedilmemiş yeni başvuru: ilk "Taslağı kaydet" kaydı oluşturur. */
+  yeni?: boolean;
   /** Veritabanı varsa gönderim sunucuya yazılır; yoksa demo. */
   canli?: boolean;
   bugun: string;
@@ -42,15 +46,23 @@ export function BasvuruFormu({
 }) {
   const { ogrenci } = basvuru;
   const [firma, setFirma] = useState(basvuru.firma);
+  const [firmaSehir, setFirmaSehir] = useState(basvuru.firmaSehir);
   const [baslangic, setBaslangic] = useState(ilkBaslangic);
   const [cumartesi, setCumartesi] = useState<"H" | "E">(ilkCumartesi);
   const [ucretli, setUcretli] = useState<"ucretli" | "ucretsiz">(basvuru.ucretli ? "ucretli" : "ucretsiz");
-  const [kendiFormum, setKendiFormum] = useState(false);
+  // Kayıtlı taslağın bitişi sistem hesabından farklıysa öğrenci kendi formunu yüklüyordur.
+  const [kendiFormum, setKendiFormum] = useState(() =>
+    canli && basvuru.durum === "TASLAK" && !yeni && /^\d{4}-\d{2}-\d{2}$/.test(basvuru.baslangic)
+      && bitisTarihiBul(basvuru.baslangic, { cumartesi: ilkCumartesi === "E" }).bitis !== basvuru.bitis);
   const [elleBitis, setElleBitis] = useState(basvuru.bitis);
   const [aciklama, setAciklama] = useState("");
   const [demoGonderildi, setDemoGonderildi] = useState(false);
   const [gonderiliyor, setGonderiliyor] = useState(false);
   const [gonderimHatasi, setGonderimHatasi] = useState("");
+  const [taslakMesaji, setTaslakMesaji] = useState("");
+  const [kaydediliyor, setKaydediliyor] = useState(false);
+  // Firma yalnızca taslakta değişir: gönderilmiş başvuruda firma kaydını ve gruplarını etkiler.
+  const firmaDuzenlenebilir = !canli || basvuru.durum === "TASLAK";
   const router = useRouter();
   // Canlıda ekran başvurunun kayıtlı durumundan gelir: gönderildikten sonra form kapanır.
   const durumGonderilebilir = basvuru.durum === "TASLAK" || basvuru.durum === "DUZELTME_BEKLIYOR";
@@ -68,6 +80,34 @@ export function BasvuruFormu({
   const uyari = onKontrol.uyari;
   const gonderilebilir = onKontrol.gonderilebilir && !engel && !gonderiliyor;
 
+  /** Taslağı sunucuya yazar; hata metni ya da başarıda `null` döner. */
+  async function taslagiYaz(): Promise<string | null> {
+    const adres = yeni ? "/api/basvurular" : `/api/basvurular/${encodeURIComponent(basvuru.id)}/taslak`;
+    try {
+      const yanit = await fetch(adres, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ firma, firmaSehir, baslangic, cumartesi: cmt, ucretli: ucretli === "ucretli", kendiFormu: kendiFormum, elleBitis }),
+      });
+      if (yanit.ok) return null;
+      const veri = (await yanit.json().catch(() => ({}))) as { hata?: string };
+      if (yanit.status === 409) router.refresh();
+      return veri.hata ?? "Kaydedilemedi. Tekrar dene.";
+    } catch {
+      return "Sunucuya ulaşılamadı. Tekrar dene.";
+    }
+  }
+
+  async function taslagiKaydet() {
+    if (!canli || kaydediliyor) return;
+    setKaydediliyor(true);
+    setTaslakMesaji("");
+    const sorun = await taslagiYaz();
+    setKaydediliyor(false);
+    setTaslakMesaji(sorun ?? (yeni ? "Taslak oluşturuldu. Artık belgelerini yükleyebilirsin." : "Taslak kaydedildi."));
+    if (!sorun) router.refresh();
+  }
+
   async function gonder() {
     if (!canli) {
       setDemoGonderildi(true);
@@ -76,6 +116,14 @@ export function BasvuruFormu({
     setGonderiliyor(true);
     setGonderimHatasi("");
     try {
+      // Taslakta ekrandaki firma ve tarihler önce kaydedilir; gönderim kayıtlı firmayla yapılır.
+      if (basvuru.durum === "TASLAK") {
+        const sorun = await taslagiYaz();
+        if (sorun) {
+          setGonderimHatasi(sorun);
+          return;
+        }
+      }
       const yanit = await fetch(`/api/basvurular/${encodeURIComponent(basvuru.id)}/gonder`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -137,7 +185,10 @@ export function BasvuruFormu({
         aciklama="2027 yaz stajı"
         sag={
           <>
-            <Buton>Taslağı kaydet</Buton>
+            <Buton onClick={taslagiKaydet} disabled={canli && (basvuru.durum !== "TASLAK" || kaydediliyor || gonderiliyor)}
+              title={canli && basvuru.durum !== "TASLAK" ? "Gönderilmiş başvuru taslak olarak kaydedilmez" : undefined}>
+              {kaydediliyor ? "Kaydediliyor…" : canli ? "Taslağı kaydet" : "Taslağı kaydet (demo)"}
+            </Buton>
             <Buton varyant="sig" disabled={!gonderilebilir} onClick={gonder}>
               {gonderiliyor ? "Gönderiliyor…" : canli ? "Komisyona gönder" : "Komisyona gönder (demo)"} <ArrowRight className="size-4" />
             </Buton>
@@ -159,11 +210,19 @@ export function BasvuruFormu({
           </div>
 
           <div className="font-semibold">1 · Staj bilgileri</div>
-          {canli ? (
-            // Firma değişikliği firma kaydını ve gruplarını etkiler; bu ekrandan değiştirilmez.
-            <EtiketliGirdi etiket="Firma adı" value={firma} readOnly dogru />
+          {taslakMesaji && (
+            <p role="status" className="rounded-[18px] bg-surface px-4 py-2.5 text-[13px] text-ink-3">{taslakMesaji}</p>
+          )}
+          {firmaDuzenlenebilir ? (
+            <div className={clsx("grid gap-2.5", canli && "sm:grid-cols-[minmax(0,1fr)_200px]")}>
+              <EtiketliGirdi etiket="Firma adı" value={firma} onChange={(e) => setFirma(e.target.value)} dogru={firma.trim().length > 1} />
+              {canli && (
+                <EtiketliGirdi etiket="Firmanın şehri" value={firmaSehir} onChange={(e) => setFirmaSehir(e.target.value)}
+                  dogru={firmaSehir.trim().length > 1} />
+              )}
+            </div>
           ) : (
-            <EtiketliGirdi etiket="Firma adı" value={firma} onChange={(e) => setFirma(e.target.value)} dogru={firma.trim().length > 1} />
+            <EtiketliGirdi etiket="Firma adı" value={firma} readOnly dogru />
           )}
           <div className="grid gap-2.5 sm:grid-cols-2">
             <EtiketliGirdi etiket="Başlama tarihi" type="date" value={baslangic} onChange={(e) => setBaslangic(e.target.value)} />
@@ -228,6 +287,7 @@ export function BasvuruFormu({
 
           <div className="mt-1.5 font-semibold">3 · Belgeler</div>
           {!dosyaYuklemeAcik && <p className="text-[13px] text-ink-5">Dosya yükleme PostgreSQL bağlantısıyla açılır.</p>}
+          {yeni && <p className="text-[13px] text-ink-5">Belgeleri yüklemek için önce taslağı kaydet.</p>}
           {dosyaYuklemeAcik && !belgeYuklenebilirMi(basvuru.durum, "BASVURU_FORMU") &&
             <p className="text-[13px] text-ink-5">Bu başvuru aşamasında dosya değiştirilemez.</p>}
           {gerekli.map((tur) => (
@@ -236,7 +296,7 @@ export function BasvuruFormu({
               tur={tur}
               belge={basvuru.belgeler.find((b) => b.tur === tur)}
               yukleyici={(tur === "BASVURU_FORMU" || tur === "BASVURU_EXCEL" || tur === "EK2_UCRET_FORMU") &&
-                dosyaYuklemeAcik && belgeYuklenebilirMi(basvuru.durum, tur) &&
+                dosyaYuklemeAcik && !yeni && belgeYuklenebilirMi(basvuru.durum, tur) &&
                 <BelgeYukle basvuruId={basvuru.id} tur={tur} ad={BELGE_ADI[tur]} />}
             />
           ))}

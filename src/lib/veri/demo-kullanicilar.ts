@@ -71,6 +71,7 @@ export const demoKullanicilar: DemoKullanici[] = [
 
 /**
  * Giriş ekranında gösterilen demo hesaplar. Zeynep'in başvurusu düzeltmede olduğu için
- * belge yükleme ve sürüm yenileme akışı bu hesapla denenebilir.
+ * belge yükleme ve sürüm yenileme akışı bu hesapla denenebilir. Selin'in tek stajı (2026)
+ * tamamlandığı için yeni başvuru açma ve taslak akışı onunla denenir.
  */
-export const GIRIS_HESAPLARI = ["o1", "o3", "kom-1", "dan-1"] as const;
+export const GIRIS_HESAPLARI = ["o1", "o3", "o8", "kom-1", "dan-1"] as const;
