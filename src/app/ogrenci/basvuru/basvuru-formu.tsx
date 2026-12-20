@@ -61,6 +61,8 @@ export function BasvuruFormu({
   const [gonderimHatasi, setGonderimHatasi] = useState("");
   const [taslakMesaji, setTaslakMesaji] = useState("");
   const [kaydediliyor, setKaydediliyor] = useState(false);
+  const [ek1Hazirlaniyor, setEk1Hazirlaniyor] = useState(false);
+  const [ek1Hatasi, setEk1Hatasi] = useState("");
   // Firma yalnızca taslakta değişir: gönderilmiş başvuruda firma kaydını ve gruplarını etkiler.
   const firmaDuzenlenebilir = !canli || basvuru.durum === "TASLAK";
   const router = useRouter();
@@ -79,6 +81,33 @@ export function BasvuruFormu({
   const engel = onKontrol.engel || !firma.trim();
   const uyari = onKontrol.uyari;
   const gonderilebilir = onKontrol.gonderilebilir && !engel && !gonderiliyor;
+
+  async function ek1Indir() {
+    setEk1Hazirlaniyor(true);
+    setEk1Hatasi("");
+    try {
+      const yanit = await fetch("/api/basvurular/ek1-pdf", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ firma, baslangic, cumartesi: cmt, ucretli: ucretli === "ucretli" }),
+      });
+      if (!yanit.ok) {
+        const veri = (await yanit.json().catch(() => ({}))) as { hata?: string };
+        setEk1Hatasi(veri.hata ?? "EK-1 hazırlanamadı. Tekrar dene.");
+        return;
+      }
+      const url = URL.createObjectURL(await yanit.blob());
+      const baglanti = document.createElement("a");
+      baglanti.href = url;
+      baglanti.download = "EK-1-Yaz-Staji-Kabul-Formu.pdf";
+      baglanti.click();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch {
+      setEk1Hatasi("Sunucuya ulaşılamadı. Tekrar dene.");
+    } finally {
+      setEk1Hazirlaniyor(false);
+    }
+  }
 
   /** Taslağı sunucuya yazar; hata metni ya da başarıda `null` döner. */
   async function taslagiYaz(): Promise<string | null> {
@@ -273,17 +302,20 @@ export function BasvuruFormu({
               <div className="min-w-0 flex-1">
                 <div className="font-semibold">Önceden doldurulmuş EK-1</div>
                 <div className="text-[12.5px] text-ink-5">
-                  Bilgilerin ve tarihler hazır gelir; firmaya imzalatıp kaşelet, tarayıp yükle.{" "}
+                  PDF’te kalan alanları tamamla. Formu firmaya imzalatıp kaşelet, sonra tarayıp yükle.{" "}
                   <button className="font-medium text-signal" onClick={() => setKendiFormum(true)}>
                     Kendi formumu yükleyeceğim
                   </button>
                 </div>
               </div>
-              <Buton boyut="kucuk" disabled title="PDF üretimi henüz yok">
-                <FileDown className="size-3.5" /> PDF · yakında
+              <Buton boyut="kucuk" className="shrink-0" onClick={ek1Indir}
+                disabled={!tarihlerGecerli || firma.trim().length < 2 || ek1Hazirlaniyor}
+                title={!tarihlerGecerli || firma.trim().length < 2 ? "Önce firma adını ve başlangıç tarihini gir" : undefined}>
+                <FileDown className="size-3.5" /> {ek1Hazirlaniyor ? "Hazırlanıyor…" : "EK-1 PDF indir"}
               </Buton>
             </div>
           )}
+          {!kendiFormum && ek1Hatasi && <p role="alert" className="text-[13px] text-ember">{ek1Hatasi}</p>}
 
           <div className="mt-1.5 font-semibold">3 · Belgeler</div>
           {!dosyaYuklemeAcik && <p className="text-[13px] text-ink-5">Dosya yükleme PostgreSQL bağlantısıyla açılır.</p>}

@@ -189,7 +189,7 @@ bağlı başlatın (varsayılanı tüm ağ arayüzlerini dinler):
   ana sayfa dışındaki öğrenci sayfalarında.
 - Başvuru ekranı bitti: "formu sistem doldursun" akışı (bitiş tarihini `bitisTarihiBul` hesaplar,
   cumartesi ve ücret segmentleri), "kendi formumu yükleyeceğim" yolu, halka gösterge ve canlı ön
-  kontrol. **Önceden doldurulmuş EK-1 PDF üretimi yok**; düğme "yakında" olarak duruyor.
+  kontrol. Öğrenci önceden doldurulmuş EK-1 PDF'ini taslağı kaydetmeden indirebilir (iş 13).
 - Komisyon inceleme ekranı bitti (3 panel): kuyruk (Tümü / Firmaya / Sorunlu, "ilk kez", v2,
   madde çubuğu), EK-1 görünümü (okunan değerlerden; kenarda madde işaretleri, değişen alanlar
   kartı, Sorunlu/Tümü ve yakınlaştırma), karar paneli (soru kartı, aynı firma karşılaştırması,
@@ -310,9 +310,9 @@ bağlı başlatın (varsayılanı tüm ağ arayüzlerini dinler):
     tamamlanması): `FirmaNotu`, `FirmaOnayi` tabloları; karar kaydı firma onayını sunucuda denetler.
 11. [x] **Öğrencinin "Komisyona gönder" düğmesi gerçek akışta** (20.12.2026, kullanıcı seçti).
 12. [x] **Yeni başvuru ve taslak kaydı** (20.12.2026, kullanıcı seçti).
-13. [ ] **Sıradaki iş kullanıcıyla belirlenecek.** Adaylar (öneri, karar değil):
+13. [x] **Önceden doldurulmuş EK-1 PDF'i** (20.12.2026, kullanıcı seçti).
+14. [ ] **Sıradaki iş kullanıcıyla belirlenecek.** Adaylar (öneri, karar değil):
    - Hiç başvurusu olmayan öğrenci ekranı (şimdilik 404; demo öğrencilerinin hepsinin başvurusu var).
-   - Önceden doldurulmuş EK-1 PDF'i ("PDF · yakında").
    - Canlı OpenAI ölçümleri (kullanıcının `OPENAI_API_KEY`'i gerekli).
    - Mobilde kenar menüsü ve çıkış düğmesi.
 
@@ -324,6 +324,24 @@ bağlı başlatın (varsayılanı tüm ağ arayüzlerini dinler):
 ---
 
 ## Devir günlüğü (en yeni en üstte)
+
+### 20.12.2026 · Codex (iş 13: önceden doldurulmuş EK-1 PDF'i)
+- Başvuru ekranındaki “EK-1 PDF indir” düğmesi taslağı kaydetmeden çalışır. Öğrenci
+  numarası, ad soyad, e-posta ve telefon oturumdaki öğrencinin profilinden gelir.
+  Firma, başlangıç, cumartesi ve ücret formdan gelir. Düzeltmede kayıtlı firma kullanılır.
+  Bitiş sunucuda `bitisTarihiBul` ile tatiller düşülerek hesaplanır.
+- Tek sayfalık PDF, depodaki resmî KDYS.FR.0400 Word formundan türetildi. Noktalı
+  bölüm başlığı Bilgisayar Mühendisliği olarak dolduruldu. Şablon ve Türkçe Noto Sans
+  yazı tipi lisansıyla `src/lib/ek1-pdf/` altında. PDF oturuma özel üretilir,
+  depoya veya veritabanına kaydedilmez.
+- Profilde bulunmayan kimlik, uyruk ve doğum tarihi, geçmiş staj, diğer firma
+  bilgileri ve imza/kaşe alanları elle tamamlanır. Öğrenci kendi formunu da
+  yükleyebilir. Yüklenen taramada basılan alanların otomatik karşılaştırması
+  açık kalıyor. Komisyon PDF'yi mevcut akışta elle inceler.
+- **Doğrulama:** İzole PostgreSQL ile 338 test, lint ve üretim derlemesi geçti.
+  Tarayıcıda Selin ile taslak açmadan PDF indirildi, tatil ve cumartesi seçimi
+  doğrulandı, elle doldurulan forma geçildi. Çıktı metin ve sayfa yerleşimi
+  üzerinden kontrol edildi.
 
 ### 20.12.2026 · Claude (iş 12: yeni başvuru ve taslak kaydı)
 - **Taslak yalnızca öğrencinindir:** `okuma.ts`'te `basvurulariOku`, `basvuruOku` ve
