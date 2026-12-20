@@ -1,6 +1,7 @@
 import clsx from "clsx";
 import type { ComponentProps, ReactNode } from "react";
-import { Bell, CheckCircle2, CircleAlert, CircleHelp, CircleX, Search } from "lucide-react";
+import { CheckCircle2, CircleAlert, CircleHelp, CircleX, Search } from "lucide-react";
+import { BildirimZili } from "@/components/bildirim/bildirim-zili";
 import type { Ton } from "@/lib/domain/durum";
 import type { KontrolSonucu } from "@/lib/domain/types";
 
@@ -280,13 +281,7 @@ export function SayfaBasligi({ baslik, aciklama, sag }: { baslik: ReactNode; aci
             <Kbd>⌘K</Kbd>
           </span>
         </div>
-        <button
-          className="relative grid size-10 place-items-center rounded-full bg-card text-ink-3 shadow-edge hover:text-ink"
-          aria-label="Bildirimler"
-        >
-          <Bell className="size-[18px]" />
-          <i className="absolute right-2.5 top-[9px] size-2 rounded-full border-2 border-white bg-ember" />
-        </button>
+        <BildirimZili />
       </div>
     </div>
   );

@@ -121,6 +121,8 @@ export interface Bildirim {
   baslik: string;
   metin: string;
   okundu: boolean;
+  /** Tıklanınca gidilecek sayfa. */
+  baglanti?: string;
 }
 
 export interface SigortaGonderimi {

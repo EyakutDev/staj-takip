@@ -129,7 +129,7 @@ export function prismaDeposu(db: PrismaClient): VeriDeposu {
     },
     async bildirimler(kullaniciId) {
       const kayitlar = await db.bildirim.findMany({ where: { kullaniciId }, orderBy: { tarih: "desc" } });
-      return kayitlar.map((b) => ({ id: b.id, tarih: zamanYaz(b.tarih), baslik: b.baslik, metin: b.metin, okundu: b.okundu }));
+      return kayitlar.map((b) => ({ id: b.id, tarih: zamanYaz(b.tarih), baslik: b.baslik, metin: b.metin, okundu: b.okundu, baglanti: b.baglanti ?? undefined }));
     },
     async firmaKaydi(firmaAdlari) {
       if (!firmaAdlari.length) return firmaKaydiniBirlestir([], []);
