@@ -110,6 +110,10 @@ hocaya veya fakülteye sorulmalı; diğerleri teknik kararlar ve değiştirilebi
     takvimine göre yanıtlanan veya aktarılan staj sorularıdır. Komisyon sekmeleri grup sayar.
     Staj tamamlandığında öğrenci süreyi iş günü olarak görür.
 
+29. **EK-1 iletişim alanı** (21.12.2026). E-posta ve telefon ayrı okunur. İki satır da
+    doğrulanırsa iletişim alanı eşleşir. Okunamayan satır profil verisiyle tamamlanmaz.
+    Sonuç komisyon incelemesine yardımcıdır, otomatik onay verilmez.
+
 ## Varsayımlar (doğrulanacak)
 
 - Md. 21'deki 20 gün takvim günü olarak sayılır.

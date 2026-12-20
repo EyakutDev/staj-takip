@@ -42,3 +42,34 @@ describe("EK-1 tarama karşılaştırması", () => {
     if (sonuc.durum === "TAMAMLANDI") expect(sonuc.alanlar.some((a) => a.alan === "iletisim" || a.okunan)).toBe(false);
   });
 });
+
+describe("iki satırlı iletişim", () => {
+  function durum(metin: string, satirGuvenleri?: [number, number]) {
+    const sonuc = ek1AlanlariniKarsilastir(beklenen, { iletisim: { metin, guven: 94, satirGuvenleri } });
+    if (sonuc.durum === "TAMAMLANDI") return sonuc.alanlar.find((a) => a.alan === "iletisim")?.durum;
+  }
+
+  it("satırlar ayrı doğrulanır, telefonun yazım boşlukları önemsizdir", () => {
+    expect(durum("isil@example.test\r\n05000000009", [75, 95])).toBe("ESLESTI");
+  });
+
+  it("eksik, belirsiz veya doğrulanmamış satırı kabul etmez", () => {
+    expect(durum("isil@example.test", [99, 99])).toBe("OKUNAMADI");
+    expect(durum(beklenen.iletisim, [74, 99])).toBe("OKUNAMADI");
+    expect(durum(beklenen.iletisim.replace("@", "©"), [99, 99])).toBe("OKUNAMADI");
+    expect(durum(beklenen.iletisim)).toBe("OKUNAMADI");
+  });
+
+  it("değişen telefon veya e-posta için o satırın güvenine bakar", () => {
+    const telefon = beklenen.iletisim.replace("09", "08");
+    expect(durum(telefon, [78, 88])).toBe("FARKLI");
+    expect(durum(telefon, [98, 87])).toBe("OKUNAMADI");
+    expect(durum(beklenen.iletisim.replace("isil", "ipek"), [92, 76])).toBe("FARKLI");
+  });
+
+  it("tek satırlık iletişim kaydını önceki gibi karşılaştırır", () => {
+    const metin = "isil@example.test";
+    expect(ek1AlanlariniKarsilastir({ ...beklenen, iletisim: metin }, { iletisim: { metin, guven: 94 } }))
+      .toMatchObject({ alanlar: expect.arrayContaining([expect.objectContaining({ alan: "iletisim", durum: "ESLESTI" })]) });
+  });
+});

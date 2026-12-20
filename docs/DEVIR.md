@@ -175,7 +175,7 @@ sonu kararı → danışman not işareti. Bildirim zili gerçek; öğrenciye kar
 gider (yalnızca Mailpit). Asistan soruları, komisyon yanıtları ve danışman işaretleri
 veritabanında. Bölüm komisyonu başvuru, defter ve aktarılan soru bildirimlerini zilde görüyor.
 Öğrenci sohbet geçmişi PostgreSQL’de hesap bazında saklanıyor.
-384 test, tür kontrolü, lint ve iki derleme geçti. PWA manifesti ve ikonlar hazır.
+390 test, tür kontrolü, lint ve iki derleme geçti. PWA manifesti ve ikonlar hazır.
 Uygulama henüz yayında değil. Aşağıdaki ekran notlarının bir kısmı eski tarihli; çelişkide devir günlüğü geçerli.
 
 **Kural motoru (iş 2 bitti):**
@@ -341,10 +341,11 @@ Uygulama henüz yayında değil. Aşağıdaki ekran notlarının bir kısmı esk
    Ana sayfa, küçük pencere ve asistan sayfası aynı geçmişi kullanıyor.
 25. [x] **İstatistik ve sayaç düzeltmeleri** (21.12.2026, karar 28). Sigorta, soru özeti,
    öğrenci staj sayacı, adım sayıları ve komisyon belge kontrolleri güncellendi.
-26. [ ] **Sıradaki iş kullanıcıyla belirlenecek.** Kalan adaylar:
+26. [x] **EK-1 iki satırlı iletişim alanı** (21.12.2026, karar 29). Yerel OCR e-posta ve
+   telefonu ayrı okur, sonuç yine tek iletişim alanı olarak gösterilir.
+27. [ ] **Sıradaki iş kullanıcıyla belirlenecek.** Kalan adaylar:
    - **Danışman kapsamı:** danışman ekranı bütün tamamlanan stajları listeliyor; yalnızca kendi
      öğrencileri mi görmeli, karar verilmedi. İşaret API'si de aynı kapsamı kullanıyor.
-   - **OCR:** İki satırlı iletişim alanını okuma iyileştirilecek.
    - **Yayına alma:** uygulama yalnızca yerelde; telefondan açılması için sunucu ve veritabanı gerek.
 
 ## Açık sorular
@@ -355,6 +356,23 @@ Uygulama henüz yayında değil. Aşağıdaki ekran notlarının bir kısmı esk
 ---
 
 ## Devir günlüğü (en yeni en üstte)
+
+### 21.12.2026 · Codex (iş 26, EK-1 iletişim alanı)
+
+- `src/lib/ek1-pdf/taramayi-oku.mjs` hizalanmış iletişim kutusunun ortasındaki boşluğu
+  bulur. E-posta ve telefonu ayrı satırlarda, farklı ölçeklerde yerel Türkçe Tesseract ile
+  okur. Güveni en az 75 olan iki okuma uyuşmalıdır. Modelin © okuduğu simgede @ biçimini
+  görüntüde ayrıca kontrol eder. Beklenen profil bilgisi OCR sürecine verilmez.
+- `karsilastirma.ts` satırları ayrı karşılaştırır. Fark için değişen satırda en az 88 güven
+  gerekir. Eksik veya belirsiz iletişim elle incelenir. Tek satır için mevcut blok okuması sürer.
+  Önceki yüklemelerin saklanmış sonuçları değiştirilmedi. Yeni bağımlılık ve göç yok.
+- `karsilastirma.test.ts` ve `tarama.test.ts` ile altı yeni test eklendi. Ayrı PostgreSQL'de
+  390 test geçti. Tür kontrolü, lint ve veritabanlı/veritabanısız üretim derlemeleri geçti.
+  Sentetik 11 öğrencinin 11'inde iki satır eşleşti. Ece'nin iletişim bilgisiyle
+  hazırlanan 220 dpi görüntü taramasında 9 alan eşleşti. Gerçek © basılan örnek okunamadı kaldı.
+  Chrome'da sentetik imzalı normal ve 90 derece döndürülmüş taramada iletişim eşleşti.
+  Değiştirilen bitiş tarihi, sürüm geçişi, başka öğrencinin kodu ve kodsuz PDF doğrulandı.
+- Gerçek öğrenci belgesi ve OpenAI API kullanılmadı. Sıradaki iş 27 kullanıcıyla belirlenecek.
 
 ### 21.12.2026 · Codex (iş 25, istatistikler ve sayaçlar)
 

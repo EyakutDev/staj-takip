@@ -57,6 +57,88 @@ function hizala(kaynak, konum) {
   return canvas;
 }
 
+// Türkçe model, formdaki @ işaretini sıklıkla © okuyor. Yalnızca glifin
+// ortasında dört dikey çizgi ve sağ altta açıklık görülürse @ kabul et.
+function kuyrukluA(ctx, { x0, y0, x1, y1 }) {
+  const en = x1 - x0;
+  const boy = y1 - y0;
+  if (en < 12 || boy < 12 || Math.abs(en / boy - 1) > 0.2) return false;
+  const { data } = ctx.getImageData(x0, y0, en, boy);
+  let dortCizgi = 0;
+  let aciklik = 0;
+  for (let y = 0; y < boy; y++) {
+    let cizgi = 0;
+    let siyah = false;
+    for (let x = 0; x < en; x++) {
+      const koyu = data[4 * (y * en + x)] < 150;
+      if (koyu && !siyah) cizgi++;
+      siyah = koyu;
+    }
+    if (y >= boy * 0.4 && y <= boy * 0.6 && cizgi === 4) dortCizgi++;
+    if (y >= boy * 0.68 && y <= boy * 0.85 && cizgi === 1) aciklik++;
+  }
+  return dortCizgi >= 2 && aciklik >= 1;
+}
+
+async function iletisimSatiri(worker, hucre, ust, alt, eposta) {
+  let enIyi;
+  for (const olcek of [1, 0.8, 1.5, 1.6, 1.3, 2.5]) {
+    const en = Math.round(hucre.width * olcek);
+    const boy = Math.round((alt - ust) * olcek);
+    const satir = createCanvas(en, boy + 28);
+    const ctx = satir.getContext("2d");
+    ctx.fillStyle = "white";
+    ctx.fillRect(0, 0, en, boy + 28);
+    ctx.drawImage(hucre, 0, ust, hucre.width, alt - ust, 0, 14, en, boy);
+    const { data } = await worker.recognize(satir.toBuffer("image/png"), {}, { text: true, blocks: eposta });
+    if (data.confidence < 75) continue;
+    let metin = data.text.trim();
+    if (eposta) {
+      const simgeler = data.blocks?.flatMap((b) => b.paragraphs.flatMap((p) =>
+        p.lines.flatMap((l) => l.words.flatMap((w) => w.symbols)))) ?? [];
+      const isaret = simgeler.find((s) => s.text === "©");
+      if (isaret && kuyrukluA(ctx, isaret.bbox)) metin = metin.replace("©", "@");
+      if (!/^[^@©\s]+@[^@©\s]+\.[^@©\s]+$/u.test(metin)) continue;
+    } else if (!/^\+?[\d ().-]+$/.test(metin)) continue;
+
+    // İki güvenilir okuma uyuşmadan sonuç verme. Beklenen değer OCR sürecine gelmez.
+    const aday = { metin, guven: data.confidence };
+    if (!enIyi) {
+      enIyi = aday;
+      continue;
+    }
+    if (metin.replace(/\s/g, "") !== enIyi.metin.replace(/\s/g, "")) return null;
+    return aday.guven > enIyi.guven ? aday : enIyi;
+  }
+  return null;
+}
+
+async function iletisimOku(worker, hucre, kenar) {
+  const en = hucre.width - 2 * kenar;
+  const boy = hucre.height - 2 * kenar;
+  const { data } = hucre.getContext("2d").getImageData(kenar, kenar, en, boy);
+  // Boş satırı kutunun ortasına yakın ara. Harflerin alt uzantılarını kesme.
+  const dolu = [];
+  for (let y = 0; y < boy; y++) {
+    let koyu = 0;
+    for (let x = 0; x < en; x++) if (data[4 * (y * en + x)] < 160) koyu++;
+    if (koyu > 3) dolu.push(y);
+  }
+  const ayrim = dolu.findIndex((y, i) => i > 0 && y - dolu[i - 1] >= 3 &&
+    dolu[i - 1] >= boy * 0.34 && y <= boy * 0.68);
+  if (ayrim < 0) return null; // Tek satır veya ayırt edilemeyen blok.
+  const kes = kenar + Math.round((dolu[ayrim - 1] + dolu[ayrim] + 1) / 2);
+  await worker.setParameters({ tessedit_pageseg_mode: PSM.SINGLE_LINE, user_defined_dpi: "250" });
+  const adres = await iletisimSatiri(worker, hucre, kenar, kes, true);
+  const telefon = await iletisimSatiri(worker, hucre, kes, kenar + boy, false);
+  if (!adres || !telefon) return { metin: "", guven: 0 };
+  return {
+    metin: adres.metin + "\n" + telefon.metin,
+    guven: Math.min(adres.guven, telefon.guven),
+    satirGuvenleri: [adres.guven, telefon.guven],
+  };
+}
+
 async function oku(kaynak) {
   const img = kaynak.getContext("2d").getImageData(0, 0, kaynak.width, kaynak.height);
   const qr = jsQR(img.data, kaynak.width, kaynak.height, { inversionAttempts: "dontInvert" });
@@ -75,6 +157,13 @@ async function oku(kaynak) {
       ctx.fillStyle = "white";
       ctx.fillRect(0, 0, hucre.width, hucre.height);
       ctx.drawImage(canvas, x, y, en, boy, kenar, kenar, en, boy);
+      if (alan === "iletisim") {
+        const okuma = await iletisimOku(worker, hucre, kenar);
+        if (okuma) {
+          okumalar[alan] = okuma;
+          continue;
+        }
+      }
       const blok = alan === "firma" || alan === "iletisim";
       await worker.setParameters({ tessedit_pageseg_mode: blok ? PSM.SINGLE_BLOCK : PSM.SINGLE_LINE, user_defined_dpi: "250" });
       const { data } = await worker.recognize(hucre.toBuffer("image/png"));
