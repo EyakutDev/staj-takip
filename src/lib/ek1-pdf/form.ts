@@ -1,25 +1,12 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import fontkit from "@pdf-lib/fontkit";
-import { PDFDocument, type PDFFont, type PDFPage } from "pdf-lib";
+import { PDFDocument, rgb, type PDFFont, type PDFPage } from "pdf-lib";
+import QRCode from "qrcode";
 import { TaslakHatasi, type TaslakGirdisi } from "../basvuru/taslak-plani";
 import { STAJ_KURALLARI } from "../config/staj-kurallari";
 import type { Ogrenci } from "../domain/types";
-
-type Alan = [sol: number, ust: number, genislik: number, yukseklik: number];
-
-// Word'den aktarılan tek sayfalık KDYS.FR.0400 şablonunun kutuları (PDF noktası, üstten).
-const ALANLAR = {
-  numara: [417, 183, 143, 26],
-  adSoyad: [158, 211, 120, 22],
-  iletisim: [417, 235, 143, 21],
-  firma: [135, 271, 119, 32],
-  baslangic: [437, 306, 123, 12],
-  bitis: [437, 320, 123, 13],
-  cumartesi: [437, 335, 123, 12],
-  turVeGun: [437, 350, 123, 26],
-  ucret: [437, 379, 123, 12],
-} satisfies Record<string, Alan>;
+import { EK1_ALANLARI, EK1_ALAN_ADLARI, EK1_KOD_KUTUSU, type Ek1Degerleri } from "./alanlar";
 
 const trTarih = (iso: string) => iso.split("-").reverse().join(".");
 
@@ -41,7 +28,7 @@ function satirlaraAyir(metin: string, font: PDFFont, boyut: number, genislik: nu
   return satirlar;
 }
 
-function alanaYaz(sayfa: PDFPage, font: PDFFont, [x, ust, genislik, yukseklik]: Alan, metin: string) {
+function alanaYaz(sayfa: PDFPage, font: PDFFont, [x, ust, genislik, yukseklik]: readonly number[], metin: string) {
   if (!metin) return;
   for (let boyut = 9; boyut >= 7; boyut -= 0.5) {
     const satirlar = satirlaraAyir(metin, font, boyut, genislik);
@@ -56,19 +43,11 @@ function alanaYaz(sayfa: PDFPage, font: PDFFont, [x, ust, genislik, yukseklik]: 
   throw new TaslakHatasi("Bir bilgi EK-1 alanına sığmıyor. Firma adını kontrol et veya kendi formunu kullan.", 422);
 }
 
-export async function doldurulmusEk1(
+export function ek1Degerleri(
   ogrenci: Pick<Ogrenci, "ad" | "soyad" | "numara" | "eposta" | "telefon">,
   girdi: TaslakGirdisi,
-) {
-  const [sablon, yaziTipi] = await Promise.all([
-    readFile(path.join(process.cwd(), "src/lib/ek1-pdf/ek1-yaz-staji-kabul-formu.pdf")),
-    readFile(path.join(process.cwd(), "src/lib/ek1-pdf/noto-sans.ttf")),
-  ]);
-  const pdf = await PDFDocument.load(sablon, { updateMetadata: false });
-  pdf.registerFontkit(fontkit);
-  const font = await pdf.embedFont(yaziTipi, { subset: true });
-  const [sayfa] = pdf.getPages();
-  const degerler = {
+): Ek1Degerleri {
+  return {
     numara: ogrenci.numara,
     adSoyad: `${ogrenci.ad} ${ogrenci.soyad}`,
     iletisim: [ogrenci.eposta, ogrenci.telefon].filter(Boolean).join("\n"),
@@ -79,13 +58,38 @@ export async function doldurulmusEk1(
     turVeGun: `Yaz stajı - ${STAJ_KURALLARI.isGunuSayisi} iş günü`,
     ucret: girdi.ucretli ? "E" : "H",
   };
+}
+
+export async function doldurulmusEk1(alanlar: Ek1Degerleri, ciktiId?: string) {
+  const [sablon, yaziTipi] = await Promise.all([
+    readFile(path.join(process.cwd(), "src/lib/ek1-pdf/ek1-yaz-staji-kabul-formu.pdf")),
+    readFile(path.join(process.cwd(), "src/lib/ek1-pdf/noto-sans.ttf")),
+  ]);
+  const pdf = await PDFDocument.load(sablon, { updateMetadata: false });
+  pdf.registerFontkit(fontkit);
+  const font = await pdf.embedFont(yaziTipi, { subset: true });
+  const [sayfa] = pdf.getPages();
   const karakterler = new Set(font.getCharacterSet());
-  for (const alan of Object.keys(ALANLAR) as (keyof typeof ALANLAR)[]) {
-    const deger = degerler[alan].normalize("NFC");
+  for (const alan of EK1_ALAN_ADLARI) {
+    const deger = alanlar[alan].normalize("NFC");
     if (Array.from(deger).some((harf) => harf !== "\n" && !karakterler.has(harf.codePointAt(0)!))) {
       throw new TaslakHatasi("Bir bilgi EK-1 yazı tipinde desteklenmeyen karakter içeriyor. Bilgiyi kontrol et veya kendi formunu kullan.", 422);
     }
-    alanaYaz(sayfa, font, ALANLAR[alan], deger);
+    alanaYaz(sayfa, font, EK1_ALANLARI[alan].kutu, deger);
+  }
+  if (ciktiId) {
+    const qr = QRCode.create(`EK1-1:${ciktiId}`, { errorCorrectionLevel: "M" }).modules;
+    const [x, ust, genislik] = EK1_KOD_KUTUSU;
+    const birim = genislik / qr.size;
+    for (let satir = 0; satir < qr.size; satir++) {
+      for (let sutun = 0; sutun < qr.size; sutun++) {
+        if (!qr.get(satir, sutun)) continue;
+        sayfa.drawRectangle({
+          x: x + sutun * birim, y: sayfa.getHeight() - ust - (satir + 1) * birim,
+          width: birim, height: birim, color: rgb(0, 0, 0),
+        });
+      }
+    }
   }
   return pdf.save();
 }

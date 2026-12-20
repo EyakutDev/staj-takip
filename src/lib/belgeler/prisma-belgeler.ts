@@ -2,11 +2,32 @@ import "server-only";
 import { createHash } from "node:crypto";
 import { Prisma } from "@/generated/prisma/client";
 import { BELGE_ETIKETLERI } from "../config/staj-kurallari";
+import { EK1_KOD_DESENI, type Ek1Degerleri, type Ek1Karsilastirma } from "../ek1-pdf/alanlar";
+import { ek1AlanlariniKarsilastir } from "../ek1-pdf/karsilastirma";
+import { ek1TaramasiniOku, type Ek1Tarama } from "../ek1-pdf/tarama";
 import type { OturumKullanicisi } from "../veri/demo-kullanicilar";
 import { prismaIstemcisi } from "../veri/prisma-istemcisi";
 import { belgeYuklenebilirMi, type YuklenebilenBelgeTuru } from "./dosya";
 import { BelgeHatasi } from "./dogrulama";
 import { dosyayiSakla, dosyayiSil } from "./dosya-deposu";
+
+async function taramayiKarsilastir(
+  tx: Prisma.TransactionClient, tarama: Ek1Tarama, ogrenciId: string, basvuruId: string, donem: string,
+): Promise<Ek1Karsilastirma> {
+  if (tarama.durum !== "OKUNDU") return { durum: tarama.durum };
+  const id = EK1_KOD_DESENI.exec(tarama.kod)?.[1];
+  if (!id) return { durum: "KOD_YOK" };
+  const asil = await tx.ek1Cikti.findFirst({
+    where: { id, ogrenciId, donem, OR: [{ basvuruId: null }, { basvuruId }] },
+    select: { alanlar: true, basvuruId: true },
+  });
+  if (!asil) return { durum: "KAYIT_YOK" };
+  if (!asil.basvuruId) {
+    const bag = await tx.ek1Cikti.updateMany({ where: { id, basvuruId: null }, data: { basvuruId } });
+    if (bag.count !== 1) return { durum: "KAYIT_YOK" };
+  }
+  return ek1AlanlariniKarsilastir(asil.alanlar as Ek1Degerleri, tarama.okumalar);
+}
 
 export async function belgeyiKaydet(
   kullanici: OturumKullanicisi,
@@ -17,6 +38,7 @@ export async function belgeyiKaydet(
   sayfaSayisi: number,
 ) {
   const db = prismaIstemcisi();
+  const tarama = tur === "BASVURU_FORMU" ? await ek1TaramasiniOku(dosya, sayfaSayisi) : null;
   const anahtar = await dosyayiSakla(dosya);
   try {
     return await db.$transaction(async (tx) => {
@@ -27,7 +49,7 @@ export async function belgeyiKaydet(
       if (!kilit.length) throw new BelgeHatasi("Başvuru bulunamadı.", 404);
       const basvuru = await tx.basvuru.findUniqueOrThrow({
         where: { id: basvuruId },
-        select: { durum: true, belgeler: { orderBy: { sira: "asc" }, include: { surumler: { orderBy: { surum: "desc" }, take: 1 } } } },
+        select: { durum: true, donem: true, belgeler: { orderBy: { sira: "asc" }, include: { surumler: { orderBy: { surum: "desc" }, take: 1 } } } },
       });
       if (!belgeYuklenebilirMi(basvuru.durum, tur)) throw new BelgeHatasi("Bu aşamada bu belge yüklenemez.", 409);
       const onceki = basvuru.belgeler.find((b) => b.tur === tur);
@@ -36,11 +58,14 @@ export async function belgeyiKaydet(
       });
       const surum = (onceki?.surumler[0]?.surum ?? 0) + 1;
       const tarih = new Date();
+      const karsilastirma = tarama
+        ? await taramayiKarsilastir(tx, tarama, kullanici.id, basvuruId, basvuru.donem)
+        : undefined;
       await tx.belgeSurumu.create({
         data: {
           belgeId: belge.id, surum, dosyaAdi, dosyaYolu: anahtar,
           sha256: createHash("sha256").update(dosya).digest("hex"),
-          sayfaSayisi, yuklenme: tarih, reddedilenSayfalar: [],
+          sayfaSayisi, yuklenme: tarih, reddedilenSayfalar: [], ek1Karsilastirma: karsilastirma,
         },
       });
       await tx.belge.update({

@@ -8,6 +8,8 @@ import { POST } from "./route";
 vi.mock("@/lib/oturum/sunucu", () => ({ gecerliKullanici: vi.fn() }));
 vi.mock("@/lib/veri/okuma", () => ({ kullanicininBasvurulari: vi.fn() }));
 vi.mock("@/lib/ek1-pdf/form", { spy: true });
+const ciktiKaydet = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/veri/prisma-istemcisi", () => ({ prismaIstemcisi: () => ({ ek1Cikti: { create: ciktiKaydet } }) }));
 
 const ogrenci = {
   id: "o8", ad: "Işıl", soyad: "Gökçeoğlu", numara: "202313709045",
@@ -32,6 +34,7 @@ describe("öğrencinin EK-1 PDF indirmesi", () => {
     vi.mocked(gecerliKullanici).mockResolvedValue({ id: ogrenci.id, rol: "OGRENCI", ad: "Işıl Gökçeoğlu", alt: ogrenci.numara });
     vi.mocked(kullanicininBasvurulari).mockResolvedValue([{ ...basvuru, durum: "TAMAMLANDI" }]);
     vi.mocked(doldurulmusEk1).mockClear();
+    ciktiKaydet.mockClear();
   });
   afterEach(() => vi.unstubAllEnvs());
 
@@ -43,13 +46,17 @@ describe("öğrencinin EK-1 PDF indirmesi", () => {
     expect((await PDFDocument.load(await yanit.arrayBuffer())).getPageCount()).toBe(1);
     expect(kullanicininBasvurulari).toHaveBeenCalledWith(ogrenci.id);
     // 15 Temmuz düşer, cumartesiler sayılır.
-    expect(doldurulmusEk1).toHaveBeenCalledWith(ogrenci, { ...girdi, bitis: "2027-08-04" });
+    expect(doldurulmusEk1).toHaveBeenCalledWith(expect.objectContaining({
+      numara: ogrenci.numara, baslangic: "12.07.2027", bitis: "04.08.2027", cumartesi: "E", ucret: "E",
+    }), expect.any(String));
+    const [alanlar, id] = vi.mocked(doldurulmusEk1).mock.calls[0];
+    expect(ciktiKaydet).toHaveBeenCalledWith({ data: { id, alanlar, ogrenciId: ogrenci.id, donem: basvuru.donem, basvuruId: null } });
   });
 
   it("düzeltmede gönderilmiş başvurunun firma adını kullanır", async () => {
     vi.mocked(kullanicininBasvurulari).mockResolvedValue([{ ...basvuru, durum: "DUZELTME_BEKLIYOR" }]);
     expect((await POST(istek())).status).toBe(200);
-    expect(doldurulmusEk1).toHaveBeenCalledWith(ogrenci, expect.objectContaining({ firma: basvuru.firma }));
+    expect(doldurulmusEk1).toHaveBeenCalledWith(expect.objectContaining({ firma: basvuru.firma }), expect.any(String));
   });
 
   it("bozuk tarihi ve incelemeye alınmış başvuruyu reddeder", async () => {

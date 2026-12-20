@@ -311,7 +311,8 @@ bağlı başlatın (varsayılanı tüm ağ arayüzlerini dinler):
 11. [x] **Öğrencinin "Komisyona gönder" düğmesi gerçek akışta** (20.12.2026, kullanıcı seçti).
 12. [x] **Yeni başvuru ve taslak kaydı** (20.12.2026, kullanıcı seçti).
 13. [x] **Önceden doldurulmuş EK-1 PDF'i** (20.12.2026, kullanıcı seçti).
-14. [ ] **Sıradaki iş kullanıcıyla belirlenecek.** Adaylar (öneri, karar değil):
+14. [x] **İmzalı EK-1 taramasında sistem alanlarının karşılaştırılması** (20.12.2026).
+15. [ ] **Sıradaki iş kullanıcıyla belirlenecek.** Adaylar (öneri, karar değil):
    - Hiç başvurusu olmayan öğrenci ekranı (şimdilik 404; demo öğrencilerinin hepsinin başvurusu var).
    - Canlı OpenAI ölçümleri (kullanıcının `OPENAI_API_KEY`'i gerekli).
    - Mobilde kenar menüsü ve çıkış düğmesi.
@@ -325,6 +326,27 @@ bağlı başlatın (varsayılanı tüm ağ arayüzlerini dinler):
 
 ## Devir günlüğü (en yeni en üstte)
 
+### 20.12.2026 · Codex (iş 14: imzalı EK-1 taramasının karşılaştırılması)
+- PostgreSQL bağlıyken yeni PDF'ye yalnızca rastgele form kimliğini taşıyan bir QR
+  basılır. Basılan değerler `Ek1Cikti` kaydında tutulur. Taslak açılmadan indirildiyse
+  kayıt öğrenci ve döneme aittir, ilk eşleşen yüklemede başvuruya bağlanır.
+  Eski PDF'ler ve elle doldurulmuş formlar komisyonun el ile incelemesine açıktır.
+- EK-1 yüklemesi tek sayfalı PDF'yi ayrı bir Node sürecinde görüntüye çevirir.
+  QR konumu sayfayı hizalamaya yardım eder. Tesseract, yerel Türkçe modeliyle
+  sadece basılı kutuları okur. Dosya veya okunan bilgiler dış servise gönderilmez.
+  Kod veya kutu okunamadığında, tarama çok sayfalıysa ya da okuma başarısızsa
+  dosya kaydedilir ve ilgili alanlar elle doğrulanır.
+- Sonuç `BelgeSurumu.ek1Karsilastirma` alanında saklanır ve komisyon PDF
+  görüntüleyicisinde seçilen sürüme ait sonuç görünür. Olası OCR karışıklıkları
+  okunamadı olarak gösterilir. İmza, kaşe ve elle doldurulan alanlar komisyonda
+  incelenir. OCR başvuruyu ya da belgeyi kendiliğinden onaylamaz.
+- Kurulum için `npm ci` ve `npm run db:deploy`. Yerel dil modeli npm paketiyle
+  kurulur ve çalışırken ağ bağlantısına ihtiyaç duymaz.
+- **Doğrulama:** İzole PostgreSQL ile 340 test, lint ve üretim derlemesi geçti.
+  Tarayıcıda görüntü tabanlı sentetik tarama, döndürülmüş taramada değişen
+  bitiş tarihi, komisyon PDF'sinde sürüm seçimi, başka öğrenciye ait form kodu
+  ve eski kodsuz PDF doğrulandı.
+
 ### 20.12.2026 · Codex (iş 13: önceden doldurulmuş EK-1 PDF'i)
 - Başvuru ekranındaki “EK-1 PDF indir” düğmesi taslağı kaydetmeden çalışır. Öğrenci
   numarası, ad soyad, e-posta ve telefon oturumdaki öğrencinin profilinden gelir.
@@ -336,8 +358,7 @@ bağlı başlatın (varsayılanı tüm ağ arayüzlerini dinler):
   depoya veya veritabanına kaydedilmez.
 - Profilde bulunmayan kimlik, uyruk ve doğum tarihi, geçmiş staj, diğer firma
   bilgileri ve imza/kaşe alanları elle tamamlanır. Öğrenci kendi formunu da
-  yükleyebilir. Yüklenen taramada basılan alanların otomatik karşılaştırması
-  açık kalıyor. Komisyon PDF'yi mevcut akışta elle inceler.
+  yükleyebilir. İmzalı taramada basılan alanların karşılaştırması iş 14'te eklendi.
 - **Doğrulama:** İzole PostgreSQL ile 338 test, lint ve üretim derlemesi geçti.
   Tarayıcıda Selin ile taslak açmadan PDF indirildi, tatil ve cumartesi seçimi
   doğrulandı, elle doldurulan forma geçildi. Çıktı metin ve sayfa yerleşimi

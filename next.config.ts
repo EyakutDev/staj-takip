@@ -8,6 +8,20 @@ const nextConfig: NextConfig = {
     "/api/asistan": ["./docs/kaynaklar/metin/*.txt", "./docs/denetim_kurallari.html"],
     "/api/ek1-denetim": ["./public/sentetik-ek1/*.pdf"],
     "/api/basvurular/ek1-pdf": ["./src/lib/ek1-pdf/*.pdf", "./src/lib/ek1-pdf/*.ttf", "./src/lib/ek1-pdf/*-OFL.txt"],
+    // PDF ve yerel OCR ayrı Node sürecinde yüklenir.
+    "/api/belgeler": [
+      "./src/lib/ek1-pdf/taramayi-oku.mjs",
+      "./node_modules/@napi-rs/canvas*/**/*", "./node_modules/@tesseract.js-data/tur/**/*",
+      "./node_modules/pdfjs-dist/legacy/build/*", "./node_modules/pdfjs-dist/package.json",
+      "./node_modules/jsqr/dist/*", "./node_modules/jsqr/package.json",
+      "./node_modules/tesseract.js/src/**/*", "./node_modules/tesseract.js/package.json",
+      "./node_modules/tesseract.js-core/*",
+      "./node_modules/bmp-js/**/*", "./node_modules/idb-keyval/**/*",
+      "./node_modules/is-url/**/*", "./node_modules/node-fetch/**/*",
+      "./node_modules/regenerator-runtime/**/*", "./node_modules/wasm-feature-detect/**/*",
+      "./node_modules/zlibjs/**/*", "./node_modules/whatwg-url/**/*",
+      "./node_modules/tr46/**/*", "./node_modules/webidl-conversions/**/*",
+    ],
   },
   turbopack: {
     rules: {

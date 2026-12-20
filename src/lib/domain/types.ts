@@ -1,6 +1,7 @@
 // Alan (domain) tipleri. Veritabanı şeması: prisma/schema.prisma
 // Bu dosya UI ve iş kuralları arasında ortak dildir.
 import type { Ek1Okuma } from "./denetim";
+import type { Ek1Karsilastirma } from "../ek1-pdf/alanlar";
 
 export type Rol = "OGRENCI" | "KOMISYON" | "BURO" | "DANISMAN" | "YONETICI";
 
@@ -54,6 +55,7 @@ export interface BelgeSurumu {
   dosyaAdi: string;
   yuklenmeTarihi: string;
   sayfaSayisi: number;
+  ek1Karsilastirma?: Ek1Karsilastirma;
 }
 
 /** Yeniden yüklenen belgede değişen alan (karar 17: sürgülü karşılaştırma yok, liste var). */

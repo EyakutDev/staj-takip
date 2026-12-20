@@ -1,5 +1,6 @@
 import type { Prisma, PrismaClient } from "@/generated/prisma/client";
 import type { Ek1Okuma } from "../domain/denetim";
+import type { Ek1Karsilastirma } from "../ek1-pdf/alanlar";
 import { firmaKaydiniBirlestir } from "../domain/firmalar";
 import type { AlanDegisikligi, Basvuru, SoruGrubu, SoruYaniti } from "../domain/types";
 import type { VeriDeposu } from "./depo";
@@ -55,6 +56,7 @@ export function basvuruyaCevir(s: BasvuruSatiri): Basvuru {
         yuklenmeTarihi: zamanYaz(v.yuklenme),
         sayfaSayisi: v.sayfaSayisi,
         ...varsa("dosyaVarMi", v.dosyaYolu ? true : undefined),
+        ...varsa("ek1Karsilastirma", v.ek1Karsilastirma as Ek1Karsilastirma | null),
       })),
       kontroller: b.kontroller.map((k) => ({
         id: k.kod,

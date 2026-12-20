@@ -1,8 +1,11 @@
+import { randomUUID } from "node:crypto";
 import { TaslakHatasi, yeniBasvuruAcilabilir, taslakGirdisiniAyikla } from "@/lib/basvuru/taslak-plani";
-import { doldurulmusEk1 } from "@/lib/ek1-pdf/form";
+import { doldurulmusEk1, ek1Degerleri } from "@/lib/ek1-pdf/form";
+import { DEMO_DONEM } from "@/lib/mock-data";
 import { gecerliKullanici } from "@/lib/oturum/sunucu";
 import { demoIstegi } from "@/lib/sunucu/demo-istegi";
 import { kullanicininBasvurulari } from "@/lib/veri/okuma";
+import { prismaIstemcisi } from "@/lib/veri/prisma-istemcisi";
 
 const hata = (mesaj: string, status: number) => Response.json({ hata: mesaj }, { status });
 
@@ -25,7 +28,15 @@ export async function POST(request: Request) {
     // Düzeltmede firma değişmez. Öğrenci bilgileri ve bitiş tarihi sunucudan gelir.
     const firma = process.env.DATABASE_URL && son.durum === "DUZELTME_BEKLIYOR" ? { firma: son.firma } : {};
     const girdi = taslakGirdisiniAyikla({ ...govde, ...firma, kendiFormu: false });
-    const pdf = await doldurulmusEk1(son.ogrenci, girdi);
+    const alanlar = ek1Degerleri(son.ogrenci, girdi);
+    const ciktiId = process.env.DATABASE_URL ? randomUUID() : undefined;
+    const pdf = await doldurulmusEk1(alanlar, ciktiId);
+    if (ciktiId) {
+      await prismaIstemcisi().ek1Cikti.create({ data: {
+        id: ciktiId, ogrenciId: kullanici.id, basvuruId: yeni ? null : son.id,
+        donem: yeni ? DEMO_DONEM : son.donem, alanlar,
+      } });
+    }
     return new Response(new Uint8Array(pdf), {
       headers: {
         "Content-Type": "application/pdf",

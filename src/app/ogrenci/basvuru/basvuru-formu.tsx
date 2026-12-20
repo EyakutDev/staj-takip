@@ -303,6 +303,7 @@ export function BasvuruFormu({
                 <div className="font-semibold">Önceden doldurulmuş EK-1</div>
                 <div className="text-[12.5px] text-ink-5">
                   PDF’te kalan alanları tamamla. Formu firmaya imzalatıp kaşelet, sonra tarayıp yükle.{" "}
+                  {canli && "Sağ alttaki form kodu taramada görünmeli. "}
                   <button className="font-medium text-signal" onClick={() => setKendiFormum(true)}>
                     Kendi formumu yükleyeceğim
                   </button>

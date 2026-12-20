@@ -119,6 +119,7 @@ model Kullanici {
   sorular       OgrenciSorusu[]
   firmaNotlari  FirmaNotu[]
   firmaOnaylari FirmaOnayi[]
+  ek1Ciktilari  Ek1Cikti[]
 }
 
 /// Staj yapılan işyeri. Aynı firmaya giden başvurular tek kayıtta toplanır (firma sayfaları).
@@ -185,11 +186,25 @@ model Basvuru {
   gecmis            IslemKaydi[]
   sigortaGonderimId String?
   sigortaGonderimi  SigortaGonderimi? @relation(fields: [sigortaGonderimId], references: [id])
+  ek1Ciktilari      Ek1Cikti[]
   olusturulma       DateTime          @default(now())
   guncellenme       DateTime          @updatedAt
 
   @@index([durum])
   @@index([donem, firmaId])
+}
+
+/// PDF indirilirken basılan alanlar. Kaydedilmemiş taslak için dönem yeterlidir.
+model Ek1Cikti {
+  id         String    @id @db.Uuid
+  ogrenciId  String
+  ogrenci    Kullanici @relation(fields: [ogrenciId], references: [id], onDelete: Cascade)
+  basvuruId  String?
+  basvuru    Basvuru?  @relation(fields: [basvuruId], references: [id], onDelete: Cascade)
+  donem      String
+  alanlar    Json
+
+  @@index([ogrenciId, donem])
 }
 
 model Belge {
@@ -221,6 +236,8 @@ model BelgeSurumu {
   dosyaYolu          String?
   /// Bütünlük kontrolü. Sentetik demo kayıtlarında yok.
   sha256             String?
+  /// İmzalı EK-1 taraması için bu sürüme ait yerel OCR karşılaştırması.
+  ek1Karsilastirma   Json?
   sayfaSayisi        Int
   yuklenme           DateTime
   /// Staj defteri: yalnızca bu sayfalar yeniden istenir.
