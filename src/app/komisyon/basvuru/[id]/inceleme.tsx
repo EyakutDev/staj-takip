@@ -8,7 +8,7 @@ import { ArrowRight, CheckCircle2, Minus, Plus, RotateCcw } from "lucide-react";
 import { Avatar, Buton, Chip, Kbd, MaddeCubugu, Panel, tarihYaz, type ChipTonu } from "@/components/ui";
 import { DURUM_BILGISI, KARAR_DURUMLARI, komisyonGecisi } from "@/lib/domain/durum";
 import { EK1_MADDELERI, type Ek1Okuma } from "@/lib/domain/denetim";
-import { firmaOnayiylaEslesir } from "@/lib/domain/firmalar";
+import { firmaOnayiylaEslesir, type FirmaOnaylari } from "@/lib/domain/firmalar";
 import type { Basvuru, BasvuruDurumu, Belge, KontrolMaddesi, KontrolSonucu } from "@/lib/domain/types";
 import { BelgeGoruntuleyici } from "@/components/belgeler/belge-goruntuleyici";
 import { useFirmaKaydi } from "../../firmalar/firma-kaydi";
@@ -57,8 +57,11 @@ export function Inceleme({
   onceki,
   sonraki,
   canli = false,
+  firmaOnaylari,
 }: {
   basvuru: Basvuru;
+  /** Veritabanındaki onaylı firma alanları; verilmezse tarayıcı kaydı (demo). */
+  firmaOnaylari?: FirmaOnaylari;
   /** Veritabanı varsa karar sunucuya kaydedilir; yoksa yalnızca ekranda (demo). */
   canli?: boolean;
   firmaId?: string;
@@ -81,7 +84,8 @@ export function Inceleme({
   const [kaydediliyor, setKaydediliyor] = useState(false);
   const [kayitHatasi, setKayitHatasi] = useState<string | null>(null);
 
-  const { onaylar } = useFirmaKaydi(firmaId);
+  const yerelKayit = useFirmaKaydi(firmaOnaylari ? undefined : firmaId);
+  const onaylar = firmaOnaylari ?? yerelKayit.onaylar;
   const sorular = useMemo<Soru[]>(
     () =>
       basvuru.belgeler.flatMap((belge) =>
@@ -132,11 +136,8 @@ export function Inceleme({
     setKaydediliyor(true);
     setKayitHatasi(null);
     try {
-      // Firma onayıyla eşleşen maddeler komisyonun önceki kararıdır: sayılır olarak gider.
-      const maddeler = Object.fromEntries([
-        ...firmaOnayli.map((s) => [s.anahtar, "SAYILIR"] as const),
-        ...Object.entries(kararlar),
-      ]);
+      // Firma onayıyla eşleşen maddeleri sunucu kendi kaydıyla eşleştirip kabul eder (karar 18).
+      const maddeler = kararlar;
       const yanit = await fetch(`/api/basvurular/${encodeURIComponent(basvuru.id)}/karar`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },

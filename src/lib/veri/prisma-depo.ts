@@ -1,5 +1,6 @@
 import type { Prisma, PrismaClient } from "@/generated/prisma/client";
 import type { Ek1Okuma } from "../domain/denetim";
+import { firmaKaydiniBirlestir } from "../domain/firmalar";
 import type { AlanDegisikligi, Basvuru, SoruGrubu, SoruYaniti } from "../domain/types";
 import type { VeriDeposu } from "./depo";
 import { oturumKullanicisi, tamAd } from "./demo-kullanicilar";
@@ -124,6 +125,18 @@ export function prismaDeposu(db: PrismaClient): VeriDeposu {
     async bildirimler(kullaniciId) {
       const kayitlar = await db.bildirim.findMany({ where: { kullaniciId }, orderBy: { tarih: "desc" } });
       return kayitlar.map((b) => ({ id: b.id, tarih: zamanYaz(b.tarih), baslik: b.baslik, metin: b.metin, okundu: b.okundu }));
+    },
+    async firmaKaydi(firmaAdlari) {
+      if (!firmaAdlari.length) return firmaKaydiniBirlestir([], []);
+      const firma = { ad: { in: firmaAdlari } };
+      const [notlar, onaylar] = await Promise.all([
+        db.firmaNotu.findMany({ where: { firma }, orderBy: { tarih: "desc" } }),
+        db.firmaOnayi.findMany({ where: { firma } }),
+      ]);
+      return firmaKaydiniBirlestir(
+        notlar.map((n) => ({ metin: n.metin, yazan: n.yazan, tarih: zamanYaz(n.tarih) })),
+        onaylar.map((o) => ({ madde: o.madde, deger: o.deger, tarih: zamanYaz(o.tarih) })),
+      );
     },
   };
 }

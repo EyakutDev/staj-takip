@@ -1,4 +1,6 @@
+import type { Ek1Okuma } from "../domain/denetim";
 import { DURUM_BILGISI, KARAR_DURUMLARI, komisyonGecisi } from "../domain/durum";
+import { firmaOnayiylaEslesir, type FirmaOnaylari } from "../domain/firmalar";
 import type { BasvuruDurumu, Belge, KontrolSonucu } from "../domain/types";
 
 /**
@@ -20,6 +22,9 @@ export interface KararGirdisi {
 
 export interface KararOncesi {
   durum: BasvuruDurumu;
+  /** EK-1 okuması ve firmanın onaylı alanları: eşleşen belirsiz maddeler yeniden sorulmaz (karar 18). */
+  ek1?: Ek1Okuma | null;
+  firmaOnaylari?: FirmaOnaylari;
   belgeler: { id: string; tur: Belge["tur"]; durum: Belge["durum"]; kontroller: { kod: string; sonuc: KontrolSonucu }[] }[];
 }
 
@@ -101,6 +106,21 @@ export function kararPlani(once: KararOncesi, girdi: KararGirdisi): KararPlani {
     if (k !== "SAYILIR") geriDonenBelgeler.add(belgeId);
   }
 
+  // Firma onayıyla eşleşen, komisyonun ayrıca karar vermediği EK-1 maddeleri kabul edilir.
+  const firmaOnayli = new Set<string>();
+  if (once.ek1 && once.firmaOnaylari) {
+    for (const b of once.belgeler.filter((x) => x.tur === "BASVURU_FORMU")) {
+      for (const k of b.kontroller) {
+        const anahtar = `${b.id}:${k.kod}`;
+        const kontrol = { id: k.kod, sonuc: k.sonuc, baslik: "", kaynak: "KURAL" as const };
+        if (!girdi.kararlar[anahtar] && firmaOnayiylaEslesir(once.ek1, kontrol, once.firmaOnaylari)) {
+          firmaOnayli.add(anahtar);
+          kontroller.push({ belgeId: b.id, kod: k.kod, sonuc: "TAMAM", aciklama: "Firmanın onaylı bilgisiyle eşleşti." });
+        }
+      }
+    }
+  }
+
   const gerekce = girdi.gerekce?.trim() ?? "";
   if (girdi.tur === "onay" && geriDonenBelgeler.size > 0) {
     throw new KararHatasi("Sayılmaz ya da öğrenciye sorulacak madde varken onaylanamaz.", 400);
@@ -109,7 +129,7 @@ export function kararPlani(once: KararOncesi, girdi: KararGirdisi): KararPlani {
     // Onay için sistemin geçmediği her maddeye karar verilmiş olmalı.
     const acik = once.belgeler.filter((b) => b.durum !== "YUKLENMEDI")
       .flatMap((b) => b.kontroller.filter((k) => k.sonuc !== "TAMAM").map((k) => `${b.id}:${k.kod}`))
-      .filter((anahtar) => !girdi.kararlar[anahtar]);
+      .filter((anahtar) => !girdi.kararlar[anahtar] && !firmaOnayli.has(anahtar));
     if (acik.length) throw new KararHatasi(`${acik.length} madde için karar verilmeden onaylanamaz.`, 400);
   }
   if (girdi.tur === "duzeltme" && (gerekce.length < GEREKCE_EN_AZ || gerekce.length > GEREKCE_EN_FAZLA)) {

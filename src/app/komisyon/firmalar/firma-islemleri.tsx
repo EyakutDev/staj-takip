@@ -3,24 +3,28 @@
 import clsx from "clsx";
 import { useId, useState, type FormEvent } from "react";
 import { Buton, Chip, Panel, PanelBaslik } from "@/components/ui";
-import { firmaDegerAnahtari, type firmaKarsilastirmasi, type FirmaOnaylari } from "@/lib/domain/firmalar";
-import { firmaKaydiniGuncelle, useFirmaKaydi } from "./firma-kaydi";
+import { tarihYaz } from "@/components/ui";
+import { firmaDegerAnahtari, FIRMA_NOTU_EN_FAZLA, type firmaKarsilastirmasi, type FirmaKaydi, type FirmaOnaylari } from "@/lib/domain/firmalar";
+import { useFirmaKaydiKaynagi } from "./firma-kaydi";
 
-const KAYIT_HATASI = "Tarayıcı kaydına yazılamadı. Saklama ayarlarını kontrol edip tekrar dene.";
-
-export function FirmaNotlari({ firmaId }: { firmaId: string }) {
-  const { notlar } = useFirmaKaydi(firmaId);
+/** `kayit` verilirse (veritabanı) notlar sunucuya, verilmezse tarayıcıya kaydedilir. */
+export function FirmaNotlari({ firmaId, kayit }: { firmaId: string; kayit?: FirmaKaydi }) {
+  const { kayit: { notlar }, notEkle } = useFirmaKaydiKaynagi(firmaId, kayit);
+  const [kaydediliyor, setKaydediliyor] = useState(false);
   const [acik, setAcik] = useState(false);
   const [not, setNot] = useState("");
   const [hata, setHata] = useState("");
   const bolumId = useId();
 
-  function kaydet(e: FormEvent<HTMLFormElement>) {
+  async function kaydet(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const metin = not.trim();
-    if (!metin) return;
-    if (!firmaKaydiniGuncelle(firmaId, (k) => ({ ...k, notlar: [metin, ...k.notlar] }))) {
-      setHata(KAYIT_HATASI);
+    if (!metin || kaydediliyor) return;
+    setKaydediliyor(true);
+    const sorun = await notEkle(metin);
+    setKaydediliyor(false);
+    if (sorun) {
+      setHata(sorun);
       return;
     }
     setHata("");
@@ -32,29 +36,38 @@ export function FirmaNotlari({ firmaId }: { firmaId: string }) {
     <>
       {notlar.length > 0 && (
         <ul aria-label="Firma notları" className="mb-1 w-full space-y-2 text-[13px]">
-          {notlar.map((metin, i) => <li key={i} className="rounded-xl bg-surface px-3 py-2 whitespace-pre-wrap wrap-anywhere">{metin}</li>)}
+          {notlar.map((n, i) => (
+            <li key={i} className="rounded-xl bg-surface px-3 py-2 whitespace-pre-wrap wrap-anywhere">
+              {n.metin}
+              {n.yazan && n.tarih && <span className="mt-1 block text-[11px] text-ink-5">{n.yazan} · {tarihYaz(n.tarih.slice(0, 10))}</span>}
+            </li>
+          ))}
         </ul>
       )}
       <Buton type="button" aria-expanded={acik} aria-controls={bolumId} onClick={() => setAcik(!acik)}>Firmaya not ekle</Buton>
       <div id={bolumId} hidden={!acik} className="order-last w-full">
         <form onSubmit={kaydet} className="space-y-2 rounded-[18px] bg-surface p-3">
           <label className="block text-[13px] font-semibold" htmlFor={`${bolumId}-not`}>Firma notu</label>
-          <textarea id={`${bolumId}-not`} value={not} onChange={(e) => setNot(e.target.value)} maxLength={500} rows={3}
+          <textarea id={`${bolumId}-not`} value={not} onChange={(e) => setNot(e.target.value)} maxLength={FIRMA_NOTU_EN_FAZLA} rows={3}
             className="block w-full rounded-xl bg-card p-2.5 text-sm shadow-edge focus:outline-signal" />
           {hata && <p role="alert" className="text-[13px] text-ember">{hata}</p>}
-          <Buton type="submit" varyant="ink" boyut="kucuk" disabled={!not.trim()}>Notu kaydet</Buton>
+          <Buton type="submit" varyant="ink" boyut="kucuk" disabled={!not.trim() || kaydediliyor}>
+            {kaydediliyor ? "Kaydediliyor…" : "Notu kaydet"}
+          </Buton>
         </form>
       </div>
     </>
   );
 }
 
-export function FirmaBilgileri({ firmaId, ogrenciler, alanlar }: {
+export function FirmaBilgileri({ firmaId, ogrenciler, alanlar, kayit }: {
   firmaId: string;
+  kayit?: FirmaKaydi;
   ogrenciler: { id: string; ad: string; donem: string }[];
   alanlar: ReturnType<typeof firmaKarsilastirmasi>;
 }) {
-  const { onaylar } = useFirmaKaydi(firmaId);
+  const { kayit: { onaylar }, onayla: onaylariKaydet } = useFirmaKaydiKaynagi(firmaId, kayit);
+  const [kaydediliyor, setKaydediliyor] = useState(false);
   const [secimler, setSecimler] = useState<FirmaOnaylari>({});
   const [mesaj, setMesaj] = useState("");
   const [hata, setHata] = useState(false);
@@ -67,10 +80,13 @@ export function FirmaBilgileri({ firmaId, ogrenciler, alanlar }: {
     return a.madde !== 19 && a.secenekler.includes(deger) && deger !== onaylar[a.madde] ? [[a.madde, deger]] : [];
   }));
 
-  function onayla() {
-    const tamam = firmaKaydiniGuncelle(firmaId, (k) => ({ ...k, onaylar: { ...k.onaylar, ...onaylanacak } }));
-    setHata(!tamam);
-    setMesaj(tamam ? "Firma bilgileri onaylandı." : KAYIT_HATASI);
+  async function onayla() {
+    setKaydediliyor(true);
+    const sorun = await onaylariKaydet(onaylanacak);
+    setKaydediliyor(false);
+    setHata(!!sorun);
+    setMesaj(sorun ?? "Firma bilgileri onaylandı.");
+    if (!sorun) setSecimler({});
   }
 
   return (
@@ -135,7 +151,7 @@ export function FirmaBilgileri({ firmaId, ogrenciler, alanlar }: {
                   </select>
                 </label>
               ))}
-              <Buton type="button" varyant="ink" disabled={Object.keys(onaylanacak).length === 0} onClick={onayla} className="w-full">
+              <Buton type="button" varyant="ink" disabled={Object.keys(onaylanacak).length === 0 || kaydediliyor} onClick={onayla} className="w-full">
                 Firma bilgilerini onayla
               </Buton>
               {mesaj && <p role={hata ? "alert" : "status"} className={clsx("text-[13px]", hata ? "text-ember" : "text-ok")}>{mesaj}</p>}

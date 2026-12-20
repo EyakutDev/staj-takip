@@ -98,33 +98,68 @@ model Bolum {
 }
 
 model Kullanici {
-  id          String       @id @default(cuid())
-  eposta      String       @unique
+  id            String          @id @default(cuid())
+  eposta        String          @unique
   /// "Doç. Dr." gibi; öğrencilerde yok.
-  unvan       String?
-  ad          String
-  soyad       String
-  rol         Rol
+  unvan         String?
+  ad            String
+  soyad         String
+  rol           Rol
   /// Öğrenci numarası.
-  numara      String?      @unique
-  telefon     String?
-  bolumId     String
-  bolum       Bolum        @relation(fields: [bolumId], references: [id])
-  danismanId  String?
-  danisman    Kullanici?   @relation("Danismanlik", fields: [danismanId], references: [id])
-  ogrencileri Kullanici[]  @relation("Danismanlik")
-  basvurular  Basvuru[]
-  islemler    IslemKaydi[]
-  bildirimler Bildirim[]
-  sorular     OgrenciSorusu[]
+  numara        String?         @unique
+  telefon       String?
+  bolumId       String
+  bolum         Bolum           @relation(fields: [bolumId], references: [id])
+  danismanId    String?
+  danisman      Kullanici?      @relation("Danismanlik", fields: [danismanId], references: [id])
+  ogrencileri   Kullanici[]     @relation("Danismanlik")
+  basvurular    Basvuru[]
+  islemler      IslemKaydi[]
+  bildirimler   Bildirim[]
+  sorular       OgrenciSorusu[]
+  firmaNotlari  FirmaNotu[]
+  firmaOnaylari FirmaOnayi[]
 }
 
 /// Staj yapılan işyeri. Aynı firmaya giden başvurular tek kayıtta toplanır (firma sayfaları).
 model Firma {
-  id         String    @id @default(cuid())
-  ad         String    @unique
+  id         String       @id @default(cuid())
+  ad         String       @unique
   sehir      String
   basvurular Basvuru[]
+  notlar     FirmaNotu[]
+  onaylar    FirmaOnayi[]
+}
+
+/// Komisyonun firmaya düştüğü not (UYGULAMA_PLANI 3.4 "Firmaya not ekle").
+model FirmaNotu {
+  id          String     @id @default(cuid())
+  firmaId     String
+  firma       Firma      @relation(fields: [firmaId], references: [id], onDelete: Cascade)
+  metin       String
+  /// Yazanın o anki görünen adı.
+  yazan       String
+  kullaniciId String?
+  kullanici   Kullanici? @relation(fields: [kullaniciId], references: [id], onDelete: SetNull)
+  tarih       DateTime
+
+  @@index([firmaId, tarih])
+}
+
+/// Komisyonun onayladığı firma alanı değeri (karar 18): eşleşen alan sonraki formlarda sorulmaz.
+model FirmaOnayi {
+  id          String     @id @default(cuid())
+  firmaId     String
+  firma       Firma      @relation(fields: [firmaId], references: [id], onDelete: Cascade)
+  /// EK-1 madde numarası (md. 5–10, 15–18).
+  madde       Int
+  deger       String
+  onaylayan   String
+  kullaniciId String?
+  kullanici   Kullanici? @relation(fields: [kullaniciId], references: [id], onDelete: SetNull)
+  tarih       DateTime
+
+  @@unique([firmaId, madde])
 }
 
 model Basvuru {
@@ -156,19 +191,19 @@ model Basvuru {
 }
 
 model Belge {
-  id           String        @id @default(cuid())
-  basvuruId    String
-  basvuru      Basvuru       @relation(fields: [basvuruId], references: [id], onDelete: Cascade)
+  id            String           @id @default(cuid())
+  basvuruId     String
+  basvuru       Basvuru          @relation(fields: [basvuruId], references: [id], onDelete: Cascade)
   /// Başvurudaki sırası (ekranda bu sırayla gösterilir).
-  sira         Int
-  tur          BelgeTuru
-  durum        BelgeDurumu   @default(YUKLENMEDI)
-  komisyonNotu String?
+  sira          Int
+  tur           BelgeTuru
+  durum         BelgeDurumu      @default(YUKLENMEDI)
+  komisyonNotu  String?
   /// Son sürümde bir önceki sürüme göre değişen alanlar (AlanDegisikligi[], karar 17).
   degisiklikler Json?
-  surumler     BelgeSurumu[]
+  surumler      BelgeSurumu[]
   /// Belgenin güncel kontrolleri. Yeni sürüm yüklenince yeniden hesaplanır.
-  kontroller   KontrolMaddesi[]
+  kontroller    KontrolMaddesi[]
 
   @@unique([basvuruId, sira])
 }
@@ -262,19 +297,19 @@ model Tatil {
 
 /// Benzer öğrenci sorularının grubu (UYGULAMA_PLANI 3.7, 4.3).
 model SoruGrubu {
-  id             String          @id @default(cuid())
-  sira           Int
-  baslik         String
-  ogrenciSayisi  Int
-  kapsam         String
-  sorular        OgrenciSorusu[]
+  id            String          @id @default(cuid())
+  sira          Int
+  baslik        String
+  ogrenciSayisi Int
+  kapsam        String
+  sorular       OgrenciSorusu[]
   /// Asistan yanıt vermeyip komisyona aktardıysa.
-  aktarmaNedeni  AktarmaNedeni?
+  aktarmaNedeni AktarmaNedeni?
   /// { tarih, bakilan[], aciklama, taslak }
-  aktarma        Json?
-  yanitDurumu    YanitDurumu?
+  aktarma       Json?
+  yanitDurumu   YanitDurumu?
   /// { metin, kaynaklar[], hesap?, yetkili?, tarih, alici, arsivde }
-  yanit          Json?
+  yanit         Json?
 
   @@index([aktarmaNedeni])
   @@index([yanitDurumu])

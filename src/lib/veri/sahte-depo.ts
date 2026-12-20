@@ -17,4 +17,6 @@ export const sahteDepo: VeriDeposu = {
     return k && oturumKullanicisi(k);
   },
   bildirimler: async (kullaniciId) => (kullaniciId === DEMO_OGRENCI_ID ? ogrenciBildirimleri : []),
+  // Veritabanısız demoda firma notları ve onayları tarayıcıda tutulur (firma-kaydi.ts).
+  firmaKaydi: async () => ({ notlar: [], onaylar: {} }),
 };

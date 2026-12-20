@@ -4,7 +4,7 @@ import Link from "next/link";
 import { basvuruYolu, firmaYolu } from "@/lib/domain/firmalar";
 import { KUYRUK_LISTELERI, kuyrukListesiBul, listedekiler, type KuyrukListesi } from "@/lib/domain/kuyruk";
 import { DEMO_DONEM } from "@/lib/mock-data";
-import { basvurulariOku, firmaGruplariOku } from "@/lib/veri/okuma";
+import { basvurulariOku, firmaGruplariOku, firmaKaydiOku } from "@/lib/veri/okuma";
 import { Inceleme } from "./basvuru/[id]/inceleme";
 import { Kuyruk } from "./kuyruk";
 
@@ -46,6 +46,7 @@ export async function IncelemeEkrani({ liste, seciliId, firmaSirasi }: { liste?:
             key={basvuru.id}
             basvuru={basvuru}
             canli={Boolean(process.env.DATABASE_URL)}
+            firmaOnaylari={process.env.DATABASE_URL ? (await firmaKaydiOku(firma)).onaylar : undefined}
             firmaId={firma?.id}
             firmaFormlari={firmaFormlari}
             onceki={i > 0 ? basvuruYolu(sira[i - 1].id, firmaId) : undefined}

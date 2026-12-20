@@ -93,6 +93,29 @@ describe("komisyon karar planı", () => {
   });
 });
 
+describe("firma onayı (karar 18)", () => {
+  const ek1Li = (onaylar: Record<number, string>): KararOncesi => ({
+    durum: "INCELENIYOR",
+    ek1: { firmaTelefon: "0266 555 01 02" } as KararOncesi["ek1"],
+    firmaOnaylari: onaylar,
+    belgeler: [{ id: "d1", tur: "BASVURU_FORMU", durum: "INCELEMEDE", kontroller: [{ kod: "md-7", sonuc: "UYARI" }] }],
+  });
+
+  it("onaylı değerle eşleşen belirsiz madde karar beklemeden kabul edilir", () => {
+    const p = kararPlani(ek1Li({ 7: "0266 555 0102" }), { tur: "onay", kararlar: {} });
+    expect(p.kontroller).toEqual([{ belgeId: "d1", kod: "md-7", sonuc: "TAMAM", aciklama: "Firmanın onaylı bilgisiyle eşleşti." }]);
+  });
+
+  it("eşleşmeyen değer için karar gerekir", () => {
+    expect(hataDurumu(() => kararPlani(ek1Li({ 7: "0266 555 99 99" }), { tur: "onay", kararlar: {} }))).toBe(400);
+  });
+
+  it("komisyonun açık kararı firma onayından önce gelir", () => {
+    const p = kararPlani(ek1Li({ 7: "0266 555 0102" }), { tur: "duzeltme", gerekce: "Telefonu düzelt.", kararlar: { "d1:md-7": "SAYILMAZ" } });
+    expect(p.kontroller.map((k) => k.sonuc)).toEqual(["EKSIK"]);
+  });
+});
+
 describe("karar isteği denetimi", () => {
   it("geçerli gövdeyi ayıklar", () => {
     expect(kararGirdisiniAyikla({ tur: "duzeltme", gerekce: "x", kararlar: { "d1:md-7": "SOR" }, fazla: 1 }))

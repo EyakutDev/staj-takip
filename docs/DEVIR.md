@@ -125,6 +125,7 @@ bağlı başlatın (varsayılanı tüm ağ arayüzlerini dinler):
 | `src/lib/denetci/` | **EK-1 denetçisi:** ortak arayüz (`Ek1Denetci`), sahte ve OpenAI uygulaması, okunamayan alanların ayrımı |
 | `src/lib/sunucu/` | API yolları için ortak istek denetimi (aynı köken, yerel adres, gövde) ve varsayılan model adı |
 | `prisma/schema.prisma`, `prisma/migrations/` | Veri modeli (Prisma 7) ve geçişler; `prisma.config.ts` CLI ayarı |
+| `src/lib/firmalar/` | **Firma notu ve onayı:** grubu sunucuda yeniden hesaplama, bölüm denetimi, girdi denetimi, kayıt (`kayit.ts`); API `src/app/api/firmalar/[id]/{not,onay}/`; ekran kaynağı `komisyon/firmalar/firma-kaydi.ts` (`useFirmaKaydiKaynagi`) |
 | `src/lib/komisyon/` | **Komisyon kararı:** kararın etkisini hesaplayan saf plan (`karar-plani.ts`), tek işlemde kayıt (`karar.ts`); API `src/app/api/basvurular/[id]/karar/`; geçiş kuralı `komisyonGecisi` `domain/durum.ts`'de (ekranla ortak) |
 | `src/lib/sigorta/` | **Sigorta gönderimi:** Excel üretimi (`excel.ts`), seçim, satır kilidi, e-posta ve kayıt akışı (`gonderim.ts`); API `src/app/api/sigorta/` (gönder, `excel/` önizleme) |
 | `src/lib/eposta/` | **E-posta:** nodemailer ile yalnızca yerel Mailpit'e gönderim (`gonderici.ts`) |
@@ -240,7 +241,7 @@ bağlı başlatın (varsayılanı tüm ağ arayüzlerini dinler):
   EK-1 md. 5–10, 15–19 karşılaştırması. Aynı alanlar birlikte, farklı değerler form bazında gösterilir.
   - Aynı şehirdeki kayıtlı firma adları biçim farklarından arındırılır. Yazım farkıyla birleştirmek
     için ortak telefon veya e-posta ve tek bir eşleşme adayı gerekir.
-  - Firma notları ve alan onayları bu tarayıcıda saklanır. Farklı değerlerden hangisinin onaylanacağı
+  - Firma notları ve alan onayları veritabanında (iş 10; veritabanısız demoda tarayıcıda). Farklı değerlerden hangisinin onaylanacağı
     komisyon tarafından seçilir. İncelemede eşleşen belirsiz alanlar yeniden sorulmaz. Eksik alanlar,
     açık kural ihlalleri ve kaşe her formda ayrıca incelenir.
 - Öğrenci staj defteri ekranı bitti (`/ogrenci/defter`): staj aşamasına göre durum, firma ve tarih
@@ -304,9 +305,10 @@ bağlı başlatın (varsayılanı tüm ağ arayüzlerini dinler):
      işlem kaydı ve öğrenci bildirimi veritabanına yazılıyor. Excel göndermeden önce indirilebilir.
 9. [x] **Komisyon kararları** (20.12.2026, kullanıcı seçti): inceleme ekranındaki onay,
    düzeltme isteği ve madde kararları (sayılır / sayılmaz / öğrenciye sor) veritabanına yazılıyor.
-10. [ ] **Sıradaki iş kullanıcıyla belirlenecek.** Adaylar (öneri, karar değil):
+10. [x] **Firma notları ve onayları veritabanında** (20.12.2026, kullanıcı seçti; karar 18'in
+    tamamlanması): `FirmaNotu`, `FirmaOnayi` tabloları; karar kaydı firma onayını sunucuda denetler.
+11. [ ] **Sıradaki iş kullanıcıyla belirlenecek.** Adaylar (öneri, karar değil):
    - Öğrencinin "Komisyona gönder" düğmesinin gerçek akışa bağlanması (Codex'in notu).
-   - Codex'in tarayıcıda tuttuğu firma notları ve onaylarının veritabanına taşınması.
    - Canlı OpenAI ölçümleri (kullanıcının `OPENAI_API_KEY`'i gerekli).
    - Mobilde kenar menüsü ve çıkış düğmesi.
 
@@ -318,6 +320,32 @@ bağlı başlatın (varsayılanı tüm ağ arayüzlerini dinler):
 ---
 
 ## Devir günlüğü (en yeni en üstte)
+
+### 20.12.2026 · Claude (iş 10: firma notları ve onayları veritabanında)
+- **Neden:** Karar 18 ve UYGULAMA_PLANI 3.4/5'te var; Codex ekranı yapmış ama kaydı tarayıcıda
+  tutuyordu (başka komisyon üyesi görmüyor, sunucu doğrulayamıyordu). Kullanıcı onayıyla taşındı.
+- **Şema:** `FirmaNotu` (metin, yazan, tarih) ve `FirmaOnayi` (madde, değer, onaylayan, tarih;
+  firma+madde tekil). Geçiş `20261220150000_firma_notlari_onaylari` yalnızca tablo ekler. Seed
+  firmaları silerken bunlar da silinir (cascade).
+- **Firma grubu:** Ekrandaki grup (ad/şehir, telefon/e-posta eşleşmesiyle birleşmiş) birden çok
+  `Firma` kaydını kapsayabilir. Sunucu grubu istemcinin verdiği kimlikle değil, başvurulardan
+  yeniden hesaplar; onay gruptaki her kayda yazılır, okumada grup birleşik okunur (aynı maddede
+  son onay geçerli, notlar en yenisi üstte). Yalnızca komisyonun bölümünde başvurusu olan firmalar.
+- **Denetim:** Onay yalnızca md. 5–10, 15–18 ve yalnızca bu firmanın formlarında geçen bir değer
+  için (409); kaşe (md. 19) onaylanmaz. Not 1–500 karakter.
+- **Karar kaydına etkisi:** İnceleme ekranı firma onayıyla eşleşen maddeleri artık "sayılır"
+  diye göndermiyor; sunucu kilit altında firma onaylarını kendisi okur, eşleşen belirsiz EK-1
+  maddesini "Firmanın onaylı bilgisiyle eşleşti." diye kabul eder (iş 9'daki açık kapandı).
+  Komisyonun açık kararı firma onayından önce gelir.
+- **Veritabanısız:** Notlar ve onaylar eski tarayıcı kaydıyla çalışır. Tarayıcıda Codex'ten
+  kalmış eski kayıtlar veritabanına aktarılmadı (sentetik deneme verisi).
+- **Doğrulama:** 305 test (19 yeni), tsc, lint; build veritabanıyla ve veritabanısız. Üretim
+  derlemesinde tarayıcıda: Kuzey Yazılım'da çalışan sayısı "50'den fazla" ve tutarlı alanlar
+  onaylandı (veritabanında 9 onay, ekranda "Onaylı"); not yazan ve tarihle kaydedildi;
+  tarayıcıya hiçbir şey yazılmadı; Kerem'in incelemesinde md. 9 sorulmadı, yalnızca md. 26 için
+  karar verilip onaylandı ve sunucu md. 9'u firma onayıyla kabul etti. Formda olmayan değer
+  (409), kaşe (400), olmayan firma (404), boş ve uzun not (400), oturumsuz (401), başka site
+  (403). Sonra seed ile demo veri geri yüklendi.
 
 ### 20.12.2026 · Claude (iş 9: komisyon kararları veritabanında)
 - **Yapılanlar:** İnceleme ekranında "Onayla" ve "Düzeltmeye gönder" artık

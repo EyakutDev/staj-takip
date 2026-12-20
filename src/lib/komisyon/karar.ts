@@ -1,7 +1,10 @@
 import "server-only";
 import type { OturumKullanicisi } from "../veri/demo-kullanicilar";
 import { prismaIstemcisi } from "../veri/prisma-istemcisi";
-import { simdiYerel } from "../veri/zaman";
+import type { Ek1Okuma } from "../domain/denetim";
+import { firmaKaydiniBirlestir } from "../domain/firmalar";
+import { firmaGruplariOku } from "../veri/okuma";
+import { simdiYerel, zamanYaz } from "../veri/zaman";
 import { KararHatasi, kararPlani, type KararGirdisi } from "./karar-plani";
 
 /**
@@ -25,11 +28,16 @@ export async function komisyonKarariniKaydet(kullanici: OturumKullanicisi, basvu
     const once = await tx.basvuru.findUniqueOrThrow({
       where: { id: basvuruId },
       select: {
-        durum: true, ogrenciId: true,
+        durum: true, ogrenciId: true, ek1: true,
         belgeler: { orderBy: { sira: "asc" }, select: { id: true, tur: true, durum: true, kontroller: { select: { kod: true, sonuc: true } } } },
       },
     });
-    const plan = kararPlani(once, girdi);
+    // Firma onayları: başvurunun firma grubundaki kayıtlardan, kilit altında güncel okunur.
+    const grup = (await firmaGruplariOku()).find((g) => g.basvurular.some((b) => b.id === basvuruId));
+    const adlar = [...new Set((grup?.basvurular ?? []).map((b) => b.firma))];
+    const onaylar = adlar.length ? await tx.firmaOnayi.findMany({ where: { firma: { ad: { in: adlar } } } }) : [];
+    const { onaylar: firmaOnaylari } = firmaKaydiniBirlestir([], onaylar.map((o) => ({ madde: o.madde, deger: o.deger, tarih: zamanYaz(o.tarih) })));
+    const plan = kararPlani({ ...once, ek1: once.ek1 as Ek1Okuma | null, firmaOnaylari }, girdi);
     const simdi = simdiYerel();
 
     for (const k of plan.kontroller) {

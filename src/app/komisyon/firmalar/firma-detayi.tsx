@@ -8,13 +8,16 @@ import { gunFarki } from "@/lib/domain/kurallar";
 import { listedekiler } from "@/lib/domain/kuyruk";
 import type { Basvuru } from "@/lib/domain/types";
 import { DEMO_DONEM, demoFirmaSorunBildirimleri } from "@/lib/mock-data";
+import { firmaKaydiOku } from "@/lib/veri/okuma";
 import { FirmaBilgileri, FirmaNotlari } from "./firma-islemleri";
 
 const kisaTarih = new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "short", timeZone: "UTC" });
 const zamanEtiketi = (iso: string) => kisaTarih.format(new Date(iso));
 const ogrenciAdi = (b: Basvuru) => `${b.ogrenci.ad} ${b.ogrenci.soyad}`;
 
-export function FirmaDetayi({ firma }: { firma: FirmaGrubu }) {
+export async function FirmaDetayi({ firma }: { firma: FirmaGrubu }) {
+  // Veritabanı varsa notlar ve onaylar sunucudan; yoksa bileşenler tarayıcı kaydını kullanır.
+  const kayit = process.env.DATABASE_URL ? await firmaKaydiOku(firma) : undefined;
   const buDonem = firma.basvurular.filter((b) => b.donem === DEMO_DONEM).sort((a, b) => a.baslangic.localeCompare(b.baslangic));
   const onceki = firma.basvurular.filter((b) => b.donem !== DEMO_DONEM).sort((a, b) => b.baslangic.localeCompare(a.baslangic));
   const yillar = [...new Set(onceki.map((b) => b.baslangic.slice(0, 4)))].sort();
@@ -63,7 +66,7 @@ export function FirmaDetayi({ firma }: { firma: FirmaGrubu }) {
               </details>
             )}
             <div className="mt-auto flex flex-wrap gap-2 pt-3">
-              <FirmaNotlari key={firma.id} firmaId={firma.id} />
+              <FirmaNotlari key={firma.id} firmaId={firma.id} kayit={kayit} />
               {incelemeSirasi.length > 0 && (
                 <Link href={basvuruYolu(incelemeSirasi[0].id, firma.id)}
                   className="inline-flex h-[42px] items-center gap-2 rounded-full bg-ink px-4 text-sm font-semibold text-white hover:bg-ink-2">
@@ -74,7 +77,7 @@ export function FirmaDetayi({ firma }: { firma: FirmaGrubu }) {
           </div>
         </Panel>
 
-        <FirmaBilgileri key={firma.id} firmaId={firma.id}
+        <FirmaBilgileri key={firma.id} firmaId={firma.id} kayit={kayit}
           ogrenciler={formlar.map((b) => ({ id: b.id, ad: ogrenciAdi(b), donem: b.donem }))}
           alanlar={firmaKarsilastirmasi(formlar)} />
       </div>

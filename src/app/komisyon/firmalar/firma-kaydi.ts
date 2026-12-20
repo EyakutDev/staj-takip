@@ -1,8 +1,10 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useSyncExternalStore } from "react";
-import type { FirmaOnaylari } from "@/lib/domain/firmalar";
+import type { FirmaKaydi as FirmaKaydiVerisi, FirmaOnaylari } from "@/lib/domain/firmalar";
 
+/** Veritabanısız demoda tarayıcıda tutulan kayıt. */
 interface FirmaKaydi {
   notlar: string[];
   onaylar: FirmaOnaylari;
@@ -56,4 +58,46 @@ export function firmaKaydiniGuncelle(id: string, guncelle: (kayit: FirmaKaydi) =
   } catch {
     return false;
   }
+}
+
+const TARAYICI_HATASI = "Tarayıcı kaydına yazılamadı. Saklama ayarlarını kontrol edip tekrar dene.";
+
+async function gonder(adres: string, govde: unknown): Promise<string | null> {
+  try {
+    const yanit = await fetch(adres, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(govde) });
+    if (yanit.ok) return null;
+    const veri = (await yanit.json().catch(() => ({}))) as { hata?: string };
+    return veri.hata ?? "Kaydedilemedi. Tekrar dene.";
+  } catch {
+    return "Sunucuya ulaşılamadı. Tekrar dene.";
+  }
+}
+
+/**
+ * Firma notları ve onayları: veritabanı varsa sunucudan gelen kayıt (`sunucu`) ve API; yoksa
+ * eski tarayıcı kaydı (demo). İşlevler hata metni ya da başarıda `null` döner.
+ */
+export function useFirmaKaydiKaynagi(firmaId: string, sunucu?: FirmaKaydiVerisi) {
+  const yerel = useFirmaKaydi(sunucu ? undefined : firmaId);
+  const router = useRouter();
+  if (sunucu) {
+    const adres = `/api/firmalar/${encodeURIComponent(firmaId)}`;
+    const yenile = (h: string | null) => {
+      if (!h) router.refresh();
+      return h;
+    };
+    return {
+      kayit: sunucu,
+      notEkle: async (metin: string) => yenile(await gonder(`${adres}/not`, { metin })),
+      onayla: async (onaylar: FirmaOnaylari) => yenile(await gonder(`${adres}/onay`, { onaylar })),
+    };
+  }
+  const yerelKayit: FirmaKaydiVerisi = { notlar: yerel.notlar.map((metin) => ({ metin })), onaylar: yerel.onaylar };
+  return {
+    kayit: yerelKayit,
+    notEkle: async (metin: string) =>
+      firmaKaydiniGuncelle(firmaId, (k) => ({ ...k, notlar: [metin, ...k.notlar] })) ? null : TARAYICI_HATASI,
+    onayla: async (onaylar: FirmaOnaylari) =>
+      firmaKaydiniGuncelle(firmaId, (k) => ({ ...k, onaylar: { ...k.onaylar, ...onaylar } })) ? null : TARAYICI_HATASI,
+  };
 }

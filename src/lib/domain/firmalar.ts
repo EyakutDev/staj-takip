@@ -130,3 +130,39 @@ export function firmaOnayiylaEslesir(okuma: Ek1Okuma | undefined, kontrol: Kontr
 export const firmaYolu = (id: string) => `/komisyon/firmalar/${id}`;
 export const basvuruYolu = (id: string, firmaId?: string) =>
   `/komisyon/basvuru/${id}${firmaId ? `?firma=${encodeURIComponent(firmaId)}` : ""}`;
+
+/** Komisyonun firmaya düştüğü not. */
+export interface FirmaNotu {
+  metin: string;
+  yazan?: string;
+  tarih?: string;
+}
+
+export interface FirmaKaydi {
+  notlar: FirmaNotu[];
+  onaylar: FirmaOnaylari;
+}
+
+/** Onaylanabilen firma alanları: md. 5–10, 15–18 (kaşe, md. 19, her formda ayrıca incelenir). */
+export const ONAYLANABILEN_MADDELER = Object.keys(FIRMA_ALANLARI).map(Number);
+export const FIRMA_NOTU_EN_FAZLA = 500;
+export const FIRMA_DEGERI_EN_FAZLA = 300;
+
+/**
+ * Bir firma grubunun (aynı firma sayılan kayıtlar) notları ve onayları tek kayıtta: notlar en
+ * yenisi üstte, aynı maddenin onayında en son verilen geçerli.
+ */
+export function firmaKaydiniBirlestir(
+  notlar: Required<FirmaNotu>[],
+  onaylar: { madde: number; deger: string; tarih: string }[],
+): FirmaKaydi {
+  const sonOnay = new Map<number, { deger: string; tarih: string }>();
+  for (const o of onaylar) {
+    const onceki = sonOnay.get(o.madde);
+    if (!onceki || onceki.tarih < o.tarih) sonOnay.set(o.madde, o);
+  }
+  return {
+    notlar: [...notlar].sort((a, b) => b.tarih.localeCompare(a.tarih)),
+    onaylar: Object.fromEntries([...sonOnay].map(([madde, o]) => [madde, o.deger])),
+  };
+}
