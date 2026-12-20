@@ -312,8 +312,8 @@ bağlı başlatın (varsayılanı tüm ağ arayüzlerini dinler):
 12. [x] **Yeni başvuru ve taslak kaydı** (20.12.2026, kullanıcı seçti).
 13. [x] **Önceden doldurulmuş EK-1 PDF'i** (20.12.2026, kullanıcı seçti).
 14. [x] **İmzalı EK-1 taramasında sistem alanlarının karşılaştırılması** (20.12.2026).
-15. [ ] **Sıradaki iş kullanıcıyla belirlenecek.** Adaylar (öneri, karar değil):
-   - Hiç başvurusu olmayan öğrenci ekranı (şimdilik 404; demo öğrencilerinin hepsinin başvurusu var).
+15. [x] **Hiç başvurusu olmayan öğrenci ekranı** (20.12.2026, kullanıcı seçti).
+16. [ ] **Sıradaki iş kullanıcıyla belirlenecek.** Adaylar (öneri, karar değil):
    - Canlı OpenAI ölçümleri (kullanıcının `OPENAI_API_KEY`'i gerekli).
    - Mobilde kenar menüsü ve çıkış düğmesi.
 
@@ -325,6 +325,21 @@ bağlı başlatın (varsayılanı tüm ağ arayüzlerini dinler):
 ---
 
 ## Devir günlüğü (en yeni en üstte)
+
+### 20.12.2026 · Codex (iş 15: ilk başvuru ekranı)
+- Başvurusu olmayan öğrenci ana sayfadan doğrudan ilk başvurusunu başlatabilir
+  veya asistanın tarih ayarlayıcısını kullanabilir. Defter ekranı başvuruya
+  yönlendirir. Asistan ve menü başvuru olmadan da açılır.
+- İlk başvuru formu ve EK-1 PDF, oturumdaki öğrencinin profilini başvuru
+  geçmişinden bağımsız okur. İlk taslak mevcut kayıt akışıyla oluşturulur.
+  Veritabanısız demoda ekranlar ve PDF indirme çalışır. Taslak kaydı PostgreSQL gerektirir.
+- Sentetik Ece Aydın hesabının başlangıçta başvurusu yoktur. PostgreSQL ile bu
+  hesabı denemek için temiz bir demo veritabanına seed uygulanabilir. Mevcut
+  kayıtları sıfırlayan seed yalnızca demo ortamında çalıştırılır.
+- **Doğrulama:** İzole PostgreSQL ile 341 test, lint ve üretim derlemesi geçti.
+  Tarayıcıda Ece ile başvurusuz ana sayfa, defter, asistan, tarih aktarımı,
+  taslak açmadan EK-1 indirme ve ilk taslak kaydından sonra belge yükleme
+  alanlarının açılması doğrulandı. Veritabanısız demo ve PDF indirme de denendi.
 
 ### 20.12.2026 · Codex (iş 14: imzalı EK-1 taramasının karşılaştırılması)
 - PostgreSQL bağlıyken yeni PDF'ye yalnızca rastgele form kimliğini taşıyan bir QR

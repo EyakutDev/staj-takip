@@ -67,11 +67,15 @@ export const demoKullanicilar: DemoKullanici[] = [
     id: o.id, rol: "OGRENCI", eposta: o.eposta, unvan: null, ad: o.ad, soyad: o.soyad, numara: o.numara, telefon: o.telefon,
     danismanId: danismanlar.find((d) => tamAd(d) === o.danisman)?.id,
   })),
+  {
+    id: "o11", rol: "OGRENCI", ad: "Ece", soyad: "Aydın", unvan: null,
+    numara: "202413709111", telefon: "0500 000 00 11", eposta: "ece.aydin@ogr.ornek.edu.tr", danismanId: "dan-1",
+  },
 ];
 
 /**
  * Giriş ekranında gösterilen demo hesaplar. Zeynep'in başvurusu düzeltmede olduğu için
  * belge yükleme ve sürüm yenileme akışı bu hesapla denenebilir. Selin'in tek stajı (2026)
- * tamamlandığı için yeni başvuru açma ve taslak akışı onunla denenir.
+ * tamamlandığı için yeni başvuru açma ve taslak akışı onunla denenir. Ece ilk başvurusunu açar.
  */
-export const GIRIS_HESAPLARI = ["o1", "o3", "o8", "kom-1", "dan-1"] as const;
+export const GIRIS_HESAPLARI = ["o1", "o3", "o8", "o11", "kom-1", "dan-1"] as const;

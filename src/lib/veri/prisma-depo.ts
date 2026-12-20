@@ -2,7 +2,7 @@ import type { Prisma, PrismaClient } from "@/generated/prisma/client";
 import type { Ek1Okuma } from "../domain/denetim";
 import type { Ek1Karsilastirma } from "../ek1-pdf/alanlar";
 import { firmaKaydiniBirlestir } from "../domain/firmalar";
-import type { AlanDegisikligi, Basvuru, SoruGrubu, SoruYaniti } from "../domain/types";
+import type { AlanDegisikligi, Basvuru, Ogrenci, SoruGrubu, SoruYaniti } from "../domain/types";
 import type { VeriDeposu } from "./depo";
 import { oturumKullanicisi, tamAd } from "./demo-kullanicilar";
 import { gunYaz, zamanYaz } from "./zaman";
@@ -18,7 +18,13 @@ const BASVURU_ICERIGI = {
 } satisfies Prisma.BasvuruInclude;
 
 type BasvuruSatiri = Prisma.BasvuruGetPayload<{ include: typeof BASVURU_ICERIGI }>;
-
+type OgrenciSatiri = BasvuruSatiri["ogrenci"];
+function ogrenciyeCevir(k: OgrenciSatiri): Ogrenci {
+  return {
+    id: k.id, ad: k.ad, soyad: k.soyad, numara: k.numara ?? "", eposta: k.eposta,
+    telefon: k.telefon ?? "", danisman: k.danisman ? tamAd(k.danisman) : "",
+  };
+}
 /** Boş (null) alanları domain tiplerindeki gibi hiç yazmaz. */
 const varsa = <K extends string, V>(anahtar: K, deger: V | null | undefined) =>
   (deger === null || deger === undefined ? {} : { [anahtar]: deger }) as Partial<Record<K, V>>;
@@ -27,15 +33,7 @@ const varsa = <K extends string, V>(anahtar: K, deger: V | null | undefined) =>
 export function basvuruyaCevir(s: BasvuruSatiri): Basvuru {
   return {
     id: s.id,
-    ogrenci: {
-      id: s.ogrenci.id,
-      ad: s.ogrenci.ad,
-      soyad: s.ogrenci.soyad,
-      numara: s.ogrenci.numara ?? "",
-      eposta: s.ogrenci.eposta,
-      telefon: s.ogrenci.telefon ?? "",
-      danisman: s.ogrenci.danisman ? tamAd(s.ogrenci.danisman) : "",
-    },
+    ogrenci: ogrenciyeCevir(s.ogrenci),
     donem: s.donem,
     firma: s.firma.ad,
     firmaSehir: s.firma.sehir,
@@ -124,6 +122,10 @@ export function prismaDeposu(db: PrismaClient): VeriDeposu {
     async kullanici(id) {
       const k = await db.kullanici.findUnique({ where: { id } });
       return k ? oturumKullanicisi(k) : undefined;
+    },
+    async ogrenci(id) {
+      const k = await db.kullanici.findUnique({ where: { id, rol: "OGRENCI" }, include: { danisman: true } });
+      return k ? ogrenciyeCevir(k) : undefined;
     },
     async bildirimler(kullaniciId) {
       const kayitlar = await db.bildirim.findMany({ where: { kullaniciId }, orderBy: { tarih: "desc" } });

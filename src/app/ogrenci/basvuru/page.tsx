@@ -1,26 +1,26 @@
 import { Suspense } from "react";
 import { yeniBasvuruAcilabilir } from "@/lib/basvuru/taslak-plani";
-import type { Basvuru } from "@/lib/domain/types";
+import type { Basvuru, Ogrenci } from "@/lib/domain/types";
 import { DEMO_BUGUN, DEMO_DONEM } from "@/lib/mock-data";
-import { ogrencininBasvurulari } from "@/lib/veri/okuma";
+import { veriDeposu } from "@/lib/veri";
+import { ogrenciPaneliniOku } from "@/lib/veri/okuma";
 import { notFound } from "next/navigation";
 import { BasvuruFormu } from "./basvuru-formu";
 
-/** Henüz kaydedilmemiş yeni başvurunun formu: öğrenci bilgileri son başvurudan, gerisi boş. */
-const yeniBasvuru = (onceki: Basvuru): Basvuru => ({
-  id: "", ogrenci: onceki.ogrenci, firma: "", firmaSehir: "", donem: DEMO_DONEM,
+/** Henüz kaydedilmemiş yeni başvurunun formu: profil dolu, staj bilgileri boş. */
+const yeniBasvuru = (ogrenci: Ogrenci): Basvuru => ({
+  id: "", ogrenci, firma: "", firmaSehir: "", donem: DEMO_DONEM,
   baslangic: "", bitis: "", ucretli: false, durum: "TASLAK", belgeler: [], gecmis: [], guncellenme: DEMO_BUGUN,
 });
 
 /** Asistanın tarih ayarlayıcısı tarihleri adres satırıyla aktarır: ?baslangic=2027-08-09&cumartesi=H */
 async function AktarilanTarihlerle({ searchParams }: { searchParams: PageProps<"/ogrenci/basvuru">["searchParams"] }) {
-  const [p, basvurular] = await Promise.all([searchParams, ogrencininBasvurulari()]);
-  const son = basvurular.at(-1);
-  if (!son) notFound();
+  const [p, { kullanici, basvurular, son }] = await Promise.all([searchParams, ogrenciPaneliniOku()]);
   const canli = Boolean(process.env.DATABASE_URL);
-  // Önceki stajları tamamlanmış öğrenci yeni dönem için başvuru açar (veritabanıyla).
-  const yeni = canli && yeniBasvuruAcilabilir(basvurular.map((b) => b.durum));
-  const b = yeni ? yeniBasvuru(son) : son;
+  const yeni = !son || (canli && yeniBasvuruAcilabilir(basvurular.map((b) => b.durum)));
+  const ogrenci = son?.ogrenci ?? await veriDeposu().ogrenci(kullanici.id);
+  if (!ogrenci) notFound();
+  const b = son && !yeni ? son : yeniBasvuru(ogrenci);
   const baslangic = typeof p.baslangic === "string" && /^\d{4}-\d{2}-\d{2}$/.test(p.baslangic) ? p.baslangic : undefined;
   const cumartesi = p.cumartesi === "E" ? "E" : p.cumartesi === "H" ? "H" : undefined;
   return <BasvuruFormu basvuru={b} yeni={yeni} bugun={DEMO_BUGUN} ilkBaslangic={baslangic ?? b.baslangic}

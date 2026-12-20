@@ -4,23 +4,24 @@ import type { Mesaj } from "@/components/asistan/sohbet";
 import { KAYNAK_OZETI, yanitUret } from "@/lib/asistan/yanitlayici";
 import { KAYNAK_SAYISI } from "@/lib/asistan/kaynaklar";
 import { Suspense } from "react";
-import { asistanBaglami, ogrencininBasvurusu, soruGruplariOku } from "@/lib/veri/okuma";
+import { asistanBaglami, ogrenciPaneliniOku, soruGruplariOku } from "@/lib/veri/okuma";
 import { AsistanEkrani } from "./asistan-ekrani";
 
 const ONERILER = ["Son yükleme günüm ne?", "Cumartesi çalışırsam ne değişir?", "Sigorta girişini ne zaman kontrol etmeliyim?"];
+const ILK_BASVURU_ONERILERI = ["Staj başvurusu için hangi belgeler gerekli?", "Yaz stajı kaç iş günü?"];
 
 /** Oturumdaki öğrencinin sohbeti ve soruları istek anında okunur. */
 async function AsistanIcerigi() {
-  const [b, soruGruplari] = await Promise.all([ogrencininBasvurusu(), soruGruplariOku()]);
-  const baglam = asistanBaglami(b);
+  const [{ kullanici, son }, soruGruplari] = await Promise.all([ogrenciPaneliniOku(), soruGruplariOku()]);
+  const baglam = son ? asistanBaglami(son) : {};
   // Demo: öğrencinin bu sayfadaki önceki konuşması (yanıtlar yanıtlayıcıdan üretilir, elle yazılmaz).
-  const sorular = ["9 Ağustos'ta başlarsam stajım ne zaman biter? Cumartesi çalışmayacağım."];
+  const sorular = son ? ["9 Ağustos'ta başlarsam stajım ne zaman biter? Cumartesi çalışmayacağım."] : [];
   const gecmis: Mesaj[] = sorular.flatMap((s): Mesaj[] => [
     { kimden: "ogrenci", metin: s },
     { kimden: "asistan", yanit: yanitUret(s, baglam) },
   ]);
-  const ad = `${b.ogrenci.ad} ${b.ogrenci.soyad}`;
-  return <AsistanEkrani gecmis={gecmis} baglam={baglam} oneriler={ONERILER} ogrenci={ad} ilkGruplar={soruGruplari} />;
+  return <AsistanEkrani gecmis={gecmis} baglam={baglam} oneriler={son ? ONERILER : ILK_BASVURU_ONERILERI}
+    ogrenci={kullanici.ad} ilkGruplar={soruGruplari} />;
 }
 
 export default function AsistanSayfasi() {

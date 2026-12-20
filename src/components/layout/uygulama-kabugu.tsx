@@ -49,7 +49,7 @@ async function komisyonSayaclari(): Promise<MenuSayaclari> {
 /** Öğrenci menüsü: başvuru sayacı oturumdaki öğrencinin belgelerinden gelir (istek anında). */
 async function OgrenciMenusu() {
   const b = await ogrencininBasvurusu();
-  return <YanMenu rol="ogrenci" sayaclar={{ "/ogrenci/basvuru": { n: b.belgeler.length } }} ilkSorular={[]} />;
+  return <YanMenu rol="ogrenci" sayaclar={b ? { "/ogrenci/basvuru": { n: b.belgeler.length } } : {}} ilkSorular={[]} />;
 }
 
 /** K yerleşimi: 240px kenar menüsü (logo, menü, altta kullanıcı kartı) ve sağda ana alan. */

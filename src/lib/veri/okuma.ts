@@ -2,7 +2,6 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { firmaGruplari, type FirmaGrubu, type FirmaKaydi } from "../domain/firmalar";
 import type { Basvuru } from "../domain/types";
-import { notFound } from "next/navigation";
 import { rolGerekli } from "../oturum/sunucu";
 import { veriDeposu } from ".";
 
@@ -65,10 +64,11 @@ export async function sigortaGecmisiOku() {
   return veriDeposu().sigortaGecmisi();
 }
 
-/** Oturumdaki öğrencinin başvuruları (taslaklar dahil), eskiden yeniye. */
-export async function ogrencininBasvurulari() {
+/** Oturumdaki öğrenci ve başvuruları (taslaklar dahil), eskiden yeniye. */
+export async function ogrenciPaneliniOku() {
   const kullanici = await rolGerekli("OGRENCI");
-  return kullanicininBasvurulari(kullanici.id);
+  const basvurular = await kullanicininBasvurulari(kullanici.id);
+  return { kullanici, basvurular, son: basvurular.at(-1) };
 }
 
 /** Verilen öğrencinin başvuruları (taslaklar dahil); oturum denetimini çağıran yapar. */
@@ -77,15 +77,11 @@ export async function kullanicininBasvurulari(ogrenciId: string) {
 }
 
 /**
- * Oturumdaki öğrencinin en son başvurusu. Oturum çalışma anı verisidir: çağıran bileşen
- * `<Suspense>` içinde olmalı. Öğrenci oturumu yoksa girişe gönderir (proxy zaten engeller);
- * başvurusu yoksa 404. VARSAYIM: hiç başvurusu olmayan öğrenci ekranı henüz yok (demo
- * öğrencilerinin hepsinin en az bir başvurusu var).
+ * Oturumdaki öğrencinin en son başvurusu veya başvuru yoksa undefined.
+ * Oturum çalışma anı verisidir: çağıran bileşen `<Suspense>` içinde olmalı.
  */
 export async function ogrencininBasvurusu() {
-  const basvuru = (await ogrencininBasvurulari()).at(-1);
-  if (!basvuru) notFound();
-  return basvuru;
+  return (await ogrenciPaneliniOku()).son;
 }
 
 /** Asistanın kişisel hesaplarda kullandığı bağlam: öğrencinin staj başlangıcı ve cumartesi seçimi. */

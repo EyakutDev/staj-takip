@@ -63,6 +63,7 @@ export function BasvuruFormu({
   const [kaydediliyor, setKaydediliyor] = useState(false);
   const [ek1Hazirlaniyor, setEk1Hazirlaniyor] = useState(false);
   const [ek1Hatasi, setEk1Hatasi] = useState("");
+  const profilOzeti = [ogrenci.numara, ogrenci.telefon].filter(Boolean).join(" · ");
   // Firma yalnızca taslakta değişir: gönderilmiş başvuruda firma kaydını ve gruplarını etkiler.
   const firmaDuzenlenebilir = !canli || basvuru.durum === "TASLAK";
   const router = useRouter();
@@ -214,7 +215,7 @@ export function BasvuruFormu({
         aciklama="2027 yaz stajı"
         sag={
           <>
-            <Buton onClick={taslagiKaydet} disabled={canli && (basvuru.durum !== "TASLAK" || kaydediliyor || gonderiliyor)}
+            <Buton onClick={taslagiKaydet} disabled={canli ? basvuru.durum !== "TASLAK" || kaydediliyor || gonderiliyor : yeni}
               title={canli && basvuru.durum !== "TASLAK" ? "Gönderilmiş başvuru taslak olarak kaydedilmez" : undefined}>
               {kaydediliyor ? "Kaydediliyor…" : canli ? "Taslağı kaydet" : "Taslağı kaydet (demo)"}
             </Buton>
@@ -233,7 +234,7 @@ export function BasvuruFormu({
               <span className="font-semibold">
                 {ogrenci.ad} {ogrenci.soyad}
               </span>
-              <span className="font-mono text-ink-5"> · {ogrenci.numara} · {ogrenci.telefon}</span>
+              {profilOzeti && <span className="font-mono text-ink-5"> · {profilOzeti}</span>}
             </div>
             <Chip ton="n">Profilinden</Chip>
           </div>
@@ -320,7 +321,8 @@ export function BasvuruFormu({
 
           <div className="mt-1.5 font-semibold">3 · Belgeler</div>
           {!dosyaYuklemeAcik && <p className="text-[13px] text-ink-5">Dosya yükleme PostgreSQL bağlantısıyla açılır.</p>}
-          {yeni && <p className="text-[13px] text-ink-5">Belgeleri yüklemek için önce taslağı kaydet.</p>}
+          {yeni && canli && <p className="text-[13px] text-ink-5">Belgeleri yüklemek için önce taslağı kaydet.</p>}
+          {yeni && !canli && <p className="text-[13px] text-ink-5">Taslağı kaydetmek için PostgreSQL bağlantısı gerekli.</p>}
           {dosyaYuklemeAcik && !belgeYuklenebilirMi(basvuru.durum, "BASVURU_FORMU") &&
             <p className="text-[13px] text-ink-5">Bu başvuru aşamasında dosya değiştirilemez.</p>}
           {gerekli.map((tur) => (

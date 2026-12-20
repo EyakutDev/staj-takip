@@ -11,9 +11,8 @@ import { gunFarki, isGunuSay } from "@/lib/domain/kurallar";
 import type { Basvuru, Belge } from "@/lib/domain/types";
 import { Suspense } from "react";
 import { DEMO_BUGUN, DEMO_DONEM } from "@/lib/mock-data";
-import { asistanBaglami, ogrencininBasvurulari, yanitArsiviOku } from "@/lib/veri/okuma";
+import { asistanBaglami, ogrenciPaneliniOku, yanitArsiviOku } from "@/lib/veri/okuma";
 import { yeniBasvuruAcilabilir } from "@/lib/basvuru/taslak-plani";
-import { notFound } from "next/navigation";
 
 const kisaTarih = (iso: string, yil = false) =>
   new Date(`${iso}T00:00:00Z`).toLocaleDateString("tr-TR", {
@@ -39,9 +38,31 @@ export default function OgrenciAnaSayfa() {
 
 /** Oturumdaki öğrencinin başvurusu istek anında okunur. */
 async function AnaSayfaIcerigi() {
-  const [basvurular, arsiv] = await Promise.all([ogrencininBasvurulari(), yanitArsiviOku()]);
-  const b = basvurular.at(-1);
-  if (!b) notFound();
+  const { kullanici, basvurular, son: b } = await ogrenciPaneliniOku();
+  if (!b) {
+    return (
+      <>
+        <SayfaBasligi baslik={`Merhaba ${kullanici.ad}`} aciklama={uzunTarih(DEMO_BUGUN)} />
+        <section className="k-hero p-6 sm:px-7 sm:py-[26px]">
+          <h2 className="text-[30px] font-[650] leading-tight tracking-[-0.03em] sm:text-[34px]">İlk staj başvurunu başlat</h2>
+          <p className="mt-2 max-w-[56ch] text-[15px] text-white/85">
+            {DEMO_DONEM} dönemi için firma ve staj bilgilerini gir. Taslağı kaydettikten sonra belgelerini yükleyebilirsin.
+          </p>
+          <div className="mt-5 flex flex-wrap gap-2">
+            <Link href="/ogrenci/basvuru"
+              className="inline-flex min-h-[42px] items-center gap-2 rounded-full bg-white px-5 text-sm font-semibold text-ink hover:bg-white/90">
+              Başvuru başlat <ArrowRight className="size-4" aria-hidden="true" />
+            </Link>
+            <Link href="/ogrenci/asistan"
+              className="inline-flex min-h-[42px] items-center rounded-full bg-white/15 px-5 text-sm font-semibold text-white hover:bg-white/25">
+              Staj tarihlerini planla
+            </Link>
+          </div>
+        </section>
+      </>
+    );
+  }
+  const arsiv = await yanitArsiviOku();
   const yeniAcilabilir = Boolean(process.env.DATABASE_URL) && yeniBasvuruAcilabilir(basvurular.map((x) => x.durum));
   const asama = asamaIndeksi(b.durum);
   const hero = OGRENCI_HERO[b.durum];

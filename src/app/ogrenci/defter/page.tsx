@@ -33,7 +33,22 @@ export default function DefterSayfasi() {
 
 /** Oturumdaki öğrencinin başvurusu istek anında okunur. */
 async function DefterIcerigi() {
-  const { id, durum, belgeler, firma, baslangic, bitis, donem } = await ogrencininBasvurusu();
+  const basvuru = await ogrencininBasvurusu();
+  if (!basvuru) {
+    return (
+      <>
+        <SayfaBasligi baslik="Staj defteri" aciklama="Defter ve sicil fişi" />
+        <Panel className="px-6 py-5">
+          <h2 className="text-lg font-semibold">Henüz staj başvurun yok</h2>
+          <p className="mt-2 text-ink-3">Staj defterini ve sicil fişini staj sonunda buradan takip edebilirsin.</p>
+          <Link href="/ogrenci/basvuru" className="mt-4 inline-flex items-center gap-2 font-semibold text-signal hover:underline">
+            Başvuru başlat <ArrowUpRight className="size-4" aria-hidden="true" />
+          </Link>
+        </Panel>
+      </>
+    );
+  }
+  const { id, durum, belgeler, firma, baslangic, bitis, donem } = basvuru;
   const defterAsamasi = durum === "STAJDA" || durum === "STAJ_SONU_INCELEME" ||
     durum === "STAJ_SONU_DUZELTME" || durum === "TAMAMLANDI";
   const baslik = durum === "STAJDA" ? "Staj defterini hazırla"

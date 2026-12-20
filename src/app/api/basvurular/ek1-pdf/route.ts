@@ -4,6 +4,7 @@ import { doldurulmusEk1, ek1Degerleri } from "@/lib/ek1-pdf/form";
 import { DEMO_DONEM } from "@/lib/mock-data";
 import { gecerliKullanici } from "@/lib/oturum/sunucu";
 import { demoIstegi } from "@/lib/sunucu/demo-istegi";
+import { veriDeposu } from "@/lib/veri";
 import { kullanicininBasvurulari } from "@/lib/veri/okuma";
 import { prismaIstemcisi } from "@/lib/veri/prisma-istemcisi";
 
@@ -20,21 +21,23 @@ export async function POST(request: Request) {
     if (!govde || typeof govde !== "object") return hata("Başvuru bilgileri eksik.", 400);
     const basvurular = await kullanicininBasvurulari(kullanici.id);
     const son = basvurular.at(-1);
-    if (!son) return hata("Başvuru bulunamadı.", 404);
     const yeni = yeniBasvuruAcilabilir(basvurular.map((b) => b.durum));
-    if (process.env.DATABASE_URL && !yeni && son.durum !== "TASLAK" && son.durum !== "DUZELTME_BEKLIYOR") {
+    const mevcut = yeni ? undefined : son;
+    if (process.env.DATABASE_URL && !yeni && son?.durum !== "TASLAK" && son?.durum !== "DUZELTME_BEKLIYOR") {
       return hata("Bu başvuru aşamasında yeni EK-1 hazırlanamaz.", 409);
     }
     // Düzeltmede firma değişmez. Öğrenci bilgileri ve bitiş tarihi sunucudan gelir.
-    const firma = process.env.DATABASE_URL && son.durum === "DUZELTME_BEKLIYOR" ? { firma: son.firma } : {};
+    const firma = process.env.DATABASE_URL && son?.durum === "DUZELTME_BEKLIYOR" ? { firma: son.firma } : {};
     const girdi = taslakGirdisiniAyikla({ ...govde, ...firma, kendiFormu: false });
-    const alanlar = ek1Degerleri(son.ogrenci, girdi);
+    const ogrenci = son?.ogrenci ?? await veriDeposu().ogrenci(kullanici.id);
+    if (!ogrenci) return hata("Öğrenci profili bulunamadı.", 404);
+    const alanlar = ek1Degerleri(ogrenci, girdi);
     const ciktiId = process.env.DATABASE_URL ? randomUUID() : undefined;
     const pdf = await doldurulmusEk1(alanlar, ciktiId);
     if (ciktiId) {
       await prismaIstemcisi().ek1Cikti.create({ data: {
-        id: ciktiId, ogrenciId: kullanici.id, basvuruId: yeni ? null : son.id,
-        donem: yeni ? DEMO_DONEM : son.donem, alanlar,
+        id: ciktiId, ogrenciId: kullanici.id, basvuruId: mevcut?.id ?? null,
+        donem: mevcut?.donem ?? DEMO_DONEM, alanlar,
       } });
     }
     return new Response(new Uint8Array(pdf), {

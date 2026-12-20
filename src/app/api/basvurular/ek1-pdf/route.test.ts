@@ -9,7 +9,9 @@ vi.mock("@/lib/oturum/sunucu", () => ({ gecerliKullanici: vi.fn() }));
 vi.mock("@/lib/veri/okuma", () => ({ kullanicininBasvurulari: vi.fn() }));
 vi.mock("@/lib/ek1-pdf/form", { spy: true });
 const ciktiKaydet = vi.hoisted(() => vi.fn());
+const ogrenciOku = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/veri/prisma-istemcisi", () => ({ prismaIstemcisi: () => ({ ek1Cikti: { create: ciktiKaydet } }) }));
+vi.mock("@/lib/veri", () => ({ veriDeposu: () => ({ ogrenci: ogrenciOku }) }));
 
 const ogrenci = {
   id: "o8", ad: "Işıl", soyad: "Gökçeoğlu", numara: "202313709045",
@@ -35,6 +37,7 @@ describe("öğrencinin EK-1 PDF indirmesi", () => {
     vi.mocked(kullanicininBasvurulari).mockResolvedValue([{ ...basvuru, durum: "TAMAMLANDI" }]);
     vi.mocked(doldurulmusEk1).mockClear();
     ciktiKaydet.mockClear();
+    ogrenciOku.mockReset();
   });
   afterEach(() => vi.unstubAllEnvs());
 
@@ -57,6 +60,17 @@ describe("öğrencinin EK-1 PDF indirmesi", () => {
     vi.mocked(kullanicininBasvurulari).mockResolvedValue([{ ...basvuru, durum: "DUZELTME_BEKLIYOR" }]);
     expect((await POST(istek())).status).toBe(200);
     expect(doldurulmusEk1).toHaveBeenCalledWith(expect.objectContaining({ firma: basvuru.firma }), expect.any(String));
+  });
+
+  it("ilk başvuru açılmadan oturumdaki öğrencinin profilinden EK-1 üretir", async () => {
+    vi.mocked(kullanicininBasvurulari).mockResolvedValue([]);
+    ogrenciOku.mockResolvedValue(ogrenci);
+    expect((await POST(istek({ ogrenciId: "baskasi" }))).status).toBe(200);
+    expect(ogrenciOku).toHaveBeenCalledWith(ogrenci.id);
+    expect(ciktiKaydet).toHaveBeenCalledWith({ data: expect.objectContaining({
+      ogrenciId: ogrenci.id, basvuruId: null, donem: "2027 Yaz",
+      alanlar: expect.objectContaining({ adSoyad: "Işıl Gökçeoğlu", numara: ogrenci.numara }),
+    }) });
   });
 
   it("bozuk tarihi ve incelemeye alınmış başvuruyu reddeder", async () => {
