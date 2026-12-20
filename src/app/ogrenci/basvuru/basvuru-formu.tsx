@@ -211,7 +211,7 @@ export function BasvuruFormu({
   return (
     <>
       <SayfaBasligi
-        baslik="Yeni başvuru"
+        baslik={basvuru.durum === "DUZELTME_BEKLIYOR" ? "Düzeltme istendi" : "Yeni başvuru"}
         aciklama="2027 yaz stajı"
         sag={
           <>
@@ -406,9 +406,15 @@ function BelgeSatiri({ tur, belge, yukleyici }: { tur: BelgeTuru; belge?: Belge;
           {dosya ? `${dosya.dosyaAdi} · v${dosya.surum}${dosya.dosyaVarMi ? "" : " · Örnek kayıt"}` : "Dosya yüklenmedi"}
         </p>
         <BelgeSurumleri belge={belge} />
+        {belge?.durum === "DUZELTME" && belge.komisyonNotu && (
+          <p className="mt-2 rounded-xl bg-amber-bg px-3 py-2 text-[13px] text-amber">
+            <strong>Komisyon notu</strong><br /><span className="wrap-anywhere">{belge.komisyonNotu}</span>
+          </p>
+        )}
         {yukleyici}
       </div>
-      {dosya?.dosyaVarMi && <Chip ton="ok">Yüklendi</Chip>}
+      {belge?.durum === "DUZELTME" ? <Chip ton="emb">Düzeltilecek</Chip>
+        : dosya?.dosyaVarMi && <Chip ton="ok">Yüklendi</Chip>}
     </div>
   );
 }

@@ -5,14 +5,21 @@ import { AsistanKarti } from "@/components/asistan/asistan-karti";
 import { Chip, Panel, PanelBaslik, SayfaBasligi, type ChipTonu } from "@/components/ui";
 import { BELGE_CHIP } from "@/components/ui/durum-rozeti";
 import { ORNEK_SORULAR } from "@/lib/asistan/yanitlayici";
-import { resmiTatiller } from "@/lib/config/staj-kurallari";
+import { BELGE_ETIKETLERI, resmiTatiller } from "@/lib/config/staj-kurallari";
 import { ANA_ASAMALAR, DURUM_BILGISI, OGRENCI_HERO, asamaIndeksi } from "@/lib/domain/durum";
 import { gunFarki, isGunuSay } from "@/lib/domain/kurallar";
-import type { Basvuru, Belge } from "@/lib/domain/types";
+import type { Basvuru, BasvuruDurumu, Belge } from "@/lib/domain/types";
 import { Suspense } from "react";
 import { DEMO_BUGUN, DEMO_DONEM } from "@/lib/mock-data";
 import { asistanBaglami, ogrenciPaneliniOku, yanitArsiviOku } from "@/lib/veri/okuma";
 import { yeniBasvuruAcilabilir } from "@/lib/basvuru/taslak-plani";
+
+/** Öğrencinin defter sayfasında yapacağı adım (staj başlatma, defter teslimi). */
+const DEFTER_EYLEMI: Partial<Record<BasvuruDurumu, string>> = {
+  BUROYA_ILETILDI: "Staja başladığında işaretle",
+  STAJDA: "Defterini yükle ve teslim et",
+  STAJ_SONU_DUZELTME: "Defter düzeltmesini yükle",
+};
 
 const kisaTarih = (iso: string, yil = false) =>
   new Date(`${iso}T00:00:00Z`).toLocaleDateString("tr-TR", {
@@ -104,6 +111,12 @@ async function AnaSayfaIcerigi() {
               {DEMO_DONEM} stajı için yeni başvuru başlat <ArrowRight className="size-4" />
             </Link>
           )}
+          {DEFTER_EYLEMI[b.durum] && process.env.DATABASE_URL && (
+            <Link href="/ogrenci/defter"
+              className="mt-[18px] inline-flex h-[42px] items-center gap-2 rounded-full bg-white px-5 text-sm font-semibold text-ink hover:bg-white/90">
+              {DEFTER_EYLEMI[b.durum]} <ArrowRight className="size-4" />
+            </Link>
+          )}
           <div className="mt-[18px] flex flex-wrap gap-2">
             {hero.notlar.map((n) => (
               <span key={n} className="rounded-full bg-white/12 px-3 py-[5px] text-[12.5px] backdrop-blur-sm">
@@ -180,6 +193,13 @@ function ek1Ozeti(ek1: Belge | undefined): Adim["chip"] {
   };
 }
 
+/** Düzeltme istenen belgelerdeki komisyon notları (belge adıyla). */
+function duzeltmeNotlari(basvuru: Basvuru): string[] {
+  return basvuru.belgeler
+    .filter((d) => d.durum === "DUZELTME" && d.komisyonNotu)
+    .map((d) => `${BELGE_ETIKETLERI[d.tur]}: ${d.komisyonNotu}`);
+}
+
 /** GOV.UK görev listesi düzeninde staj süreci. */
 function SurecListesi({ basvuru, ek1 }: { basvuru: Basvuru; ek1: Belge | undefined }) {
   const asama = asamaIndeksi(basvuru.durum);
@@ -213,9 +233,16 @@ function SurecListesi({ basvuru, ek1 }: { basvuru: Basvuru; ek1: Belge | undefin
           aciklama:
             basvuru.durum === "INCELENIYOR"
               ? "Doç. Dr. H. Güneş incelemeye aldı. Onaylanınca sigorta girişin için staj bürosuna iletilecek."
-              : DURUM_BILGISI[basvuru.durum].ogrenciMesaji,
+              : basvuru.durum === "DUZELTME_BEKLIYOR" && duzeltmeNotlari(basvuru).length
+                ? `Komisyon notu: ${duzeltmeNotlari(basvuru).join(" ")}`
+                : DURUM_BILGISI[basvuru.durum].ogrenciMesaji,
         },
-        { ad: "Sigorta girişi · büro yapar", durum: asama > 2 ? "bitti" : asama === 2 ? "acik" : "sirada", chip: { ton: "n", metin: "Sırada" } },
+        {
+          ad: "Sigorta girişi · büro yapar",
+          durum: asama > 2 ? "bitti" : asama === 2 ? "acik" : "sirada",
+          chip: asama > 2 ? { ton: "ok", metin: "İletildi" }
+            : basvuru.durum === "BUROYA_ILETILDI" ? { ton: "sig", metin: "Büroda" } : { ton: "n", metin: "Sırada" },
+        },
       ],
     },
     {

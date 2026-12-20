@@ -10,6 +10,9 @@ import { ogrencininBasvurusu } from "@/lib/veri/okuma";
 import { BelgeYukle } from "@/components/belgeler/belge-yukle";
 import { BelgeSurumleri } from "@/components/belgeler/belge-surumleri";
 import { belgeYuklenebilirMi } from "@/lib/belgeler/dosya";
+import { defterTeslimEngeli } from "@/lib/basvuru/staj-asamasi-plani";
+import { DEMO_BUGUN } from "@/lib/mock-data";
+import { StajAdimDugmesi } from "./staj-adimi";
 
 const TESLIM_BELGELERI = [
   { tur: "STAJ_DEFTERI", ikon: BookOpen, aciklama: "İmzalı ve kaşeli sayfaları tek PDF olarak hazırla." },
@@ -56,6 +59,9 @@ async function DefterIcerigi() {
   const aciklama = durum === "STAJDA" ? "Çalışmalarını her iş günü kaydet. Staj sonunda defterini ve sicil fişini teslim için hazırla."
     : defterAsamasi ? DURUM_BILGISI[durum].ogrenciMesaji
     : "Teslim aşaması açıldığında defterinin ve sicil fişinin durumunu buradan takip edebilirsin.";
+  const canli = Boolean(process.env.DATABASE_URL);
+  const stajaBaslayabilir = canli && durum === "BUROYA_ILETILDI";
+  const defterTeslimEdilebilir = canli && (durum === "STAJDA" || durum === "STAJ_SONU_DUZELTME");
 
   return (
     <>
@@ -96,6 +102,19 @@ async function DefterIcerigi() {
         </Panel>
       </div>
 
+      {stajaBaslayabilir && (
+        <Panel className="flex flex-col gap-3 px-[22px] py-5">
+          <div>
+            <h2 className="text-lg font-semibold">Stajın başladı mı?</h2>
+            <p className="mt-1 text-[13px] text-ink-3">
+              Staja başladığında işaretle. Defter yükleme ve teslim adımları böylece açılır.
+            </p>
+          </div>
+          <StajAdimDugmesi basvuruId={id} adim="staj-baslat"
+            uyari={DEMO_BUGUN < baslangic ? `Başlangıç tarihin ${tarihYaz(baslangic)}. Staja gerçekten başladıysan işaretle.` : null} />
+        </Panel>
+      )}
+
       <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
         <Panel>
           <PanelBaslik baslik="Teslim belgeleri" />
@@ -108,6 +127,12 @@ async function DefterIcerigi() {
                   : undefined} />;
             })}
           </ul>
+          {defterTeslimEdilebilir && (
+            <div className="border-t border-edge px-[22px] py-4">
+              <StajAdimDugmesi basvuruId={id} adim="defter-teslim" engel={defterTeslimEngeli({ belgeler })} />
+              <p className="mt-2 text-xs text-ink-5">Sicil fişini işyeri kapalı zarfla teslim eder; teslim için beklenmez.</p>
+            </div>
+          )}
         </Panel>
 
         <Panel>

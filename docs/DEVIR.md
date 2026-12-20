@@ -318,19 +318,16 @@ bağlı başlatın (varsayılanı tüm ağ arayüzlerini dinler):
    sentetik EK-1, `gpt-6-luna` ile ölçüldü. [Ölçüm sonuçları](OPENAI_OLCUMU.md).
 17. [x] **Mobilde kenar menüsü ve çıkış düğmesi** (20.12.2026, kullanıcı seçti).
 18. [x] **Baştan sona deneme** (20.12.2026, kullanıcı istedi). Bulgular devir günlüğünde.
-19. [ ] **Sıradaki iş kullanıcıyla belirlenecek.** Denemeden çıkan adaylar (öneri, karar değil):
-   - **Akışı tıkayanlar:** "Büroya iletildi" → "Stajda" geçişi için düğme ya da API yok;
-     defter yüklendikten sonra "Defteri gönder" (STAJDA → STAJ_SONU_INCELEME) yok.
-   - **Öğrenci düzeltme gerekçesini görmüyor:** `Belge.komisyonNotu` kaydediliyor, başvuru ve ana
-     sayfada gösterilmiyor (yalnızca defter sayfası gösteriyor).
+19. [x] **Akışı tamamlama** (20.12.2026): öğrencinin "Staja başladım" ve "Defteri komisyona teslim
+   et" adımları, düzeltme gerekçesinin başvuru ve ana sayfada gösterilmesi. Ayrıntı devir günlüğünde.
+20. [ ] **Sıradaki iş kullanıcıyla belirlenecek.** Denemeden kalan adaylar (öneri, karar değil):
    - **Bildirim yok:** zil süs (tıklanınca bir şey açılmıyor, nokta hep yanık); kararlar `Bildirim`
      kaydı yazmıyor; öğrenciye e-posta gitmiyor.
    - **Tarayıcıda kalanlar:** aktarılan sorular ve komisyon yanıtları, danışman işaretleri
      (localStorage). Başka bilgisayardaki kullanıcı görmez.
    - **Mobil:** sigorta tablosu ve başvuru üst düğmeleri 375px'e sığmıyor; PWA (manifest, ikon) yok.
    - **Küçükler:** asistan her öğrencide sabit örnek konuşmayla açılıyor ve öğrencinin konuşması
-     saklanmıyor; tamamlanan stajda "Staja kalan" ve "Sigorta girişi · Sırada" kalıyor; başvuru
-     başlığı düzeltmede de "Yeni başvuru"; komisyon kararında "Yüklenen belgeyi incele" maddeleri
+     saklanmıyor; tamamlanan stajda "Staja kalan" sayacı kalıyor; komisyon kararında "Yüklenen belgeyi incele" maddeleri
      hangi belgeye ait yazmıyor ve özet "1 madde" diyor; sigorta istatistikleri ve soru özeti
      sabit örnek rakamlar; OCR iki satırlı iletişim alanını okuyamıyor.
    - **Yayına alma:** uygulama yalnızca yerelde; telefondan açılması için sunucu ve veritabanı gerek.
@@ -343,6 +340,28 @@ bağlı başlatın (varsayılanı tüm ağ arayüzlerini dinler):
 ---
 
 ## Devir günlüğü (en yeni en üstte)
+
+### 20.12.2026 · Claude (iş 19: akışı tamamlama)
+
+- **Staja başlama:** `POST /api/basvurular/[id]/staj` gövde `{ adim: "staj-baslat" }`,
+  BUROYA_ILETILDI → STAJDA, yalnızca başvurunun sahibi öğrenci. Kullanıcı kararı (20.12.2026):
+  başlangıç tarihi gelmemiş olsa da engellenmez; sayfada uyarı çıkar, işlem kaydına "Başlangıç
+  tarihinden önce işaretlendi" notu düşer. Komisyon tarafında toplu işaretleme yapılmadı.
+- **Defter teslimi:** aynı uç, `{ adim: "defter-teslim" }`, STAJDA ya da STAJ_SONU_DUZELTME →
+  STAJ_SONU_INCELEME. Defterin son sürümü yüklenmiş ve düzeltme bekleyen hali yenilenmiş olmalı
+  (400). Sicil fişi işyerince kapalı zarfla verildiği için aranmaz. Kural
+  `src/lib/basvuru/staj-asamasi-plani.ts` (10 test), yazım `staj-asamasi.ts` (satır kilidi,
+  işlem kaydı). Düğmeler defter sayfasında (`staj-adimi.tsx`); ana sayfa hero'su bu üç durumda
+  defter sayfasına bağlantı veriyor.
+- **Düzeltme gerekçesi:** başvuru sayfasında düzeltme istenen belgenin altında "Komisyon notu",
+  "Düzeltilecek" etiketi ve "Düzeltme istendi" başlığı; ana sayfadaki "Komisyon kararı" adımı
+  gerekçeyi belge adıyla gösteriyor. Sigorta adımı artık "Büroda"/"İletildi" diyor.
+- **Doğrulama:** tsc, lint, 355 test, veritabanlı ve veritabanısız derleme geçti. Tarayıcıda
+  veritabanına elle dokunmadan: Zeynep'te gerekçe iki sayfada görünüyor; Elif komisyon onayı →
+  sigorta (Mailpit) → staja başladım → defter v1 teslim → komisyon defter düzeltmesi → öğrenci
+  notu görüp v2 yükledi, teslim etti → komisyon onayı → Tamamlandı. Defter yüklenmeden ve
+  düzeltme yenilenmeden teslim düğmesi kapalı. Sonra `npm run db:seed` ve dosyalar silindi.
+- Sunucu kayıtlarında yalnızca bilinen dev uyarısı (`jetonDogrula` Date.now) var.
 
 ### 20.12.2026 · Claude (baştan sona deneme, kod değişmedi)
 - Yerel PostgreSQL ve geliştirme sunucusuyla, sentetik Ece Aydın (başvurusuz) baştan sona götürüldü.
