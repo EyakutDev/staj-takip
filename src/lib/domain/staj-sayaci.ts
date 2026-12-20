@@ -56,8 +56,9 @@ export function siradakiTarih(b: SayacGirdisi, bugun: string): SiradakiTarih {
       );
     case "GONDERILDI":
     case "INCELENIYOR":
-    case "ONAYLANDI":
       return tarihli("Staj başlangıcı", b.baslangic, "Şimdilik senden bir şey beklenmiyor. Komisyon kararı bildirim ve e-postayla gelir.");
+    case "ONAYLANDI":
+      return tarihli("Staj başlangıcı", b.baslangic, "Başvurun onaylandı. Sigorta girişin için staj bürosuna iletilecek.");
     case "BUROYA_ILETILDI":
       return tarihli("Staj başlangıcı", b.baslangic, "Başlamadan yaklaşık 3 gün önce e-Devlet'ten SGK girişini kontrol et.");
     case "STAJDA":
