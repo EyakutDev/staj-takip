@@ -317,7 +317,23 @@ bağlı başlatın (varsayılanı tüm ağ arayüzlerini dinler):
 16. [x] **Canlı OpenAI ölçümleri** (20.12.2026, kullanıcı seçti). 50 soru ve üç
    sentetik EK-1, `gpt-6-luna` ile ölçüldü. [Ölçüm sonuçları](OPENAI_OLCUMU.md).
 17. [x] **Mobilde kenar menüsü ve çıkış düğmesi** (20.12.2026, kullanıcı seçti).
-18. [ ] **Sıradaki iş kullanıcıyla belirlenecek.** Listede açık iş kalmadı.
+18. [x] **Baştan sona deneme** (20.12.2026, kullanıcı istedi). Bulgular devir günlüğünde.
+19. [ ] **Sıradaki iş kullanıcıyla belirlenecek.** Denemeden çıkan adaylar (öneri, karar değil):
+   - **Akışı tıkayanlar:** "Büroya iletildi" → "Stajda" geçişi için düğme ya da API yok;
+     defter yüklendikten sonra "Defteri gönder" (STAJDA → STAJ_SONU_INCELEME) yok.
+   - **Öğrenci düzeltme gerekçesini görmüyor:** `Belge.komisyonNotu` kaydediliyor, başvuru ve ana
+     sayfada gösterilmiyor (yalnızca defter sayfası gösteriyor).
+   - **Bildirim yok:** zil süs (tıklanınca bir şey açılmıyor, nokta hep yanık); kararlar `Bildirim`
+     kaydı yazmıyor; öğrenciye e-posta gitmiyor.
+   - **Tarayıcıda kalanlar:** aktarılan sorular ve komisyon yanıtları, danışman işaretleri
+     (localStorage). Başka bilgisayardaki kullanıcı görmez.
+   - **Mobil:** sigorta tablosu ve başvuru üst düğmeleri 375px'e sığmıyor; PWA (manifest, ikon) yok.
+   - **Küçükler:** asistan her öğrencide sabit örnek konuşmayla açılıyor ve öğrencinin konuşması
+     saklanmıyor; tamamlanan stajda "Staja kalan" ve "Sigorta girişi · Sırada" kalıyor; başvuru
+     başlığı düzeltmede de "Yeni başvuru"; komisyon kararında "Yüklenen belgeyi incele" maddeleri
+     hangi belgeye ait yazmıyor ve özet "1 madde" diyor; sigorta istatistikleri ve soru özeti
+     sabit örnek rakamlar; OCR iki satırlı iletişim alanını okuyamıyor.
+   - **Yayına alma:** uygulama yalnızca yerelde; telefondan açılması için sunucu ve veritabanı gerek.
 
 ## Açık sorular
 
@@ -327,6 +343,23 @@ bağlı başlatın (varsayılanı tüm ağ arayüzlerini dinler):
 ---
 
 ## Devir günlüğü (en yeni en üstte)
+
+### 20.12.2026 · Claude (baştan sona deneme, kod değişmedi)
+- Yerel PostgreSQL ve geliştirme sunucusuyla, sentetik Ece Aydın (başvurusuz) baştan sona götürüldü.
+  Yeni firma ile taslak → önceden doldurulmuş EK-1 PDF → EK-1/EK-3/EK-2 yükleme → gönderme →
+  komisyon düzeltme isteği → EK-1 v2 → yeniden gönderme → onay → sigorta (Mailpit'e e-posta ve
+  Excel) → defter → staj sonu onayı → danışman listesi; ayrıca asistan sorusu aktarma ve yanıt.
+- **Çalışanlar:** taslak ve yeni firma kaydı; EK-1 PDF değerleri (`Ek1Cikti`); EK-1 taramasında
+  OCR 9 alanın 8'ini eşledi (iki satırlı iletişim "okunamadı"); ön kontrol; düzeltme/yeniden
+  gönderme; onay; sigorta Excel'i (numara, ad, firma, tarihler, ücret, dönem) ve büro e-postası;
+  defter yükleme (20 sayfa); staj sonu onayı → TAMAMLANDI; danışman listesi ve işaretleme.
+- **Tıkanan iki yer:** BUROYA_ILETILDI → STAJDA ve STAJDA → STAJ_SONU_INCELEME geçişleri için
+  arayüz/API yok. Deneme için iki geçiş veritabanında elle yapıldı.
+- Diğer bulgular "Sıradaki işler" 19. maddede. Gerçek yüklemede 25 maddelik EK-1 denetimi
+  çalışmıyor (dosya OpenAI'ye gitmez); komisyon her belge için "Yüklenen belgeyi incele" görür,
+  OCR karşılaştırması yardımcıdır.
+- Temizlik: `npm run db:seed`, `.staj-dosyalari/` ve tarayıcı localStorage silindi. Mailpit'te
+  denemenin sigorta e-postası duruyor.
 
 ### 20.12.2026 · Claude (iş 17: mobilde kenar menüsü ve çıkış)
 - Önce yerel klasör GitHub'la eşlendi: Codex'in iş 13–16 commit'leri çekildi, `npm ci`,
