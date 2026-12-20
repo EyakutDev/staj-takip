@@ -129,10 +129,13 @@ bağlı başlatın (varsayılanı tüm ağ arayüzlerini dinler):
 | `src/lib/firmalar/` | **Firma notu ve onayı:** grubu sunucuda yeniden hesaplama, bölüm denetimi, girdi denetimi, kayıt (`kayit.ts`); API `src/app/api/firmalar/[id]/{not,onay}/`; ekran kaynağı `komisyon/firmalar/firma-kaydi.ts` (`useFirmaKaydiKaynagi`) |
 | `src/lib/komisyon/` | **Komisyon kararı:** kararın etkisini hesaplayan saf plan (`karar-plani.ts`), tek işlemde kayıt (`karar.ts`); API `src/app/api/basvurular/[id]/karar/`; geçiş kuralı `komisyonGecisi` `domain/durum.ts`'de (ekranla ortak) |
 | `src/lib/sigorta/` | **Sigorta gönderimi:** Excel üretimi (`excel.ts`), seçim, satır kilidi, e-posta ve kayıt akışı (`gonderim.ts`); API `src/app/api/sigorta/` (gönder, `excel/` önizleme) |
-| `src/lib/eposta/` | **E-posta:** nodemailer ile yalnızca yerel Mailpit'e gönderim (`gonderici.ts`) |
+| `src/lib/eposta/` | **E-posta:** nodemailer ile yalnızca yerel Mailpit'e gönderim (`gonderici.ts`); öğrenci bildirimlerinin e-postası (`bildirim-epostasi.ts` saf, `bildirim-gonderici.ts` `after` ile) |
+| `src/app/api/bildirimler/`, `src/components/bildirim/` | **Bildirim zili:** liste ve okundu API'si, istemci zil bileşeni |
+| `src/lib/basvuru/staj-asamasi*.ts` | **Staja başlama ve defter teslimi:** saf plan ve kilitli yazma; API `src/app/api/basvurular/[id]/staj/` |
+| `src/lib/danisman/` | **Danışman not işareti:** saf plan (`not-plani.ts`) ve yazma; API `src/app/api/basvurular/[id]/not/` |
 | `src/lib/oturum/` | **Oturum:** imzalı çerez jetonu (`jeton.ts`, proxy ile ortak), `gecerliKullanici`/`rolGerekli` (`sunucu.ts`); giriş `src/app/giris-islemleri.ts`, çıkış `src/app/cikis/route.ts`, kapı `src/proxy.ts` |
 | `src/lib/veri/` | **Veri deposu:** `VeriDeposu` arayüzü, sahte (mock-data) ve Prisma uygulaması, `veriDeposu()` seçici, demo aktarımı (seed), zaman dönüşümü; ekranların okuduğu önbellekli işlevler `okuma.ts` |
-| `src/lib/asistan/` | Asistan arayüzü, yerel tarih hesabı, kaynak seçimi ve doğrulaması, demo soru kayıtları |
+| `src/lib/asistan/` | Asistan arayüzü, yerel tarih hesabı, kaynak seçimi ve doğrulaması; soru gruplama (`soru-plani.ts`) ve veritabanına yazma (`soru-yazici.ts`); komisyon yanıtı API `src/app/api/sorular/[id]/` |
 | `src/lib/mock-data.ts` | Sentetik başvurular (Bilgisayar Müh.). EK-1 kontrolleri kural denetiminden hesaplanır |
 | `src/lib/ornek-ek1.ts` | Sentetik EK-1 okumaları: 1 doğru form + bilerek hatalı 12 örnek (S00–S12), beklenen yanlış maddeleriyle |
 | `src/app/{ogrenci,komisyon,danisman}` | Sayfalar |
@@ -140,7 +143,7 @@ bağlı başlatın (varsayılanı tüm ağ arayüzlerini dinler):
 | `docs/denetim_kurallari.html` | **EK-1 denetim kuralları, 25 madde (asıl kural kaynağı)** |
 | `docs/kaynaklar/KAYNAKLAR.md` | Bölüm, fakülte ve takvim belgeleri, özetleri ve **kaynaklar arası çelişkiler** |
 | `docs/kaynaklar/metin/` | Asistanın okuyacağı düz metin kaynaklar |
-| `docs/KARARLAR.md` | Numaralı kararlar (1–20), varsayımlar, kuruma sorulacaklar |
+| `docs/KARARLAR.md` | Numaralı kararlar (1–24), varsayımlar, kuruma sorulacaklar |
 | `docs/tasarim-yonleri/k-canli.html` | **Seçilen tasarım (K · Canlı).** 7 ekran: ogrenci, basvuru, komisyon, firma, sigorta, asistan, sorular |
 | `docs/tasarim-yonleri/k-canli-*.png` | Bu 7 ekranın görüntüleri (1440×900) |
 | `docs/tasarim-yonleri/*.html` | Elenen tasarım yönleri (A–J), yalnızca arşiv |
@@ -165,8 +168,13 @@ bağlı başlatın (varsayılanı tüm ağ arayüzlerini dinler):
 
 ## Şu anki durum
 
-**Çalışan:** Sahte veriyle tıklanabilir bir prototip (öğrenci, komisyon ve danışman ekranları).
-148 birim testi geçiyor; tsc, lint ve build temiz (19.12.2026).
+**Özet (20.12.2026, Claude):** Yerel PostgreSQL ile süreç baştan sona arayüzden işliyor:
+taslak → EK-1 PDF ve OCR karşılaştırması → belgeler → komisyon kararı (düzeltme döngüsüyle) →
+sigorta (Excel + Mailpit) → öğrencinin "Staja başladım"ı → defter yükleme ve teslimi → staj
+sonu kararı → danışman not işareti. Bildirim zili gerçek; öğrenciye kararlar e-postayla da
+gider (yalnızca Mailpit). Asistan soruları, komisyon yanıtları ve danışman işaretleri
+veritabanında. 367 test; tsc, lint, veritabanlı ve veritabanısız derleme temiz. Yayında değil,
+PWA yok. Aşağıdaki ekran notlarının bir kısmı eski tarihli; çelişkide devir günlüğü geçerli.
 
 **Kural motoru (iş 2 bitti):**
 
@@ -210,7 +218,7 @@ bağlı başlatın (varsayılanı tüm ağ arayüzlerini dinler):
   - Grafikte "ret" yok: alan modelinde ret durumu yok; onay ve düzeltme gösteriliyor.
   - Listede olmayan eski 2027 kararları sentetik (`eskiKararlar`, sigorta geçmişindeki 43 öğrenciyle
     tutarlı). Veritabanı gelince gerçek işlem kayıtları kullanılacak.
-  - **Excel dosyası üretilmiyor, e-posta gitmiyor:** gönderim demo; yalnızca listeden düşürür.
+  - Excel üretilip Mailpit'e gönderiliyor (iş 9); öğrencilere bildirim ve e-posta gidiyor (iş 21).
 - Sorular ekranı bitti: sekmeler Aktarılan / Kontrol / Arşiv; benzer sorular grup olarak, aktarılma
   nedeniyle (kaynak bulunamadı, yetersiz, çelişkili). Sağda öğrenci soruları, NEDEN kutusu (asistanın
   baktığı kaynaklar), komisyon yanıtı, "Asistana taslak yazdır", iki anahtar (hepsine gönder, arşive
@@ -221,7 +229,7 @@ bağlı başlatın (varsayılanı tüm ağ arayüzlerini dinler):
   - Demo arşivindeki eski örnekler korunuyor. Yeni aktarımlarda benzer açık sorular gruplanıyor.
     "Bakılan" kaynaklar ve komisyonun kullanabildiği alıntı taslağı doğrulanmış metinden geliyor.
   - Hepsine gönder kapalıysa yanıt yalnızca ilk soran öğrenciye gider (benim kararım, değiştirilebilir).
-  - Yanıtlar ve menü sayacı aynı tarayıcıda güncellenir ve yenilemede korunur.
+  - Yanıtlar ve menü sayacı veritabanından gelir (iş 20b); yanıt soran öğrencilere bildirim ve e-posta olur.
     "Kaynağa madde ekle" devre dışı (yakında).
 - Öğrenci asistan sayfası bitti (`/ogrenci/asistan`, menüde "Asistan"): geniş sohbet, tarih ayarlayıcı
   ve Sorularım. Sağ alttaki küçük pencere bu sayfada gizli.
@@ -235,7 +243,7 @@ bağlı başlatın (varsayılanı tüm ağ arayüzlerini dinler):
   - Tarih ayarlayıcı son hesap sorusunu gösterir; o yazın tatilleri "düşüldü / aralık dışı".
     "Bu tarihleri başvuruma aktar" `/ogrenci/basvuru?baslangic=…&cumartesi=E|H` ile formu doldurur
     (başvuru sayfası artık kısmi ön işleme, ◐).
-  - Sorularım ve komisyon kuyruğu aynı tarayıcıdaki grup kayıtlarından beslenir. Komisyon yanıtı
+  - Sorularım ve komisyon kuyruğu veritabanındaki gruplardan beslenir (iş 20b). Komisyon yanıtı
     öğrenciye yansır. Arşive alınan yanıt aynı soru tekrar sorulduğunda kullanılır.
   - Son yükleme yanıtı 20 günü esas alır ve el kitabının 15 gününü notta söyler (çelişki açık).
 - Firma sayfaları bitti (`/komisyon/firmalar`, `/komisyon/firmalar/[id]`): dönem, şehir, tutarsızlık,
@@ -249,14 +257,14 @@ bağlı başlatın (varsayılanı tüm ağ arayüzlerini dinler):
 - Öğrenci staj defteri ekranı bitti (`/ogrenci/defter`): staj aşamasına göre durum, firma ve tarih
   özeti, defter ve sicil fişi durumları, varsa son sürüm ve komisyon notu, hazırlık listesi ve bölüm
   duyurusu bağlantısı. Öğrenci ana sayfasındaki süreç satırı bu ekrana bağlandı. Öğrenci uygun aşamada
-  defter PDF'ini yükleyebilir. Komisyonun sayfa bazında ayrıntılı staj sonu incelemesi sonraki fazda.
+  defter PDF'ini yükleyebilir; "Staja başladım" ve "Defteri komisyona teslim et" düğmeleri burada (iş 19). Komisyonun sayfa bazında ayrıntılı staj sonu incelemesi sonraki fazda.
 - Komisyon ayarları K tasarımına geçti (`/komisyon/ayarlar`): bölüm kuralları, büro demo adresi,
   kabul edilen EK-1 sürümleri, yıl seçimli yaz stajı penceresi ve adlarıyla tatiller. Güz tarihinin
   eksikliği ile takvim günü ve tam gün tatil varsayımları ekranda gösterilir. Prototip ayarları
   yapılandırmadan salt okunur gelir; paylaşılan ayar düzenleme sonraki fazda.
 - Danışman ekranı K tasarımına geçti (`/danisman`): komisyonun tamamladığı stajlar bekleyen ve
   işaretlenen listelerinde gösterilir. Danışman notu OBS'ye girdikten sonra satırı işaretleyebilir
-  ve işareti geri alabilir. İşaretler tarayıcıda saklanır. OBS bağlantısı ve danışman kapsamı için
+  ve işareti geri alabilir. İşaretler veritabanında (`Basvuru.notGirildi`, iş 20c). OBS bağlantısı ve danışman kapsamı için
   kurum kararı bekleniyor.
 - OpenAI yanıtlayıcısı ve alıntı doğrulaması tamamlandı (iş 6). `/api/asistan` öğrenci profili
   göndermeden yalnızca soru ve kaynak parçalarını sunucu tarafında işler. Modelin seçtiği alıntılar
@@ -265,7 +273,6 @@ bağlı başlatın (varsayılanı tüm ağ arayüzlerini dinler):
 - Canlı OpenAI çağrısı için yerel çalıştırmada `OPENAI_API_KEY` gerekir. Anahtarsız demo,
   deterministik hesaplar ve sınırlı kaynak alıntılarıyla çalışır. Tarayıcılar arası komisyon kuyruğu
   ve kurum erişimi veritabanı ve yetki aşamasında ele alınacak.
-- Sırada: EK-1 denetçisi (iş 7).
 - Ekranlar sahte "bugün" olarak `DEMO_BUGUN` (19.12.2026) kullanır; sayfalar statik kalsın diye.
 
 **Kalan uyumsuzluklar:**
@@ -276,7 +283,7 @@ bağlı başlatın (varsayılanı tüm ağ arayüzlerini dinler):
   görsel/PDF örnek belge gerekecek; makinede LibreOffice ya da python-docx yok.
 - Ramazan Bayramı 2027 tarihleri (8–11 Mart) doğrulanmadı; yaz stajını etkilemez.
 
-**Depo:** Tüm proje 19.12.2026'da GitHub'a push edildi.
+**Depo:** Bütün işler 20.12.2026'da GitHub'a push edildi (main).
 
 ## Sıradaki işler (sırayla)
 
@@ -324,7 +331,14 @@ bağlı başlatın (varsayılanı tüm ağ arayüzlerini dinler):
    bildirimleri gösteriyor; asistan soruları, komisyon yanıtları ve danışman işaretleri
    veritabanında. Ayrıntı devir günlüğünde.
 21. [x] **Öğrenciye bildirim e-postası** (20.12.2026, kullanıcı kararı; KARARLAR 24).
-22. [ ] **Sıradaki iş kullanıcıyla belirlenecek.** Kalan adaylar (öneri, karar değil):
+22. [ ] **Sıradaki iş kullanıcıyla belirlenecek.** (20.12.2026: kullanıcı işi Codex'e devrediyor.)
+   **Codex başlarken:** `git pull` → `npm ci` (bu oturumda yeni bağımlılık yok, yine de
+   güvenli) → `npm run db:deploy` (yeni göç `20261220210000_basvuru_not_girildi`) →
+   `npx prisma generate` → `npm run db:seed` (demo veriyi yeniler) → dev sunucusunu yeniden
+   başlat (eski Prisma istemcisi bellekte kalır). Mailpit 127.0.0.1:1025/8025'te çalışmalı.
+   Kullanıcıya PWA anlatıldı (manifest, ikon, mobil düzeltmeler; telefona eklemek yayın + https
+   ister); henüz iş olarak seçilmedi.
+   Kalan adaylar (öneri, karar değil):
    - **Komisyona bildirim:** yeni başvuru, defter teslimi ve aktarılan soru komisyona bildirim
      yazmıyor (menü sayaçları var).
    - **Danışman kapsamı:** danışman ekranı bütün tamamlanan stajları listeliyor; yalnızca kendi
