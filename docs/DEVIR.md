@@ -174,8 +174,8 @@ sigorta (Excel + Mailpit) → öğrencinin "Staja başladım"ı → defter yükl
 sonu kararı → danışman not işareti. Bildirim zili gerçek; öğrenciye kararlar e-postayla da
 gider (yalnızca Mailpit). Asistan soruları, komisyon yanıtları ve danışman işaretleri
 veritabanında. Bölüm komisyonu başvuru, defter ve aktarılan soru bildirimlerini zilde görüyor.
-373 test, tür kontrolü, lint ve iki derleme geçti. Yayında değil,
-PWA yok. Aşağıdaki ekran notlarının bir kısmı eski tarihli; çelişkide devir günlüğü geçerli.
+373 test, tür kontrolü, lint ve iki derleme geçti. PWA manifesti ve ikonlar hazır.
+Uygulama henüz yayında değil. Aşağıdaki ekran notlarının bir kısmı eski tarihli; çelişkide devir günlüğü geçerli.
 
 **Kural motoru (iş 2 bitti):**
 
@@ -334,10 +334,11 @@ PWA yok. Aşağıdaki ekran notlarının bir kısmı eski tarihli; çelişkide d
 21. [x] **Öğrenciye bildirim e-postası** (20.12.2026, kullanıcı kararı; KARARLAR 24).
 22. [x] **Komisyon bildirimleri** (20.12.2026, karar 25). Başvuru, defter teslimi ve komisyona
    aktarılan sorular ilgili bölümün komisyon üyelerine uygulama içinde bildirilir.
-23. [ ] **Sıradaki iş kullanıcıyla belirlenecek.** Kalan adaylar:
+23. [x] **Mobil uyumluluk ve PWA** (20.12.2026, karar 26). Sigorta listesi, başvuru formu,
+   uygulama manifesti ve ikonlar tamamlandı.
+24. [ ] **Sıradaki iş kullanıcıyla belirlenecek.** Kalan adaylar:
    - **Danışman kapsamı:** danışman ekranı bütün tamamlanan stajları listeliyor; yalnızca kendi
      öğrencileri mi görmeli, karar verilmedi. İşaret API'si de aynı kapsamı kullanıyor.
-   - **Mobil:** sigorta tablosu ve başvuru üst düğmeleri 375px'e sığmıyor; PWA (manifest, ikon) yok.
    - **Küçükler:** asistan her öğrencide sabit örnek konuşmayla açılıyor ve öğrencinin konuşması
      saklanmıyor; tamamlanan stajda "Staja kalan" sayacı kalıyor; komisyon kararında "Yüklenen belgeyi incele" maddeleri
      hangi belgeye ait yazmıyor ve özet "1 madde" diyor; sigorta istatistikleri ve soru özeti
@@ -352,6 +353,25 @@ PWA yok. Aşağıdaki ekran notlarının bir kısmı eski tarihli; çelişkide d
 ---
 
 ## Devir günlüğü (en yeni en üstte)
+
+### 20.12.2026 · Codex (iş 23, mobil uyumluluk ve PWA)
+
+- `komisyon/sigorta/` altında liste 768 pikselden dar ekranda kartlara dönüşür. Aynı seçim
+  ve gönderim mantığı kullanılır. Dosya adı, geçmişteki alıcılar ve grafik açıklaması ekrana uyar.
+- `components/ui/index.tsx` ve `ogrenci/basvuru/basvuru-formu.tsx` içinde küçük ekranlarda
+  zil başlığın yanında, işlemler alt alta. Seçenekler ve PDF indirme alanı genişliğe uyar.
+  `components/ui/etkilesim.tsx` içinde gönderim etiketi ve geçici bildirim genişliği ayarlandı.
+- `src/app/manifest.json`, `layout.tsx`, `icon.png`, `apple-icon.png` ve `public/staj-*.png`
+  mevcut logoyu kullanır. Başlangıç yolu /, görünüm standalone. Çevrimdışı kullanım yok.
+  Telefonda kurulum için erişilebilir HTTPS yayını gerekiyor. Tarayıcı menüsünden ana ekrana eklenir.
+- OpenAI API çağrısı yapılmadı. Yeni bağımlılık veya veritabanı göçü yok.
+- Doğrulama için ayrı PostgreSQL ortamında 373/373 test, tür kontrolü, lint ve üretim derlemesi
+  geçti. Zil açılınca okundu bilgisi değiştiğinden depo testi öncesi izole demo verisi yenilendi.
+  Veritabanısız derleme de geçti. Chrome'da 320, 375, 390, 640, 768, 1024, 1280 ve 1440 pikselde
+  sigorta, yeni başvuru, düzeltme ve gönderilmiş başvuruda sayfa taşmadı. 375 pikselde dokunarak
+  seçim, Excel bağlantısının görünmesi ve zil kontrol edildi. Normal Chrome profilinde yerel
+  kurulum denetimi hata vermedi. Manifest ve iki ikon doğrulandı. Fiziksel telefona kurulmadı.
+- Sıradaki iş 24 kullanıcıyla belirlenecek.
 
 ### 20.12.2026 · Codex (iş 22, komisyon bildirimleri)
 

@@ -92,8 +92,8 @@ export function TopluGonderim({
   }
 
   return (
-    <Panel className="flex min-h-[560px] flex-col px-[22px] py-5">
-      <div className="flex items-center gap-2.5">
+    <Panel className="flex min-h-[560px] flex-col px-4 py-5 sm:px-[22px]">
+      <div className="flex flex-wrap items-center gap-2.5">
         <h2 className="font-semibold">Gönderilecek liste</h2>
         <Chip ton="sig">{secilenler.length} seçili</Chip>
         {canli && secilenler.length > 0 ? (
@@ -101,13 +101,13 @@ export function TopluGonderim({
             href={excelAdresi}
             download={dosya}
             title="Göndermeden önce Excel'i indir"
-            className="ml-auto inline-flex items-center gap-1.5 font-mono text-[13px] text-ink-3 hover:text-ink"
+            className="min-w-0 wrap-anywhere sm:ml-auto inline-flex items-center gap-1.5 font-mono text-[13px] text-ink-3 hover:text-ink"
           >
             <Download className="size-3.5" aria-hidden="true" />
             {dosya}
           </a>
         ) : (
-          <span className="ml-auto font-mono text-[13px] text-ink-5">{dosya}</span>
+          <span className="wrap-anywhere sm:ml-auto font-mono text-[13px] text-ink-5">{dosya}</span>
         )}
       </div>
 
@@ -117,8 +117,8 @@ export function TopluGonderim({
         </p>
       ) : (
         <div className="mt-4 flex-1 overflow-x-auto">
-          <table className="w-full border-separate border-spacing-y-1.5 text-[14px]">
-            <thead>
+          <table aria-label="Gönderilecek öğrenciler" className="max-md:block w-full border-separate border-spacing-y-1.5 text-[14px]">
+            <thead className="max-md:sr-only">
               <tr className="text-left text-[12.5px] text-ink-5">
                 <th className="w-11" />
                 <th className="px-2 font-medium">Öğrenci</th>
@@ -128,12 +128,12 @@ export function TopluGonderim({
                 <th className="px-2 text-center font-medium">Ücret</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody className="max-md:grid max-md:gap-2">
               {bekleyen.map((b) => {
                 const s = secili.has(b.id);
                 return (
-                  <tr key={b.id} className={clsx("bg-surface [&>td:first-child]:rounded-l-full [&>td:last-child]:rounded-r-full", !s && "text-ink-5")}>
-                    <td className="py-2.5 pl-2.5">
+                  <tr key={b.id} className={clsx("bg-surface max-md:grid max-md:grid-cols-[44px_minmax(0,1fr)] max-md:items-center max-md:gap-y-1 max-md:rounded-2xl max-md:p-3 max-md:wrap-anywhere md:[&>td:first-child]:rounded-l-full md:[&>td:last-child]:rounded-r-full", !s && "text-ink-5")}>
+                    <td className="max-md:row-span-2 md:py-2.5 md:pl-2.5">
                       <button
                         type="button"
                         role="checkbox"
@@ -141,7 +141,7 @@ export function TopluGonderim({
                         aria-label={`${b.ogrenci.ad} ${b.ogrenci.soyad} listeye`}
                         onClick={() => degistir(b.id)}
                         className={clsx(
-                          "grid size-[22px] place-items-center rounded-[7px]",
+                          "relative grid size-[22px] max-md:mx-auto max-md:after:absolute max-md:after:-inset-[11px] place-items-center rounded-[7px]",
                           s ? "bg-ink text-white" : "bg-card shadow-[inset_0_0_0_1.5px_#d6d5d0]",
                         )}
                       >
@@ -152,11 +152,12 @@ export function TopluGonderim({
                       {b.ogrenci.ad} {b.ogrenci.soyad}
                     </td>
                     <td className="px-2 font-mono text-[13px]">{b.ogrenci.numara}</td>
-                    <td className="px-2">{b.firma}</td>
-                    <td className="whitespace-nowrap px-2">
+                    <td className="px-2 max-md:col-span-2 max-md:mt-1 max-md:border-t max-md:border-edge max-md:pt-2">{b.firma}</td>
+                    <td className="px-2 max-md:col-span-2 md:whitespace-nowrap">
                       {kisa(b.baslangic)} – {kisa(b.bitis)}
                     </td>
-                    <td className="px-2 text-center">
+                    <td className="px-2 max-md:col-span-2 md:text-center">
+                      <span className="text-ink-3 md:hidden">Ücretli staj · </span>
                       {b.ucretli ? <Chip ton="ok">Evet</Chip> : <span className="text-[13px] text-ink-5">Hayır</span>}
                     </td>
                   </tr>
@@ -167,7 +168,7 @@ export function TopluGonderim({
         </div>
       )}
 
-      <p className="mb-3 mt-4 text-[13px] text-ink-3">
+      <p className="mb-3 mt-4 wrap-anywhere text-[13px] text-ink-3">
         Liste staj bürosuna ({alici}) e-postayla gider{canli ? " (geliştirmede yalnızca yerel Mailpit'e)" : ""}. Gönderdikten sonra öğrencilere bildirim düşer ve bu
         işlem geri alınamaz.
       </p>

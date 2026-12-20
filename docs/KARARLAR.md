@@ -97,6 +97,10 @@ hocaya veya fakülteye sorulmalı; diğerleri teknik kararlar ve değiştirilebi
     komisyona aktarılan sorular ilgili bölümün komisyon üyelerine uygulama içinde bildirilir.
     Her üyenin okundu bilgisi ayrıdır. Düzeltme sonrası teslimler de bildirilir.
 
+26. **Mobil uyumluluk ve PWA** (20.12.2026). Küçük ekranlarda sigorta listesi kartlarla
+    gösterilir. Ana ekrana eklenen uygulama kendi penceresinde açılır. Bu adım manifest ve
+    ikonları kapsar. Uygulama bağlantı gerektirir, öğrenci belgeleri çevrimdışı saklanmaz.
+
 ## Varsayımlar (doğrulanacak)
 
 - Md. 21'deki 20 gün takvim günü olarak sayılır.

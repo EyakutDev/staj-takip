@@ -1,11 +1,14 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin", "latin-ext"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin", "latin-ext"] });
 
+export const viewport: Viewport = { themeColor: "#2231dd" };
+
 export const metadata: Metadata = {
+  appleWebApp: { capable: true, title: "Staj Takip" },
   title: "Staj Takip · Bilgisayar Mühendisliği",
   description: "Staj başvuru, inceleme ve takip sistemi",
 };

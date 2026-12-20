@@ -50,7 +50,7 @@ export function DonemPaneli({
             />
           }
         />
-        <div className="flex gap-7 px-[22px] pt-1">
+        <div className="flex flex-wrap gap-3 px-4 pt-1 sm:gap-7 sm:px-[22px]">
           <Sayi deger={String(ozet.basvuru)} alt="başvuru" />
           <Sayi deger={ozet.kurallaGecenYuzde === null ? "—" : `%${ozet.kurallaGecenYuzde}`} alt="madde kuralla geçti" />
           <Sayi deger={ozet.ortalamaKararGunu === null ? "—" : ondalik(ozet.ortalamaKararGunu)} birim="gün" alt="ortalama karar" />
@@ -60,7 +60,7 @@ export function DonemPaneli({
           {v && (
             <div
               className="pointer-events-none absolute top-3 z-10 -translate-x-1/2 whitespace-nowrap rounded-xl bg-ink px-2.5 py-1.5 text-[11px] text-white/70"
-              style={{ left: `calc(22px + (100% - 44px) * ${(vurgulu + 0.5) / dilimler.length})` }}
+              style={{ left: `clamp(80px, 22px + (100% - 44px) * ${(vurgulu + 0.5) / dilimler.length}, 100% - 80px)` }}
             >
               {olcek === "hafta" ? `${kisaGun(v.baslangic)} haftası` : ayAdi(v.baslangic)}
               <b className="block text-[13px] text-white">
@@ -123,10 +123,10 @@ export function DonemPaneli({
         <PanelBaslik baslik="Son gönderimler" />
         <ul className="flex flex-col gap-1 px-3 pb-3">
           {gecmis.map((g) => (
-            <li key={g.id} className="flex items-center gap-3 rounded-full px-3 py-2 text-[13px] odd:bg-surface">
+            <li key={g.id} className="flex items-center gap-3 rounded-2xl px-3 py-2 text-[13px] odd:bg-surface sm:rounded-full">
               <span className="w-12 font-mono text-ink-5">{kisaGun(g.tarih)}</span>
-              <span className="min-w-0 flex-1 truncate">
-                {g.ogrenciSayisi} öğrenci · <span className="text-ink-5">{g.alici}</span>
+              <span className="min-w-0 flex-1 wrap-anywhere sm:truncate">
+                {g.ogrenciSayisi} öğrenci<span className="max-sm:hidden"> · </span><span className="text-ink-5 max-sm:block">{g.alici}</span>
               </span>
               <Chip ton={g.durum === "GONDERILDI" ? "ok" : "emb"}>{g.durum === "GONDERILDI" ? "İletildi" : "Hata"}</Chip>
             </li>

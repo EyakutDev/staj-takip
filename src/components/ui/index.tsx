@@ -269,11 +269,11 @@ export function SonucIkonu({ sonuc, className }: { sonuc: KontrolSonucu; classNa
  */
 export function SayfaBasligi({ baslik, aciklama, sag }: { baslik: ReactNode; aciklama?: ReactNode; sag?: ReactNode }) {
   return (
-    <div className="flex min-h-11 flex-wrap items-center gap-2.5">
+    <div className="grid min-h-11 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2.5 gap-y-1 sm:flex sm:flex-wrap sm:gap-y-2.5">
       <h1 className="text-[22px] font-[650] tracking-[-0.025em]">{baslik}</h1>
-      {aciklama && <span className="text-ink-5">· {aciklama}</span>}
-      <div className="ml-auto flex items-center gap-2">
-        {sag}
+      {aciklama && <span className="text-ink-5 max-sm:col-start-1"><span className="max-sm:hidden">· </span>{aciklama}</span>}
+      <div className="contents sm:ml-auto sm:flex sm:items-center sm:gap-2">
+        {sag && <div className="col-span-2 flex flex-wrap items-center gap-2 empty:hidden max-sm:mt-2 sm:contents">{sag}</div>}
         <div className="hidden h-10 w-[280px] items-center gap-2 rounded-full bg-card pl-3.5 pr-2 text-ink-5 shadow-edge xl:flex">
           <Search className="size-4" />
           Ara ya da sor
@@ -281,7 +281,7 @@ export function SayfaBasligi({ baslik, aciklama, sag }: { baslik: ReactNode; aci
             <Kbd>⌘K</Kbd>
           </span>
         </div>
-        <BildirimZili />
+        <div className="col-start-2 row-start-1 row-span-2 sm:contents"><BildirimZili /></div>
       </div>
     </div>
   );

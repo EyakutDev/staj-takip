@@ -214,7 +214,7 @@ export function BasvuruFormu({
         baslik={basvuru.durum === "DUZELTME_BEKLIYOR" ? "Düzeltme istendi" : "Yeni başvuru"}
         aciklama="2027 yaz stajı"
         sag={
-          <>
+          <div className="grid w-full gap-2 sm:flex sm:w-auto">
             <Buton onClick={taslagiKaydet} disabled={canli ? basvuru.durum !== "TASLAK" || kaydediliyor || gonderiliyor : yeni}
               title={canli && basvuru.durum !== "TASLAK" ? "Gönderilmiş başvuru taslak olarak kaydedilmez" : undefined}>
               {kaydediliyor ? "Kaydediliyor…" : canli ? "Taslağı kaydet" : "Taslağı kaydet (demo)"}
@@ -222,21 +222,21 @@ export function BasvuruFormu({
             <Buton varyant="sig" disabled={!gonderilebilir} onClick={gonder}>
               {gonderiliyor ? "Gönderiliyor…" : canli ? "Komisyona gönder" : "Komisyona gönder (demo)"} <ArrowRight className="size-4" />
             </Buton>
-          </>
+          </div>
         }
       />
 
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_380px]">
-        <Panel className="flex flex-col gap-3.5 px-6 py-[22px]">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_380px]">
+        <Panel className="flex flex-col gap-3.5 px-4 py-[22px] sm:px-6">
           <div className="flex items-center gap-3 rounded-[20px] bg-surface px-3.5 py-2.5">
             <Avatar ad={`${ogrenci.ad} ${ogrenci.soyad}`} boyut={30} />
-            <div className="min-w-0 flex-1 text-[13px]">
+            <div className="min-w-0 flex-1 wrap-anywhere text-[13px]">
               <span className="font-semibold">
                 {ogrenci.ad} {ogrenci.soyad}
               </span>
-              {profilOzeti && <span className="font-mono text-ink-5"> · {profilOzeti}</span>}
+              {profilOzeti && <span className="font-mono text-ink-5 max-sm:block"><span className="max-sm:hidden"> · </span>{profilOzeti}</span>}
             </div>
-            <Chip ton="n">Profilinden</Chip>
+            <span className="max-sm:sr-only"><Chip ton="n">Profilinden</Chip></span>
           </div>
 
           <div className="font-semibold">1 · Staj bilgileri</div>
@@ -268,7 +268,7 @@ export function BasvuruFormu({
 
           <SoruSatiri soru="Cumartesi çalışılacak mı?">
             <Segment
-              className="w-[300px]"
+              className="w-full sm:w-[300px]"
               deger={cumartesi}
               degistir={setCumartesi}
               secenekler={[
@@ -279,7 +279,7 @@ export function BasvuruFormu({
           </SoruSatiri>
           <SoruSatiri soru="Bu stajdan ücret alacak mısın?">
             <Segment
-              className="w-[300px]"
+              className="w-full sm:w-[300px]"
               deger={ucretli}
               degistir={setUcretli}
               secenekler={[
@@ -298,7 +298,7 @@ export function BasvuruFormu({
               </button>
             </div>
           ) : (
-            <div className="flex items-center gap-3.5 rounded-[20px] bg-surface px-3.5 py-3">
+            <div className="flex flex-wrap items-center gap-3.5 rounded-[20px] bg-surface px-3.5 py-3">
               <SayfaIkonu />
               <div className="min-w-0 flex-1">
                 <div className="font-semibold">Önceden doldurulmuş EK-1</div>
@@ -310,7 +310,7 @@ export function BasvuruFormu({
                   </button>
                 </div>
               </div>
-              <Buton boyut="kucuk" className="shrink-0" onClick={ek1Indir}
+              <Buton boyut="kucuk" className="shrink-0 max-sm:w-full" onClick={ek1Indir}
                 disabled={!tarihlerGecerli || firma.trim().length < 2 || ek1Hazirlaniyor}
                 title={!tarihlerGecerli || firma.trim().length < 2 ? "Önce firma adını ve başlangıç tarihini gir" : undefined}>
                 <FileDown className="size-3.5" /> {ek1Hazirlaniyor ? "Hazırlanıyor…" : "EK-1 PDF indir"}
@@ -339,7 +339,7 @@ export function BasvuruFormu({
 
         <Panel className="flex flex-col self-start">
           <PanelBaslik baslik="Ön kontrol" sag="siz yazdıkça" />
-          <div className="flex items-center gap-5 px-[22px] pb-3.5 pt-2">
+          <div className="flex flex-wrap items-center justify-center gap-5 px-[22px] pb-3.5 pt-2">
             <Halka deger={isGunu} hedef={STAJ_KURALLARI.isGunuSayisi} />
             <div>
               <div className="text-[15px] font-semibold">
@@ -398,9 +398,9 @@ function SayfaIkonu() {
 function BelgeSatiri({ tur, belge, yukleyici }: { tur: BelgeTuru; belge?: Belge; yukleyici?: React.ReactNode }) {
   const dosya = belge?.surumler.at(-1);
   return (
-    <div className="flex items-start gap-3.5 rounded-[20px] bg-surface px-3.5 py-3">
+    <div className="flex items-start gap-3.5 rounded-[20px] bg-surface px-3.5 py-3 max-sm:flex-wrap">
       <SayfaIkonu />
-      <div className="min-w-0 flex-1">
+      <div className="min-w-0 flex-1 max-sm:order-last max-sm:basis-full">
         <div className="font-semibold">{BELGE_ADI[tur]}</div>
         <p className="wrap-anywhere text-[12.5px] text-ink-5">
           {dosya ? `${dosya.dosyaAdi} · v${dosya.surum}${dosya.dosyaVarMi ? "" : " · Örnek kayıt"}` : "Dosya yüklenmedi"}
