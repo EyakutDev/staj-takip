@@ -103,8 +103,8 @@ export function modelOkumasiniCoz(deger: unknown): Ek1Okumasi {
   return { alanlar, okunamayan, okunamayanKase, gozlemler: modelGozlemleri };
 }
 
-export function openAIEk1Denetci(apiKey: string, model = VARSAYILAN_OPENAI_MODELI): Ek1Denetci {
-  const openai = new OpenAI({ apiKey, timeout: 35_000, maxRetries: 0 });
+export function openAIEk1Denetci(apiKey: string, model = VARSAYILAN_OPENAI_MODELI, istek?: typeof fetch): Ek1Denetci {
+  const openai = new OpenAI({ apiKey, timeout: 35_000, maxRetries: 0, fetch: istek });
   return {
     async denetle(kod) {
       const ornek = ornekBul(kod);

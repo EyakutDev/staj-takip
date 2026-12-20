@@ -313,9 +313,9 @@ bağlı başlatın (varsayılanı tüm ağ arayüzlerini dinler):
 13. [x] **Önceden doldurulmuş EK-1 PDF'i** (20.12.2026, kullanıcı seçti).
 14. [x] **İmzalı EK-1 taramasında sistem alanlarının karşılaştırılması** (20.12.2026).
 15. [x] **Hiç başvurusu olmayan öğrenci ekranı** (20.12.2026, kullanıcı seçti).
-16. [ ] **Sıradaki iş kullanıcıyla belirlenecek.** Adaylar (öneri, karar değil):
-   - Canlı OpenAI ölçümleri (kullanıcının `OPENAI_API_KEY`'i gerekli).
-   - Mobilde kenar menüsü ve çıkış düğmesi.
+16. [x] **Canlı OpenAI ölçümleri** (20.12.2026, kullanıcı seçti). 50 soru ve üç
+   sentetik EK-1, `gpt-6-luna` ile ölçüldü. [Ölçüm sonuçları](OPENAI_OLCUMU.md).
+17. [ ] **Mobilde kenar menüsü ve çıkış düğmesi** (öneri).
 
 ## Açık sorular
 
@@ -325,6 +325,17 @@ bağlı başlatın (varsayılanı tüm ağ arayüzlerini dinler):
 ---
 
 ## Devir günlüğü (en yeni en üstte)
+
+### 20.12.2026 · Codex (iş 16: canlı OpenAI ölçümü)
+- 50 sentetik soru ve S00, S03, S08 için tekrarlanabilir ölçüm scripti eklendi.
+  Kaynak, yanıt, haklı aktarım ve EK-1 madde sonuçları ayrı ölçülür.
+- `gpt-6-luna` ile 45/45 API isteği başarılı. Doğru yanıt 26/37, doğru kaynak
+  23/36, beklenen haklı aktarma 7/10, yapılan aktarmalarda haklı sonuç 7/11,
+  kapsam dışı 3/3. EK-1 için 75/75 karar sahte denetçinin sentetik referansıyla
+  eşleşti. Denenen modeller ve soru bazında ayrıntılar [ölçüm dosyasında](OPENAI_OLCUMU.md).
+- Varsayılan `gpt-6.1-terra` bu projede `model_not_found` döndürdü. Ölçüm
+  komutuna `OPENAI_MODEL=gpt-6-luna` verildi. Yerel koşu, 345 test, lint ve
+  üretim derlemesi geçti.
 
 ### 20.12.2026 · Codex (iş 15: ilk başvuru ekranı)
 - Başvurusu olmayan öğrenci ana sayfadan doğrudan ilk başvurusunu başlatabilir

@@ -124,8 +124,8 @@ export function kaynakliYanitlayici(sec?: KaynakSecici): Yanitlayici {
   };
 }
 
-export function openAIYanitlayici(apiKey: string, model = VARSAYILAN_OPENAI_MODELI): Yanitlayici {
-  const openai = new OpenAI({ apiKey, timeout: 20_000, maxRetries: 0 });
+export function openAIYanitlayici(apiKey: string, model = VARSAYILAN_OPENAI_MODELI, istek?: typeof fetch): Yanitlayici {
+  const openai = new OpenAI({ apiKey, timeout: 20_000, maxRetries: 0, fetch: istek });
   return kaynakliYanitlayici(async (soru, kaynaklar) => {
     const sonuc = await openai.responses.create({
       model,
