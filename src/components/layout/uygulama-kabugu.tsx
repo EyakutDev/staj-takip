@@ -6,6 +6,7 @@ import { gecerliKullanici } from "@/lib/oturum/sunucu";
 import { listedekiler } from "@/lib/domain/kuyruk";
 import { sekmedekiler } from "@/lib/domain/sorular";
 import { basvurulariOku, firmaGruplariOku, ogrencininBasvurusu, soruGruplariOku } from "@/lib/veri/okuma";
+import { MobilKabuk } from "./mobil-kabuk";
 import { YanMenu, YanMenuStatik, type MenuSayaclari, type PanelRolu } from "./yan-menu";
 
 /** Kenar menüsünün altındaki kullanıcı kartı: oturumdaki kullanıcı ve çıkış düğmesi. */
@@ -52,29 +53,31 @@ async function OgrenciMenusu() {
   return <YanMenu rol="ogrenci" sayaclar={b ? { "/ogrenci/basvuru": { n: b.belgeler.length } } : {}} ilkSorular={[]} />;
 }
 
-/** K yerleşimi: 240px kenar menüsü (logo, menü, altta kullanıcı kartı) ve sağda ana alan. */
+/**
+ * K yerleşimi: 240px kenar menüsü (logo, menü, altta kullanıcı kartı) ve sağda ana alan.
+ * Dar ekranda (lg altı) menü üst çubuktaki düğmeyle açılan çekmecedir (bkz. MobilKabuk).
+ */
 export async function UygulamaKabugu({ rol, children }: { rol: PanelRolu; children: ReactNode }) {
   const s = rol === "komisyon" ? await komisyonSayaclari() : {};
   const ilkSorular = rol === "komisyon" ? await soruGruplariOku() : [];
 
-  return (
-    <div className="grid min-h-screen grid-cols-1 bg-board lg:grid-cols-[240px_minmax(0,1fr)]">
-      <aside className="sticky top-0 hidden h-screen flex-col gap-[3px] px-3.5 py-[22px] lg:flex">
-        <Link href="/" className="flex items-center gap-2.5 px-2.5 pb-6 pt-0.5 text-base font-bold tracking-[-0.01em]">
-          <i className="k-logo size-7 rounded-[9px]" />
-          Staj Takip
-        </Link>
+  // Kenar içeriği sunucuda çizilir; dar ekranda çekmeceye çeviren kabuk istemcidedir.
+  const kenar = (
+    <>
+      <Link href="/" className="flex items-center gap-2.5 px-2.5 pb-6 pt-0.5 text-base font-bold tracking-[-0.01em]">
+        <i className="k-logo size-7 rounded-[9px]" />
+        Staj Takip
+      </Link>
 
-        <Suspense fallback={<YanMenuStatik rol={rol} sayaclar={s} />}>
-          {rol === "ogrenci" ? <OgrenciMenusu /> : <YanMenu rol={rol} sayaclar={s} ilkSorular={ilkSorular} />}
-        </Suspense>
+      <Suspense fallback={<YanMenuStatik rol={rol} sayaclar={s} />}>
+        {rol === "ogrenci" ? <OgrenciMenusu /> : <YanMenu rol={rol} sayaclar={s} ilkSorular={ilkSorular} />}
+      </Suspense>
 
-        <Suspense fallback={<KartIskeleti />}>
-          <KullaniciKarti />
-        </Suspense>
-      </aside>
-
-      <main className="flex min-w-0 flex-col gap-4 px-4 pb-6 pt-4 lg:pl-0 lg:pr-6">{children}</main>
-    </div>
+      <Suspense fallback={<KartIskeleti />}>
+        <KullaniciKarti />
+      </Suspense>
+    </>
   );
+
+  return <MobilKabuk kenar={kenar}>{children}</MobilKabuk>;
 }

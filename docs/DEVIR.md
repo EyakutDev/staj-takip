@@ -182,6 +182,7 @@ bağlı başlatın (varsayılanı tüm ağ arayüzlerini dinler):
 - Yapıldı: K tasarım dili (`globals.css` tokenları), ortak bileşenler (`components/ui`: Panel,
   Chip, Buton, Segment, EtiketliGirdi, MaddeCubugu, Avatar, SayfaBasligi = üst çubuk), kabuk
   (240px kenar menüsü, sayaçlar, kullanıcı kartı), giriş sayfası. Tema seçici kaldırıldı.
+  Dar ekranda (lg altı) kenar menüsü üst çubuktaki düğmeyle açılan çekmecedir (iş 17).
 - Geçiş: eski renk adları (`zemin`, `yuzey`, `vurgu-*`…) `globals.css`'te K renklerine bağlı;
   ekranlar taşındıkça kaldırılacak.
 - Ekranlar: öğrenci ana sayfası bitti (hero, rakam sayacı, süreç listesi, asistan kartı).
@@ -315,7 +316,8 @@ bağlı başlatın (varsayılanı tüm ağ arayüzlerini dinler):
 15. [x] **Hiç başvurusu olmayan öğrenci ekranı** (20.12.2026, kullanıcı seçti).
 16. [x] **Canlı OpenAI ölçümleri** (20.12.2026, kullanıcı seçti). 50 soru ve üç
    sentetik EK-1, `gpt-6-luna` ile ölçüldü. [Ölçüm sonuçları](OPENAI_OLCUMU.md).
-17. [ ] **Mobilde kenar menüsü ve çıkış düğmesi** (öneri).
+17. [x] **Mobilde kenar menüsü ve çıkış düğmesi** (20.12.2026, kullanıcı seçti).
+18. [ ] **Sıradaki iş kullanıcıyla belirlenecek.** Listede açık iş kalmadı.
 
 ## Açık sorular
 
@@ -325,6 +327,28 @@ bağlı başlatın (varsayılanı tüm ağ arayüzlerini dinler):
 ---
 
 ## Devir günlüğü (en yeni en üstte)
+
+### 20.12.2026 · Claude (iş 17: mobilde kenar menüsü ve çıkış)
+- Önce yerel klasör GitHub'la eşlendi: Codex'in iş 13–16 commit'leri çekildi, `npm ci`,
+  `npm run db:deploy` (`20261220190000_ek1_tarama_karsilastirma`) ve kullanıcı onayıyla
+  `npm run db:seed` (Ece Aydın hesabı veritabanında yoktu, `prisma-depo.db.test` bu yüzden düşüyordu).
+- **Yeni:** `src/components/layout/mobil-kabuk.tsx` (istemci). Kenar menüsü tek kopyadır; menü,
+  sayaçlar ve kullanıcı kartı hâlâ sunucuda çizilip `kenar` olarak verilir (`uygulama-kabugu.tsx`).
+  lg ve üstünde yerleşim aynı (240px, yapışkan). lg altında üst çubuk (menü düğmesi + logo) çıkar;
+  menü soldan çekmece olarak açılır, arka plan karartılır, `main` ve üst çubuk `inert` olur, sayfa
+  kaydırması kilitlenir.
+- Kapanma: menüdeki bir bağlantıya tıklama (usePathname kullanılmadı, kabuk Suspense dışında),
+  Escape, karartıya dokunma, kapatma düğmesi ve ekran lg genişliğine çıkınca. Açılınca odak kapatma
+  düğmesine gider, kapanınca menü düğmesine döner (`flushSync`: düğme önce inert'ten çıkmalı).
+- Çıkış düz form olarak kaldı (önceki kullanıcının ekranı bellekte kalmaz).
+- **Doğrulama:** 345 test (veritabanıyla), tsc, lint, veritabanıyla ve veritabanısız build temiz.
+  Tarayıcıda 375px'te Ece (başvurusuz), komisyon (sayaçlar) ve danışman: menü açma, gezinme ve
+  etkin öğe, Escape ile kapanma ve odak dönüşü, karartıyla kapanma, çıkış; açıkken 1280px'e
+  geçince kapanma ve masaüstü yerleşimin değişmediği. Hidrasyon hatası yok.
+- **Not (önceden var, bu işle ilgisiz):** Geliştirme sunucusunda bir sayfa ilk kez derlenince
+  konsolda `jetonDogrula`'daki `Date.now()` için "blocking-prerender-current-time" uyarısı çıkıyor
+  (Next araç çubuğunda "1 Issue"). Değişiklik geri alınmışken de görüldü; sayfa yenilenince
+  tekrarlamıyor, üretim derlemesi geçiyor. İstenirse ayrıca ele alınabilir.
 
 ### 20.12.2026 · Codex (asistan ve EK-1 varsayılan modeli)
 - Asistan ve sentetik EK-1 denetçisinin ortak varsayılanı `gpt-6-luna` oldu.
@@ -587,7 +611,7 @@ bağlı başlatın (varsayılanı tüm ağ arayüzlerini dinler):
   lint, build temiz. Üretim derlemesinde tarayıcıda: oturumsuz yönlendirme, komisyon ve öğrenci
   girişi, rol dışı panele erişim, API rol denetimi, çıkış.
 - **Açık:** Mobil görünümde kenar menüsü gizli olduğu için çıkış düğmesi de görünmüyor (önceki
-  "Rol değiştir" de öyleydi). Danışmanın yalnızca kendi öğrencilerini görmesi kuruma soruluyor;
+  "Rol değiştir" de öyleydi; iş 17'de çözüldü). Danışmanın yalnızca kendi öğrencilerini görmesi kuruma soruluyor;
   şimdilik hepsini görüyor. Büro rolünün ekranı yok, girişte listelenmiyor.
 
 ### 20.12.2026 · Claude (iş 8a: veritabanı katmanı)
