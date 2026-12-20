@@ -113,6 +113,17 @@ hocaya veya fakülteye sorulmalı; diğerleri teknik kararlar ve değiştirilebi
 29. **EK-1 iletişim alanı** (21.12.2026). E-posta ve telefon ayrı okunur. İki satır da
     doğrulanırsa iletişim alanı eşleşir. Okunamayan satır profil verisiyle tamamlanmaz.
     Sonuç komisyon incelemesine yardımcıdır, otomatik onay verilmez.
+30. **Öğrenci ana sayfasında sayaç yerine "sıradaki tarih"** (kullanıcı kararı, 21.12.2026).
+    Taslak ve düzeltmede son yükleme günü, onaya ve sigortaya kadar staj başlangıcı, stajda
+    bitiş gösterilir. Asistan ana sayfada tüm genişlikte, başlıkta "Sorularım" düğmesiyle.
+    Durum kutusu kompakt.
+31. **Başvuru belgelerini sistem doldurur** (kullanıcı kararı, 21.12.2026). Öğrenci bilgileri
+    form sayfasında bir kez girer; EK-1, EK-3 (Excel) ve ücretliyse Ek 2 bu bilgilerle
+    doldurulur. Sistemde olmayan alanlar (T.C. kimlik, doğum tarihi, firma vergi/SGK no, adres,
+    banka, IBAN, ücret) boş kalır; Ek 2'nin alanları düzenlenebilir. Bu bilgiler için yeni
+    alan ve saklama yok (KVKK); eklenmesi ayrıca kullanıcıya sorulur.
+32. **Belgeler dosya olarak paylaşılır** (kullanıcı kararı, 21.12.2026). Telefonda paylaşma
+    menüsü (Web Share API) açılır; desteklemeyen tarayıcıda dosya indirilir.
 
 ## Varsayımlar (doğrulanacak)
 

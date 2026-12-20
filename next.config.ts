@@ -8,6 +8,7 @@ const nextConfig: NextConfig = {
     "/api/asistan": ["./docs/kaynaklar/metin/*.txt", "./docs/denetim_kurallari.html"],
     "/api/ek1-denetim": ["./public/sentetik-ek1/*.pdf"],
     "/api/basvurular/ek1-pdf": ["./src/lib/ek1-pdf/*.pdf", "./src/lib/ek1-pdf/*.ttf", "./src/lib/ek1-pdf/*-OFL.txt"],
+    "/api/basvurular/hazir-belge": ["./src/lib/hazir-belgeler/*.pdf", "./src/lib/hazir-belgeler/*.xlsx", "./src/lib/ek1-pdf/*.ttf"],
     // PDF ve yerel OCR ayrı Node sürecinde yüklenir.
     "/api/belgeler": [
       "./src/lib/ek1-pdf/taramayi-oku.mjs",

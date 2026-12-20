@@ -343,10 +343,10 @@ Uygulama henüz yayında değil. Aşağıdaki ekran notlarının bir kısmı esk
    öğrenci staj sayacı, adım sayıları ve komisyon belge kontrolleri güncellendi.
 26. [x] **EK-1 iki satırlı iletişim alanı** (21.12.2026, karar 29). Yerel OCR e-posta ve
    telefonu ayrı okur, sonuç yine tek iletişim alanı olarak gösterilir.
-27. [ ] **Öğrenci arayüzü düzenlemesi** (21.12.2026, kullanıcı isteği; Claude):
+27. [x] **Öğrenci arayüzü düzenlemesi** (21.12.2026, kullanıcı isteği; Claude):
    - [x] 27a Ana sayfa: kompakt durum kutusu, sayaç yerine "sıradaki tarih", boydan boya
      asistan ve "Sorularım" düğmesi, tek ızgaralı hizalama.
-   - [ ] 27b Başvuru formu yeni tasarım; EK-1, EK-3 ve Ek 2 aynı bilgilerden doldurulup
+   - [x] 27b Başvuru formu yeni tasarım; EK-1, EK-3 ve Ek 2 aynı bilgilerden doldurulup
      indirilir ya da dosya olarak paylaşılır (Web Share API, yoksa indirme).
 28. [ ] **Sıradaki iş kullanıcıyla belirlenecek.** Kalan adaylar:
    - **Danışman kapsamı:** danışman ekranı bütün tamamlanan stajları listeliyor; yalnızca kendi
@@ -361,6 +361,32 @@ Uygulama henüz yayında değil. Aşağıdaki ekran notlarının bir kısmı esk
 ---
 
 ## Devir günlüğü (en yeni en üstte)
+
+### 21.12.2026 · Claude (iş 27b: başvuru formu ve hazır belgeler)
+
+- Kullanıcı istedi: öğrenci bilgileri güzel bir formdan girsin, sistem gerekli belgelere yazsın,
+  öğrenci indirsin ya da dosya olarak paylaşsın (`KARARLAR.md` 31, 32).
+- `ogrenci/basvuru/basvuru-formu.tsx`: sol panel dört numaralı adım (Bilgilerin, Staj
+  bilgileri, Belgelerin hazır, İmzalat ve yükle); tamamlanan adımın numarası onay işareti olur.
+  Kayıt, gönderim ve ön kontrol mantığı değişmedi.
+- `ogrenci/basvuru/hazir-belgeler.tsx`: "Belgelerimi hazırla" EK-1, EK-3 ve (ücretliyse) Ek 2'yi
+  bir kez ister, `File` olarak tutar; bilgiler değişince "Yeniden hazırla" ister (her EK-1
+  isteği `Ek1Cikti` kaydı açtığı için tekrar istemez). İndir; `navigator.canShare` varsa tekil
+  ve toplu "Paylaş" doğrudan dokunuşla `navigator.share` çağırır.
+- `lib/hazir-belgeler/`: şablonlar `docs/kaynaklar/orijinal`'den kopyalandı. `degerler.ts`
+  (saf): Ek 2 AcroForm alanları (adı anlamsız olanlar konumdan eşlendi) ve EK-3 3. satırı
+  (A–U). `uretici.ts`: Ek 2 pdf-lib ile Noto Sans görünümüyle doldurulur, alanlar düzenlenebilir;
+  EK-3 exceljs ile şablon üzerine yazılır. 4 test (Türkçe harf, boş alanlar, başlıklar).
+  Ek 2 çıktısı görüntüye çevrilip kutular kontrol edildi. Ek 2 ~1,46 MB: şablonun kendisi.
+- API `POST /api/basvurular/hazir-belge?tur=ek2|ek3`: EK-1 yolundaki kurallar (aynı köken,
+  öğrenci, taslak/düzeltme, düzeltmede firma kayıtlı), ücretsizde Ek 2 400. Saklanmaz.
+  `next.config.ts` dosya izlemesine şablonlar eklendi. EK-1 alan listesine dokunulmadı.
+- Denendi: Ece (başvurusu yok) ile firma, tarih, ücretli → üç belge hazırlandı, türler ve
+  dosya adları doğru; Zeynep (düzeltme) firma kilitli, komisyon notu görünüyor; 375px taşma yok.
+  Masaüstü tarayıcıda paylaşma menüsü olmadığından yalnızca İndir çıktı; gerçek paylaşım
+  telefonda denenmedi. Deneme Ece için bir `Ek1Cikti` kaydı bıraktı (başvurusuz, zararsız).
+- tsc, lint, iki derleme temiz. 393 testten yalnızca `prisma-depo.db.test` düşüyor (iş 27a'daki
+  neden: kullanıcının sorduğu soru; seed çalıştırılmadı). OpenAI isteği yok.
 
 ### 21.12.2026 · Claude (iş 27a: öğrenci ana sayfası)
 
