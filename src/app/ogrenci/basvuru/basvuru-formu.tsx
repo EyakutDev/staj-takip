@@ -1,35 +1,22 @@
 "use client";
 
 import clsx from "clsx";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { ArrowRight, Check, CheckCircle2, FileDown } from "lucide-react";
 import { BelgeYukle } from "@/components/belgeler/belge-yukle";
 import { BelgeSurumleri } from "@/components/belgeler/belge-surumleri";
 import { Avatar, Buton, Chip, EtiketliGirdi, Panel, PanelBaslik, SayfaBasligi, Segment } from "@/components/ui";
-import { BELGE_ETIKETLERI, STAJ_KURALLARI, gerekliBasvuruBelgeleri } from "@/lib/config/staj-kurallari";
-import { aralikTatilleri, gunFarki, haftaGunu, isGunuSay, takvimPenceresiDenetle } from "@/lib/domain/kurallar";
-import { bitisTarihiBul } from "@/lib/domain/tarih-ayarlayici";
+import { STAJ_KURALLARI } from "@/lib/config/staj-kurallari";
+import { BASVURU_BELGE_ADI, basvuruOnKontrolu, type OnKontrol, type OnKontrolSeviyesi } from "@/lib/domain/basvuru-onkontrol";
+import { DURUM_BILGISI } from "@/lib/domain/durum";
 import type { Basvuru, Belge, BelgeTuru } from "@/lib/domain/types";
 import { belgeYuklenebilirMi } from "@/lib/belgeler/dosya";
 
-const BELGE_ADI: Record<BelgeTuru, string> = {
-  ...BELGE_ETIKETLERI,
-  BASVURU_FORMU: "EK-1 Zorunlu staj kabul formu",
-  BASVURU_EXCEL: "EK-3 Staj başvuru listesi (Excel)",
-};
-
+const BELGE_ADI = BASVURU_BELGE_ADI;
 const trTarih = (iso: string) => iso.split("-").reverse().join(".");
-const gunAy = (iso: string) =>
-  new Date(`${iso}T00:00:00Z`).toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
-const ISO = /^\d{4}-\d{2}-\d{2}$/;
-
-/** bilgi: hatırlatma; göndermeyi etkilemez. */
-type Seviye = "ok" | "uyari" | "engel" | "bekliyor" | "bilgi";
-interface Kontrol {
-  baslik: string;
-  alt: string;
-  seviye: Seviye;
-}
+type Seviye = OnKontrolSeviyesi;
 
 /**
  * Başvuru (UYGULAMA_PLANI 3.2). Varsayılan yol "formu sistem doldursun": öğrenci yalnızca staj
@@ -42,8 +29,11 @@ export function BasvuruFormu({
   dosyaYuklemeAcik,
   ilkBaslangic,
   ilkCumartesi,
+  canli = false,
 }: {
   basvuru: Basvuru;
+  /** Veritabanı varsa gönderim sunucuya yazılır; yoksa demo. */
+  canli?: boolean;
   bugun: string;
   dosyaYuklemeAcik: boolean;
   /** Asistanın tarih ayarlayıcısından aktarılan tarihler. */
@@ -58,67 +48,53 @@ export function BasvuruFormu({
   const [kendiFormum, setKendiFormum] = useState(false);
   const [elleBitis, setElleBitis] = useState(basvuru.bitis);
   const [aciklama, setAciklama] = useState("");
-  const [gonderildi, setGonderildi] = useState(false);
+  const [demoGonderildi, setDemoGonderildi] = useState(false);
+  const [gonderiliyor, setGonderiliyor] = useState(false);
+  const [gonderimHatasi, setGonderimHatasi] = useState("");
+  const router = useRouter();
+  // Canlıda ekran başvurunun kayıtlı durumundan gelir: gönderildikten sonra form kapanır.
+  const durumGonderilebilir = basvuru.durum === "TASLAK" || basvuru.durum === "DUZELTME_BEKLIYOR";
+  const gonderildi = canli ? !durumGonderilebilir : demoGonderildi;
 
   const cmt = cumartesi === "E";
-  const gerekli = gerekliBasvuruBelgeleri(ucretli === "ucretli");
-  const basGecerli = ISO.test(baslangic);
-
-  const hesap = useMemo(() => (basGecerli ? bitisTarihiBul(baslangic, { cumartesi: cmt }) : null), [baslangic, cmt, basGecerli]);
-  const bitis = kendiFormum ? elleBitis : hesap?.bitis ?? "";
-  const tarihlerGecerli = basGecerli && ISO.test(bitis) && bitis >= baslangic;
-  const isGunu = tarihlerGecerli ? isGunuSay(baslangic, bitis, aralikTatilleri(baslangic, bitis), { cumartesi: cmt }) : 0;
-  const atlanan = tarihlerGecerli && hesap && !kendiFormum ? hesap.atlananTatiller : [];
-
-  const kontroller = useMemo<Kontrol[]>(() => {
-    const k: Kontrol[] = [];
-    if (!tarihlerGecerli) return [{ baslik: "Staj tarihleri", alt: "Başlangıç ve bitiş tarihini gir", seviye: "engel" }];
-
-    const pencere = takvimPenceresiDenetle(baslangic, bitis);
-    if (pencere.durum === "ERKEN")
-      k.push({ baslik: "Bahar bütünlemesiyle çakışıyor", alt: `En erken ${gunAy(pencere.enErken)} başlayabilir (md. 26)`, seviye: "uyari" });
-    else if (pencere.durum === "GEC")
-      k.push({ baslik: "Güz yarıyılıyla çakışıyor", alt: `En geç ${gunAy(pencere.enGec)} bitmeli (md. 26)`, seviye: "uyari" });
-    else
-      k.push({
-        baslik: "Tarihler yaz dönemine uygun",
-        alt: pencere.durum === "BILINMIYOR" ? `Bütünlemeden sonra başlıyor · ${pencere.neden}` : "Bütünlemeden sonra başlıyor, güzden önce bitiyor",
-        seviye: "ok",
-      });
-
-    if (haftaGunu(baslangic) !== 1)
-      k.push({ baslik: "Başlangıç pazartesi değil", alt: "Özel bir durum yoksa staj pazartesi başlar (el kitabı)", seviye: "uyari" });
-
-    const sonGun = new Date(`${baslangic}T00:00:00Z`);
-    sonGun.setUTCDate(sonGun.getUTCDate() - STAJ_KURALLARI.basvuruEnGecGunOnce);
-    const sonGunIso = sonGun.toISOString().slice(0, 10);
-    const kalan = gunFarki(bugun, sonGunIso);
-    k.push(
-      kalan >= 0
-        ? { baslik: "Zamanında yükleme", alt: `Son gün ${gunAy(sonGunIso)} · ${kalan} gün var`, seviye: "ok" }
-        : { baslik: "Yükleme süresi geçti", alt: `Belgeler başlangıçtan en az ${STAJ_KURALLARI.basvuruEnGecGunOnce} gün önce yüklenmeliydi (md. 21)`, seviye: "uyari" },
-    );
-
-    if (kendiFormum)
-      k.push({
-        baslik: "Formdaki ücret alanı",
-        alt: `${ucretli === "ucretli" ? "Ücretli" : "Ücretsiz"} seçtin; EK-1'de ücret alanına ${ucretli === "ucretli" ? "E" : "H"} yazılmalı (md. 14)`,
-        seviye: "bilgi",
-      });
-
-    for (const tur of gerekli)
-      if (!basvuru.belgeler.some((b) => b.tur === tur && b.surumler.length)) {
-        k.push({ baslik: `${BELGE_ADI[tur]} yüklenmedi`, alt: "Göndermek için gerekli", seviye: "engel" });
-      }
-
-    k.push({ baslik: "İmza ve kaşe kontrolü", alt: "Belgeler gönderildikten sonra yapılır", seviye: "bekliyor" });
-    return k;
-  }, [tarihlerGecerli, baslangic, bitis, bugun, kendiFormum, ucretli, gerekli, basvuru.belgeler]);
-
+  const onKontrol = useMemo(
+    () => basvuruOnKontrolu({ baslangic, cumartesi: cmt, ucretli: ucretli === "ucretli", kendiFormu: kendiFormum, elleBitis, aciklama },
+      basvuru.belgeler, bugun),
+    [baslangic, cmt, ucretli, kendiFormum, elleBitis, aciklama, basvuru.belgeler, bugun],
+  );
+  const { bitis, tarihlerGecerli, isGunu, gerekli, kontroller, atlananTatiller: atlanan } = onKontrol;
   const tamGun = isGunu === STAJ_KURALLARI.isGunuSayisi;
-  const engel = kontroller.some((k) => k.seviye === "engel") || !firma.trim();
-  const uyari = !tamGun || kontroller.some((k) => k.seviye === "uyari");
-  const gonderilebilir = !engel && (!uyari || aciklama.trim().length >= 10);
+  const engel = onKontrol.engel || !firma.trim();
+  const uyari = onKontrol.uyari;
+  const gonderilebilir = onKontrol.gonderilebilir && !engel && !gonderiliyor;
+
+  async function gonder() {
+    if (!canli) {
+      setDemoGonderildi(true);
+      return;
+    }
+    setGonderiliyor(true);
+    setGonderimHatasi("");
+    try {
+      const yanit = await fetch(`/api/basvurular/${encodeURIComponent(basvuru.id)}/gonder`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ baslangic, cumartesi: cmt, ucretli: ucretli === "ucretli", kendiFormu: kendiFormum, elleBitis, aciklama }),
+      });
+      if (!yanit.ok) {
+        const veri = (await yanit.json().catch(() => ({}))) as { hata?: string };
+        setGonderimHatasi(veri.hata ?? "Gönderilemedi. Tekrar dene.");
+        // Başka bir sekmeden gönderilmiş olabilir: güncel durumu göster.
+        if (yanit.status === 409) router.refresh();
+        return;
+      }
+      router.refresh();
+    } catch {
+      setGonderimHatasi("Sunucuya ulaşılamadı. Tekrar dene.");
+    } finally {
+      setGonderiliyor(false);
+    }
+  }
 
   if (gonderildi) {
     return (
@@ -126,14 +102,29 @@ export function BasvuruFormu({
         <SayfaBasligi baslik="Başvurun gönderildi" aciklama="2027 yaz stajı" />
         <Panel className="mx-auto mt-6 w-full max-w-lg px-8 py-12 text-center">
           <CheckCircle2 className="mx-auto size-10 text-ok" />
-          <h2 className="mt-4 text-lg font-semibold">Komisyon sıraya aldı</h2>
-          <p className="mt-2 text-ink-3">
-            Karar verildiğinde bildirim alacaksın.
-            {uyari && " Yazdığın açıklama komisyona iletildi."}
-          </p>
-          <Buton className="mt-6" onClick={() => setGonderildi(false)}>
-            Forma dön (demo)
-          </Buton>
+          {canli ? (
+            <>
+              <h2 className="mt-4 text-lg font-semibold">{DURUM_BILGISI[basvuru.durum].etiket}</h2>
+              <p className="mt-2 text-ink-3">{DURUM_BILGISI[basvuru.durum].ogrenciMesaji}</p>
+              <p className="mt-3 font-mono text-[13px] text-ink-5">
+                {basvuru.firma} · {trTarih(basvuru.baslangic)} – {trTarih(basvuru.bitis)}
+              </p>
+              <Link href="/ogrenci" className="mt-6 inline-flex h-[42px] items-center rounded-full bg-ink px-5 text-sm font-semibold text-white hover:bg-ink-2">
+                Özete dön
+              </Link>
+            </>
+          ) : (
+            <>
+              <h2 className="mt-4 text-lg font-semibold">Komisyon sıraya aldı</h2>
+              <p className="mt-2 text-ink-3">
+                Karar verildiğinde bildirim alacaksın.
+                {uyari && " Yazdığın açıklama komisyona iletildi."}
+              </p>
+              <Buton className="mt-6" onClick={() => setDemoGonderildi(false)}>
+                Forma dön (demo)
+              </Buton>
+            </>
+          )}
         </Panel>
       </>
     );
@@ -147,8 +138,8 @@ export function BasvuruFormu({
         sag={
           <>
             <Buton>Taslağı kaydet</Buton>
-            <Buton varyant="sig" disabled={!gonderilebilir} onClick={() => setGonderildi(true)}>
-              Komisyona gönder (demo) <ArrowRight className="size-4" />
+            <Buton varyant="sig" disabled={!gonderilebilir} onClick={gonder}>
+              {gonderiliyor ? "Gönderiliyor…" : canli ? "Komisyona gönder" : "Komisyona gönder (demo)"} <ArrowRight className="size-4" />
             </Buton>
           </>
         }
@@ -168,7 +159,12 @@ export function BasvuruFormu({
           </div>
 
           <div className="font-semibold">1 · Staj bilgileri</div>
-          <EtiketliGirdi etiket="Firma adı" value={firma} onChange={(e) => setFirma(e.target.value)} dogru={firma.trim().length > 1} />
+          {canli ? (
+            // Firma değişikliği firma kaydını ve gruplarını etkiler; bu ekrandan değiştirilmez.
+            <EtiketliGirdi etiket="Firma adı" value={firma} readOnly dogru />
+          ) : (
+            <EtiketliGirdi etiket="Firma adı" value={firma} onChange={(e) => setFirma(e.target.value)} dogru={firma.trim().length > 1} />
+          )}
           <div className="grid gap-2.5 sm:grid-cols-2">
             <EtiketliGirdi etiket="Başlama tarihi" type="date" value={baslangic} onChange={(e) => setBaslangic(e.target.value)} />
             {kendiFormum ? (
@@ -176,7 +172,7 @@ export function BasvuruFormu({
             ) : (
               <div className="relative h-14 rounded-[18px] bg-signal-bg px-4 pt-6 text-[15px]">
                 <span className="absolute left-4 top-2 text-xs font-medium text-signal">Bitiş tarihi · sistem hesapladı</span>
-                <span className="font-mono">{hesap ? trTarih(hesap.bitis) : "—"}</span>
+                <span className="font-mono">{bitis ? trTarih(bitis) : "—"}</span>
               </div>
             )}
           </div>
@@ -282,6 +278,7 @@ export function BasvuruFormu({
             </div>
           )}
           {engel && <p className="px-[22px] pb-[22px] pt-2 text-[13px] text-ember">Kırmızı maddeler tamamlanmadan gönderilemez.</p>}
+          {gonderimHatasi && <p role="alert" className="px-[22px] pb-[22px] pt-2 text-[13px] text-ember">{gonderimHatasi}</p>}
         </Panel>
       </div>
     </>
@@ -329,7 +326,7 @@ const SEVIYE: Record<Seviye, { renk: string; isaret: React.ReactNode }> = {
   bilgi: { renk: "bg-signal", isaret: "i" },
 };
 
-function KontrolSatiri({ kontrol }: { kontrol: Kontrol }) {
+function KontrolSatiri({ kontrol }: { kontrol: OnKontrol }) {
   const s = SEVIYE[kontrol.seviye];
   return (
     <div className="flex items-start gap-3 border-t border-edge py-[11px] first:border-0">

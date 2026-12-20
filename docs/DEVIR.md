@@ -125,6 +125,7 @@ bağlı başlatın (varsayılanı tüm ağ arayüzlerini dinler):
 | `src/lib/denetci/` | **EK-1 denetçisi:** ortak arayüz (`Ek1Denetci`), sahte ve OpenAI uygulaması, okunamayan alanların ayrımı |
 | `src/lib/sunucu/` | API yolları için ortak istek denetimi (aynı köken, yerel adres, gövde) ve varsayılan model adı |
 | `prisma/schema.prisma`, `prisma/migrations/` | Veri modeli (Prisma 7) ve geçişler; `prisma.config.ts` CLI ayarı |
+| `src/lib/basvuru/` | **Öğrenci gönderimi:** saf plan (`gonderim-plani.ts`) ve kilitli yazma (`gonderim.ts`); API `src/app/api/basvurular/[id]/gonder/`. Ön kontrol form ve sunucuda ortak: `src/lib/domain/basvuru-onkontrol.ts` |
 | `src/lib/firmalar/` | **Firma notu ve onayı:** grubu sunucuda yeniden hesaplama, bölüm denetimi, girdi denetimi, kayıt (`kayit.ts`); API `src/app/api/firmalar/[id]/{not,onay}/`; ekran kaynağı `komisyon/firmalar/firma-kaydi.ts` (`useFirmaKaydiKaynagi`) |
 | `src/lib/komisyon/` | **Komisyon kararı:** kararın etkisini hesaplayan saf plan (`karar-plani.ts`), tek işlemde kayıt (`karar.ts`); API `src/app/api/basvurular/[id]/karar/`; geçiş kuralı `komisyonGecisi` `domain/durum.ts`'de (ekranla ortak) |
 | `src/lib/sigorta/` | **Sigorta gönderimi:** Excel üretimi (`excel.ts`), seçim, satır kilidi, e-posta ve kayıt akışı (`gonderim.ts`); API `src/app/api/sigorta/` (gönder, `excel/` önizleme) |
@@ -307,8 +308,11 @@ bağlı başlatın (varsayılanı tüm ağ arayüzlerini dinler):
    düzeltme isteği ve madde kararları (sayılır / sayılmaz / öğrenciye sor) veritabanına yazılıyor.
 10. [x] **Firma notları ve onayları veritabanında** (20.12.2026, kullanıcı seçti; karar 18'in
     tamamlanması): `FirmaNotu`, `FirmaOnayi` tabloları; karar kaydı firma onayını sunucuda denetler.
-11. [ ] **Sıradaki iş kullanıcıyla belirlenecek.** Adaylar (öneri, karar değil):
-   - Öğrencinin "Komisyona gönder" düğmesinin gerçek akışa bağlanması (Codex'in notu).
+11. [x] **Öğrencinin "Komisyona gönder" düğmesi gerçek akışta** (20.12.2026, kullanıcı seçti).
+12. [ ] **Sıradaki iş kullanıcıyla belirlenecek.** Adaylar (öneri, karar değil):
+   - Yeni başvuru oluşturma ve firma seçimi (canlıda firma adı şimdilik salt okunur; yeni ad
+     `Firma` kaydı ve şehir ister, firma gruplarını ve onaylarını etkiler).
+   - "Taslağı kaydet" düğmesi (hâlâ işlevsiz).
    - Canlı OpenAI ölçümleri (kullanıcının `OPENAI_API_KEY`'i gerekli).
    - Mobilde kenar menüsü ve çıkış düğmesi.
 
@@ -320,6 +324,29 @@ bağlı başlatın (varsayılanı tüm ağ arayüzlerini dinler):
 ---
 
 ## Devir günlüğü (en yeni en üstte)
+
+### 20.12.2026 · Claude (iş 11: "Komisyona gönder" gerçek akışta)
+- **Ön kontrol tek yerde:** Formdaki "siz yazdıkça" kontrolü `basvuruOnKontrolu` işlevine
+  taşındı; sunucu göndermeden önce aynısını yeniden hesaplar (istemcinin "gönderilebilir"ine
+  güvenilmez). "Bugün" iki tarafta da `DEMO_BUGUN`. Yeni kural: düzeltmede kalan belge (yeni
+  sürüm yüklenmemiş) ENGEL.
+- **Ne yazılır:** Gönderim yalnızca durumu değiştirmez; öğrencinin ekranda gördüğü başlangıç,
+  sistemin hesapladığı bitiş (kendi formunda elle girilen), ücret, cumartesi ve uyarı varsa
+  açıklama tek işlemde yazılır, işlem kaydı düşer. Yalnızca TASLAK ve DUZELTME_BEKLIYOR
+  gönderilebilir (`gecisYap`); satır kilitli, ikinci gönderim 409. Yalnızca kendi başvurusu (404).
+- **Şema:** `Basvuru.cumartesi` (boş olabilir; boşsa EK-1'deki değer). Geçiş
+  `20261220170000_basvuru_cumartesi` yalnızca sütun ekler. Başvuru formu ve asistan bağlamı bunu
+  önce okur.
+- **Ekran:** Canlıda gönderilmiş başvuruda form yerine durum, kayıtlı tarihler ve "Özete dön"
+  görünür; 409'da sayfa kendini yeniler. Firma adı canlıda salt okunur (bkz. Sıradaki işler).
+  Veritabanısız demoda eski "(demo)" akışı sürüyor.
+- **Doğrulama:** 318 test (13 yeni), tsc, lint, build veritabanıyla ve veritabanısız. Üretim
+  derlemesinde Zeynep (b-1044): EK-1 düzeltilmeden düğme kapalı ve sunucu 400; sentetik PDF
+  v2 yüklenince açıklamayla gönderildi (bitiş 21 → 29 Temmuz, sistem hesabı). Düğme ve iki
+  paralel istek: 1×200, 2×409, tek işlem kaydı. Komisyon kuyruğunda yeni tarihler, v2 ve
+  öğrenci notuyla göründü, onaylandı. Başkasının başvurusu 404, bozuk gövde 400, oturumsuz 401,
+  başka site 403, komisyon hesabı 403. Seed'de TASLAK başvuru yok; o yol yalnızca birim
+  testiyle denendi. Sonra seed ile demo veri geri yüklendi, yüklenen dosya silindi.
 
 ### 20.12.2026 · Claude (iş 10: firma notları ve onayları veritabanında)
 - **Neden:** Karar 18 ve UYGULAMA_PLANI 3.4/5'te var; Codex ekranı yapmış ama kaydı tarayıcıda

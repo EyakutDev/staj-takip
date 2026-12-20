@@ -107,6 +107,8 @@ export interface Basvuru {
   ek1?: Ek1Okuma;
   /** Öğrenci "sistem göremedi, yine de gönder" dediyse yazdığı açıklama */
   ogrenciAciklamasi?: string;
+  /** Öğrencinin gönderirken seçtiği cumartesi çalışma durumu; yoksa EK-1'deki değer. */
+  cumartesi?: boolean;
   gecmis: IslemKaydi[];
   guncellenme: string;
 }

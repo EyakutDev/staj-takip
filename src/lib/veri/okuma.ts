@@ -68,7 +68,7 @@ export async function ogrencininBasvurusu() {
 }
 
 /** Asistanın kişisel hesaplarda kullandığı bağlam: öğrencinin staj başlangıcı ve cumartesi seçimi. */
-export const asistanBaglami = (b: Basvuru) => ({ baslangic: b.baslangic, cumartesi: b.ek1?.cumartesi === "E" });
+export const asistanBaglami = (b: Basvuru) => ({ baslangic: b.baslangic, cumartesi: b.cumartesi ?? b.ek1?.cumartesi === "E" });
 
 /** Asistanın benzer sorulara verdiği onaylı yanıtlar. */
 export async function yanitArsiviOku() {
