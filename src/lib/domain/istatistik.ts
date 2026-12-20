@@ -2,9 +2,11 @@
  * Sigorta ekranındaki dönem istatistikleri (UYGULAMA_PLANI 3.5): başvuru sayısı, kuralla geçen
  * madde oranı, ortalama karar süresi ve haftalık/aylık karar grafiği.
  */
+import { zamanaCevir } from "../veri/zaman";
 import type { Basvuru, IslemKaydi } from "./types";
 
-/** Geçmişte komisyon kararı sayılan işlemler. */
+/** İlk başvuru ve ilk kararın işlem adları. */
+const GONDERIMLER = ["Başvuru gönderildi", "Yine de gönderildi"];
 const KARAR_ISLEMLERI = ["Onaylandı", "Düzeltmeye gönderildi"];
 
 export interface DonemOzeti {
@@ -16,16 +18,18 @@ export interface DonemOzeti {
 }
 
 export function donemOzeti(basvurular: Basvuru[], donem: string): DonemOzeti {
-  const bu = basvurular.filter((b) => b.donem === donem);
+  const bu = basvurular.filter((b) => b.durum !== "TASLAK" && b.donem === donem);
 
   const kural = bu.flatMap((b) => b.belgeler.filter((d) => d.tur === "BASVURU_FORMU").flatMap((d) => d.kontroller)).filter((k) => k.kaynak === "KURAL");
   const kurallaGecenYuzde = kural.length ? Math.round((100 * kural.filter((k) => k.sonuc === "TAMAM").length) / kural.length) : null;
 
   const sureler: number[] = [];
   for (const b of bu) {
-    const ilk = b.gecmis[0];
+    const ilk = b.gecmis.find((g) => GONDERIMLER.includes(g.islem));
     const karar = b.gecmis.find((g) => KARAR_ISLEMLERI.includes(g.islem));
-    if (ilk && karar) sureler.push((Date.parse(karar.tarih) - Date.parse(ilk.tarih)) / 86_400_000);
+    if (!ilk || !karar || karar.tarih < ilk.tarih) continue;
+    const sure = zamanaCevir(karar.tarih).getTime() - zamanaCevir(ilk.tarih).getTime();
+    sureler.push(sure / 86_400_000);
   }
   const ortalamaKararGunu = sureler.length ? Math.round((10 * sureler.reduce((a, b) => a + b, 0)) / sureler.length) / 10 : null;
 
@@ -45,35 +49,40 @@ const pazartesi = (iso: string) => {
   return d.toISOString().slice(0, 10);
 };
 
-/** Haftalık karar dilimlerini aylara toplar. */
-export function aylaraTopla(haftalar: KararDilimi[]): KararDilimi[] {
-  const aylar = new Map<string, KararDilimi>();
-  for (const h of haftalar) {
-    const ay = `${h.baslangic.slice(0, 7)}-01`;
-    const a = aylar.get(ay) ?? { baslangic: ay, onay: 0, duzeltme: 0 };
-    a.onay += h.onay;
-    a.duzeltme += h.duzeltme;
-    aylar.set(ay, a);
+type KararKaydi = Pick<IslemKaydi, "tarih" | "islem">;
+
+/** Aynı tarih aralığını haftaya veya aya göre, kararın kendi gününü kullanarak sayar. */
+function dilimlereAyir(kayitlar: KararKaydi[], bugun: string, ilk: string, aylik: boolean) {
+  const dilimler = new Map<string, KararDilimi>();
+  const anahtar = (gun: string) => aylik ? gun.slice(0, 7) + "-01" : pazartesi(gun);
+  const tarih = new Date(ilk + "T00:00:00Z");
+  while (tarih.toISOString().slice(0, 10) <= bugun) {
+    const baslangic = anahtar(tarih.toISOString().slice(0, 10));
+    dilimler.set(baslangic, { baslangic, onay: 0, duzeltme: 0 });
+    if (aylik) tarih.setUTCMonth(tarih.getUTCMonth() + 1, 1);
+    else tarih.setUTCDate(tarih.getUTCDate() + 7);
   }
-  return [...aylar.values()].sort((a, b) => a.baslangic.localeCompare(b.baslangic));
+  for (const k of kayitlar) {
+    const gun = k.tarih.slice(0, 10);
+    if (gun < ilk || gun > bugun || !KARAR_ISLEMLERI.includes(k.islem)) continue;
+    const dilim = dilimler.get(anahtar(gun))!;
+    if (k.islem === "Onaylandı") dilim.onay++;
+    else dilim.duzeltme++;
+  }
+  return [...dilimler.values()];
+}
+
+function ilkHafta(bugun: string, haftaSayisi: number) {
+  const ilk = new Date(pazartesi(bugun) + "T00:00:00Z");
+  ilk.setUTCDate(ilk.getUTCDate() - (haftaSayisi - 1) * 7);
+  return ilk.toISOString().slice(0, 10);
+}
+
+export function aylikKararlar(kayitlar: KararKaydi[], bugun: string, haftaSayisi: number) {
+  return dilimlereAyir(kayitlar, bugun, ilkHafta(bugun, haftaSayisi), true);
 }
 
 /** İşlem kayıtlarındaki komisyon kararlarını haftalara böler; boş haftalar sıfırla gelir. */
 export function haftalikKararlar(kayitlar: Pick<IslemKaydi, "tarih" | "islem">[], bugun: string, haftaSayisi: number): KararDilimi[] {
-  const son = pazartesi(bugun);
-  const haftalar: KararDilimi[] = [];
-  for (let i = haftaSayisi - 1; i >= 0; i--) {
-    const d = new Date(`${son}T00:00:00Z`);
-    d.setUTCDate(d.getUTCDate() - 7 * i);
-    haftalar.push({ baslangic: d.toISOString().slice(0, 10), onay: 0, duzeltme: 0 });
-  }
-  const dizin = new Map(haftalar.map((h, i) => [h.baslangic, i]));
-  for (const g of kayitlar) {
-    if (!KARAR_ISLEMLERI.includes(g.islem)) continue;
-    const i = dizin.get(pazartesi(g.tarih.slice(0, 10)));
-    if (i === undefined) continue;
-    if (g.islem === "Onaylandı") haftalar[i].onay++;
-    else haftalar[i].duzeltme++;
-  }
-  return haftalar;
+  return dilimlereAyir(kayitlar, bugun, ilkHafta(bugun, haftaSayisi), false);
 }

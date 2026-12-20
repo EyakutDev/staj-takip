@@ -1,9 +1,18 @@
 import "server-only";
-import { cacheLife, cacheTag } from "next/cache";
+import { cacheLife, cacheTag, io } from "next/cache";
 import { firmaGruplari, type FirmaGrubu, type FirmaKaydi } from "../domain/firmalar";
 import type { Basvuru } from "../domain/types";
 import { rolGerekli } from "../oturum/sunucu";
 import { veriDeposu } from ".";
+import { DEMO_BUGUN } from "../mock-data";
+import { gunYaz, simdiYerel } from "./zaman";
+
+/** Sayaçların referans günü ön üretimde sabitlenmesin. */
+export async function raporGunu() {
+  if (!process.env.DATABASE_URL) return DEMO_BUGUN;
+  await io();
+  return gunYaz(simdiYerel());
+}
 
 /**
  * Ekranların okuduğu veri. Ortak veriler önbellekli (`use cache`): sayfalar statik iskeletle

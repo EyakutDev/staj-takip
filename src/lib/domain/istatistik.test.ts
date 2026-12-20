@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { aylaraTopla, donemOzeti, haftalikKararlar } from "./istatistik";
+import { aylikKararlar, donemOzeti, haftalikKararlar } from "./istatistik";
 import type { Basvuru, IslemKaydi, KontrolMaddesi } from "./types";
 
 function b(id: string, gecmis: [string, string][], kontroller: Partial<KontrolMaddesi>[] = [], donem = "2027 Yaz"): Basvuru {
@@ -49,7 +49,7 @@ describe("dönem istatistikleri", () => {
 
   it("kararlar pazartesi başlayan haftalara düşer, boş haftalar sıfır", () => {
     const liste = [b("1", [["2026-12-14T09:00:00", "Onaylandı"], ["2026-12-20T09:00:00", "Düzeltmeye gönderildi"], ["2026-12-01T09:00:00", "Onaylandı"]])];
-    const h = haftalikKararlar(liste.flatMap((x) => x.gecmis), "2026-12-19", 3);
+    const h = haftalikKararlar(liste.flatMap((x) => x.gecmis), "2026-12-20", 3);
     expect(h).toEqual([
       { baslangic: "2026-11-30", onay: 1, duzeltme: 0 },
       { baslangic: "2026-12-07", onay: 0, duzeltme: 0 },
@@ -57,16 +57,20 @@ describe("dönem istatistikleri", () => {
     ]);
   });
 
-  it("haftalar aylara toplanır", () => {
-    expect(
-      aylaraTopla([
-        { baslangic: "2026-11-23", onay: 2, duzeltme: 1 },
-        { baslangic: "2026-11-30", onay: 1, duzeltme: 0 },
-        { baslangic: "2026-12-07", onay: 3, duzeltme: 2 },
-      ]),
-    ).toEqual([
-      { baslangic: "2026-11-01", onay: 3, duzeltme: 1 },
-      { baslangic: "2026-12-01", onay: 3, duzeltme: 2 },
+  it("ayın ilk günü önceki ayın haftasında olsa da kendi ayında sayılır, gelecek karar sayılmaz", () => {
+    const kararlar = ["2026-11-30", "2026-12-01", "2026-12-03"].map((tarih) => ({ tarih, islem: "Onaylandı" }));
+    expect(aylikKararlar(kararlar, "2026-12-02", 1)).toEqual([
+      { baslangic: "2026-11-01", onay: 1, duzeltme: 0 },
+      { baslangic: "2026-12-01", onay: 1, duzeltme: 0 },
     ]);
+    expect(haftalikKararlar(kararlar, "2026-12-02", 1)[0].onay).toBe(2);
+  });
+
+  it("taslakları dışlar, karar süresini ilk gönderimden hesaplar", () => {
+    const kayit = b("1", [["2026-12-01", "Başvuru oluşturuldu"], ["2026-12-05", "Yine de gönderildi"],
+      ["2026-12-06", "Düzeltmeye gönderildi"], ["2026-12-09", "Onaylandı"]]);
+    const eksik = b("2", [["2026-12-04", "Onaylandı"]]);
+    expect(donemOzeti([kayit, eksik, { ...kayit, durum: "TASLAK" }], "2027 Yaz"))
+      .toMatchObject({ basvuru: 2, ortalamaKararGunu: 1 });
   });
 });

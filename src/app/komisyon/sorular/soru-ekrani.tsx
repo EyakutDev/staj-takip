@@ -10,11 +10,8 @@ import {
   AKTARMA_NEDENI,
   YANIT_DURUMU,
   ilkSoran,
-  haftaOzeti,
-  iyelikEki,
   sekmedekiler,
   soruSekmesi,
-  sonSoruTarihi,
   type SoruSekmesi,
 } from "@/lib/domain/sorular";
 import type { SoruGrubu, SoruYaniti } from "@/lib/domain/types";
@@ -37,7 +34,8 @@ function useGonderKisayolu(gonder: () => void, etkin: boolean) {
 }
 
 /** Sorular ekranı (UYGULAMA_PLANI 3.7): solda gruplar, sağda seçili grubun yanıtı. */
-export function SoruEkrani({ ilkGruplar, ilkGrup, yetkili, bugun }: {
+export function SoruEkrani({ ilkGruplar, ilkGrup, yetkili, bugun, hafta }: {
+  hafta: { soru: number; asistan: number };
   ilkGruplar: SoruGrubu[]; ilkGrup?: SoruGrubu; yetkili: string; bugun: string;
 }) {
   const gruplar = ilkGruplar;
@@ -53,8 +51,6 @@ export function SoruEkrani({ ilkGruplar, ilkGrup, yetkili, bugun }: {
   // "Aktarılan" sekmesinin altında kontrol bekleyen otomatik yanıtlar da durur (tasarımdaki gibi).
   const gorunen = sekme === "aktarilan" ? [...aktarilan, ...kontrol] : sekme === "kontrol" ? kontrol : arsiv;
   const secili = gorunen.find((g) => g.id === seciliId) ?? gorunen[0];
-  const sonGun = [bugun, ...gruplar.map((g) => sonSoruTarihi(g).slice(0, 10))].sort().at(-1)!;
-  const hafta = haftaOzeti(gruplar, sonGun);
 
   /** Kararı sunucuya yazar; liste sunucudan yenilenir. Hata olursa toast gösterir. */
   async function kaydet(id: string, govde: object): Promise<SoruGrubu | null> {
@@ -81,7 +77,7 @@ export function SoruEkrani({ ilkGruplar, ilkGrup, yetkili, bugun }: {
 
   return (
     <>
-      <SayfaBasligi baslik="Sorular" aciklama={`son 7 günde ${hafta.soru} soru · ${iyelikEki(hafta.asistan)} asistan yanıtladı`} />
+      <SayfaBasligi baslik="Sorular" aciklama={`son 7 günde ${hafta.soru} staj sorusu · ${hafta.asistan} asistan yanıtı`} />
       <div className="grid gap-4 xl:h-[calc(100dvh-104px)] xl:min-h-[640px] xl:grid-cols-[360px_minmax(0,1fr)]">
       <Panel className="flex min-h-0 flex-col gap-3 p-3">
         <Segment
@@ -89,7 +85,7 @@ export function SoruEkrani({ ilkGruplar, ilkGrup, yetkili, bugun }: {
           secenekler={[
             { deger: "aktarilan", etiket: `Aktarılan ${aktarilan.length}` },
             { deger: "kontrol", etiket: `Kontrol ${kontrol.length}` },
-            { deger: "arsiv", etiket: "Arşiv" },
+            { deger: "arsiv", etiket: `Arşiv ${arsiv.length}` },
           ]}
           deger={sekme}
           degistir={(s) => {

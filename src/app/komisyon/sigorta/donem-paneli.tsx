@@ -13,11 +13,13 @@ const ondalik = (n: number) => n.toLocaleString("tr-TR", { maximumFractionDigits
 
 /** Sağ panel: dönem sayıları, haftalık/aylık yığılmış karar grafiği ve son gönderimler. */
 export function DonemPaneli({
+  donem,
   ozet,
   haftalar,
   aylar,
   gecmis,
 }: {
+  donem: string;
   ozet: DonemOzeti;
   haftalar: KararDilimi[];
   aylar: KararDilimi[];
@@ -34,7 +36,7 @@ export function DonemPaneli({
     <div className="flex flex-col gap-4">
       <Panel>
         <PanelBaslik
-          baslik="Bu dönem"
+          baslik={donem}
           sag={
             <Segment
               className="w-[120px]"
@@ -56,6 +58,7 @@ export function DonemPaneli({
           <Sayi deger={ozet.ortalamaKararGunu === null ? "—" : ondalik(ozet.ortalamaKararGunu)} birim="gün" alt="ortalama karar" />
         </div>
 
+        <p className="mt-4 px-[22px] text-xs text-ink-5">Son 8 haftanın başvuru kararları</p>
         <div className="relative px-[22px] pb-4 pt-[62px]">
           {v && (
             <div

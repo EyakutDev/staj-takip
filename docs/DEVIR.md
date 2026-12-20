@@ -175,7 +175,7 @@ sonu kararı → danışman not işareti. Bildirim zili gerçek; öğrenciye kar
 gider (yalnızca Mailpit). Asistan soruları, komisyon yanıtları ve danışman işaretleri
 veritabanında. Bölüm komisyonu başvuru, defter ve aktarılan soru bildirimlerini zilde görüyor.
 Öğrenci sohbet geçmişi PostgreSQL’de hesap bazında saklanıyor.
-377 test, tür kontrolü, lint ve iki derleme geçti. PWA manifesti ve ikonlar hazır.
+384 test, tür kontrolü, lint ve iki derleme geçti. PWA manifesti ve ikonlar hazır.
 Uygulama henüz yayında değil. Aşağıdaki ekran notlarının bir kısmı eski tarihli; çelişkide devir günlüğü geçerli.
 
 **Kural motoru (iş 2 bitti):**
@@ -339,12 +339,12 @@ Uygulama henüz yayında değil. Aşağıdaki ekran notlarının bir kısmı esk
    uygulama manifesti ve ikonlar tamamlandı.
 24. [x] **Öğrenci sohbet geçmişi** (21.12.2026, karar 27). Sabit konuşmalar kaldırıldı.
    Ana sayfa, küçük pencere ve asistan sayfası aynı geçmişi kullanıyor.
-25. [ ] **Sıradaki iş kullanıcıyla belirlenecek.** Kalan adaylar:
+25. [x] **İstatistik ve sayaç düzeltmeleri** (21.12.2026, karar 28). Sigorta, soru özeti,
+   öğrenci staj sayacı, adım sayıları ve komisyon belge kontrolleri güncellendi.
+26. [ ] **Sıradaki iş kullanıcıyla belirlenecek.** Kalan adaylar:
    - **Danışman kapsamı:** danışman ekranı bütün tamamlanan stajları listeliyor; yalnızca kendi
      öğrencileri mi görmeli, karar verilmedi. İşaret API'si de aynı kapsamı kullanıyor.
-   - **Küçükler:** tamamlanan stajda "Staja kalan" sayacı kalıyor; komisyon kararında "Yüklenen belgeyi incele" maddeleri
-     hangi belgeye ait yazmıyor ve özet "1 madde" diyor; sigorta istatistikleri ve soru özeti
-     sabit örnek rakamlar; OCR iki satırlı iletişim alanını okuyamıyor.
+   - **OCR:** İki satırlı iletişim alanını okuma iyileştirilecek.
    - **Yayına alma:** uygulama yalnızca yerelde; telefondan açılması için sunucu ve veritabanı gerek.
 
 ## Açık sorular
@@ -355,6 +355,29 @@ Uygulama henüz yayında değil. Aşağıdaki ekran notlarının bir kısmı esk
 ---
 
 ## Devir günlüğü (en yeni en üstte)
+
+### 21.12.2026 · Codex (iş 25, istatistikler ve sayaçlar)
+
+- `komisyon/sigorta/` ve `lib/domain/istatistik.ts` dönem başvurularını ve bunlara bağlı
+  kararları sayar. Başvurusu olmayan eski örnek kararlar ve taslaklar sayılmaz. Dönem seçimi
+  için son oluşturulan gönderilmiş başvurunun dönemi kullanılır ve panelde adı gösterilir.
+  Gönderim listesi tüm dönemlerdeki bekleyenleri içerir. Karar süresi ilk gönderimden ilk
+  karara kadardır. İki grafikte de aynı sekiz hafta kullanılır, ayı karar günü belirler.
+- `komisyon/sorular/` PostgreSQL'de iş 24 ile başlayan SohbetKaydi üzerinden yalnızca toplamları
+  okur. Yerel hesaplar ve arşiv yanıtları dahildir. Kapsam dışı mesajlar ve önceki örnek gruplar
+  sayılmaz. Bu nedenle boş sohbet tablosunda bekleyen gruplar varken yedi günlük özet sıfır
+  olabilir. Veritabanısız demoda `lib/domain/sorular.ts` her sorunun kendi tarihini kullanır.
+- `lib/veri/okuma.ts` içinde raporGunu canlıda istek anında Türkiye gününü, demoda sabit günü verir.
+  `lib/domain/staj-sayaci.ts` ve `ogrenci/page.tsx` başlangıca veya bitişe kalan takvim gününü,
+  staj sonunda cumartesi tercihine göre iş günü süresini gösterir. Onaydan sonraki eski
+  başvurularda eksik arşiv belgeleri adım sayısını düşürmez. Not işareti varsa bekleniyor yazmaz.
+- `komisyon/basvuru/[id]/inceleme.tsx` tüm belgelerin kontrollerini toplar. Elle incelenecek
+  kontrolün belge adı hem kartta hem listede hem düzeltme gerekçesinde yer alır.
+- 384 test, tür kontrolü, lint ve iki üretim derlemesi geçti. Chrome'da ayrı PostgreSQL ile
+  8 başvuru, haftalık ve aylık 3 onay ve 2 düzeltme, 29 belge kontrolü, tamamlanan stajda
+  8/8 adım doğrulandı. Tarih ve kapsam sınırlarını içeren 6 sentetik kayıttan 3 staj sorusu
+  ve 2 yanıt sayıldı. Veritabanısız demo da denendi. OpenAI API çağrısı ve yeni göç yok.
+- Sıradaki iş 26 kullanıcıyla belirlenecek.
 
 ### 21.12.2026 · Codex (iş 24, öğrenci sohbet geçmişi)
 

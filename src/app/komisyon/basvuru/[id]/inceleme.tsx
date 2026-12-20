@@ -100,8 +100,6 @@ export function Inceleme({
   const tumKontroller = basvuru.belgeler.flatMap((d) => d.kontroller);
   const dogruSayisi = tumKontroller.length - sorular.length;
   const ek1Belge = basvuru.belgeler.find((d) => d.tur === "BASVURU_FORMU");
-  // Özet çubuğu EK-1 varsa onun 25 maddesini sayar, yoksa bütün kontrolleri.
-  const ozetKontroller = ek1Belge?.kontroller ?? tumKontroller;
   const acikSoru = incelemeSorulari.find((s) => s.anahtar === aktif) ?? incelemeSorulari.find((s) => !kararlar[s.anahtar]) ?? null;
   const kararBekleyen = incelemeSorulari.filter((s) => !kararlar[s.anahtar]).length;
   const geriDonenler = incelemeSorulari.filter((s) => kararlar[s.anahtar] && kararlar[s.anahtar] !== "SAYILIR");
@@ -119,7 +117,7 @@ export function Inceleme({
   function hazirGerekce() {
     return geriDonenler
       .map((s) => {
-        const baslik = s.madde !== null ? `Md. ${s.madde} · ${sadeBaslik(s.kontrol)}` : s.kontrol.baslik;
+        const baslik = s.madde !== null ? `Md. ${s.madde} · ${sadeBaslik(s.kontrol)}` : `${SEKME_ADI[s.belge.tur]} · ${s.kontrol.baslik}`;
         const neden = kararlar[s.anahtar] === "SOR" ? "Bu madde için açıklama yazmanı istiyoruz." : (s.kontrol.aciklama ?? "Kurala uymuyor.");
         return `• ${baslik}: ${neden}`;
       })
@@ -303,16 +301,16 @@ export function Inceleme({
           {tumKontroller.length > 0 && (
             <div className="mt-4">
               <div className="mb-2 flex justify-between text-[13px]">
-                <span className="font-semibold">{ek1Belge ? `${ozetKontroller.length} madde` : `${ozetKontroller.length} kontrol`}</span>
+                <span className="font-semibold">{tumKontroller.length} kontrol</span>
                 <span className="text-ink-5">
-                  {ozetKontroller.filter((k) => k.sonuc === "TAMAM").length} doğru
+                  {tumKontroller.filter((k) => k.sonuc === "TAMAM").length} doğru
                   {(["UYARI", "OKUNAMADI", "EKSIK"] as const).map((s) => {
-                    const n = ozetKontroller.filter((k) => k.sonuc === s).length;
+                    const n = tumKontroller.filter((k) => k.sonuc === s).length;
                     return n ? ` · ${n} ${{ UYARI: "belirsiz", OKUNAMADI: "okunamadı", EKSIK: "yanlış" }[s]}` : "";
                   })}
                 </span>
               </div>
-              <MaddeCubugu kalin sonuclar={ozetKontroller.map((k) => k.sonuc)} />
+              <MaddeCubugu kalin sonuclar={tumKontroller.map((k) => k.sonuc)} />
             </div>
           )}
 
@@ -372,7 +370,7 @@ export function Inceleme({
                   <span className={clsx("grid size-6 shrink-0 place-items-center rounded-full text-[11px] font-bold text-white", SONUC_DAIRE[s.kontrol.sonuc])}>
                     {s.madde ?? "!"}
                   </span>
-                  <span className="flex-1 truncate font-medium">{sadeBaslik(s.kontrol)}</span>
+                  <span className="flex-1 truncate font-medium">{s.madde === null && `${SEKME_ADI[s.belge.tur]} · `}{sadeBaslik(s.kontrol)}</span>
                   {kararlar[s.anahtar] ? (
                     <Chip ton={kararlar[s.anahtar] === "SAYILIR" ? "ok" : "emb"}>{KARAR_ETIKET[kararlar[s.anahtar]]}</Chip>
                   ) : (
@@ -391,17 +389,15 @@ export function Inceleme({
                 </button>
                 {digerleriAcik && (
                   <ul className="border-t border-edge px-4 py-2 text-[13px]">
-                    {tumKontroller
-                      .filter((k) => k.sonuc === "TAMAM")
-                      .map((k, i) => (
-                        <li key={`${k.id}-${i}`} className="flex gap-2 py-1">
+                    {basvuru.belgeler.flatMap((d) => d.kontroller.filter((k) => k.sonuc === "TAMAM").map((k) => (
+                        <li key={`${d.id}-${k.id}`} className="flex gap-2 py-1">
                           <span className="mt-1.5 size-2 shrink-0 rounded-full bg-ok" />
                           <span>
-                            {k.baslik}
+                            {SEKME_ADI[d.tur]} · {k.baslik}
                             {k.aciklama && <span className="text-ink-5"> · {k.aciklama}</span>}
                           </span>
                         </li>
-                      ))}
+                      )))}
                   </ul>
                 )}
               </div>
@@ -443,7 +439,7 @@ export function Inceleme({
           <p className="border-t border-edge px-[22px] py-4 text-center text-[13px] text-ink-5">Karar kaydediliyor…</p>
         ) : kararVerilebilir ? (
           <div className="flex flex-col gap-2 border-t border-edge px-[22px] py-4">
-            {kararBekleyen > 0 && <p className="text-center text-xs text-ink-5">{kararBekleyen} madde için karar bekleniyor</p>}
+            {kararBekleyen > 0 && <p className="text-center text-xs text-ink-5">{kararBekleyen} kontrol için karar bekleniyor</p>}
             <div className="flex gap-2">
               <Buton
                 className="flex-1"
@@ -544,7 +540,7 @@ function SoruKarti({
           <span className="ml-auto rounded bg-card px-1.5 font-mono text-[10px] font-semibold text-ink-3 shadow-edge">{KARAR_TURU_ETIKET[kararTuru]}</span>
         )}
       </div>
-      <p className="mt-3 text-[16px] font-semibold leading-snug tracking-[-0.01em]">{soruMetni}</p>
+      <p className="mt-3 text-[16px] font-semibold leading-snug tracking-[-0.01em]">{madde === null && `${SEKME_ADI[soru.belge.tur]} · `}{soruMetni}</p>
 
       {deger && (
         <div className="mt-3 grid min-h-[84px] place-items-center rounded-[16px] bg-card px-3 py-2 text-center font-serif text-[22px] italic text-[#1f3a93] shadow-edge">

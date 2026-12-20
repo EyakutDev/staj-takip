@@ -5,13 +5,13 @@ import { AsistanKarti } from "@/components/asistan/asistan-karti";
 import { Chip, Panel, PanelBaslik, SayfaBasligi, type ChipTonu } from "@/components/ui";
 import { BELGE_CHIP } from "@/components/ui/durum-rozeti";
 import { ORNEK_SORULAR } from "@/lib/asistan/yanitlayici";
-import { BELGE_ETIKETLERI, resmiTatiller } from "@/lib/config/staj-kurallari";
+import { BELGE_ETIKETLERI } from "@/lib/config/staj-kurallari";
 import { ANA_ASAMALAR, DURUM_BILGISI, OGRENCI_HERO, asamaIndeksi } from "@/lib/domain/durum";
-import { gunFarki, isGunuSay } from "@/lib/domain/kurallar";
+import { stajSayaci } from "@/lib/domain/staj-sayaci";
 import type { Basvuru, BasvuruDurumu, Belge } from "@/lib/domain/types";
 import { Suspense } from "react";
-import { DEMO_BUGUN, DEMO_DONEM } from "@/lib/mock-data";
-import { ogrenciPaneliniOku } from "@/lib/veri/okuma";
+import { DEMO_DONEM } from "@/lib/mock-data";
+import { ogrenciPaneliniOku, raporGunu } from "@/lib/veri/okuma";
 import { yeniBasvuruAcilabilir } from "@/lib/basvuru/taslak-plani";
 
 /** Öğrencinin defter sayfasında yapacağı adım (staj başlatma, defter teslimi). */
@@ -46,10 +46,11 @@ export default function OgrenciAnaSayfa() {
 /** Oturumdaki öğrencinin başvurusu istek anında okunur. */
 async function AnaSayfaIcerigi() {
   const { kullanici, basvurular, son: b } = await ogrenciPaneliniOku();
+  const bugun = await raporGunu();
   if (!b) {
     return (
       <>
-        <SayfaBasligi baslik={`Merhaba ${kullanici.ad}`} aciklama={uzunTarih(DEMO_BUGUN)} />
+        <SayfaBasligi baslik={`Merhaba ${kullanici.ad}`} aciklama={uzunTarih(bugun)} />
         <section className="k-hero p-6 sm:px-7 sm:py-[26px]">
           <h2 className="text-[30px] font-[650] leading-tight tracking-[-0.03em] sm:text-[34px]">İlk staj başvurunu başlat</h2>
           <p className="mt-2 max-w-[56ch] text-[15px] text-white/85">
@@ -72,14 +73,14 @@ async function AnaSayfaIcerigi() {
   const yeniAcilabilir = Boolean(process.env.DATABASE_URL) && yeniBasvuruAcilabilir(basvurular.map((x) => x.durum));
   const asama = asamaIndeksi(b.durum);
   const hero = OGRENCI_HERO[b.durum];
-  const kalan = Math.max(0, gunFarki(DEMO_BUGUN, b.baslangic));
-  const isGunu = isGunuSay(b.baslangic, b.bitis, resmiTatiller(Number(b.baslangic.slice(0, 4))));
+  const sayac = stajSayaci(b, bugun);
+  const notGirildi = b.durum === "TAMAMLANDI" && b.notGirildi;
   const ek1 = b.belgeler.find((d) => d.tur === "BASVURU_FORMU");
   const surum = Math.max(0, ...b.belgeler.map((d) => d.surumler.length));
 
   return (
     <>
-      <SayfaBasligi baslik={`Merhaba ${b.ogrenci.ad}`} aciklama={uzunTarih(DEMO_BUGUN)} />
+      <SayfaBasligi baslik={`Merhaba ${b.ogrenci.ad}`} aciklama={uzunTarih(bugun)} />
 
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
         <section className="k-hero px-7 py-[26px]">
@@ -88,7 +89,7 @@ async function AnaSayfaIcerigi() {
             Başvuru · {b.ucretli ? "EK-1, EK-3 ve Ek 2" : "EK-1 ve EK-3"} · {surum ? `${surum}. sürüm` : "belge yüklenmedi"}
           </div>
           <h2 className="mt-2.5 text-[34px] font-[650] leading-[1.1] tracking-[-0.03em]">{hero.baslik}</h2>
-          <p className="mt-2 max-w-[52ch] text-[15px] text-white/80">{DURUM_BILGISI[b.durum].ogrenciMesaji}</p>
+          <p className="mt-2 max-w-[52ch] text-[15px] text-white/80">{notGirildi ? "Staj sürecin tamamlandı. Danışmanın not girişini işaretledi." : DURUM_BILGISI[b.durum].ogrenciMesaji}</p>
 
           <ol className="mt-[26px] grid grid-cols-6 gap-2">
             {ANA_ASAMALAR.map((a, i) => (
@@ -117,7 +118,7 @@ async function AnaSayfaIcerigi() {
             </Link>
           )}
           <div className="mt-[18px] flex flex-wrap gap-2">
-            {hero.notlar.map((n) => (
+            {(notGirildi ? ["Not girildi"] : hero.notlar).map((n) => (
               <span key={n} className="rounded-full bg-white/12 px-3 py-[5px] text-[12.5px] backdrop-blur-sm">
                 {n}
               </span>
@@ -126,16 +127,16 @@ async function AnaSayfaIcerigi() {
         </section>
 
         <Panel className="flex flex-col px-6 py-[22px]">
-          <p className="text-[13px] font-medium text-ink-5">Staja kalan</p>
+          <p className="text-[13px] font-medium text-ink-5">{sayac.etiket}</p>
           <div className="mt-3 flex">
-            <RakamSayaci deger={kalan} />
-            <span className="mb-1.5 ml-2 self-end font-semibold text-ink-3">gün</span>
+            <RakamSayaci deger={sayac.deger} />
+            <span className="mb-1.5 ml-2 self-end font-semibold text-ink-3">{sayac.birim}</span>
           </div>
           <div className="mt-auto flex justify-between border-t border-edge pt-3.5 text-[13px]">
             <span className="text-ink-5">
               {kisaTarih(b.baslangic)} – {kisaTarih(b.bitis, true)}
             </span>
-            <b>{isGunu} iş günü</b>
+            {sayac.birim === "gün" && <b>{sayac.isGunu} iş günü</b>}
           </div>
         </Panel>
       </div>
@@ -193,6 +194,9 @@ function SurecListesi({ basvuru, ek1 }: { basvuru: Basvuru; ek1: Belge | undefin
   const ek3 = belge("BASVURU_EXCEL");
   const ek2 = belge("EK2_UCRET_FORMU");
 
+  const belgeAdimi = (d?: Belge): Adim["durum"] =>
+    asama > 1 || (d?.surumler.length && d.durum !== "YUKLENMEDI" && d.durum !== "DUZELTME") ? "bitti" : "acik";
+
   const gruplar: { ad: string; adimlar: Adim[] }[] = [
     {
       ad: "Başvuru",
@@ -202,10 +206,10 @@ function SurecListesi({ basvuru, ek1 }: { basvuru: Basvuru; ek1: Belge | undefin
           durum: "bitti",
           chip: { ton: "n", metin: basvuru.ucretli ? "Ek 2 gerekli" : "Ek 2 gerekmez" },
         },
-        { ad: "EK-1 staj kabul formu", durum: ek1 ? "bitti" : "acik", chip: ek1Ozeti(ek1) },
-        { ad: "EK-3 başvuru listesi (Excel)", durum: ek3 ? "bitti" : "acik", chip: ek3 && BELGE_CHIP[ek3.durum] },
+        { ad: "EK-1 staj kabul formu", durum: belgeAdimi(ek1), chip: asama > 1 && !ek1 ? undefined : ek1Ozeti(ek1) },
+        { ad: "EK-3 başvuru listesi (Excel)", durum: belgeAdimi(ek3), chip: ek3 && BELGE_CHIP[ek3.durum] },
         ...(basvuru.ucretli
-          ? [{ ad: "Ek 2 · Ücret formu", durum: ek2 ? "bitti" : "acik", chip: ek2 && BELGE_CHIP[ek2.durum] } as Adim]
+          ? [{ ad: "Ek 2 · Ücret formu", durum: belgeAdimi(ek2), chip: ek2 && BELGE_CHIP[ek2.durum] } as Adim]
           : []),
       ],
     },
@@ -245,7 +249,7 @@ function SurecListesi({ basvuru, ek1 }: { basvuru: Basvuru; ek1: Belge | undefin
 
   return (
     <Panel>
-      <PanelBaslik baslik="Staj sürecin" sag={`${tum.length} adımın ${biten}'${biten === 1 ? "i" : "ü"} tamamlandı`} />
+      <PanelBaslik baslik="Staj sürecin" sag={`${biten} / ${tum.length} adım tamamlandı`} />
       <div className="flex flex-col gap-2 px-4 pb-4 pt-1">
         {gruplar.map((g) => (
           <div key={g.ad} className="contents">

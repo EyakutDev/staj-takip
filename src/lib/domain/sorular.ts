@@ -39,20 +39,24 @@ export function sekmedekiler(gruplar: SoruGrubu[], sekme: SoruSekmesi): SoruGrub
   return liste.sort((a, b) => (sonSoruTarihi(b) > sonSoruTarihi(a) ? 1 : -1));
 }
 
-/**
- * Başlıktaki "bu hafta N soru · M'i asistan yanıtladı". Son soru tarihi son 7 gündeki gruplar
- * sayılır; komisyona aktarılmamış gruplar asistanın yanıtladıklarıdır.
- */
-export function haftaOzeti(gruplar: SoruGrubu[], bugun: string): { soru: number; asistan: number } {
+export function yediGunBaslangici(bugun: string) {
   const sinir = new Date(`${bugun}T00:00:00Z`);
   sinir.setUTCDate(sinir.getUTCDate() - 6);
-  const esik = sinir.toISOString().slice(0, 10);
+  return sinir.toISOString().slice(0, 10);
+}
+
+/** Veritabanısız demoda yalnızca tarihli sorular sayılır, grup büyüklüğü tahmin olarak kullanılmaz. */
+export function haftaOzeti(gruplar: SoruGrubu[], bugun: string) {
+  const esik = yediGunBaslangici(bugun);
   let soru = 0;
   let asistan = 0;
   for (const g of gruplar) {
-    if (sonSoruTarihi(g).slice(0, 10) < esik) continue;
-    soru += g.ogrenciSayisi;
-    if (!g.aktarma) asistan += g.ogrenciSayisi;
+    for (const s of g.sorular) {
+      const gun = s.tarih.slice(0, 10);
+      if (gun < esik || gun > bugun) continue;
+      soru++;
+      if (!g.aktarma && g.yanit) asistan++;
+    }
   }
   return { soru, asistan };
 }

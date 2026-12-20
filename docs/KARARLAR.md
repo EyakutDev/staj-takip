@@ -105,6 +105,11 @@ hocaya veya fakülteye sorulmalı; diğerleri teknik kararlar ve değiştirilebi
     ve aldığı yanıt PostgreSQL’de hesabına bağlı saklanır. Öneri düğmeleri geçmişe eklenmez.
     Komisyonun değerlendirdiği sorular ayrı tutulur. Geçmişi görüntülemek model çağrısı yapmaz.
 
+28. **İstatistik ve sayaçlar** (21.12.2026). Sigorta istatistikleri gönderilmiş başvurulardan
+    ve onlara bağlı kararlardan hesaplanır. Son yedi günlük soru sayısı bugün dahil Türkiye
+    takvimine göre yanıtlanan veya aktarılan staj sorularıdır. Komisyon sekmeleri grup sayar.
+    Staj tamamlandığında öğrenci süreyi iş günü olarak görür.
+
 ## Varsayımlar (doğrulanacak)
 
 - Md. 21'deki 20 gün takvim günü olarak sayılır.

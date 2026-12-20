@@ -48,7 +48,12 @@ describe("sorular", () => {
 
   it("hafta özeti son 7 günü sayar, aktarılanları asistana yazmaz", () => {
     expect(haftaOzeti([aktarilan, otomatik], "2026-12-19")).toEqual({ soru: 2, asistan: 0 });
-    expect(haftaOzeti([aktarilan, otomatik], "2026-12-16")).toEqual({ soru: 16, asistan: 14 });
+    expect(haftaOzeti([aktarilan, otomatik], "2026-12-16")).toEqual({ soru: 2, asistan: 1 });
+  });
+
+  it("aynı gruptaki eski ve gelecekteki soruları yedi günlük özete katmaz", () => {
+    expect(haftaOzeti([aktarilan], "2026-12-23")).toEqual({ soru: 1, asistan: 0 });
+    expect(haftaOzeti([aktarilan], "2026-12-15")).toEqual({ soru: 0, asistan: 0 });
   });
 
   it("sayıya iyelik eki", () => {
