@@ -96,6 +96,14 @@ sunucusunu bilerek reddeder (`SMTP_HOST` yalnızca `127.0.0.1`, `localhost`, `::
 gerçek adreslere gitmesin. Gerçek gönderim kurumun sunucusu ve kullanıcının onayıyla ayrıca açılır.
 Mailpit çalışmıyorsa gönderim "Hata" olarak kaydedilir ve öğrenciler listede kalır.
 
+Mailpit v1.35.1 kurulu (20.12.2026, kullanıcı onayıyla, resmi GitHub sürümü; SHA-256 GitHub'ın
+verdiği özetle aynı): `%LOCALAPPDATA%\Programs\mailpit\mailpit.exe`. Yalnızca bu bilgisayara
+bağlı başlatın (varsayılanı tüm ağ arayüzlerini dinler):
+
+```powershell
+& "$env:LOCALAPPDATA\Programs\mailpit\mailpit.exe" --listen 127.0.0.1:8025 --smtp 127.0.0.1:1025
+```
+
 - `exceljs` 4.4.0'ın alt bağımlılıklarında `npm audit` uyarıları var (unzipper "Zip Slip",
   glob, uuid). Zip Slip yalnızca güvenilmeyen zip/xlsx dosyası diske açılırken işler; exceljs
   burada yalnızca Excel **yazmak** için kullanılıyor, yüklenen Excel'leri `yauzl` okuyor. Önerilen
@@ -336,7 +344,9 @@ Mailpit çalışmıyorsa gönderim "Hata" olarak kaydedilir ve öğrenciler list
   kapalıyken hata ve yeniden gönderim, aynı anda 3 istek (1 gönderim, 2×409, tek e-posta),
   oturumsuz (401), başka site (403) ve öğrenci hesabı (403). Testten sonra seed ile demo veri
   geri yüklendi, testin ürettiği Excel dosyaları silindi.
-- **Açık:** Mailpit bu bilgisayarda kurulu değil; indirmek kullanıcının onayını bekliyor.
+- **Mailpit ile deneme (aynı gün):** Kullanıcı onayıyla Mailpit v1.35.1 kuruldu (yukarıdaki
+  "E-posta" bölümü). Arayüzden 1 öğrencinin gönderimi Mailpit gelen kutusuna Excel ekiyle düştü.
+  Sonra seed ile demo veri geri yüklendi, testin Excel dosyası silindi.
 
 ### 20.12.2026 · Codex (iş 8c: dosya yükleme ve PDF görüntüleyici)
 - Öğrenci kendi başvurusuna, başvurunun aşaması izin verdiğinde, EK-1/EK-2 PDF, EK-3
