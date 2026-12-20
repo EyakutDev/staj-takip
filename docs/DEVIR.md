@@ -125,6 +125,7 @@ bağlı başlatın (varsayılanı tüm ağ arayüzlerini dinler):
 | `src/lib/denetci/` | **EK-1 denetçisi:** ortak arayüz (`Ek1Denetci`), sahte ve OpenAI uygulaması, okunamayan alanların ayrımı |
 | `src/lib/sunucu/` | API yolları için ortak istek denetimi (aynı köken, yerel adres, gövde) ve varsayılan model adı |
 | `prisma/schema.prisma`, `prisma/migrations/` | Veri modeli (Prisma 7) ve geçişler; `prisma.config.ts` CLI ayarı |
+| `src/lib/komisyon/` | **Komisyon kararı:** kararın etkisini hesaplayan saf plan (`karar-plani.ts`), tek işlemde kayıt (`karar.ts`); API `src/app/api/basvurular/[id]/karar/`; geçiş kuralı `komisyonGecisi` `domain/durum.ts`'de (ekranla ortak) |
 | `src/lib/sigorta/` | **Sigorta gönderimi:** Excel üretimi (`excel.ts`), seçim, satır kilidi, e-posta ve kayıt akışı (`gonderim.ts`); API `src/app/api/sigorta/` (gönder, `excel/` önizleme) |
 | `src/lib/eposta/` | **E-posta:** nodemailer ile yalnızca yerel Mailpit'e gönderim (`gonderici.ts`) |
 | `src/lib/oturum/` | **Oturum:** imzalı çerez jetonu (`jeton.ts`, proxy ile ortak), `gecerliKullanici`/`rolGerekli` (`sunucu.ts`); giriş `src/app/giris-islemleri.ts`, çıkış `src/app/cikis/route.ts`, kapı `src/proxy.ts` |
@@ -301,9 +302,9 @@ bağlı başlatın (varsayılanı tüm ağ arayüzlerini dinler):
    - [x] **8d Excel** (exceljs) ve **e-posta** (geliştirmede yalnızca Mailpit). (20.12.2026)
      Sigorta ekranı seçili onaylı öğrencilerin Excel'ini büroya e-postayla gönderiyor; gönderim,
      işlem kaydı ve öğrenci bildirimi veritabanına yazılıyor. Excel göndermeden önce indirilebilir.
-9. [ ] **Sıradaki iş kullanıcıyla belirlenecek.** Adaylar (öneri, karar değil):
-   - Komisyon kararlarının (onay, düzeltme isteği, kontrol maddeleri) veritabanına yazılması;
-     inceleme ekranındaki düğmeler şimdilik yalnızca ekranda.
+9. [x] **Komisyon kararları** (20.12.2026, kullanıcı seçti): inceleme ekranındaki onay,
+   düzeltme isteği ve madde kararları (sayılır / sayılmaz / öğrenciye sor) veritabanına yazılıyor.
+10. [ ] **Sıradaki iş kullanıcıyla belirlenecek.** Adaylar (öneri, karar değil):
    - Öğrencinin "Komisyona gönder" düğmesinin gerçek akışa bağlanması (Codex'in notu).
    - Codex'in tarayıcıda tuttuğu firma notları ve onaylarının veritabanına taşınması.
    - Canlı OpenAI ölçümleri (kullanıcının `OPENAI_API_KEY`'i gerekli).
@@ -317,6 +318,36 @@ bağlı başlatın (varsayılanı tüm ağ arayüzlerini dinler):
 ---
 
 ## Devir günlüğü (en yeni en üstte)
+
+### 20.12.2026 · Claude (iş 9: komisyon kararları veritabanında)
+- **Yapılanlar:** İnceleme ekranında "Onayla" ve "Düzeltmeye gönder" artık
+  `POST /api/basvurular/[id]/karar`'a gidiyor. Tek işlemde yazılanlar:
+  - Madde kararları: sayılır → TAMAM, sayılmaz ve öğrenciye sor → EKSIK; hepsi `kaynak: INSAN`
+    (karar 4) ve kısa açıklamayla.
+  - Onayda yüklenmiş belgeler KABUL; düzeltmede gerekçe yalnızca geri çevrilen maddelerin
+    belgelerine yazılır ve o belgeler DUZELTME olur. Madde seçilmeden yazılan gerekçe, kabul
+    edilmemiş yüklü belgelere gider.
+  - Başvuru durumu (`GONDERILDI` ise önce "İncelemeye alındı" kaydı), işlem kaydı
+    ("Onaylandı", "Düzeltmeye gönderildi", staj sonunda "Danışman listesine aktarıldı" ya da
+    "Defter düzeltmesi istendi"; dönem istatistiği ilk ikisini sayar), öğrenciye bildirim.
+- **Sunucu istemciye güvenmez:** Kararın etkisi `karar-plani.ts`'de saf bir işlevle hesaplanır
+  (veritabanısız testli). Kural: karar yalnızca GONDERILDI, INCELENIYOR, STAJ_SONU_INCELEME'de;
+  onay için sistemin geçmediği her maddeye "sayılır" kararı gerekir; gerekçe 5–2000 karakter;
+  karar yalnızca komisyonun kendi bölümündeki başvuruya. Başvuru satırı kilitlenir: iki üye aynı
+  anda karar verirse ikincisi 409 alır.
+- **Firma onayları:** Codex'in tarayıcıda tuttuğu firma onaylarıyla eşleşen maddeler ekranda
+  sorulmuyordu; kayıtta "sayılır" olarak gönderiliyor (komisyonun önceki kararı). Firma onayları
+  hâlâ tarayıcıda; veritabanına taşınınca bu da sunucuda denetlenmeli.
+- **Veritabanısız:** Ekran eski demo davranışıyla çalışır (karar yalnızca ekranda).
+- **Doğrulama:** 286 test (17 yeni: plan ve istek denetimi), tsc, lint; build veritabanıyla ve
+  veritabanısız. Üretim derlemesinde tarayıcıda: Mert'in başvurusu madde kararıyla onaylandı,
+  Elif'inki klavyeyle madde kararları (1/2/3) ve hazır gerekçeyle düzeltmeye gönderildi;
+  veritabanında durum, belge, madde, işlem kaydı ve bildirimler doğru; menü sayaçları güncellendi;
+  Elif kendi ekranında "Düzeltme istendi" ve "2 madde düzeltilecek" gördü. Aynı anda 3 karar
+  (1 kayıt, 2×409), eksik kararla onay (400), olmayan başvuru (404), oturumsuz (401), başka site
+  (403), öğrenci hesabı (403). Sonra seed ile demo veri geri yüklendi.
+- **Açık:** Öğrenciye e-posta gitmiyor (yalnızca uygulama içi bildirim); istenirse Mailpit
+  altyapısı hazır. Kararı geri alma yok (işlem kaydı silinmez kuralıyla uyumlu).
 
 ### 20.12.2026 · Claude (iş 8d: sigorta Excel'i ve e-posta)
 - **Yapılanlar:** Sigorta ekranında kaydırarak gönderim artık gerçek: seçili onaylı öğrencilerin

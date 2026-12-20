@@ -113,6 +113,17 @@ export function gecisYap(mevcut: BasvuruDurumu, hedef: BasvuruDurumu, rol: Rol):
   return hedef;
 }
 
+/** Komisyonun karar verebildiği durumlar. */
+export const KARAR_DURUMLARI: BasvuruDurumu[] = ["GONDERILDI", "INCELENIYOR", "STAJ_SONU_INCELEME"];
+
+/** Komisyonun onay ya da düzeltme geçişi. Gönderilmiş başvuru önce incelemeye alınır. */
+export function komisyonGecisi(durum: BasvuruDurumu, tur: "onay" | "duzeltme"): BasvuruDurumu {
+  const d = durum === "GONDERILDI" ? gecisYap(durum, "INCELENIYOR", "KOMISYON") : durum;
+  const g = GECISLER[d].find((x) => x.roller.includes("KOMISYON") && x.hedef.includes("DUZELTME") === (tur === "duzeltme"));
+  if (!g) throw new Error(`${d} durumunda komisyon ${tur} yapamaz`);
+  return gecisYap(d, g.hedef, "KOMISYON");
+}
+
 /** Öğrenci zaman çizelgesinde gösterilen ana aşamalar (düzeltme döngüleri hariç). */
 export const ANA_ASAMALAR: { durumlar: BasvuruDurumu[]; etiket: string; kisa: string }[] = [
   { durumlar: ["TASLAK", "GONDERILDI"], etiket: "Başvuru", kisa: "Başvuru" },

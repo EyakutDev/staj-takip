@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowRight, CheckCircle2, Minus, Plus, RotateCcw } from "lucide-react";
 import { Avatar, Buton, Chip, Kbd, MaddeCubugu, Panel, tarihYaz, type ChipTonu } from "@/components/ui";
-import { DURUM_BILGISI, GECISLER, gecisYap } from "@/lib/domain/durum";
+import { DURUM_BILGISI, KARAR_DURUMLARI, komisyonGecisi } from "@/lib/domain/durum";
 import { EK1_MADDELERI, type Ek1Okuma } from "@/lib/domain/denetim";
 import { firmaOnayiylaEslesir } from "@/lib/domain/firmalar";
 import type { Basvuru, BasvuruDurumu, Belge, KontrolMaddesi, KontrolSonucu } from "@/lib/domain/types";
@@ -36,17 +36,6 @@ const SONUC_DAIRE: Record<KontrolSonucu, string> = { UYARI: "bg-amber", OKUNAMAD
 const KARAR_TURU_ETIKET = { KURAL: "KURAL", MODEL: "MODEL", MODEL_PDF: "PDF" } as const;
 const KARAR_TURU = new Map(EK1_MADDELERI.map((m) => [m.madde, m.kararTuru]));
 
-/** İncelenebilir durumlar: karar düğmeleri yalnızca bunlarda görünür. */
-const KARAR_DURUMLARI: BasvuruDurumu[] = ["GONDERILDI", "INCELENIYOR", "STAJ_SONU_INCELEME"];
-
-/** Komisyonun onay ya da düzeltme geçişi. Gönderilmiş başvuru önce incelemeye alınır. */
-function komisyonGecisi(durum: BasvuruDurumu, tur: "onay" | "duzeltme"): BasvuruDurumu {
-  const d = durum === "GONDERILDI" ? gecisYap(durum, "INCELENIYOR", "KOMISYON") : durum;
-  const g = GECISLER[d].find((x) => x.roller.includes("KOMISYON") && x.hedef.includes("DUZELTME") === (tur === "duzeltme"));
-  if (!g) throw new Error(`${d} durumunda komisyon ${tur} yapamaz`);
-  return gecisYap(d, g.hedef, "KOMISYON");
-}
-
 interface Soru {
   anahtar: string;
   belge: Belge;
@@ -67,8 +56,11 @@ export function Inceleme({
   firmaFormlari,
   onceki,
   sonraki,
+  canli = false,
 }: {
   basvuru: Basvuru;
+  /** Veritabanı varsa karar sunucuya kaydedilir; yoksa yalnızca ekranda (demo). */
+  canli?: boolean;
   firmaId?: string;
   /** Aynı firmanın diğer başvurularındaki EK-1 okumaları. */
   firmaFormlari: Ek1Okuma[];
@@ -86,6 +78,8 @@ export function Inceleme({
   const [sonuc, setSonuc] = useState<"onay" | "duzeltme" | null>(null);
   const [gerekceAcik, setGerekceAcik] = useState(false);
   const [gerekce, setGerekce] = useState("");
+  const [kaydediliyor, setKaydediliyor] = useState(false);
+  const [kayitHatasi, setKayitHatasi] = useState<string | null>(null);
 
   const { onaylar } = useFirmaKaydi(firmaId);
   const sorular = useMemo<Soru[]>(
@@ -107,7 +101,7 @@ export function Inceleme({
   const acikSoru = incelemeSorulari.find((s) => s.anahtar === aktif) ?? incelemeSorulari.find((s) => !kararlar[s.anahtar]) ?? null;
   const kararBekleyen = incelemeSorulari.filter((s) => !kararlar[s.anahtar]).length;
   const geriDonenler = incelemeSorulari.filter((s) => kararlar[s.anahtar] && kararlar[s.anahtar] !== "SAYILIR");
-  const kararVerilebilir = KARAR_DURUMLARI.includes(durum) && !sonuc;
+  const kararVerilebilir = KARAR_DURUMLARI.includes(durum) && !sonuc && !kaydediliyor;
   const onaylanabilir = kararVerilebilir && kararBekleyen === 0 && geriDonenler.length === 0;
 
   function karar(anahtar: string, k: Karar) {
@@ -128,10 +122,40 @@ export function Inceleme({
       .join("\n");
   }
 
-  function sonuclandir(tur: "onay" | "duzeltme") {
-    setDurum(komisyonGecisi(durum, tur));
-    setSonuc(tur);
-    setGerekceAcik(false);
+  async function sonuclandir(tur: "onay" | "duzeltme") {
+    if (!canli) {
+      setDurum(komisyonGecisi(durum, tur));
+      setSonuc(tur);
+      setGerekceAcik(false);
+      return;
+    }
+    setKaydediliyor(true);
+    setKayitHatasi(null);
+    try {
+      // Firma onayıyla eşleşen maddeler komisyonun önceki kararıdır: sayılır olarak gider.
+      const maddeler = Object.fromEntries([
+        ...firmaOnayli.map((s) => [s.anahtar, "SAYILIR"] as const),
+        ...Object.entries(kararlar),
+      ]);
+      const yanit = await fetch(`/api/basvurular/${encodeURIComponent(basvuru.id)}/karar`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ tur, kararlar: maddeler, ...(tur === "duzeltme" ? { gerekce } : {}) }),
+      });
+      const veri = (await yanit.json().catch(() => ({}))) as { durum?: BasvuruDurumu; hata?: string };
+      if (!yanit.ok || !veri.durum) {
+        setKayitHatasi(veri.hata ?? "Karar kaydedilemedi. Tekrar dene.");
+        return;
+      }
+      setDurum(veri.durum);
+      setSonuc(tur);
+      setGerekceAcik(false);
+      router.refresh();
+    } catch {
+      setKayitHatasi("Sunucuya ulaşılamadı. Tekrar dene.");
+    } finally {
+      setKaydediliyor(false);
+    }
   }
 
   // Klavye: J/K başvurular arasında, 1/2/3 açık soruya karar, ⌘/Ctrl+Enter onay.
@@ -309,7 +333,9 @@ export function Inceleme({
               <CheckCircle2 className="mt-0.5 size-4 shrink-0" />
               <div className="flex-1">
                 <p className="font-semibold">{sonuc === "onay" ? "Onaylandı" : "Düzeltme istendi"}</p>
-                <p className="mt-0.5 text-ink-3">Öğrenciye bildirim gitti (demo): “{DURUM_BILGISI[durum].ogrenciMesaji}”</p>
+                <p className="mt-0.5 text-ink-3">
+                  Öğrenciye bildirim gitti{canli ? "" : " (demo)"}: “{DURUM_BILGISI[durum].ogrenciMesaji}”
+                </p>
                 {sonraki && (
                   <Link href={sonraki} className="mt-2 inline-flex items-center gap-1 font-semibold text-signal">
                     Sıradaki başvuru <ArrowRight className="size-3.5" />
@@ -404,10 +430,17 @@ export function Inceleme({
               </div>
             </div>
           )}
+          {kayitHatasi && (
+            <p role="alert" className="mt-4 rounded-[18px] bg-ember-bg px-4 py-3 text-[13px] text-ember">
+              {kayitHatasi}
+            </p>
+          )}
           <div className="h-5" />
         </div>
 
-        {kararVerilebilir ? (
+        {kaydediliyor ? (
+          <p className="border-t border-edge px-[22px] py-4 text-center text-[13px] text-ink-5">Karar kaydediliyor…</p>
+        ) : kararVerilebilir ? (
           <div className="flex flex-col gap-2 border-t border-edge px-[22px] py-4">
             {kararBekleyen > 0 && <p className="text-center text-xs text-ink-5">{kararBekleyen} madde için karar bekleniyor</p>}
             <div className="flex gap-2">

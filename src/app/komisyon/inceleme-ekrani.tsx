@@ -45,6 +45,7 @@ export async function IncelemeEkrani({ liste, seciliId, firmaSirasi }: { liste?:
           <Inceleme
             key={basvuru.id}
             basvuru={basvuru}
+            canli={Boolean(process.env.DATABASE_URL)}
             firmaId={firma?.id}
             firmaFormlari={firmaFormlari}
             onceki={i > 0 ? basvuruYolu(sira[i - 1].id, firmaId) : undefined}
