@@ -1,6 +1,9 @@
 import { openAIYanitlayici, kaynakliYanitlayici } from "@/lib/asistan/openai-yanitlayici";
-import { SORU_UZUNLUGU, yerelYanitUret } from "@/lib/asistan/yanitlayici";
-import { asistanBaglami, kullanicininBasvurulari } from "@/lib/veri/okuma";
+import { revalidateTag } from "next/cache";
+import { asistanSorusunuKaydet } from "@/lib/asistan/soru-yazici";
+import { SORU_UZUNLUGU, yerelYanitUret, type AsistanYaniti } from "@/lib/asistan/yanitlayici";
+import type { OturumKullanicisi } from "@/lib/veri/demo-kullanicilar";
+import { VERI_ETIKETLERI, asistanBaglami, kullanicininBasvurulari } from "@/lib/veri/okuma";
 import { gecerliKullanici } from "@/lib/oturum/sunucu";
 import { demoIstegi } from "@/lib/sunucu/demo-istegi";
 
@@ -60,12 +63,29 @@ export async function POST(request: Request) {
 
   const apiKey = process.env.OPENAI_API_KEY?.trim();
   // Kimlik doğrulama eklenene kadar ücretli prototip çağrısı yerel geliştirme içindir.
-  if (!apiKey || !yerelAdres) return Response.json(await demo.yanitla(soru, baglam));
+  if (!apiKey || !yerelAdres) return Response.json(await listeyeYaz(kullanici, soru, await demo.yanitla(soru, baglam)));
 
   const simdi = Date.now();
   modelIstekleri = modelIstekleri.filter((tarih) => simdi - tarih < 60_000);
   if (modelIstekleri.length >= 12) return hata("Asistan kısa sürede çok fazla istek aldı. Bir dakika sonra tekrar dene.", 429);
   modelIstekleri.push(simdi);
   const yanitlayici = openAIYanitlayici(apiKey, process.env.OPENAI_MODEL?.trim() || undefined);
-  return Response.json(await yanitlayici.yanitla(soru, baglam));
+  return Response.json(await listeyeYaz(kullanici, soru, await yanitlayici.yanitla(soru, baglam)));
+}
+
+/**
+ * Komisyona aktarılan ya da kontrol bekleyen soruyu veritabanındaki soru listesine yazar.
+ * Veritabanı yoksa yazılmaz. Aktarılan soru yazılamazsa öğrenciye "aktarıldı" denmez.
+ */
+async function listeyeYaz(kullanici: OturumKullanicisi, soru: string, yanit: AsistanYaniti): Promise<AsistanYaniti> {
+  if (!process.env.DATABASE_URL) return yanit;
+  try {
+    if (await asistanSorusunuKaydet(kullanici, soru, yanit)) revalidateTag(VERI_ETIKETLERI.sorular, { expire: 0 });
+    return yanit;
+  } catch (e) {
+    console.error("Asistan sorusu kaydı:", e);
+    return yanit.tur === "YETKILIYE_AKTARILDI"
+      ? { tur: "HATA", metin: "Soru komisyon listesine kaydedilemedi. Biraz sonra tekrar dene." }
+      : yanit;
+  }
 }

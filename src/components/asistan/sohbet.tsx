@@ -4,7 +4,8 @@ import clsx from "clsx";
 import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowUp, BadgeCheck, CircleAlert, FileText, Forward } from "lucide-react";
 import { ASISTAN_HATASI, SORU_UZUNLUGU, yerelYanitUret, type AsistanYaniti, type Kaynak, type SoruBaglami, type TarihHesabi } from "@/lib/asistan/yanitlayici";
-import { arsivYaniti, asistanSorusunuKaydet } from "@/lib/asistan/soru-kaydi";
+import { useRouter } from "next/navigation";
+import { arsivYaniti } from "@/lib/asistan/soru-plani";
 import type { SoruGrubu } from "@/lib/domain/types";
 
 /*
@@ -20,6 +21,7 @@ export function useSohbet(
 ) {
   const [mesajlar, setMesajlar] = useState<Mesaj[]>(baslangic);
   const [bekliyor, setBekliyor] = useState(false);
+  const router = useRouter();
 
   async function sor(soru: string) {
     soru = soru.trim();
@@ -38,13 +40,8 @@ export function useSohbet(
           body: JSON.stringify({ soru }),
         });
         yanit = await response.json() as AsistanYaniti;
-        try {
-          asistanSorusunuKaydet(soru, secenek.ogrenci, yanit);
-        } catch {
-          if (yanit.tur === "YETKILIYE_AKTARILDI") {
-            yanit = { tur: "HATA", metin: "Soru komisyon listesine kaydedilemedi. Tarayıcı ayarlarını kontrol edip tekrar dene." };
-          }
-        }
+        // Sunucu soruyu komisyon listesine yazdıysa "Sorularım" ve sayaçlar yenilensin.
+        if (yanit.tur === "YETKILIYE_AKTARILDI" || (yanit.tur === "YANIT" && !yanit.dogrulandi)) router.refresh();
       }
     } catch {
       yanit = { tur: "HATA", metin: ASISTAN_HATASI };

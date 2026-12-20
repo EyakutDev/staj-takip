@@ -2,6 +2,7 @@
 
 import clsx from "clsx";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { useRouter } from "next/navigation";
 import { Bot, Check, Sparkles } from "lucide-react";
 import { Avatar, Buton, Chip, Kbd, Panel, SayfaBasligi, Segment, tarihYaz } from "@/components/ui";
 import { Anahtar, Toast, type ToastIcerik } from "@/components/ui/etkilesim";
@@ -11,15 +12,12 @@ import {
   ilkSoran,
   haftaOzeti,
   iyelikEki,
-  komisyonYanitla,
-  otomatikYanitiIncele,
   sekmedekiler,
   soruSekmesi,
   sonSoruTarihi,
   type SoruSekmesi,
 } from "@/lib/domain/sorular";
 import type { SoruGrubu, SoruYaniti } from "@/lib/domain/types";
-import { soruGrubunuKaydet, useSoruGruplari } from "@/lib/asistan/soru-kaydi";
 
 const kisaTarih = (iso: string) => tarihYaz(iso).replace(/ \d{4}$/, "");
 
@@ -40,7 +38,8 @@ function useGonderKisayolu(gonder: () => void, etkin: boolean) {
 
 /** Sorular ekranı (UYGULAMA_PLANI 3.7): solda gruplar, sağda seçili grubun yanıtı. */
 export function SoruEkrani({ ilkGruplar, yetkili, bugun }: { ilkGruplar: SoruGrubu[]; yetkili: string; bugun: string }) {
-  const gruplar = useSoruGruplari(ilkGruplar);
+  const gruplar = ilkGruplar;
+  const router = useRouter();
   const [sekme, setSekme] = useState<SoruSekmesi>("aktarilan");
   const [seciliId, setSeciliId] = useState<string>();
   const [toast, setToast] = useState<ToastIcerik | null>(null);
@@ -55,14 +54,26 @@ export function SoruEkrani({ ilkGruplar, yetkili, bugun }: { ilkGruplar: SoruGru
   const sonGun = [bugun, ...gruplar.map((g) => sonSoruTarihi(g).slice(0, 10))].sort().at(-1)!;
   const hafta = haftaOzeti(gruplar, sonGun);
 
-  const simdi = () => new Date().toISOString();
-  function guncelle(yeni: SoruGrubu) {
+  /** Kararı sunucuya yazar; liste sunucudan yenilenir. Hata olursa toast gösterir. */
+  async function kaydet(id: string, govde: object): Promise<SoruGrubu | null> {
     try {
-      soruGrubunuKaydet(yeni);
-      return true;
+      const yanit = await fetch(`/api/sorular/${encodeURIComponent(id)}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(govde),
+      });
+      const veri: unknown = await yanit.json().catch(() => null);
+      if (!yanit.ok || !veri || typeof veri !== "object" || !("grup" in veri)) {
+        const mesaj = veri && typeof veri === "object" && "hata" in veri && typeof veri.hata === "string" ? veri.hata : "Tekrar dene.";
+        setToast({ baslik: "Yanıt kaydedilemedi", alt: mesaj });
+        if (yanit.status === 409) router.refresh();
+        return null;
+      }
+      router.refresh();
+      return veri.grup as SoruGrubu;
     } catch {
-      setToast({ baslik: "Yanıt kaydedilemedi", alt: "Tarayıcı ayarlarını kontrol edip tekrar dene." });
-      return false;
+      setToast({ baslik: "Yanıt kaydedilemedi", alt: "Bağlantı kurulamadı. Tekrar dene." });
+      return null;
     }
   }
 
@@ -118,9 +129,9 @@ export function SoruEkrani({ ilkGruplar, yetkili, bugun }: { ilkGruplar: SoruGru
             g={secili}
             yetkili={yetkili}
             bugun={bugun}
-            yanitla={(metin, secim) => {
-              const yeni = komisyonYanitla(secili, metin, secim, yetkili, simdi());
-              if (!guncelle(yeni)) return;
+            yanitla={async (metin, secim) => {
+              const yeni = await kaydet(secili.id, { islem: "yanitla", metin, ...secim });
+              if (!yeni) return;
               setToast({
                 baslik: `${yeni.yanit!.alici} öğrenciye yanıt gönderildi`,
                 alt: secim.arsive ? "Onaylı yanıt olarak arşive eklendi." : "Arşive eklenmedi; asistan bu yanıtı kullanmayacak.",
@@ -131,9 +142,9 @@ export function SoruEkrani({ ilkGruplar, yetkili, bugun }: { ilkGruplar: SoruGru
           <KontrolDetay
             key={secili.id}
             g={secili}
-            incele={(metin) => {
-              const yeni = otomatikYanitiIncele(secili, metin, yetkili, simdi());
-              if (!guncelle(yeni)) return;
+            incele={async (metin) => {
+              const yeni = await kaydet(secili.id, { islem: "incele", metin });
+              if (!yeni) return;
               setToast({ baslik: "Yanıt arşive eklendi", alt: `${YANIT_DURUMU[yeni.yanit!.durum]} · ${yeni.ogrenciSayisi} öğrenci` });
             }}
           />

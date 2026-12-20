@@ -9,7 +9,6 @@ import { Chip, Panel, PanelBaslik, Segment, type ChipTonu } from "@/components/u
 import type { AsistanYaniti, SoruBaglami } from "@/lib/asistan/yanitlayici";
 import { tatilTakvimi } from "@/lib/config/staj-kurallari";
 import { YANIT_DURUMU, ogrencininSorulari, type OgrencininSorusu } from "@/lib/domain/sorular";
-import { useSoruGruplari } from "@/lib/asistan/soru-kaydi";
 import type { SoruGrubu } from "@/lib/domain/types";
 import { bitisTarihiBul } from "@/lib/domain/tarih-ayarlayici";
 
@@ -36,7 +35,7 @@ export function AsistanEkrani({
   const ilkHesap = sonHesap?.kimden === "asistan" && sonHesap.yanit.tur === "YANIT" ? sonHesap.yanit.hesap : undefined;
   const [baslangic, setBaslangic] = useState(ilkHesap?.baslangic ?? baglam.baslangic ?? "");
   const [cumartesi, setCumartesi] = useState<"H" | "E">(ilkHesap?.cumartesi ? "E" : "H");
-  const gruplar = useSoruGruplari(ilkGruplar);
+  const gruplar = ilkGruplar;
   const sorularim = ogrencininSorulari(ogrenci, gruplar);
 
   const yanitGelince = (yanit: AsistanYaniti) => {
