@@ -2,7 +2,7 @@
 
 import clsx from "clsx";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Check, ChevronDown } from "lucide-react";
 import { MesajListesi, Oneriler, SoruKutusu, useSohbet } from "@/components/asistan/sohbet";
 import { Chip, Panel, PanelBaslik, Segment, type ChipTonu } from "@/components/ui";
@@ -184,8 +184,13 @@ const DURUM_CHIP: Record<OgrencininSorusu["durum"], { etiket: string; ton: ChipT
 
 function Sorularim({ sorular }: { sorular: OgrencininSorusu[] }) {
   const [acik, setAcik] = useState<string>();
+  const kutu = useRef<HTMLElement>(null);
+  useEffect(() => {
+    // Ana sayfadaki "Sorularım" bağlantısı: bölüm sonradan yüklendiği için tarayıcı kendisi kaymaz.
+    if (location.hash === "#sorularim") kutu.current?.scrollIntoView({ block: "start" });
+  }, []);
   return (
-    <Panel className="flex min-h-[200px] flex-1 flex-col">
+    <Panel ref={kutu} id="sorularim" className="flex min-h-[200px] flex-1 scroll-mt-6 flex-col target:shadow-[0_0_0_2px_var(--signal)]">
       <PanelBaslik baslik="Sorularım" sag={`${sorular.length} soru`} />
       <div className="min-h-0 flex-1 overflow-y-auto px-[18px] pb-3">
         {sorular.length === 0 && <p className="py-6 text-center text-[13px] text-ink-5">Henüz soru sormadın.</p>}

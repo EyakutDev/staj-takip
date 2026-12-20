@@ -343,7 +343,12 @@ Uygulama henüz yayında değil. Aşağıdaki ekran notlarının bir kısmı esk
    öğrenci staj sayacı, adım sayıları ve komisyon belge kontrolleri güncellendi.
 26. [x] **EK-1 iki satırlı iletişim alanı** (21.12.2026, karar 29). Yerel OCR e-posta ve
    telefonu ayrı okur, sonuç yine tek iletişim alanı olarak gösterilir.
-27. [ ] **Sıradaki iş kullanıcıyla belirlenecek.** Kalan adaylar:
+27. [ ] **Öğrenci arayüzü düzenlemesi** (21.12.2026, kullanıcı isteği; Claude):
+   - [x] 27a Ana sayfa: kompakt durum kutusu, sayaç yerine "sıradaki tarih", boydan boya
+     asistan ve "Sorularım" düğmesi, tek ızgaralı hizalama.
+   - [ ] 27b Başvuru formu yeni tasarım; EK-1, EK-3 ve Ek 2 aynı bilgilerden doldurulup
+     indirilir ya da dosya olarak paylaşılır (Web Share API, yoksa indirme).
+28. [ ] **Sıradaki iş kullanıcıyla belirlenecek.** Kalan adaylar:
    - **Danışman kapsamı:** danışman ekranı bütün tamamlanan stajları listeliyor; yalnızca kendi
      öğrencileri mi görmeli, karar verilmedi. İşaret API'si de aynı kapsamı kullanıyor.
    - **Yayına alma:** uygulama yalnızca yerelde; telefondan açılması için sunucu ve veritabanı gerek.
@@ -356,6 +361,21 @@ Uygulama henüz yayında değil. Aşağıdaki ekran notlarının bir kısmı esk
 ---
 
 ## Devir günlüğü (en yeni en üstte)
+
+### 21.12.2026 · Claude (iş 27a: öğrenci ana sayfası)
+
+- Kullanıcı istedi: hizalama bozuk, sayaç anlamsız, asistan kartı sıkışık, durum kutusu büyük.
+- `lib/domain/staj-sayaci.ts` artık `siradakiTarih`: taslak/düzeltmede son yükleme günü
+  (başlangıç − 20 gün), onaya ve sigortaya kadar staj başlangıcı (sigortada SGK notu), stajda
+  bitiş; staj sonunda tarih uydurmaz (defter teslimi duyuruda). 7 gün kala ya da geçince kart
+  turuncu çerçeveli. 4 test. Eski `stajSayaci` ve rakam kutuları kaldırıldı.
+- `ogrenci/page.tsx`: mavi kutu ~160px (başlık 22px, notlar ve eylem sağda), üst satır
+  `xl:[1fr_300px]`, asistan ve süreç tüm genişlikte; ölçümle sol/sağ kenarlar eşit.
+  xl altında tarih kartı tek satır. `asistan-karti.tsx` yüksekliği içeriğe göre, başlıkta
+  "Sorularım" bağlantısı (`/ogrenci/asistan#sorularim`, bölüm yüklenince kendisi kayar).
+- 1440, 1024 ve 375px'te denendi, yatay taşma yok. OpenAI isteği yok.
+- `prisma-depo.db.test` bir test düşüyor: kullanıcının uygulamada sorduğu soru fazladan grup.
+  Kullanıcının verisi silinmesin diye seed çalıştırılmadı; seed sonrası geçer.
 
 ### 21.12.2026 · Codex (iş 26, EK-1 iletişim alanı)
 
