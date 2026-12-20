@@ -1,4 +1,5 @@
 import "server-only";
+import { komisyonaBildir } from "../komisyon/bildirim";
 import { Prisma } from "@/generated/prisma/client";
 import { ilkSoran, komisyonYanitla, otomatikYanitiIncele } from "../domain/sorular";
 import type { SoruGrubu } from "../domain/types";
@@ -68,6 +69,10 @@ export async function asistanSorusunuKaydet(kullanici: OturumKullanicisi, soru: 
     if (!grup) return false;
     const yeni = grup.sorular.at(-1)!;
     await grubuYaz(tx, grup, { soruId: yeni.id, ogrenciId: kullanici.id });
+    if (yanit.tur === "YETKILIYE_AKTARILDI") {
+      const { bolumId } = await tx.kullanici.findUniqueOrThrow({ where: { id: kullanici.id }, select: { bolumId: true } });
+      await komisyonaBildir(tx, bolumId, kullanici.ad, zamanaCevir(tarih), { tur: "soru", grupId: grup.id });
+    }
     return true;
   });
 }

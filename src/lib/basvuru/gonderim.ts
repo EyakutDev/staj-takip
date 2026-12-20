@@ -1,4 +1,5 @@
 import "server-only";
+import { komisyonaBildir } from "../komisyon/bildirim";
 import type { OturumKullanicisi } from "../veri/demo-kullanicilar";
 import { prismaIstemcisi } from "../veri/prisma-istemcisi";
 import { simdiYerel, zamanaCevir } from "../veri/zaman";
@@ -18,7 +19,7 @@ export async function basvuruyuGonder(kullanici: OturumKullanicisi, basvuruId: s
     if (!kilit.length) throw new GonderimHatasi("Başvuru bulunamadı.", 404);
     const once = await tx.basvuru.findUniqueOrThrow({
       where: { id: basvuruId },
-      select: { durum: true, belgeler: { select: { tur: true, durum: true, surumler: { select: { id: true }, take: 1 } } } },
+      select: { bolumId: true, durum: true, belgeler: { select: { tur: true, durum: true, surumler: { select: { id: true }, take: 1 } } } },
     });
     const plan = gonderimPlani(once, girdi, bugun);
     const tarih = simdiYerel();
@@ -31,6 +32,9 @@ export async function basvuruyuGonder(kullanici: OturumKullanicisi, basvuruId: s
     });
     await tx.islemKaydi.create({
       data: { basvuruId, kullaniciId: kullanici.id, yapan: kullanici.ad, islem: plan.islem, detay: plan.detay, tarih },
+    });
+    await komisyonaBildir(tx, once.bolumId, kullanici.ad, tarih, {
+      tur: "basvuru", basvuruId, duzeltme: once.durum === "DUZELTME_BEKLIYOR",
     });
     return { durum: plan.hedef };
   });

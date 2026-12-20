@@ -1,4 +1,5 @@
 import "server-only";
+import { komisyonaBildir } from "../komisyon/bildirim";
 import type { OturumKullanicisi } from "../veri/demo-kullanicilar";
 import { prismaIstemcisi } from "../veri/prisma-istemcisi";
 import { gunYaz, simdiYerel } from "../veri/zaman";
@@ -18,15 +19,21 @@ export async function stajAdiminiUygula(kullanici: OturumKullanicisi, basvuruId:
     const once = await tx.basvuru.findUniqueOrThrow({
       where: { id: basvuruId },
       select: {
-        durum: true, baslangic: true,
+        bolumId: true, durum: true, baslangic: true,
         belgeler: { select: { tur: true, durum: true, surumler: { select: { id: true }, take: 1 } } },
       },
     });
     const plan = stajAsamasiPlani(adim, { ...once, baslangic: gunYaz(once.baslangic) }, bugun);
     await tx.basvuru.update({ where: { id: basvuruId }, data: { durum: plan.hedef } });
+    const tarih = simdiYerel();
     await tx.islemKaydi.create({
-      data: { basvuruId, kullaniciId: kullanici.id, yapan: kullanici.ad, islem: plan.islem, detay: plan.detay, tarih: simdiYerel() },
+      data: { basvuruId, kullaniciId: kullanici.id, yapan: kullanici.ad, islem: plan.islem, detay: plan.detay, tarih },
     });
+    if (plan.hedef === "STAJ_SONU_INCELEME") {
+      await komisyonaBildir(tx, once.bolumId, kullanici.ad, tarih, {
+        tur: "defter", basvuruId, duzeltme: once.durum === "STAJ_SONU_DUZELTME",
+      });
+    }
     return { durum: plan.hedef };
   });
 }

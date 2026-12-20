@@ -93,6 +93,10 @@ hocaya veya fakülteye sorulmalı; diğerleri teknik kararlar ve değiştirilebi
     kayıtlı adresine e-posta olarak gider. Geliştirmede yalnızca yerel Mailpit; gerçek gönderim
     kurumun SMTP sunucusu ve onayıyla açılacak. Telegram/WhatsApp sorusu kurumda açık kalıyor.
 
+25. **Komisyon bildirimleri** (20.12.2026). Yeni başvuru, staj defteri teslimi ve asistandan
+    komisyona aktarılan sorular ilgili bölümün komisyon üyelerine uygulama içinde bildirilir.
+    Her üyenin okundu bilgisi ayrıdır. Düzeltme sonrası teslimler de bildirilir.
+
 ## Varsayımlar (doğrulanacak)
 
 - Md. 21'deki 20 gün takvim günü olarak sayılır.

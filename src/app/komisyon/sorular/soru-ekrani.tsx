@@ -37,11 +37,13 @@ function useGonderKisayolu(gonder: () => void, etkin: boolean) {
 }
 
 /** Sorular ekranı (UYGULAMA_PLANI 3.7): solda gruplar, sağda seçili grubun yanıtı. */
-export function SoruEkrani({ ilkGruplar, yetkili, bugun }: { ilkGruplar: SoruGrubu[]; yetkili: string; bugun: string }) {
+export function SoruEkrani({ ilkGruplar, ilkGrup, yetkili, bugun }: {
+  ilkGruplar: SoruGrubu[]; ilkGrup?: SoruGrubu; yetkili: string; bugun: string;
+}) {
   const gruplar = ilkGruplar;
   const router = useRouter();
-  const [sekme, setSekme] = useState<SoruSekmesi>("aktarilan");
-  const [seciliId, setSeciliId] = useState<string>();
+  const [sekme, setSekme] = useState<SoruSekmesi>(ilkGrup ? soruSekmesi(ilkGrup) : "aktarilan");
+  const [seciliId, setSeciliId] = useState(ilkGrup?.id);
   const [toast, setToast] = useState<ToastIcerik | null>(null);
   const toastKapat = useCallback(() => setToast(null), []);
 

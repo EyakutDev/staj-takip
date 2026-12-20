@@ -168,12 +168,13 @@ bağlı başlatın (varsayılanı tüm ağ arayüzlerini dinler):
 
 ## Şu anki durum
 
-**Özet (20.12.2026, Claude):** Yerel PostgreSQL ile süreç baştan sona arayüzden işliyor:
+**Özet (20.12.2026, Codex):** Yerel PostgreSQL ile süreç baştan sona arayüzden işliyor:
 taslak → EK-1 PDF ve OCR karşılaştırması → belgeler → komisyon kararı (düzeltme döngüsüyle) →
 sigorta (Excel + Mailpit) → öğrencinin "Staja başladım"ı → defter yükleme ve teslimi → staj
 sonu kararı → danışman not işareti. Bildirim zili gerçek; öğrenciye kararlar e-postayla da
 gider (yalnızca Mailpit). Asistan soruları, komisyon yanıtları ve danışman işaretleri
-veritabanında. 367 test; tsc, lint, veritabanlı ve veritabanısız derleme temiz. Yayında değil,
+veritabanında. Bölüm komisyonu başvuru, defter ve aktarılan soru bildirimlerini zilde görüyor.
+373 test, tür kontrolü, lint ve iki derleme geçti. Yayında değil,
 PWA yok. Aşağıdaki ekran notlarının bir kısmı eski tarihli; çelişkide devir günlüğü geçerli.
 
 **Kural motoru (iş 2 bitti):**
@@ -331,16 +332,9 @@ PWA yok. Aşağıdaki ekran notlarının bir kısmı eski tarihli; çelişkide d
    bildirimleri gösteriyor; asistan soruları, komisyon yanıtları ve danışman işaretleri
    veritabanında. Ayrıntı devir günlüğünde.
 21. [x] **Öğrenciye bildirim e-postası** (20.12.2026, kullanıcı kararı; KARARLAR 24).
-22. [ ] **Sıradaki iş kullanıcıyla belirlenecek.** (20.12.2026: kullanıcı işi Codex'e devrediyor.)
-   **Codex başlarken:** `git pull` → `npm ci` (bu oturumda yeni bağımlılık yok, yine de
-   güvenli) → `npm run db:deploy` (yeni göç `20261220210000_basvuru_not_girildi`) →
-   `npx prisma generate` → `npm run db:seed` (demo veriyi yeniler) → dev sunucusunu yeniden
-   başlat (eski Prisma istemcisi bellekte kalır). Mailpit 127.0.0.1:1025/8025'te çalışmalı.
-   Kullanıcıya PWA anlatıldı (manifest, ikon, mobil düzeltmeler; telefona eklemek yayın + https
-   ister); henüz iş olarak seçilmedi.
-   Kalan adaylar (öneri, karar değil):
-   - **Komisyona bildirim:** yeni başvuru, defter teslimi ve aktarılan soru komisyona bildirim
-     yazmıyor (menü sayaçları var).
+22. [x] **Komisyon bildirimleri** (20.12.2026, karar 25). Başvuru, defter teslimi ve komisyona
+   aktarılan sorular ilgili bölümün komisyon üyelerine uygulama içinde bildirilir.
+23. [ ] **Sıradaki iş kullanıcıyla belirlenecek.** Kalan adaylar:
    - **Danışman kapsamı:** danışman ekranı bütün tamamlanan stajları listeliyor; yalnızca kendi
      öğrencileri mi görmeli, karar verilmedi. İşaret API'si de aynı kapsamı kullanıyor.
    - **Mobil:** sigorta tablosu ve başvuru üst düğmeleri 375px'e sığmıyor; PWA (manifest, ikon) yok.
@@ -358,6 +352,26 @@ PWA yok. Aşağıdaki ekran notlarının bir kısmı eski tarihli; çelişkide d
 ---
 
 ## Devir günlüğü (en yeni en üstte)
+
+### 20.12.2026 · Codex (iş 22, komisyon bildirimleri)
+
+- `src/lib/komisyon/bildirim.ts` ilgili bölümdeki her komisyon üyesine ayrı kayıt yazar.
+  Bildirim asıl işlemle birlikte kaydedilir. Üye yoksa öğrenci işlemi devam eder.
+  Mevcut bildirim zili ve okundu API'si kullanılır. Yeni göç, bağımlılık veya e-posta yok.
+- `basvuru/gonderim.ts` ve `basvuru/staj-asamasi.ts` başvuru ve defter teslimini bildirir.
+  Düzeltme sonrası gönderimin başlığı ayrıdır. Taslak ve staja başlama bildirim üretmez.
+- `asistan/soru-yazici.ts` yalnızca kaydedilen aktarımlar için öğrencinin bölümünü kullanır.
+  Aynı gruba katılan yeni soru bildirilir. Tekrarlanan aynı soru ve otomatik yanıt bildirilmez.
+  Soru metni zile kopyalanmaz. `komisyon/sorular/page.tsx` ve `soru-ekrani.tsx` bağlantıdaki
+  grubu seçer, yanıtlanmışsa arşivde açar. Başvuru ve defter bağlantıları inceleme sayfasına gider.
+- Bölüm filtresi bildirim alıcılarına uygulanır. Mevcut soru grupları bölüm bazında ayrılmıyor.
+- Doğrulama için altı yeni birim testi eklendi. Ayrı PostgreSQL'de iki üye bildirim aldı,
+  diğer bölüm almadı. Eşzamanlı iki başvuru ve iki defter isteğinde birer işlem başarılı oldu,
+  ikinci istekler 409 döndü. Aynı soru tekrarı, gruba ikinci öğrenci katılımı ve otomatik yanıt denendi.
+- Chrome’da zil, soru grubu seçimi, defter bağlantısı ve üyelerin bağımsız okundu durumu doğrulandı.
+- PostgreSQL ile 373/373 test geçti. Veritabanı olmadan 368 test geçti, 5 test atlandı.
+  Tür kontrolü, lint, veritabanlı ve veritabanısız üretim derlemeleri geçti.
+- Sırada kullanıcıyla belirlenecek iş 23 var.
 
 ### 20.12.2026 · Claude (iş 21: öğrenciye bildirim e-postası)
 
