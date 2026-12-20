@@ -69,7 +69,7 @@ beklenen iki kanıt sağlanmadı. A36 ve A42 beklenen aktarma yerine yanıt ald�
 Toplam 75 kararın 54'ü kural, 12'si model gözlemi, dokuzu PDF okumasına dayalı
 karardı. Bu sonuçlar üç sentetik örnekle sınırlıdır.
 
-Varsayılan `gpt-6.1-terra` bu projede HTTP 403 ve `model_not_found` döndürdü.
+O sırada varsayılan olan `gpt-6.1-terra` bu projede HTTP 403 ve `model_not_found` döndürdü.
 `gpt-5.4-mini`, `gpt-4.1-mini` ve `gpt-4o-mini` kontrolleri de 403,
-`gpt-5-mini` kontrolü 404 döndürdü. Aynı koşuyu yinelemek için
-`OPENAI_MODEL=gpt-6-luna` değerini ortamda veya `.env.local` dosyasında ayarla.
+`gpt-5-mini` kontrolü 404 döndürdü. Asistan ve EK-1 denetçisi artık varsayılan olarak
+`gpt-6-luna` kullanır. Aynı koşuyu yinelemek için `OPENAI_MODEL` boş bırakılabilir.

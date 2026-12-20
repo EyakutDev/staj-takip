@@ -326,6 +326,13 @@ bağlı başlatın (varsayılanı tüm ağ arayüzlerini dinler):
 
 ## Devir günlüğü (en yeni en üstte)
 
+### 20.12.2026 · Codex (asistan ve EK-1 varsayılan modeli)
+- Asistan ve sentetik EK-1 denetçisinin ortak varsayılanı `gpt-6-luna` oldu.
+  İsteğe bağlı `OPENAI_MODEL` ayarı farklı model seçmek için kullanılabilir.
+- 345 test, lint ve üretim derlemesi geçti. `OPENAI_MODEL` tanımlanmadan
+  öğrenci oturumunda kaynaklı asistan yanıtı ve komisyon oturumunda S03 PDF
+  denetimi canlı doğrulandı. S03'te beklenen 7, 8 ve 19. maddeler yanlış bulundu.
+
 ### 20.12.2026 · Codex (iş 16: canlı OpenAI ölçümü)
 - 50 sentetik soru ve S00, S03, S08 için tekrarlanabilir ölçüm scripti eklendi.
   Kaynak, yanıt, haklı aktarım ve EK-1 madde sonuçları ayrı ölçülür.
@@ -333,7 +340,7 @@ bağlı başlatın (varsayılanı tüm ağ arayüzlerini dinler):
   23/36, beklenen haklı aktarma 7/10, yapılan aktarmalarda haklı sonuç 7/11,
   kapsam dışı 3/3. EK-1 için 75/75 karar sahte denetçinin sentetik referansıyla
   eşleşti. Denenen modeller ve soru bazında ayrıntılar [ölçüm dosyasında](OPENAI_OLCUMU.md).
-- Varsayılan `gpt-6.1-terra` bu projede `model_not_found` döndürdü. Ölçüm
+- O sırada varsayılan olan `gpt-6.1-terra` bu projede `model_not_found` döndürdü. Ölçüm
   komutuna `OPENAI_MODEL=gpt-6-luna` verildi. Yerel koşu, 345 test, lint ve
   üretim derlemesi geçti.
 

@@ -85,5 +85,6 @@ describe("OpenAI EK-1 denetçisi", () => {
   it("tamamlanmayan model yanıtını hata sayar", async () => {
     responsesCreate.mockResolvedValue({ status: "incomplete", output_text: "" });
     await expect(openAIEk1Denetci("test-anahtari").denetle("S00")).rejects.toThrow("tamamlanmadı");
+    expect(responsesCreate).toHaveBeenLastCalledWith(expect.objectContaining({ model: "gpt-6-luna" }));
   });
 });

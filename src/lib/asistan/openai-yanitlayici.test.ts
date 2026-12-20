@@ -75,6 +75,7 @@ describe("OpenAI yanıtlayıcısı", () => {
     const model = openAIYanitlayici("test-only");
     responsesCreate.mockResolvedValueOnce({ status: "incomplete", output_text: '{"sonuc":"YANIT"}' });
     expect((await model.yanitla("Staj defteri kaç sayfa?")).tur).toBe("YETKILIYE_AKTARILDI");
+    expect(responsesCreate).toHaveBeenLastCalledWith(expect.objectContaining({ model: "gpt-6-luna" }));
     responsesCreate.mockRejectedValueOnce(new Error("Test servis hatası"));
     expect((await model.yanitla("Staj defteri kaç sayfa?")).tur).toBe("HATA");
   });

@@ -19,7 +19,7 @@ Giriş ekranından bir rol seçerek demo olarak girilir.
 
 Node.js 22 veya üstü kullan. Canlı kaynak seçimini denemek için `.env.local` dosyasına
 `OPENAI_API_KEY` ekle ve `npm run dev -- --hostname 127.0.0.1` ile yerelde çalıştır.
-`OPENAI_MODEL` isteğe bağlıdır. Varsayılan model `gpt-6.1-terra`. [OpenAI API başlangıç rehberi](https://developers.openai.com/api/docs/quickstart)
+`OPENAI_MODEL` isteğe bağlıdır. Asistan ve EK-1 denetçisi varsayılan olarak `gpt-6-luna` kullanır. [OpenAI API başlangıç rehberi](https://developers.openai.com/api/docs/quickstart)
 
 Tarih ve kişisel başvuru hesapları yerelde yapılır. Model, soru metni ve ilgili kaynak
 parçalarıyla çalışır. Öğrenci bağlamı ve belgeleri API çağrısına eklenmez. Yalnızca sentetik
