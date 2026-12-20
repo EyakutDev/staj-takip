@@ -182,6 +182,8 @@ model Basvuru {
   ek1               Json?
   /// "Sistem göremedi, yine de gönder" açıklaması.
   ogrenciAciklamasi String?
+  /// Danışmanın OBS'ye notu girdiğini işaretlediği an; boşsa not bekleniyor.
+  notGirildi        DateTime?
   belgeler          Belge[]
   gecmis            IslemKaydi[]
   sigortaGonderimId String?

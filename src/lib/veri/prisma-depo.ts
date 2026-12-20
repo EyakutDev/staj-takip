@@ -44,6 +44,7 @@ export function basvuruyaCevir(s: BasvuruSatiri): Basvuru {
     ...varsa("ek1", s.ek1 as Ek1Okuma | null),
     ...varsa("ogrenciAciklamasi", s.ogrenciAciklamasi),
     ...varsa("cumartesi", s.cumartesi),
+    ...varsa("notGirildi", s.notGirildi && zamanYaz(s.notGirildi)),
     belgeler: s.belgeler.map((b) => ({
       id: b.id,
       tur: b.tur,

@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Check, ClipboardList, Undo2 } from "lucide-react";
 import { Avatar, Buton, Chip, Panel, PanelBaslik, Segment } from "@/components/ui";
 
@@ -12,44 +13,21 @@ export interface NotTakibiSatiri {
   baslangic: string;
   bitis: string;
   donem: string;
+  /** İşaretlendiği an; yoksa not bekleniyor. */
+  notGirildi?: string;
 }
 
-const KAYIT_ANAHTARI = "staj-takip:danisman-not-takibi";
 const tarihBicimi = new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 const tarihYaz = (iso: string) => tarihBicimi.format(new Date(iso));
-
-function aboneOl(bildir: () => void) {
-  window.addEventListener(KAYIT_ANAHTARI, bildir);
-  window.addEventListener("storage", bildir);
-  return () => {
-    window.removeEventListener(KAYIT_ANAHTARI, bildir);
-    window.removeEventListener("storage", bildir);
-  };
-}
-
-function kaydiOku(): string | null {
-  try {
-    return window.localStorage.getItem(KAYIT_ANAHTARI);
-  } catch {
-    return null;
-  }
-}
-
-function isaretlenenIdler(kayit: string | null): Set<string> {
-  try {
-    const ids: unknown = JSON.parse(kayit ?? "[]");
-    if (Array.isArray(ids)) return new Set(ids.filter((id) => typeof id === "string"));
-  } catch {
-    // Bozulmuş bir demo kaydı listeyi engellemez.
-  }
-  return new Set();
-}
 
 export function NotTakibi({ liste }: { liste: NotTakibiSatiri[] }) {
   const [gorunum, setGorunum] = useState<"bekleyen" | "isaretlenen">("bekleyen");
   const [mesaj, setMesaj] = useState("");
   const [hata, setHata] = useState("");
-  const isaretler = isaretlenenIdler(useSyncExternalStore(aboneOl, kaydiOku, () => null));
+  const router = useRouter();
+  // Sunucu yanıt verene kadar ekranda hemen gösterilen işaretler (id → işaretli mi).
+  const [bekleyen, setBekleyen] = useState<Map<string, boolean>>(new Map());
+  const isaretler = new Set(liste.filter((b) => bekleyen.get(b.id) ?? Boolean(b.notGirildi)).map((b) => b.id));
   const isaretliSayisi = liste.filter((b) => isaretler.has(b.id)).length;
   const isaretlenen = gorunum === "isaretlenen";
   const gorunen = liste.filter((b) => isaretler.has(b.id) === isaretlenen);
@@ -58,19 +36,25 @@ export function NotTakibi({ liste }: { liste: NotTakibiSatiri[] }) {
     { deger: "isaretlenen", etiket: `İşaretlenen · ${isaretliSayisi}` },
   ] as const;
 
-  function isaretle(b: NotTakibiSatiri, ekle: boolean) {
-    const ids = isaretlenenIdler(kaydiOku());
-    if (ekle) ids.add(b.id);
-    else ids.delete(b.id);
-
+  async function isaretle(b: NotTakibiSatiri, ekle: boolean) {
+    setBekleyen((m) => new Map(m).set(b.id, ekle));
+    setHata("");
     try {
-      window.localStorage.setItem(KAYIT_ANAHTARI, JSON.stringify([...ids]));
-      window.dispatchEvent(new Event(KAYIT_ANAHTARI));
-      setHata("");
+      const yanit = await fetch(`/api/basvurular/${encodeURIComponent(b.id)}/not`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ girildi: ekle }),
+      });
+      if (!yanit.ok) {
+        const veri: unknown = await yanit.json().catch(() => null);
+        throw new Error(veri && typeof veri === "object" && "hata" in veri && typeof veri.hata === "string" ? veri.hata : "Kaydedilemedi. Tekrar dene.");
+      }
       setMesaj(`${b.ad} ${ekle ? "işaretlendi." : "bekleyen listesine alındı."}`);
-    } catch {
+      router.refresh();
+    } catch (e) {
+      setBekleyen((m) => { const y = new Map(m); y.delete(b.id); return y; });
       setMesaj("");
-      setHata("İşaret tarayıcıya kaydedilemedi. Tekrar dene.");
+      setHata(e instanceof Error && e.message !== "Failed to fetch" ? e.message : "Bağlantı kurulamadı. Tekrar dene.");
     }
   }
 

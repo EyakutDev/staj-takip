@@ -1,5 +1,5 @@
 import { ClipboardCheck } from "lucide-react";
-import { Chip, Panel, SayfaBasligi } from "@/components/ui";
+import { Panel, SayfaBasligi } from "@/components/ui";
 import { basvurulariOku } from "@/lib/veri/okuma";
 import { NotTakibi, type NotTakibiSatiri } from "./not-takibi";
 
@@ -14,6 +14,7 @@ async function notListesi(): Promise<NotTakibiSatiri[]> {
       baslangic: b.baslangic,
       bitis: b.bitis,
       donem: b.donem,
+      notGirildi: b.notGirildi,
     }));
 }
 
@@ -36,8 +37,7 @@ export default async function DanismanSayfasi() {
             <li>Öğrenciyi bu listede “Notu girildi” olarak işaretle.</li>
           </ol>
           <p className="mt-4 border-t border-edge pt-3 text-[13px] text-ink-3">
-            <Chip className="mb-1.5 px-2 py-0.5 text-xs">Demo</Chip>
-            <span className="block">İşaretler yalnızca bu tarayıcıda saklanır.</span>
+            İşaretler sistemde saklanır; komisyon da işlem geçmişinde görür. Not OBS&apos;ye ayrıca girilir.
           </p>
         </Panel>
       </div>

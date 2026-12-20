@@ -111,6 +111,8 @@ export interface Basvuru {
   ogrenciAciklamasi?: string;
   /** Öğrencinin gönderirken seçtiği cumartesi çalışma durumu; yoksa EK-1'deki değer. */
   cumartesi?: boolean;
+  /** Danışmanın OBS not girişini işaretlediği an. */
+  notGirildi?: string;
   gecmis: IslemKaydi[];
   guncellenme: string;
 }
