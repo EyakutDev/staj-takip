@@ -88,6 +88,10 @@ hocaya veya fakülteye sorulmalı; diğerleri teknik kararlar ve değiştirilebi
 23. **Md. 25'te değerleri model okur, karşılaştırmayı kod yapar.** Model başlık kutusunun beş alanını
     okur; iki geçerli sürümle karşılaştırma `formSurumuBul` ile yapılır. Karar türü belgedeki gibi
     "Modelle karar" olarak kaydedilir.
+24. **Öğrenciye giden bildirimler e-postayla da gönderilir** (kullanıcı kararı, 20.12.2026).
+    Komisyon kararı, sigorta gönderimi ve soru yanıtı uygulama içi bildirimle birlikte öğrencinin
+    kayıtlı adresine e-posta olarak gider. Geliştirmede yalnızca yerel Mailpit; gerçek gönderim
+    kurumun SMTP sunucusu ve onayıyla açılacak. Telegram/WhatsApp sorusu kurumda açık kalıyor.
 
 ## Varsayımlar (doğrulanacak)
 

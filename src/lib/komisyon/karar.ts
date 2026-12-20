@@ -1,5 +1,6 @@
 import "server-only";
 import type { OturumKullanicisi } from "../veri/demo-kullanicilar";
+import { bildirimEpostalariniPlanla } from "../eposta/bildirim-gonderici";
 import { prismaIstemcisi } from "../veri/prisma-istemcisi";
 import type { Ek1Okuma } from "../domain/denetim";
 import { firmaKaydiniBirlestir } from "../domain/firmalar";
@@ -16,7 +17,7 @@ import { KararHatasi, kararPlani, type KararGirdisi } from "./karar-plani";
 export async function komisyonKarariniKaydet(kullanici: OturumKullanicisi, basvuruId: string, girdi: KararGirdisi) {
   const db = prismaIstemcisi();
   const yapan = `Komisyon · ${kullanici.ad}`;
-  return db.$transaction(async (tx) => {
+  const sonuc = await db.$transaction(async (tx) => {
     const kilit = await tx.$queryRaw<{ id: string }[]>`
       SELECT b."id" FROM "Basvuru" b
       JOIN "Kullanici" k ON k."id" = ${kullanici.id} AND k."rol" = 'KOMISYON' AND k."bolumId" = b."bolumId"
@@ -60,6 +61,8 @@ export async function komisyonKarariniKaydet(kullanici: OturumKullanicisi, basvu
       data: kayitlar.map((k, i) => ({ basvuruId, kullaniciId: kullanici.id, yapan, tarih: simdi, sira: i, ...k })),
     });
     await tx.bildirim.create({ data: { kullaniciId: once.ogrenciId, tarih: simdi, ...plan.bildirim } });
-    return { durum: plan.hedef };
+    return { durum: plan.hedef, bildirim: { kullaniciId: once.ogrenciId, ...plan.bildirim } };
   });
+  bildirimEpostalariniPlanla([sonuc.bildirim]);
+  return { durum: sonuc.durum };
 }

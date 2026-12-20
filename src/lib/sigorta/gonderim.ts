@@ -1,6 +1,7 @@
 import "server-only";
 import { STAJ_KURALLARI } from "../config/staj-kurallari";
 import { dosyayiSakla } from "../belgeler/dosya-deposu";
+import { bildirimEpostalariniPlanla } from "../eposta/bildirim-gonderici";
 import { epostaGonder, type EpostaTasiyici } from "../eposta/gonderici";
 import type { OturumKullanicisi } from "../veri/demo-kullanicilar";
 import { prismaIstemcisi } from "../veri/prisma-istemcisi";
@@ -131,6 +132,11 @@ export async function sigortaListesiniGonder(kullanici: OturumKullanicisi, idler
     throw new GonderimHatasi("E-posta gönderilemedi. Mailpit çalışıyor mu? Öğrenciler listede kaldı, yeniden gönderebilirsin.", 502);
   }
 
+  const bildirimler = satirlar.map((b) => ({
+    kullaniciId: b.ogrenciId, baglanti: "/ogrenci",
+    baslik: "Dosyan staj bürosuna iletildi",
+    metin: "Sigorta girişin için listeye eklendin. Staja başlamadan önce işe giriş bildirgeni e-Devlet'ten kontrol et.",
+  }));
   await db.$transaction([
     db.sigortaGonderimi.update({ where: { id: gonderimId }, data: { durum: "GONDERILDI" } }),
     db.basvuru.updateMany({ where: { id: { in: idler } }, data: { durum: "BUROYA_ILETILDI" } }),
@@ -140,14 +146,9 @@ export async function sigortaListesiniGonder(kullanici: OturumKullanicisi, idler
         islem: "Sigorta için büroya iletildi", detay: `${dosyaAdi} → ${alici}`, tarih: simdi,
       })),
     }),
-    db.bildirim.createMany({
-      data: satirlar.map((b) => ({
-        kullaniciId: b.ogrenciId, tarih: simdi, baglanti: "/ogrenci",
-        baslik: "Dosyan staj bürosuna iletildi",
-        metin: "Sigorta girişin için listeye eklendin. Staja başlamadan önce işe giriş bildirgeni e-Devlet'ten kontrol et.",
-      })),
-    }),
+    db.bildirim.createMany({ data: bildirimler.map((b) => ({ ...b, tarih: simdi })) }),
   ]);
+  bildirimEpostalariniPlanla(bildirimler);
 
   return { gonderimId, ogrenciSayisi: satirlar.length, dosyaAdi, alici };
 }

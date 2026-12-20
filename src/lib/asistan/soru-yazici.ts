@@ -4,6 +4,8 @@ import { ilkSoran, komisyonYanitla, otomatikYanitiIncele } from "../domain/sorul
 import type { SoruGrubu } from "../domain/types";
 import type { OturumKullanicisi } from "../veri/demo-kullanicilar";
 import { soruGrubunaCevir } from "../veri/prisma-depo";
+import { bildirimEpostalariniPlanla } from "../eposta/bildirim-gonderici";
+import type { EpostaBildirimi } from "../eposta/bildirim-epostasi";
 import { prismaIstemcisi } from "../veri/prisma-istemcisi";
 import { simdiYerel, zamanaCevir, zamanYaz } from "../veri/zaman";
 import { asistanSoruKaydi } from "./soru-plani";
@@ -90,7 +92,7 @@ export function soruIsleminiAyikla(govde: unknown): KomisyonSoruIslemi {
  * öğrenciye yanıtta ilk sorana) bildirim yazılır.
  */
 export async function komisyonSorusunuIsle(kullanici: OturumKullanicisi, grupId: string, girdi: KomisyonSoruIslemi) {
-  return prismaIstemcisi().$transaction(async (tx) => {
+  const { yeni, bildirimler } = await prismaIstemcisi().$transaction(async (tx) => {
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(${SORU_KILIDI})`;
     const satir = await tx.soruGrubu.findUnique({ where: { id: grupId }, include: { sorular: { orderBy: { sira: "asc" } } } });
     if (!satir) throw new SoruHatasi("Soru bulunamadı.", 404);
@@ -110,19 +112,21 @@ export async function komisyonSorusunuIsle(kullanici: OturumKullanicisi, grupId:
     }
     await grubuYaz(tx, yeni);
 
+    const bildirimler: EpostaBildirimi[] = [];
     if (girdi.islem === "yanitla") {
       const ilk = ilkSoran(g);
       const alicilar = new Set(satir.sorular
         .filter((s) => s.ogrenciId && (girdi.hepsine || s.ogrenciAdi === ilk))
         .map((s) => s.ogrenciId!));
       const kisa = g.baslik.length > 90 ? `${g.baslik.slice(0, 89)}…` : g.baslik;
-      await tx.bildirim.createMany({
-        data: [...alicilar].map((kullaniciId) => ({
-          kullaniciId, tarih: zamanaCevir(tarih), baslik: "Sorunuz cevaplanmıştır",
-          metin: `“${kisa}” sorun yetkili tarafından yanıtlandı.`, baglanti: "/ogrenci/asistan",
-        })),
-      });
+      bildirimler.push(...[...alicilar].map((kullaniciId) => ({
+        kullaniciId, baslik: "Sorunuz cevaplanmıştır",
+        metin: `“${kisa}” sorun yetkili tarafından yanıtlandı.`, baglanti: "/ogrenci/asistan",
+      })));
+      await tx.bildirim.createMany({ data: bildirimler.map((b) => ({ ...b, tarih: zamanaCevir(tarih) })) });
     }
-    return yeni;
+    return { yeni, bildirimler };
   });
+  bildirimEpostalariniPlanla(bildirimler);
+  return yeni;
 }

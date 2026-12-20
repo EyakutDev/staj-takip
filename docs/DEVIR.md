@@ -323,9 +323,8 @@ bağlı başlatın (varsayılanı tüm ağ arayüzlerini dinler):
 20. [x] **Bildirimler ve tarayıcıda kalan verilerin taşınması** (20.12.2026): zil gerçek
    bildirimleri gösteriyor; asistan soruları, komisyon yanıtları ve danışman işaretleri
    veritabanında. Ayrıntı devir günlüğünde.
-21. [ ] **Sıradaki iş kullanıcıyla belirlenecek.** Kalan adaylar (öneri, karar değil):
-   - **Öğrenciye e-posta:** kararlar yalnızca uygulama içi bildirim yazıyor. Kanal
-     `KARARLAR.md`'de kuruma sorulacak açık soru; kullanıcıya sorulmadan eklenmedi.
+21. [x] **Öğrenciye bildirim e-postası** (20.12.2026, kullanıcı kararı; KARARLAR 24).
+22. [ ] **Sıradaki iş kullanıcıyla belirlenecek.** Kalan adaylar (öneri, karar değil):
    - **Komisyona bildirim:** yeni başvuru, defter teslimi ve aktarılan soru komisyona bildirim
      yazmıyor (menü sayaçları var).
    - **Danışman kapsamı:** danışman ekranı bütün tamamlanan stajları listeliyor; yalnızca kendi
@@ -345,6 +344,23 @@ bağlı başlatın (varsayılanı tüm ağ arayüzlerini dinler):
 ---
 
 ## Devir günlüğü (en yeni en üstte)
+
+### 20.12.2026 · Claude (iş 21: öğrenciye bildirim e-postası)
+
+- Kullanıcı kararı: öğrenci bildirimleri e-postayla da gider (`KARARLAR.md` 24). Önce maliyeti
+  sordu; yerelde Mailpit ücretsiz, yayında kurum SMTP'si ya da ücretsiz kotalı servis yeter dendi.
+- `src/lib/eposta/bildirim-epostasi.ts` (saf, 3 test): konu "Staj Takip · <başlık>", gövdede
+  ad, bildirim metni ve `UYGULAMA_ADRESI` + bağlantı (yalnızca göreli bağlantı; varsayılan
+  `http://localhost:3000`, `.env.example`'a eklendi). `bildirim-gonderici.ts`: alıcıları
+  veritabanından okur, her iletiyi ayrı dener, gidemeyeni kaydeder; `next/server` `after` ile
+  yanıt gönderildikten sonra çalışır, yani SMTP kapalıysa karar bekletilmez ve geri alınmaz.
+- Bağlanan yerler: komisyon kararı (`karar.ts`), sigorta gönderimi (öğrenci başına), komisyonun
+  soru yanıtı. Yalnızca veritabanı işlemi bittikten sonra planlanır.
+- **Bilinen sınır:** `after` en iyi çabadır; sunucu o an kapanırsa e-posta yeniden denenmez.
+  Yayında gerekiyorsa giden kutusu tablosu + arka plan işi düşünülmeli.
+- **Doğrulama:** tsc, lint, 367 test, iki derleme. Mailpit'te: Elif'in onay e-postası (gövde ve
+  bağlantı doğru), 4 öğrencilik sigorta gönderiminde her öğrenciye ayrı e-posta, soru yanıtında
+  soran öğrencilere e-posta. Sonra `npm run db:seed`; Mailpit'te deneme iletileri duruyor.
 
 ### 20.12.2026 · Claude (iş 20: bildirim zili ve veri taşıma)
 
