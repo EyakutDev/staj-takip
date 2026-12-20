@@ -3,16 +3,15 @@
 import { useState } from "react";
 import { usePathname } from "next/navigation";
 import { X } from "lucide-react";
-import { ORNEK_SORULAR, type SoruBaglami } from "@/lib/asistan/yanitlayici";
-import type { SoruGrubu } from "@/lib/domain/types";
+import { ORNEK_SORULAR } from "@/lib/asistan/yanitlayici";
 import { MesajListesi, Oneriler, SoruKutusu, useSohbet } from "./sohbet";
 
 
 /** Ana sayfa dışındaki öğrenci sayfalarında sağ altta duran küçük sohbet penceresi. */
-export function StajAsistani({ ogrenci, arsiv, baglam }: { ogrenci: string; arsiv: SoruGrubu[]; baglam: SoruBaglami }) {
+export function StajAsistani() {
   const yol = usePathname();
   const [acik, setAcik] = useState(false);
-  const { mesajlar, bekliyor, sor } = useSohbet([], { ogrenci, arsiv, baglam });
+  const { mesajlar, bekliyor, sor } = useSohbet();
 
   // Ana sayfada asistan kartı, asistan sayfasında sohbetin kendisi var.
   if (yol === "/ogrenci" || yol === "/ogrenci/asistan") return null;
@@ -30,12 +29,6 @@ export function StajAsistani({ ogrenci, arsiv, baglam }: { ogrenci: string; arsi
             </button>
           </div>
           <div className="flex-1 overflow-y-auto px-[18px]">
-            {mesajlar.length === 0 && (
-              <p className="mb-3 text-[13.5px] text-ink-3">
-                Staj süreciyle ilgili sorularını bölümün kaynaklarından yanıtlarım. Kaynak bulamazsam tahmin
-                etmem, soruyu komisyona aktarırım.
-              </p>
-            )}
             <MesajListesi mesajlar={mesajlar} bekliyor={bekliyor} />
           </div>
           <div className="flex flex-col gap-3 p-3.5">

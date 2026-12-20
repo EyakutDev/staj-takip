@@ -101,8 +101,9 @@ export function otomatikYanitiIncele(g: SoruGrubu, yeniMetin: string, yetkili: s
 }
 
 /** Yanıtı sıradaki istemeyen öğrenci: hepsine gönderilmezse ilk soran. */
-export function ilkSoran(g: SoruGrubu): string | undefined {
-  return [...g.sorular].sort((a, b) => (a.tarih > b.tarih ? 1 : -1))[0]?.ogrenci;
+export function ilkSoran(g: SoruGrubu, sahip: (s: OgrenciSorusu) => string | null = (s) => s.ogrenci): string | undefined {
+  const ilk = [...g.sorular].sort((a, b) => a.tarih.localeCompare(b.tarih))[0];
+  return ilk ? sahip(ilk) ?? undefined : undefined;
 }
 
 const BIRLER = ["", "i", "si", "ü", "ü", "i", "sı", "si", "i", "u"];
@@ -129,14 +130,16 @@ export interface OgrencininSorusu {
 }
 
 /** Öğrencinin sorduğu sorular, en yeni önce. Yanıt yalnızca o öğrenciye ulaştıysa gösterilir. */
-export function ogrencininSorulari(ogrenci: string, gruplar: SoruGrubu[]): OgrencininSorusu[] {
+export function ogrencininSorulari(
+  ogrenci: string, gruplar: SoruGrubu[], sahip: (s: OgrenciSorusu) => string | null = (s) => s.ogrenci,
+): OgrencininSorusu[] {
   return gruplar
     .flatMap((g) =>
       g.sorular
-        .filter((s) => s.ogrenci === ogrenci)
+        .filter((s) => sahip(s) === ogrenci)
         .map((soru): OgrencininSorusu => {
           // Hepsine gönderilmeyen komisyon yanıtı yalnızca ilk sorana gider.
-          const ulasti = g.yanit && (g.yanit.alici >= g.ogrenciSayisi || ilkSoran(g) === ogrenci);
+          const ulasti = g.yanit && (g.yanit.alici >= g.ogrenciSayisi || ilkSoran(g, sahip) === ogrenci);
           return ulasti ? { soru, durum: g.yanit!.durum, yanit: g.yanit } : { soru, durum: "KOMISYONDA" };
         }),
     )

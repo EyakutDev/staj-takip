@@ -101,6 +101,10 @@ hocaya veya fakülteye sorulmalı; diğerleri teknik kararlar ve değiştirilebi
     gösterilir. Ana ekrana eklenen uygulama kendi penceresinde açılır. Bu adım manifest ve
     ikonları kapsar. Uygulama bağlantı gerektirir, öğrenci belgeleri çevrimdışı saklanmaz.
 
+27. **Öğrenciye özel sohbet** (21.12.2026). Örnek konuşma gösterilmez. Öğrencinin sorusu
+    ve aldığı yanıt PostgreSQL’de hesabına bağlı saklanır. Öneri düğmeleri geçmişe eklenmez.
+    Komisyonun değerlendirdiği sorular ayrı tutulur. Geçmişi görüntülemek model çağrısı yapmaz.
+
 ## Varsayımlar (doğrulanacak)
 
 - Md. 21'deki 20 gün takvim günü olarak sayılır.

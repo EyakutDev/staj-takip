@@ -116,6 +116,7 @@ model Kullanici {
   basvurular    Basvuru[]
   islemler      IslemKaydi[]
   bildirimler   Bildirim[]
+  sohbet        SohbetKaydi[]
   sorular       OgrenciSorusu[]
   firmaNotlari  FirmaNotu[]
   firmaOnaylari FirmaOnayi[]
@@ -347,4 +348,16 @@ model OgrenciSorusu {
   ogrenciAdi String
   metin      String
   tarih      DateTime
+}
+
+/// Öğrenciye gösterilen özgün yanıt (kaynaklar ve tarih hesabı dahil).
+model SohbetKaydi {
+  id        Int       @id @default(autoincrement())
+  ogrenciId String
+  ogrenci   Kullanici @relation(fields: [ogrenciId], references: [id], onDelete: Cascade)
+  soru      String
+  yanit     Json
+  tarih     DateTime
+
+  @@index([ogrenciId, id])
 }

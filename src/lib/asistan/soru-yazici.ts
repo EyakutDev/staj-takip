@@ -9,6 +9,7 @@ import { bildirimEpostalariniPlanla } from "../eposta/bildirim-gonderici";
 import type { EpostaBildirimi } from "../eposta/bildirim-epostasi";
 import { prismaIstemcisi } from "../veri/prisma-istemcisi";
 import { simdiYerel, zamanaCevir, zamanYaz } from "../veri/zaman";
+import { komisyonListesineGirer } from "./sohbet";
 import { asistanSoruKaydi } from "./soru-plani";
 import type { AsistanYaniti } from "./yanitlayici";
 
@@ -54,18 +55,24 @@ async function grubuYaz(tx: Tx, g: SoruGrubu, yeniSoruSahibi?: { soruId: string;
 
 async function gruplariOku(tx: Tx) {
   const satirlar = await tx.soruGrubu.findMany({ include: SORU_ICERIGI, orderBy: { sira: "asc" } });
-  return satirlar.map(soruGrubunaCevir);
+  const sahipler = new Map(satirlar.flatMap((g) => g.sorular.map((s) => [s.id, s.ogrenciId] as const)));
+  return { gruplar: satirlar.map(soruGrubunaCevir), sahipler };
 }
 
-/**
- * Asistanın yanıtladığı (ya da komisyona aktardığı) soruyu listeye yazar. Yazılacak bir şey
- * yoksa `false` döner.
- */
+/** Sohbet ve gerekirse komisyon kaydı aynı işlemde yazılır. Dönüş değeri komisyon listesindeki değişikliktir. */
 export async function asistanSorusunuKaydet(kullanici: OturumKullanicisi, soru: string, yanit: AsistanYaniti) {
+  if (yanit.tur === "HATA") return false;
   return prismaIstemcisi().$transaction(async (tx) => {
+    const simdi = simdiYerel();
+    await tx.sohbetKaydi.create({
+      data: { ogrenciId: kullanici.id, soru, yanit: yanit as Prisma.InputJsonValue, tarih: simdi },
+    });
+    if (!komisyonListesineGirer(yanit)) return false;
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(${SORU_KILIDI})`;
-    const tarih = zamanYaz(simdiYerel());
-    const grup = asistanSoruKaydi(await gruplariOku(tx), { soru, ogrenci: kullanici.ad, yanit, tarih, yeniId: crypto.randomUUID() });
+    const tarih = zamanYaz(simdi);
+    const { gruplar, sahipler } = await gruplariOku(tx);
+    const grup = asistanSoruKaydi(gruplar, { soru, ogrenci: kullanici.ad, yanit, tarih, yeniId: crypto.randomUUID() },
+      (s) => sahipler.get(s.id) === kullanici.id);
     if (!grup) return false;
     const yeni = grup.sorular.at(-1)!;
     await grubuYaz(tx, grup, { soruId: yeni.id, ogrenciId: kullanici.id });
@@ -119,9 +126,9 @@ export async function komisyonSorusunuIsle(kullanici: OturumKullanicisi, grupId:
 
     const bildirimler: EpostaBildirimi[] = [];
     if (girdi.islem === "yanitla") {
-      const ilk = ilkSoran(g);
+      const ilk = ilkSoran(g, (s) => satir.sorular.find((x) => x.id === s.id)?.ogrenciId ?? null);
       const alicilar = new Set(satir.sorular
-        .filter((s) => s.ogrenciId && (girdi.hepsine || s.ogrenciAdi === ilk))
+        .filter((s) => s.ogrenciId && (girdi.hepsine || s.ogrenciId === ilk))
         .map((s) => s.ogrenciId!));
       const kisa = g.baslik.length > 90 ? `${g.baslik.slice(0, 89)}…` : g.baslik;
       bildirimler.push(...[...alicilar].map((kullaniciId) => ({

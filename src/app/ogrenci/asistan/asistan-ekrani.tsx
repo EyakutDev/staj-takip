@@ -4,12 +4,11 @@ import clsx from "clsx";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Check, ChevronDown } from "lucide-react";
-import { MesajListesi, Oneriler, SoruKutusu, useSohbet, type Mesaj } from "@/components/asistan/sohbet";
+import { MesajListesi, Oneriler, SoruKutusu, useSohbet } from "@/components/asistan/sohbet";
 import { Chip, Panel, PanelBaslik, Segment, type ChipTonu } from "@/components/ui";
 import type { AsistanYaniti, SoruBaglami } from "@/lib/asistan/yanitlayici";
 import { tatilTakvimi } from "@/lib/config/staj-kurallari";
-import { YANIT_DURUMU, ogrencininSorulari, type OgrencininSorusu } from "@/lib/domain/sorular";
-import type { SoruGrubu } from "@/lib/domain/types";
+import { YANIT_DURUMU, type OgrencininSorusu } from "@/lib/domain/sorular";
 import { bitisTarihiBul } from "@/lib/domain/tarih-ayarlayici";
 
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
@@ -18,38 +17,30 @@ const tarihYaz = (iso: string, secenek: Intl.DateTimeFormatOptions) =>
 
 /** Öğrenci asistan sayfası (UYGULAMA_PLANI 3.6): sohbet, tarih ayarlayıcı ve Sorularım. */
 export function AsistanEkrani({
-  gecmis,
-  baglam,
-  oneriler,
-  ogrenci,
-  ilkGruplar,
+  baglam, oneriler, sorularim,
 }: {
-  gecmis: Mesaj[];
   baglam: SoruBaglami;
   oneriler: string[];
-  ogrenci: string;
-  ilkGruplar: SoruGrubu[];
+  sorularim: OgrencininSorusu[];
 }) {
+  const { mesajlar, bekliyor, sor: gonder } = useSohbet();
   // Tarih ayarlayıcı son hesap sorusunun tarihleriyle açılır; yeni hesap gelince onu gösterir.
-  const sonHesap = [...gecmis].reverse().find((m) => m.kimden === "asistan" && m.yanit.tur === "YANIT" && m.yanit.hesap);
+  const sonHesap = [...mesajlar].reverse().find((m) => m.kimden === "asistan" && m.yanit.tur === "YANIT" && m.yanit.hesap);
   const ilkHesap = sonHesap?.kimden === "asistan" && sonHesap.yanit.tur === "YANIT" ? sonHesap.yanit.hesap : undefined;
   const [baslangic, setBaslangic] = useState(ilkHesap?.baslangic ?? baglam.baslangic ?? "");
   const [cumartesi, setCumartesi] = useState<"H" | "E">(ilkHesap?.cumartesi ? "E" : "H");
-  const gruplar = ilkGruplar;
-  const sorularim = ogrencininSorulari(ogrenci, gruplar);
-
   const yanitGelince = (yanit: AsistanYaniti) => {
     if (yanit.tur === "YANIT" && yanit.hesap) {
       setBaslangic(yanit.hesap.baslangic);
       setCumartesi(yanit.hesap.cumartesi ? "E" : "H");
     }
   };
-  const { mesajlar, bekliyor, sor } = useSohbet(gecmis, { ogrenci, arsiv: ilkGruplar, baglam, yanitGelince });
+  const sor = (soru: string) => gonder(soru, yanitGelince);
 
   return (
     <div className="grid gap-4 xl:h-[calc(100dvh-104px)] xl:min-h-[680px] xl:grid-cols-[minmax(0,1fr)_380px]">
       <Panel className="flex min-h-[560px] flex-col">
-        <div className="min-h-0 flex-1 overflow-y-auto px-7 pb-4 pt-6">
+        <div className="min-h-0 flex-1 overflow-y-auto max-xl:max-h-[65dvh] px-7 pb-4 pt-6">
           <MesajListesi mesajlar={mesajlar} bekliyor={bekliyor} genis />
         </div>
         <div className="flex flex-col gap-3 px-6 pb-5 pt-2">

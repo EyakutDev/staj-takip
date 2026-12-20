@@ -168,13 +168,14 @@ bağlı başlatın (varsayılanı tüm ağ arayüzlerini dinler):
 
 ## Şu anki durum
 
-**Özet (20.12.2026, Codex):** Yerel PostgreSQL ile süreç baştan sona arayüzden işliyor:
+**Özet (21.12.2026, Codex):** Yerel PostgreSQL ile süreç baştan sona arayüzden işliyor:
 taslak → EK-1 PDF ve OCR karşılaştırması → belgeler → komisyon kararı (düzeltme döngüsüyle) →
 sigorta (Excel + Mailpit) → öğrencinin "Staja başladım"ı → defter yükleme ve teslimi → staj
 sonu kararı → danışman not işareti. Bildirim zili gerçek; öğrenciye kararlar e-postayla da
 gider (yalnızca Mailpit). Asistan soruları, komisyon yanıtları ve danışman işaretleri
 veritabanında. Bölüm komisyonu başvuru, defter ve aktarılan soru bildirimlerini zilde görüyor.
-373 test, tür kontrolü, lint ve iki derleme geçti. PWA manifesti ve ikonlar hazır.
+Öğrenci sohbet geçmişi PostgreSQL’de hesap bazında saklanıyor.
+377 test, tür kontrolü, lint ve iki derleme geçti. PWA manifesti ve ikonlar hazır.
 Uygulama henüz yayında değil. Aşağıdaki ekran notlarının bir kısmı eski tarihli; çelişkide devir günlüğü geçerli.
 
 **Kural motoru (iş 2 bitti):**
@@ -336,11 +337,12 @@ Uygulama henüz yayında değil. Aşağıdaki ekran notlarının bir kısmı esk
    aktarılan sorular ilgili bölümün komisyon üyelerine uygulama içinde bildirilir.
 23. [x] **Mobil uyumluluk ve PWA** (20.12.2026, karar 26). Sigorta listesi, başvuru formu,
    uygulama manifesti ve ikonlar tamamlandı.
-24. [ ] **Sıradaki iş kullanıcıyla belirlenecek.** Kalan adaylar:
+24. [x] **Öğrenci sohbet geçmişi** (21.12.2026, karar 27). Sabit konuşmalar kaldırıldı.
+   Ana sayfa, küçük pencere ve asistan sayfası aynı geçmişi kullanıyor.
+25. [ ] **Sıradaki iş kullanıcıyla belirlenecek.** Kalan adaylar:
    - **Danışman kapsamı:** danışman ekranı bütün tamamlanan stajları listeliyor; yalnızca kendi
      öğrencileri mi görmeli, karar verilmedi. İşaret API'si de aynı kapsamı kullanıyor.
-   - **Küçükler:** asistan her öğrencide sabit örnek konuşmayla açılıyor ve öğrencinin konuşması
-     saklanmıyor; tamamlanan stajda "Staja kalan" sayacı kalıyor; komisyon kararında "Yüklenen belgeyi incele" maddeleri
+   - **Küçükler:** tamamlanan stajda "Staja kalan" sayacı kalıyor; komisyon kararında "Yüklenen belgeyi incele" maddeleri
      hangi belgeye ait yazmıyor ve özet "1 madde" diyor; sigorta istatistikleri ve soru özeti
      sabit örnek rakamlar; OCR iki satırlı iletişim alanını okuyamıyor.
    - **Yayına alma:** uygulama yalnızca yerelde; telefondan açılması için sunucu ve veritabanı gerek.
@@ -353,6 +355,29 @@ Uygulama henüz yayında değil. Aşağıdaki ekran notlarının bir kısmı esk
 ---
 
 ## Devir günlüğü (en yeni en üstte)
+
+### 21.12.2026 · Codex (iş 24, öğrenci sohbet geçmişi)
+
+- Kurulum için `npm run db:deploy` ile `20261220235500_ogrenci_sohbeti` göçünü uygula,
+  `npx prisma generate` çalıştır ve sunucuyu yeniden başlat. Göç yalnızca ayrı test ortamına
+  uygulandı. Mevcut veriyi korumak için seed çalıştırma. Demo seed kullanıcılarla birlikte
+  sohbet kayıtlarını da siler.
+- `prisma/schema.prisma` ve `lib/asistan/soru-yazici.ts` içinde SohbetKaydi öğrenci kimliği,
+  soru, zaman ve gösterilen yanıtı (hesap, kaynak ve aktarım bilgisi dahil) saklar. Gerekli
+  komisyon kaydı ve bildirimler aynı işlemde yazılır. Hatalar ve reddedilen girdiler kaydedilmez.
+- `api/asistan/route.ts` içinde POST tarih hesabı ve arşivi modelden önce kontrol eder.
+  Geçmiş modele gönderilmez. GET ve `lib/asistan/sohbet-okuma.ts` oturumun kendi kayıtlarını
+  25 çift halinde okur. Farklı sekmede hesap değişirse eski ekranın isteği 409 alır.
+  Sorularım sunucuda öğrenci kimliğine göre süzülür. Adaşlar ayrı değerlendirilir.
+- `ogrenci/layout.tsx` ve `components/asistan/sohbet.tsx` üç görünümde ortak durum sağlar.
+  Kart son çifti, küçük pencere güncel konuşmayı, asistan sayfası eski mesajları da gösterir.
+  Sabit konuşmalar kaldırıldı, öneri düğmeleri korundu. Eski komisyon kayıtlarından sohbet
+  üretilmedi. PostgreSQL yoksa sohbet bellekte kalır ve yenilemede sıfırlanır.
+- Doğrulamada OpenAI API kullanılmadı. Ayrı PostgreSQL ile 377 test geçti (4 yeni).
+  Tür kontrolü, lint, veritabanlı ve veritabanısız üretim derlemeleri geçti. Chrome’da yeni
+  oturum, üç görünüm, 27 çiftle sayfalama, yerel hesap, onaylı arşiv, komisyona aktarım,
+  kişisel veri reddi, farklı öğrenci ve komisyon erişim sınırları ve geçici demo denendi.
+- Sıradaki iş 25 kullanıcıyla belirlenecek.
 
 ### 20.12.2026 · Codex (iş 23, mobil uyumluluk ve PWA)
 

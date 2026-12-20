@@ -1,9 +1,11 @@
 import { openAIYanitlayici, kaynakliYanitlayici } from "@/lib/asistan/openai-yanitlayici";
+import { arsivYaniti } from "@/lib/asistan/soru-plani";
+import { sohbetOku } from "@/lib/asistan/sohbet-okuma";
 import { revalidateTag } from "next/cache";
 import { asistanSorusunuKaydet } from "@/lib/asistan/soru-yazici";
 import { SORU_UZUNLUGU, yerelYanitUret, type AsistanYaniti } from "@/lib/asistan/yanitlayici";
 import type { OturumKullanicisi } from "@/lib/veri/demo-kullanicilar";
-import { VERI_ETIKETLERI, asistanBaglami, kullanicininBasvurulari } from "@/lib/veri/okuma";
+import { VERI_ETIKETLERI, asistanBaglami, kullanicininBasvurulari, yanitArsiviOku } from "@/lib/veri/okuma";
 import { gecerliKullanici } from "@/lib/oturum/sunucu";
 import { demoIstegi } from "@/lib/sunucu/demo-istegi";
 
@@ -40,6 +42,24 @@ async function soruOku(request: Request): Promise<string> {
   }
 }
 
+// Başka sekmede hesap değişmişse eski ekranın konuşmalarını yeni hesaba karıştırma.
+function hesapDegisti(request: Request, kullanici: OturumKullanicisi) {
+  const beklenen = request.headers.get("X-Ogrenci");
+  return beklenen !== null && beklenen !== kullanici.id;
+}
+
+export async function GET(request: Request) {
+  const kullanici = await gecerliKullanici();
+  if (kullanici?.rol !== "OGRENCI") return hata("Öğrenci olarak giriş yap.", 401);
+  if (hesapDegisti(request, kullanici)) return hata("Hesap değişti. Sayfayı yenile.", 409);
+  const onceki = new URL(request.url).searchParams.get("onceki");
+  if (onceki !== null && (!/^[1-9]\d{0,9}$/.test(onceki) || Number(onceki) > 2147483647)) {
+    return hata("Geçersiz sayfa.", 400);
+  }
+  const sayfa = await sohbetOku(kullanici.id, onceki === null ? undefined : Number(onceki));
+  return Response.json(sayfa, { headers: { "Cache-Control": "private, no-store" } });
+}
+
 export async function POST(request: Request) {
   const { ayniKoken, yerel: yerelAdres } = demoIstegi(request);
   if (!ayniKoken) {
@@ -47,6 +67,7 @@ export async function POST(request: Request) {
   }
   const kullanici = await gecerliKullanici();
   if (kullanici?.rol !== "OGRENCI") return hata("Asistanı kullanmak için öğrenci olarak giriş yap.", 401);
+  if (hesapDegisti(request, kullanici)) return hata("Hesap değişti. Sayfayı yenile.", 409);
   if (!request.headers.get("content-type")?.startsWith("application/json")) return hata("Soru biçimi geçersiz.", 415);
 
   const soru = await soruOku(request);
@@ -55,11 +76,12 @@ export async function POST(request: Request) {
   // Kişisel tarih hesapları oturumdaki öğrencinin son başvurusuna göre yapılır.
   const basvuru = (await kullanicininBasvurulari(kullanici.id)).at(-1);
   const baglam = basvuru ? asistanBaglami(basvuru) : undefined;
-  const yerel = yerelYanitUret(soru, baglam);
-  if (yerel) return Response.json(yerel);
   if (/[\p{L}\d._%+-]+@[\p{L}\d.-]+\.[\p{L}]{2,}/iu.test(soru) || /(?:\d[ ().-]*){10,}/u.test(soru)) {
     return hata("E-posta, telefon ve kimlik numarası gibi bilgileri çıkarıp tekrar sor.", 400);
   }
+
+  const yerel = yerelYanitUret(soru, baglam) ?? arsivYaniti(soru, await yanitArsiviOku());
+  if (yerel) return Response.json(await listeyeYaz(kullanici, soru, yerel));
 
   const apiKey = process.env.OPENAI_API_KEY?.trim();
   // Kimlik doğrulama eklenene kadar ücretli prototip çağrısı yerel geliştirme içindir.
@@ -73,19 +95,16 @@ export async function POST(request: Request) {
   return Response.json(await listeyeYaz(kullanici, soru, await yanitlayici.yanitla(soru, baglam)));
 }
 
-/**
- * Komisyona aktarılan ya da kontrol bekleyen soruyu veritabanındaki soru listesine yazar.
- * Veritabanı yoksa yazılmaz. Aktarılan soru yazılamazsa öğrenciye "aktarıldı" denmez.
- */
+/** Kayıt başarısızsa öğrenciye aktarım veya kalıcılık sözü verme. */
 async function listeyeYaz(kullanici: OturumKullanicisi, soru: string, yanit: AsistanYaniti): Promise<AsistanYaniti> {
   if (!process.env.DATABASE_URL) return yanit;
   try {
     if (await asistanSorusunuKaydet(kullanici, soru, yanit)) revalidateTag(VERI_ETIKETLERI.sorular, { expire: 0 });
     return yanit;
-  } catch (e) {
-    console.error("Asistan sorusu kaydı:", e);
+  } catch {
+    console.error("Asistan sohbeti kaydedilemedi.");
     return yanit.tur === "YETKILIYE_AKTARILDI"
       ? { tur: "HATA", metin: "Soru komisyon listesine kaydedilemedi. Biraz sonra tekrar dene." }
-      : yanit;
+      : { tur: "HATA", metin: "Sohbet kaydedilemedi. Biraz sonra tekrar dene." };
   }
 }

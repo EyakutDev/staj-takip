@@ -1,4 +1,5 @@
-import type { SoruGrubu } from "../domain/types";
+import { komisyonListesineGirer } from "./sohbet";
+import type { OgrenciSorusu, SoruGrubu } from "../domain/types";
 import type { AsistanYaniti, Kaynak } from "./yanitlayici";
 
 /*
@@ -38,21 +39,22 @@ const kaynakAdi = (k: Kaynak) => [k.baslik, k.madde].filter(Boolean).join(" · "
 export function asistanSoruKaydi(
   gruplar: SoruGrubu[],
   girdi: { soru: string; ogrenci: string; yanit: AsistanYaniti; tarih: string; yeniId: string },
+  ayniOgrenci: (s: OgrenciSorusu) => boolean = (s) => s.ogrenci === girdi.ogrenci,
 ): SoruGrubu | undefined {
   const { soru, ogrenci, yanit, tarih, yeniId } = girdi;
   const aktarilan = yanit.tur === "YETKILIYE_AKTARILDI";
-  const kaynakli = yanit.tur === "YANIT" && !yanit.dogrulandi && yanit.kaynaklar.some((k) => k.alinti);
-  if (!aktarilan && !kaynakli) return;
+  if (!komisyonListesineGirer(yanit)) return;
+  const kaynakli = yanit.tur === "YANIT";
 
   const neden = aktarilan ? yanit.neden ?? "KAYNAK_YETERSIZ" : undefined;
   const grup = aktarilan ? gruplar.find((g) => !g.yanit && g.aktarma?.neden === neden &&
     g.sorular.some((s) => benzerSoru(s.metin, soru))) : undefined;
-  if (grup?.sorular.some((s) => s.ogrenci === ogrenci && soruAnahtari(s.metin) === soruAnahtari(soru))) return;
+  if (grup?.sorular.some((s) => ayniOgrenci(s) && soruAnahtari(s.metin) === soruAnahtari(soru))) return;
 
   const kayit = { id: yeniId, ogrenci, metin: soru, tarih };
   if (grup) {
     return { ...grup, sorular: [...grup.sorular, kayit],
-      ogrenciSayisi: grup.ogrenciSayisi + Number(!grup.sorular.some((s) => s.ogrenci === ogrenci)) };
+      ogrenciSayisi: grup.ogrenciSayisi + Number(!grup.sorular.some(ayniOgrenci)) };
   }
   const kaynaklar = yanit.kaynaklar ?? [];
   const alintilar = kaynaklar.flatMap((k) => k.alinti ? [`${k.alinti} (${kaynakAdi(k)})`] : []);

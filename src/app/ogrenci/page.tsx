@@ -11,7 +11,7 @@ import { gunFarki, isGunuSay } from "@/lib/domain/kurallar";
 import type { Basvuru, BasvuruDurumu, Belge } from "@/lib/domain/types";
 import { Suspense } from "react";
 import { DEMO_BUGUN, DEMO_DONEM } from "@/lib/mock-data";
-import { asistanBaglami, ogrenciPaneliniOku, yanitArsiviOku } from "@/lib/veri/okuma";
+import { ogrenciPaneliniOku } from "@/lib/veri/okuma";
 import { yeniBasvuruAcilabilir } from "@/lib/basvuru/taslak-plani";
 
 /** Öğrencinin defter sayfasında yapacağı adım (staj başlatma, defter teslimi). */
@@ -69,7 +69,6 @@ async function AnaSayfaIcerigi() {
       </>
     );
   }
-  const arsiv = await yanitArsiviOku();
   const yeniAcilabilir = Boolean(process.env.DATABASE_URL) && yeniBasvuruAcilabilir(basvurular.map((x) => x.durum));
   const asama = asamaIndeksi(b.durum);
   const hero = OGRENCI_HERO[b.durum];
@@ -143,20 +142,7 @@ async function AnaSayfaIcerigi() {
 
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_380px]">
         <SurecListesi basvuru={b} ek1={ek1} />
-        <AsistanKarti
-          sonSoru="Cumartesi de çalışırsam 28 Temmuz'da bitirebilir miyim?"
-          sonYanit={{
-            tur: "YANIT",
-            metin:
-              "Evet. Formda cumartesi alanına E yazarsan cumartesiler de sayılır; 5–28 Temmuz 2027 arası tam 20 iş günü olur (15 Temmuz düşülür).",
-            kaynaklar: [{ baslik: "Denetim kuralları", madde: "md. 13, 26", guncelleme: "2026-10-17" }],
-            dogrulandi: false,
-          }}
-          oneriler={ORNEK_SORULAR.slice(0, 2)}
-          ogrenci={`${b.ogrenci.ad} ${b.ogrenci.soyad}`}
-          arsiv={arsiv}
-          baglam={asistanBaglami(b)}
-        />
+        <AsistanKarti oneriler={ORNEK_SORULAR.slice(0, 2)} />
       </div>
     </>
   );
