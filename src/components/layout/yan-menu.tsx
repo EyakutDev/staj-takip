@@ -58,7 +58,7 @@ export function YanMenuStatik({ rol, sayaclar }: { rol: PanelRolu; sayaclar: Men
 
 function MenuListesi({ rol, sayaclar, yol }: { rol: PanelRolu; sayaclar: MenuSayaclari; yol: string }) {
   return (
-    <nav className="flex flex-col gap-[3px]">
+    <nav className="flex flex-col gap-1">
       {MENULER[rol].map(({ href, etiket, ikon: Ikon }) => {
         const aktif = href === `/${rol}` ? yol === href || yol.startsWith(`${href}/basvuru/`) : yol.startsWith(href);
         const sayac = sayaclar[href];
@@ -68,19 +68,22 @@ function MenuListesi({ rol, sayaclar, yol }: { rol: PanelRolu; sayaclar: MenuSay
             href={href}
             aria-current={aktif ? "page" : undefined}
             className={clsx(
-              "flex items-center gap-[11px] rounded-full px-3 py-[9px] font-medium transition",
-              aktif
-                ? "bg-card text-ink shadow-[0_0_0_1px_var(--edge),0_2px_6px_-3px_rgba(23,24,26,.12)]"
-                : "text-ink-3 hover:bg-card/60 hover:text-ink",
+              "group flex items-center gap-2.5 rounded-[14px] p-1.5 pr-2.5 text-[14px] font-medium transition",
+              aktif ? "bg-signal-bg text-signal" : "text-ink-3 hover:bg-surface hover:text-ink",
             )}
           >
-            <Ikon className="size-[18px]" strokeWidth={1.8} />
+            <span className={clsx(
+              "grid size-8 shrink-0 place-items-center rounded-[10px] transition",
+              aktif ? "bg-signal text-white shadow-[0_4px_10px_-4px_rgba(34,49,221,.7)]" : "bg-surface text-ink-3 group-hover:bg-card group-hover:text-ink",
+            )}>
+              <Ikon className="size-[17px]" strokeWidth={1.9} />
+            </span>
             {etiket}
             {sayac && sayac.n > 0 && (
               <b
                 className={clsx(
                   "ml-auto grid h-5 min-w-5 place-items-center rounded-full px-1.5 text-xs font-semibold",
-                  sayac.bekliyor ? "bg-signal text-white" : "bg-surface-2 text-ink-3",
+                  sayac.bekliyor ? "bg-signal text-white" : aktif ? "bg-card text-signal" : "bg-surface-2 text-ink-3",
                 )}
               >
                 {sayac.n}

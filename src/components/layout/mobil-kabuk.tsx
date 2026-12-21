@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { Menu, X } from "lucide-react";
+import { Logo } from "@/components/marka";
 
 const MENU_KIMLIGI = "kenar-menusu";
 
@@ -59,9 +60,9 @@ export function MobilKabuk({ kenar, children }: { kenar: ReactNode; children: Re
         aria-label="Ana menü"
         onClick={kenardaTik}
         className={clsx(
-          "sticky top-0 h-screen flex-col gap-[3px] px-3.5 py-[22px] lg:flex",
+          "sticky top-0 h-screen flex-col p-3 lg:flex lg:pr-0",
           acik
-            ? "flex max-lg:fixed max-lg:inset-y-0 max-lg:left-0 max-lg:z-50 max-lg:h-dvh max-lg:w-[min(280px,85vw)] max-lg:overflow-y-auto max-lg:bg-board max-lg:shadow-[0_16px_40px_-12px_rgba(23,24,26,.35)]"
+            ? "flex max-lg:fixed max-lg:inset-y-0 max-lg:left-0 max-lg:z-50 max-lg:h-dvh max-lg:w-[min(280px,85vw)] max-lg:overflow-y-auto max-lg:bg-board max-lg:p-2 max-lg:shadow-[0_16px_40px_-12px_rgba(23,24,26,.35)]"
             : "hidden",
         )}
       >
@@ -99,12 +100,12 @@ export function MobilKabuk({ kenar, children }: { kenar: ReactNode; children: Re
           <Menu className="size-5" />
         </button>
         <Link href="/" className="flex items-center gap-2.5 text-base font-bold tracking-[-0.01em]">
-          <i className="k-logo size-7 rounded-[9px]" />
+          <Logo className="size-7" />
           Staj Takip
         </Link>
       </header>
 
-      <main inert={acik} className="flex min-w-0 flex-col gap-4 px-4 pb-6 pt-4 max-lg:pt-1 lg:pl-0 lg:pr-6">
+      <main inert={acik} className="flex min-w-0 flex-col gap-4 px-4 pb-6 pt-4 max-lg:pt-1 lg:pl-4 lg:pr-6">
         {children}
       </main>
     </div>

@@ -3,6 +3,7 @@ import { ArrowRight, ClipboardList, GraduationCap, ShieldCheck, type LucideIcon 
 import type { Rol } from "@/lib/domain/types";
 import { demoKullanicilar, GIRIS_HESAPLARI, oturumKullanicisi } from "@/lib/veri/demo-kullanicilar";
 import { girisYap } from "./giris-islemleri";
+import { Logo } from "@/components/marka";
 
 const ROL_BILGISI: Partial<Record<Rol, { baslik: string; aciklama: string; ikon: LucideIcon }>> = {
   OGRENCI: { baslik: "Öğrenci", aciklama: "Başvur, belgelerini yükle, durumunu takip et, asistana sor.", ikon: GraduationCap },
@@ -35,7 +36,7 @@ export default function Giris({ searchParams }: PageProps<"/">) {
     <div className="flex min-h-screen items-center justify-center bg-board px-6">
       <div className="w-full max-w-3xl">
         <div className="mb-8 flex items-center gap-3">
-          <i className="k-logo size-10 rounded-xl" />
+          <Logo className="size-10" />
           <div>
             <h1 className="text-[22px] font-[650] tracking-[-0.025em]">Staj Takip</h1>
             <p className="text-ink-5">Bilgisayar Mühendisliği · başvurudan not girişine kadar staj süreci</p>

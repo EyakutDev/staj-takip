@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { ArrowRight, CalendarClock, Check, Clock3, Plus } from "lucide-react";
+import { ArrowRight, Check, Clock3, Plus } from "lucide-react";
 import Link from "next/link";
 import { AsistanKarti } from "@/components/asistan/asistan-karti";
 import { Chip, Panel, PanelBaslik, SayfaBasligi, type ChipTonu } from "@/components/ui";
@@ -7,7 +7,6 @@ import { BELGE_CHIP } from "@/components/ui/durum-rozeti";
 import { ORNEK_SORULAR } from "@/lib/asistan/yanitlayici";
 import { BELGE_ETIKETLERI } from "@/lib/config/staj-kurallari";
 import { ANA_ASAMALAR, DURUM_BILGISI, OGRENCI_HERO, asamaIndeksi } from "@/lib/domain/durum";
-import { siradakiTarih, type SiradakiTarih } from "@/lib/domain/staj-sayaci";
 import type { Basvuru, BasvuruDurumu, Belge } from "@/lib/domain/types";
 import { Suspense } from "react";
 import { DEMO_DONEM } from "@/lib/mock-data";
@@ -22,13 +21,8 @@ const DEFTER_EYLEMI: Partial<Record<BasvuruDurumu, string>> = {
   STAJ_SONU_DUZELTME: "Defter düzeltmesini yükle",
 };
 
-const kisaTarih = (iso: string, yil = false) =>
-  new Date(`${iso}T00:00:00Z`).toLocaleDateString("tr-TR", {
-    day: "numeric",
-    month: "short",
-    ...(yil ? { year: "numeric" } : {}),
-    timeZone: "UTC",
-  });
+/** Öğrencinin aşama çizgisi: sigortayı büro yaptığı için gösterilmez (kullanıcı kararı). */
+const OGRENCI_ASAMALARI = ANA_ASAMALAR.map((a, i) => ({ a, i })).filter(({ a }) => a.kisa !== "Sigorta");
 
 const uzunTarih = (iso: string) => {
   const d = new Date(`${iso}T00:00:00Z`);
@@ -74,7 +68,6 @@ async function AnaSayfaIcerigi() {
   const yeniAcilabilir = Boolean(process.env.DATABASE_URL) && yeniBasvuruAcilabilir(basvurular.map((x) => x.durum));
   const asama = asamaIndeksi(b.durum);
   const hero = OGRENCI_HERO[b.durum];
-  const siradaki = siradakiTarih(b, bugun);
   const notGirildi = b.durum === "TAMAMLANDI" && b.notGirildi;
   const ek1 = b.belgeler.find((d) => d.tur === "BASVURU_FORMU");
   const surum = Math.max(0, ...b.belgeler.map((d) => d.surumler.length));
@@ -89,87 +82,58 @@ async function AnaSayfaIcerigi() {
     <>
       <SayfaBasligi baslik={`Merhaba ${b.ogrenci.ad}`} aciklama={uzunTarih(bugun)} />
 
-      {/* Bütün satırlar aynı iki sütunlu ızgarayı kullanır; kenarlar alt alta denk gelir. */}
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_300px]">
-        <section className="k-hero px-6 py-5">
-          <div className="relative z-[1] flex flex-wrap items-start gap-x-6 gap-y-3">
-            <div className="mr-auto min-w-0">
-              <div className="flex items-center gap-2 text-[12.5px] text-white/70">
-                <span className="size-[7px] rounded-full bg-[#7ef0b0] shadow-[0_0_0_4px_rgba(126,240,176,.2)]" />
-                Başvuru · {b.ucretli ? "EK-1, EK-3 ve Ek 2" : "EK-1 ve EK-3"} · {surum ? `${surum}. sürüm` : "belge yüklenmedi"}
+      {/* Solda durum ve süreç, sağda boydan boya asistan (geniş ekranda yapışkan). */}
+      <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_380px]">
+        <div className="flex min-w-0 flex-col gap-4">
+          <section className="k-hero px-6 py-5">
+            <div className="relative z-[1] flex flex-wrap items-start gap-x-6 gap-y-3">
+              <div className="mr-auto min-w-0">
+                <div className="flex items-center gap-2 text-[12.5px] text-white/70">
+                  <span className="size-[7px] rounded-full bg-[#7ef0b0] shadow-[0_0_0_4px_rgba(126,240,176,.2)]" />
+                  Başvuru · {b.ucretli ? "EK-1, EK-3 ve Ek 2" : "EK-1 ve EK-3"} · {surum ? `${surum}. sürüm` : "belge yüklenmedi"}
+                </div>
+                <h2 className="mt-1 text-[22px] font-[650] leading-tight tracking-[-0.025em]">{hero.baslik}</h2>
+                <p className="mt-0.5 text-[13.5px] text-white/80">
+                  {notGirildi ? "Staj sürecin tamamlandı. Danışmanın not girişini işaretledi." : DURUM_BILGISI[b.durum].ogrenciMesaji}
+                </p>
               </div>
-              <h2 className="mt-1 text-[22px] font-[650] leading-tight tracking-[-0.025em]">{hero.baslik}</h2>
-              <p className="mt-0.5 text-[13.5px] text-white/80">
-                {notGirildi ? "Staj sürecin tamamlandı. Danışmanın not girişini işaretledi." : DURUM_BILGISI[b.durum].ogrenciMesaji}
-              </p>
+              <div className="flex flex-wrap items-center gap-1.5 sm:justify-end">
+                {(notGirildi ? ["Not girildi"] : hero.notlar).map((n) => (
+                  <span key={n} className="rounded-full bg-white/12 px-2.5 py-1 text-[12px] backdrop-blur-sm">{n}</span>
+                ))}
+                {eylem && (
+                  <Link href={eylem.href}
+                    className="inline-flex h-9 shrink-0 items-center gap-2 rounded-full bg-white px-4 text-[13px] font-semibold text-ink hover:bg-white/90">
+                    {eylem.metin} <ArrowRight className="size-4" aria-hidden="true" />
+                  </Link>
+                )}
+              </div>
             </div>
-            <div className="flex flex-wrap items-center gap-1.5 sm:justify-end">
-              {(notGirildi ? ["Not girildi"] : hero.notlar).map((n) => (
-                <span key={n} className="rounded-full bg-white/12 px-2.5 py-1 text-[12px] backdrop-blur-sm">{n}</span>
-              ))}
-              {eylem && (
-                <Link href={eylem.href}
-                  className="inline-flex h-9 shrink-0 items-center gap-2 rounded-full bg-white px-4 text-[13px] font-semibold text-ink hover:bg-white/90">
-                  {eylem.metin} <ArrowRight className="size-4" aria-hidden="true" />
-                </Link>
-              )}
-            </div>
-          </div>
 
-          <ol className="relative z-[1] mt-4 grid grid-cols-6 gap-1.5" aria-label="Staj aşamaları">
-            {ANA_ASAMALAR.map((a, i) => (
-              <li key={a.kisa} aria-current={i === asama ? "step" : undefined}
-                className={clsx("text-[11.5px] font-medium", i <= asama ? "text-white" : "text-white/55")}>
-                <i className="mb-1.5 block h-1 overflow-hidden rounded-[2px] bg-white/20">
-                  <i className="block h-full rounded-[2px] bg-white" style={{ width: i < asama ? "100%" : i === asama ? "60%" : 0 }} />
-                </i>
-                <span className="hidden sm:inline">{a.kisa}</span>
-              </li>
-            ))}
-          </ol>
-        </section>
-
-        <SiradakiTarihKarti s={siradaki} />
+            <ol className="relative z-[1] mt-4 grid grid-cols-5 gap-1.5" aria-label="Staj aşamaları">
+              {OGRENCI_ASAMALARI.map(({ a, i }) => {
+                // Son aşama (Not) danışman notu girince yeşile döner.
+                const yesil = a.kisa === "Not" && notGirildi;
+                return (
+                  <li key={a.kisa} aria-current={i === asama ? "step" : undefined}
+                    className={clsx("text-[11.5px] font-medium", yesil ? "text-[#7ef0b0]" : i <= asama ? "text-white" : "text-white/55")}>
+                    <i className="mb-1.5 block h-1 overflow-hidden rounded-[2px] bg-white/20">
+                      <i className={clsx("block h-full rounded-[2px]", yesil ? "bg-[#7ef0b0]" : "bg-white")}
+                        style={{ width: yesil || i < asama ? "100%" : i === asama ? "60%" : 0 }} />
+                    </i>
+                    <span className="hidden sm:inline">{a.kisa}</span>
+                  </li>
+                );
+              })}
+            </ol>
+          </section>
+          <SurecListesi basvuru={b} ek1={ek1} />
+        </div>
+        <AsistanKarti oneriler={ORNEK_SORULAR.slice(0, 3)} soruSayisi={soruSayisi} />
       </div>
-
-      <AsistanKarti oneriler={ORNEK_SORULAR.slice(0, 3)} soruSayisi={soruSayisi} />
-
-      <SurecListesi basvuru={b} ek1={ek1} />
     </>
   );
 }
-
-/** Sağ üstteki kart: öğrencinin o an yetişmesi gereken tarih. */
-function SiradakiTarihKarti({ s }: { s: SiradakiTarih }) {
-  const kalan = s.kalanGun === undefined ? undefined
-    : s.kalanGun > 0 ? `${s.kalanGun} gün kaldı` : s.kalanGun === 0 ? "Bugün" : `${-s.kalanGun} gün geçti`;
-  return (
-    // Dar ekranda tek satır, geniş ekranda mavi kutunun yanında dikey kart.
-    <Panel className={clsx(
-      "flex flex-wrap items-center gap-x-5 gap-y-1 px-5 py-4 xl:flex-col xl:flex-nowrap xl:items-stretch xl:py-[18px]",
-      s.acil && "shadow-[0_0_0_1.5px_var(--amber)]",
-    )}>
-      <div>
-        <div className={clsx("flex items-center gap-2 text-[12.5px] font-medium", s.acil ? "text-amber" : "text-ink-5")}>
-          <CalendarClock className="size-[15px]" aria-hidden="true" />
-          Sıradaki tarih · <span className="text-ink">{s.etiket}</span>
-        </div>
-        {s.tarih && (
-          <p className="mt-1 flex flex-wrap items-baseline gap-x-2.5">
-            <span className="text-[24px] font-[650] leading-tight tracking-[-0.025em]">{kisaTarih(s.tarih, true)}</span>
-            <span className={clsx("text-[13px]", s.acil ? "font-semibold text-amber" : "text-ink-3")}>
-              {haftaGunu(s.tarih)} · {kalan}
-            </span>
-          </p>
-        )}
-      </div>
-      <p className="text-[12.5px] leading-snug text-ink-5 xl:mt-auto xl:border-t xl:border-edge xl:pt-3 sm:max-xl:ml-auto sm:max-xl:max-w-[38ch] sm:max-xl:text-right">{s.not}</p>
-    </Panel>
-  );
-}
-
-const haftaGunu = (iso: string) =>
-  new Date(`${iso}T00:00:00Z`).toLocaleDateString("tr-TR", { weekday: "long", timeZone: "UTC" });
 
 type Adim = { ad: string; durum: "bitti" | "acik" | "sirada"; chip?: { ton: ChipTonu; metin: string }; aciklama?: string; href?: string };
 
@@ -278,8 +242,8 @@ function AdimSatiri({ adim }: { adim: Adim }) {
         <span className="grid size-[30px] shrink-0 place-items-center rounded-full bg-signal text-white shadow-[0_0_0_4px_var(--signal-bg)]">
           <Clock3 className="size-[15px]" />
         </span>
-        <div className="flex-1">
-          <div className="flex items-center gap-2">
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             {ad}
             {adim.chip && (
               <Chip ton={adim.chip.ton} className="ml-auto">
@@ -294,7 +258,7 @@ function AdimSatiri({ adim }: { adim: Adim }) {
   }
   const bitti = adim.durum === "bitti";
   return (
-    <div className="flex items-center gap-3 rounded-full bg-surface py-[9px] pl-[9px] pr-3.5">
+    <div className="flex items-center gap-3 rounded-[22px] bg-surface py-[9px] pl-[9px] pr-3.5">
       <span
         className={clsx(
           "grid size-[30px] shrink-0 place-items-center rounded-full",
@@ -303,12 +267,14 @@ function AdimSatiri({ adim }: { adim: Adim }) {
       >
         {bitti ? <Check className="size-[15px]" strokeWidth={2.4} /> : <Plus className="size-[15px]" />}
       </span>
-      {ad}
-      {adim.chip && (
-        <Chip ton={adim.chip.ton} className="ml-auto">
-          {adim.chip.metin}
-        </Chip>
-      )}
+      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1">
+        {ad}
+        {adim.chip && (
+          <Chip ton={adim.chip.ton} className="ml-auto">
+            {adim.chip.metin}
+          </Chip>
+        )}
+      </div>
     </div>
   );
 }

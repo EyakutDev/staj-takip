@@ -15,6 +15,7 @@ import {
   type SoruSekmesi,
 } from "@/lib/domain/sorular";
 import type { SoruGrubu, SoruYaniti } from "@/lib/domain/types";
+import { AsistanIsareti } from "@/components/marka";
 
 const kisaTarih = (iso: string) => tarihYaz(iso).replace(/ \d{4}$/, "");
 
@@ -240,7 +241,7 @@ function YanitOnizleme({ yanit, baslik }: { yanit: Pick<SoruYaniti, "metin" | "d
     <div className="rounded-[22px] bg-surface p-4">
       <p className="text-xs font-medium text-ink-5">{baslik}</p>
       <div className="mt-3 flex items-start gap-3">
-        <i className="k-logo mt-0.5 size-8 shrink-0 rounded-[10px]" />
+        <AsistanIsareti className="mt-0.5 size-8" />
         <div className="min-w-0 flex-1">
           <p className="whitespace-pre-line text-[14.5px] leading-relaxed">{yanit.metin}</p>
           {yanit.hesap && (

@@ -6,6 +6,7 @@ import { ArrowUp, BadgeCheck, CircleAlert, FileText, Forward } from "lucide-reac
 import { ASISTAN_HATASI, SORU_UZUNLUGU, type AsistanYaniti, type Kaynak, type TarihHesabi } from "@/lib/asistan/yanitlayici";
 import { useRouter } from "next/navigation";
 import { komisyonListesineGirer, type Mesaj, type SohbetSayfasi } from "@/lib/asistan/sohbet";
+import { AsistanIsareti } from "@/components/marka";
 
 const Sohbet = createContext<ReturnType<typeof useSohbetDurumu> | null>(null);
 
@@ -235,7 +236,7 @@ export function AsistanBalonu({ yanit }: { yanit: AsistanYaniti }) {
 function AsistanMesaji({ yanit }: { yanit: AsistanYaniti }) {
   return (
     <div className="flex items-start gap-3">
-      <i className="k-logo mt-0.5 size-[30px] shrink-0 rounded-[10px]" />
+      <AsistanIsareti className="mt-0.5 size-[30px]" />
       <div className="min-w-0 max-w-[640px] flex-1 text-[14.5px] leading-relaxed">
         <YanitGovdesi yanit={yanit} genis />
       </div>

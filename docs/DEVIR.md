@@ -348,6 +348,9 @@ Uygulama henüz yayında değil. Aşağıdaki ekran notlarının bir kısmı esk
      asistan ve "Sorularım" düğmesi, tek ızgaralı hizalama.
    - [x] 27b Başvuru formu yeni tasarım; EK-1, EK-3 ve Ek 2 aynı bilgilerden doldurulup
      indirilir ya da dosya olarak paylaşılır (Web Share API, yoksa indirme).
+   - [x] 27c Yerleşim ve marka: asistan sağ sütunda boydan boya, süreç solda; staj tarihi
+     kenar menüsünün altında; yeni kenar menüsü, logo ve asistan işareti; aşama çizgisinde
+     Sigorta yok, Not girilince yeşil.
 28. [ ] **Sıradaki iş kullanıcıyla belirlenecek.** Kalan adaylar:
    - **Danışman kapsamı:** danışman ekranı bütün tamamlanan stajları listeliyor; yalnızca kendi
      öğrencileri mi görmeli, karar verilmedi. İşaret API'si de aynı kapsamı kullanıyor.
@@ -361,6 +364,23 @@ Uygulama henüz yayında değil. Aşağıdaki ekran notlarının bir kısmı esk
 ---
 
 ## Devir günlüğü (en yeni en üstte)
+
+### 21.12.2026 · Claude (iş 27c: ana sayfa yerleşimi, kenar menüsü, logo)
+
+- Kullanıcı yan panelde işaretleyerek istedi (`KARARLAR.md` 33):
+  - Ana sayfa iki sütun: solda durum kutusu ve "Staj sürecin", sağda 380px asistan. Asistan
+    geniş ekranda (xl) yapışkan ve ekran boyu; konuşma ortada kayar.
+  - "Sıradaki tarih" kartı kalktı (`lib/domain/staj-sayaci.ts` ve testi silindi). Yerine kenar
+    menüsünün altında takvim yapraklı "Staj başlangıcı" kartı (`uygulama-kabugu.tsx`,
+    `StajTarihiKarti`); stajdayken "Staj bitişi", sonrasında gizli.
+  - Kenar menüsü yüzen beyaz panel: logo + rol adı, "Menü" başlığı, ikon kutulu öğeler, aktif
+    öğe mavi. Komisyon ve danışmanda da aynı görünüm.
+  - Yeni logo ve asistan işareti `components/marka.tsx` (SVG). `.k-logo` artık hiçbir yerde
+    kullanılmıyor (CSS'te duruyor). Yüzen asistan düğmesi yeni işareti kullanıyor.
+  - Aşama çizgisi beş adım: Sigorta gösterilmiyor; Not adımı not girilince yeşil (`#7ef0b0`).
+  - Süreç satırlarında etiket dar ekranda alta kayar (375px'te taşma vardı).
+- Doğrulama: 1440, 1280 ve 374px; tsc, lint temiz; testler 388 geçti, bilinen
+  `prisma-depo.db.test` hatası sürüyor. OpenAI isteği yapılmadı.
 
 ### 21.12.2026 · Claude (iş 27b: başvuru formu ve hazır belgeler)
 

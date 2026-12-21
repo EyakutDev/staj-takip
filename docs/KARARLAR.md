@@ -124,6 +124,10 @@ hocaya veya fakülteye sorulmalı; diğerleri teknik kararlar ve değiştirilebi
     alan ve saklama yok (KVKK); eklenmesi ayrıca kullanıcıya sorulur.
 32. **Belgeler dosya olarak paylaşılır** (kullanıcı kararı, 21.12.2026). Telefonda paylaşma
     menüsü (Web Share API) açılır; desteklemeyen tarayıcıda dosya indirilir.
+33. **Ana sayfa yerleşimi ve aşama çizgisi** (kullanıcı kararı, 21.12.2026; 30'u günceller).
+    Asistan sağ sütunda boydan boya, süreç solda. Sıradaki tarih kartı kaldırıldı; staj
+    başlangıcı kenar menüsünün altında. Öğrencinin aşama çizgisinde Sigorta gösterilmez (büro
+    yapar); Not aşaması not girilince yeşile döner.
 
 ## Varsayımlar (doğrulanacak)
 

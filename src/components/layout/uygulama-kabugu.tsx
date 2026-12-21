@@ -5,16 +5,17 @@ import { Avatar } from "@/components/ui";
 import { gecerliKullanici } from "@/lib/oturum/sunucu";
 import { listedekiler } from "@/lib/domain/kuyruk";
 import { sekmedekiler } from "@/lib/domain/sorular";
-import { basvurulariOku, firmaGruplariOku, ogrencininBasvurusu, soruGruplariOku } from "@/lib/veri/okuma";
+import { basvurulariOku, firmaGruplariOku, ogrencininBasvurusu, raporGunu, soruGruplariOku } from "@/lib/veri/okuma";
 import { MobilKabuk } from "./mobil-kabuk";
 import { YanMenu, YanMenuStatik, type MenuSayaclari, type PanelRolu } from "./yan-menu";
+import { Logo } from "@/components/marka";
 
 /** Kenar menüsünün altındaki kullanıcı kartı: oturumdaki kullanıcı ve çıkış düğmesi. */
 async function KullaniciKarti() {
   const kullanici = await gecerliKullanici();
   if (!kullanici) return <KartIskeleti />;
   return (
-    <div className="mt-auto flex items-center gap-2.5 rounded-[18px] bg-card p-2.5 shadow-edge">
+    <div className="mt-auto flex items-center gap-2.5 rounded-[18px] bg-surface p-2.5">
       <Avatar ad={kullanici.ad} />
       <div className="min-w-0 flex-1 leading-tight">
         <p className="truncate font-semibold">{kullanici.ad}</p>
@@ -31,7 +32,7 @@ async function KullaniciKarti() {
 }
 
 function KartIskeleti() {
-  return <div aria-hidden="true" className="mt-auto h-[58px] rounded-[18px] bg-card shadow-edge" />;
+  return <div aria-hidden="true" className="mt-auto h-[58px] rounded-[18px] bg-surface" />;
 }
 
 /** Komisyon menüsünün sayaçları (önbellekli ortak veriden). */
@@ -45,6 +46,43 @@ async function komisyonSayaclari(): Promise<MenuSayaclari> {
     "/komisyon/sorular": { n: sekmedekiler(soruGruplari, "aktarilan").length, bekliyor: true },
     "/komisyon/firmalar": { n: firmalar.length },
   };
+}
+
+const ROL_ADI: Record<PanelRolu, string> = {
+  ogrenci: "Öğrenci paneli", komisyon: "Staj komisyonu", danisman: "Danışman paneli",
+};
+
+const ONCESI = new Set(["TASLAK", "GONDERILDI", "INCELENIYOR", "DUZELTME_BEKLIYOR", "ONAYLANDI", "BUROYA_ILETILDI"]);
+
+/**
+ * Menünün altındaki staj tarihi: staj başlamadıysa başlangıç, stajdaysa bitiş. Sonrasında
+ * ya da başvuru yokken gösterilmez.
+ */
+async function StajTarihiKarti() {
+  const b = await ogrencininBasvurusu();
+  if (!b || !/^\d{4}-\d{2}-\d{2}$/.test(b.baslangic)) return null;
+  const stajda = b.durum === "STAJDA";
+  if (!stajda && !ONCESI.has(b.durum)) return null;
+  const tarih = stajda ? b.bitis : b.baslangic;
+  const bugun = await raporGunu();
+  const kalan = Math.round((Date.parse(`${tarih}T00:00:00Z`) - Date.parse(`${bugun}T00:00:00Z`)) / 86_400_000);
+  const d = new Date(`${tarih}T00:00:00Z`);
+  const gun = d.toLocaleDateString("tr-TR", { day: "numeric", timeZone: "UTC" });
+  const ay = d.toLocaleDateString("tr-TR", { month: "short", timeZone: "UTC" });
+  const yil = `${d.toLocaleDateString("tr-TR", { weekday: "long", timeZone: "UTC" })} · ${d.getUTCFullYear()}`;
+  return (
+    <Link href="/ogrenci/defter" className="mt-4 flex items-center gap-3 rounded-[20px] bg-signal-bg p-3 hover:shadow-[inset_0_0_0_1.5px_var(--signal)]">
+      <span className="grid w-12 shrink-0 overflow-hidden rounded-xl bg-card text-center shadow-edge">
+        <span className="bg-signal py-0.5 text-[10px] font-semibold uppercase text-white">{ay}</span>
+        <span className="py-1 text-[20px] font-[650] leading-none tracking-[-0.03em]">{gun}</span>
+      </span>
+      <span className="min-w-0 leading-tight">
+        <span className="block text-[11.5px] font-medium text-signal">{stajda ? "Staj bitişi" : "Staj başlangıcı"}</span>
+        <span className="block truncate text-[13px] font-semibold">{yil}</span>
+        <span className="block text-[12px] text-ink-3">{kalan > 0 ? `${kalan} gün kaldı` : kalan === 0 ? "Bugün" : `${-kalan} gün önce`}</span>
+      </span>
+    </Link>
+  );
 }
 
 /** Öğrenci menüsü: başvuru sayacı oturumdaki öğrencinin belgelerinden gelir (istek anında). */
@@ -63,20 +101,30 @@ export async function UygulamaKabugu({ rol, children }: { rol: PanelRolu; childr
 
   // Kenar içeriği sunucuda çizilir; dar ekranda çekmeceye çeviren kabuk istemcidedir.
   const kenar = (
-    <>
-      <Link href="/" className="flex items-center gap-2.5 px-2.5 pb-6 pt-0.5 text-base font-bold tracking-[-0.01em]">
-        <i className="k-logo size-7 rounded-[9px]" />
-        Staj Takip
+    <div className="flex min-h-full flex-1 flex-col gap-1 rounded-[26px] bg-card p-3 shadow-edge">
+      <Link href="/" className="flex items-center gap-2.5 rounded-[18px] px-1.5 pb-4 pt-1">
+        <Logo className="size-9" />
+        <span className="leading-tight">
+          <span className="block text-[15px] font-bold tracking-[-0.01em]">Staj Takip</span>
+          <span className="block text-[11.5px] text-ink-5">{ROL_ADI[rol]}</span>
+        </span>
       </Link>
 
+      <p className="px-2 pb-1 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-ink-5">Menü</p>
       <Suspense fallback={<YanMenuStatik rol={rol} sayaclar={s} />}>
         {rol === "ogrenci" ? <OgrenciMenusu /> : <YanMenu rol={rol} sayaclar={s} ilkSorular={ilkSorular} />}
       </Suspense>
 
+      {rol === "ogrenci" && (
+        <Suspense fallback={null}>
+          <StajTarihiKarti />
+        </Suspense>
+      )}
+
       <Suspense fallback={<KartIskeleti />}>
         <KullaniciKarti />
       </Suspense>
-    </>
+    </div>
   );
 
   return <MobilKabuk kenar={kenar}>{children}</MobilKabuk>;
