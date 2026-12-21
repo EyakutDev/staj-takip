@@ -4,11 +4,18 @@ import type { Basvuru, BasvuruDurumu } from "../domain/types";
 /** Bir günün notu en fazla bu kadar karakter olabilir (yaklaşık dört sayfa). */
 export const GUNLUK_EN_FAZLA = 10_000;
 
-/** Staj sürerken ve defter teslim edilene kadar yazılır; staj onaylanınca yalnızca okunur. */
+/** Staj sürerken ve staj sonu incelemesi bitene kadar yazılır; staj onaylanınca yalnızca okunur. */
 const YAZILIR = new Set<BasvuruDurumu>(["STAJDA", "STAJ_SONU_INCELEME", "STAJ_SONU_DUZELTME"]);
 
 export const gunlukYazilir = (durum: BasvuruDurumu) => YAZILIR.has(durum);
 export const gunlukOkunur = (durum: BasvuruDurumu) => gunlukYazilir(durum) || durum === "TAMAMLANDI";
+
+/** "Başlıklarla başla" düğmesinin yazdığı boş şablon. */
+export const GUNLUK_SABLONU = "Bugün yaptıklarım\n- \n\nÖğrendiklerim\n- \n\nKarşılaştığım sorunlar ve çözümü\n- ";
+const SABLON_SATIRLARI = new Set(GUNLUK_SABLONU.split("\n").map((s) => s.trim()));
+
+/** Notun kendisi: şablonun boş kalmış başlıkları ve maddeleri sayılmaz. */
+export const notDolu = (metin = "") => metin.split("\n").some((s) => !SABLON_SATIRLARI.has(s.trim()));
 
 type GunlukBasvurusu = Pick<Basvuru, "baslangic" | "bitis"> & { cumartesi: boolean };
 
@@ -71,13 +78,13 @@ const uzun = (iso: string) => new Date(`${iso}T00:00:00Z`)
  * Defteri'nin Türkçe harfleri doğru açması için UTF-8 imiyle (BOM) ve CRLF satır sonuyla.
  */
 export function gunlukMetni({ ad, firma, gunler, notlar }: { ad: string; firma: string; gunler: string[]; notlar: Record<string, string> }) {
-  const yazilan = gunler.filter((g) => notlar[g]?.trim()).length;
+  const yazilan = gunler.filter((g) => notDolu(notlar[g])).length;
   const satirlar = [
     "STAJ GÜNLÜĞÜ", `${ad} · ${firma}`,
     `${uzun(gunler[0])} – ${uzun(gunler.at(-1)!)} · ${gunler.length} iş günü, ${yazilan} günü yazıldı`,
     ...gunler.flatMap((g, i) => {
       const baslik = `${i + 1}. gün · ${uzun(g)}`;
-      return ["", "", baslik, "─".repeat(baslik.length), notlar[g]?.trim() || "(not yazılmamış)"];
+      return ["", "", baslik, "─".repeat(baslik.length), notDolu(notlar[g]) ? notlar[g].trim() : "(not yazılmamış)"];
     }),
   ];
   return `\uFEFF${satirlar.join("\n").replace(/\r?\n/gu, "\r\n")}\r\n`;

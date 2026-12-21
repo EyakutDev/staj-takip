@@ -394,6 +394,13 @@ Uygulama henüz yayında değil. Aşağıdaki ekran notlarının bir kısmı esk
   silme, yazıp hemen indirme, 1440/1024/374px. Ardından silindi (başvuru 10, günlük 0, işlem 73,
   bildirim 4: öncekiyle aynı). `prisma-depo.db.test.ts`'teki bilinen tek hata sürüyor (kullanıcının
   kendi soru verisi). Gerçek telefonda denenmedi. OpenAI isteği yapılmadı.
+- Ek denetim: tarayıcının geri tuşu (uygulama içi ve tam sayfa) notu korur; kayıt, yazma durduktan
+  yaklaşık 1,7 sn sonra biter; TAMAMLANDI'da salt okunur görünüm; `next build` geçti. Boş bırakılan
+  şablon "yazıldı" sayılmaz (`notDolu`). İndirilen .txt yalnızca bayt olarak denetlendi.
+- **Geçici deneme verisi duruyor:** kullanıcı denesin diye Ece'de `b-gecici-gunluk` (STAJDA,
+  "Deneme" dönemi) ve sentetik notları var. Silinince notlar da silinir (cascade); bu başvuru
+  üzerinde belge yükleme ya da teslim yapılmamalı (işlem kaydı silmeyi engeller). Silinince
+  sunucu yeniden başlatılmalı (önbellek).
 
 ### 22.12.2026 · Claude (iş 31: takvime ekleme)
 

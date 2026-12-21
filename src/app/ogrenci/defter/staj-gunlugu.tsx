@@ -3,11 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 import { clsx } from "clsx";
 import { Check, ChevronLeft, ChevronRight, CloudOff, Download, ListPlus, LoaderCircle, Lock } from "lucide-react";
-import { acilisGunu, GUNLUK_EN_FAZLA, haftalaraAyir } from "@/lib/gunluk/plan";
+import { acilisGunu, GUNLUK_EN_FAZLA, GUNLUK_SABLONU as SABLON, haftalaraAyir, notDolu } from "@/lib/gunluk/plan";
 
 type Durum = "bos" | "kaydediliyor" | "kaydedildi" | "hata";
 
-const SABLON = "Bugün yaptıklarım\n- \n\nÖğrendiklerim\n- \n\nKarşılaştığım sorunlar ve çözümü\n- ";
 const BEKLEME_MS = 900;
 
 const yaz = (iso: string, secenek: Intl.DateTimeFormatOptions) =>
@@ -21,8 +20,8 @@ function araligi(gunler: string[]) {
     : `${yaz(ilk, { day: "numeric", month: "long" })} – ${yaz(son, { day: "numeric", month: "long" })}`;
 }
 
-/** Listede notun ilk dolu satırı görünür. */
-const onizleme = (metin: string) => metin.split("\n").map((s) => s.replace(/^-\s*/, "").trim()).find(Boolean);
+/** Listede notun ilk satırı görünür; yalnızca boş şablonsa not yok sayılır. */
+const onizleme = (metin: string) => notDolu(metin) ? metin.split("\n").map((s) => s.replace(/^-\s*/, "").trim()).find(Boolean) : undefined;
 
 /**
  * Notion düzeninde staj günlüğü: solda (dar ekranda üstte) stajın iş günleri, sağda çerçevesiz
@@ -122,7 +121,7 @@ export function StajGunlugu({ basvuruId, gunler, bugun, ilkNotlar, yazilir }: {
 
   const sira = gunler.indexOf(gun);
   const metin = notlar[gun] ?? "";
-  const yazilan = gunler.filter((g) => notlar[g]?.trim()).length;
+  const yazilan = gunler.filter((g) => notDolu(notlar[g])).length;
   const onceki = gunler[sira - 1];
   const sonraki = gunler[sira + 1];
 
@@ -186,26 +185,28 @@ export function StajGunlugu({ basvuruId, gunler, bugun, ilkNotlar, yazilir }: {
           <p className="mt-4 flex flex-1 items-start gap-2 text-ink-5"><Lock className="mt-0.5 size-4" aria-hidden="true" /> Bu gün geldiğinde yazabilirsin.</p>
         ) : yazilir ? (
           <>
-            <textarea ref={metinAlani} value={metin} onChange={(e) => degistir(e.target.value)} onBlur={kaydet}
-              maxLength={GUNLUK_EN_FAZLA}
-              // Sayfanın kendisi yazı alanıdır; genel odak halkası çerçeve gibi durmasın.
-              style={{ outline: "none" }} aria-label={`${yaz(gun, { day: "numeric", month: "long" })} notu`}
-              placeholder={gun === bugun ? "Bugün ne yaptın?" : "Bu gün ne yaptın?"}
-              className="field-sizing-content mt-4 min-h-[260px] w-full flex-1 resize-none bg-transparent text-[16px] leading-[1.7] text-ink-2 placeholder:text-ink-5 lg:min-h-[330px]" />
-            {!metin && (
-              <button type="button" className="mb-3 inline-flex min-h-9 w-fit items-center gap-2 rounded-xl px-2.5 text-[13px] font-medium text-ink-3 shadow-edge hover:bg-surface"
-                onClick={() => {
-                  degistir(SABLON);
-                  // İlk maddenin sonuna gelinir; React yeni metni yazdıktan sonra.
-                  requestAnimationFrame(() => {
-                    const yer = SABLON.indexOf("- ") + 2;
-                    metinAlani.current?.focus();
-                    metinAlani.current?.setSelectionRange(yer, yer);
-                  });
-                }}>
-                <ListPlus className="size-4" aria-hidden="true" /> Başlıklarla başla
-              </button>
-            )}
+            <div className="relative flex flex-1 flex-col">
+              <textarea ref={metinAlani} value={metin} onChange={(e) => degistir(e.target.value)} onBlur={kaydet}
+                maxLength={GUNLUK_EN_FAZLA}
+                // Sayfanın kendisi yazı alanıdır; genel odak halkası çerçeve gibi durmasın.
+                style={{ outline: "none" }} aria-label={`${yaz(gun, { day: "numeric", month: "long" })} notu`}
+                placeholder={gun === bugun ? "Bugün ne yaptın?" : "Bu gün ne yaptın?"}
+                className="field-sizing-content mt-4 min-h-[260px] w-full flex-1 resize-none bg-transparent text-[16px] leading-[1.7] text-ink-2 placeholder:text-ink-5 lg:min-h-[330px]" />
+              {!metin && (
+                <button type="button" className="absolute left-0 top-[46px] inline-flex min-h-9 w-fit items-center gap-2 rounded-xl px-2.5 text-[13px] font-medium text-ink-3 shadow-edge hover:bg-surface"
+                  onClick={() => {
+                    degistir(SABLON);
+                    // İlk maddenin sonuna gelinir; React yeni metni yazdıktan sonra.
+                    requestAnimationFrame(() => {
+                      const yer = SABLON.indexOf("- ") + 2;
+                      metinAlani.current?.focus();
+                      metinAlani.current?.setSelectionRange(yer, yer);
+                    });
+                  }}>
+                  <ListPlus className="size-4" aria-hidden="true" /> Başlıklarla başla
+                </button>
+              )}
+            </div>
           </>
         ) : (
           <p className="mt-4 min-h-[200px] flex-1 whitespace-pre-wrap text-[16px] leading-[1.7] text-ink-2 wrap-anywhere">
