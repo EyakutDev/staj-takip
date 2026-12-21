@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
-import { LogOut } from "lucide-react";
+import { CalendarPlus, LogOut } from "lucide-react";
 import { Avatar } from "@/components/ui";
 import { gecerliKullanici } from "@/lib/oturum/sunucu";
 import { belgeSonGunu, gunFarki } from "@/lib/domain/kurallar";
 import { BELGE_BEKLENEN } from "@/lib/hatirlatma/son-gun";
+import { takvimOlaylari } from "@/lib/takvim/ics";
 import { listedekiler } from "@/lib/domain/kuyruk";
 import { sekmedekiler } from "@/lib/domain/sorular";
 import { basvurulariOku, firmaGruplariOku, ogrencininBasvurusu, raporGunu, soruGruplariOku } from "@/lib/veri/okuma";
@@ -70,6 +71,7 @@ async function StajTarihiKarti() {
   const kalan = gunFarki(bugun, tarih);
   const sonGun = BELGE_BEKLENEN.some((d) => d === b.durum) ? belgeSonGunu(b.baslangic) : undefined;
   const sonGunKalan = sonGun ? gunFarki(bugun, sonGun) : 0;
+  const takvimVar = takvimOlaylari(b, bugun).length > 0;
   const d = new Date(`${tarih}T00:00:00Z`);
   const gun = d.toLocaleDateString("tr-TR", { day: "numeric", timeZone: "UTC" });
   const ay = d.toLocaleDateString("tr-TR", { month: "short", timeZone: "UTC" });
@@ -97,6 +99,12 @@ async function StajTarihiKarti() {
           {sonGunKalan > 0 ? `${sonGunKalan} gün kaldı` : sonGunKalan === 0 ? "Son gün bugün" : `${-sonGunKalan} gün geçti`}
         </span>
       </Link>
+    )}
+    {takvimVar && (
+      <a href="/api/basvurular/takvim"
+        className="mx-1.5 mb-1.5 flex min-h-9 items-center justify-center gap-1.5 rounded-[14px] text-[12.5px] font-semibold text-signal hover:bg-card">
+        <CalendarPlus className="size-3.5" aria-hidden="true" /> Takvimime ekle
+      </a>
     )}
     </div>
   );

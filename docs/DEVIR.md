@@ -357,9 +357,9 @@ Uygulama henüz yayında değil. Aşağıdaki ekran notlarının bir kısmı esk
    kala bildirim ve e-posta (karar 35).
 30. [x] **Öğrenciye başvuru geçmişi** (22.12.2026, kullanıcı seçti; Claude): ana sayfada olay
    listesi; komisyon notunun tamamı geçmişte (karar 36).
-31. [ ] **Sıradaki iş kullanıcıyla belirlenecek.** Kalan adaylar:
-   - **Konuşulan öğrenci eklemeleri:** staj
-     tarihlerini takvime ekleme, staj sırasında günlük not.
+31. [x] **Takvimime ekle** (22.12.2026, kullanıcı seçti; Claude): menüdeki tarih kartından .ics.
+32. [ ] **Sıradaki iş kullanıcıyla belirlenecek.** Kalan adaylar:
+   - **Konuşulan öğrenci eklemesi:** staj sırasında günlük not (kapsamı önce konuşulacak).
    - **Danışman kapsamı:** danışman ekranı bütün tamamlanan stajları listeliyor; yalnızca kendi
      öğrencileri mi görmeli, karar verilmedi. İşaret API'si de aynı kapsamı kullanıyor.
    - **Yayına alma:** uygulama yalnızca yerelde; telefondan açılması için sunucu ve veritabanı gerek.
@@ -372,6 +372,16 @@ Uygulama henüz yayında değil. Aşağıdaki ekran notlarının bir kısmı esk
 ---
 
 ## Devir günlüğü (en yeni en üstte)
+
+### 22.12.2026 · Claude (iş 31: takvime ekleme)
+
+- `GET /api/basvurular/takvim`: oturumdaki öğrencinin son başvurusundan .ics
+  (`lib/takvim/ics.ts`, paket eklenmedi). Tam gün olaylar: belgeler için son gün (taslak ve
+  düzeltmede), staj başlangıcı, bitişi; her biri bir gün önce 09.00'da uyarır. Geçmiş tarih yok.
+- Menüdeki tarih kartında "Takvimime ekle". Takvime kopyalanır, abonelik değildir: tarih
+  değişirse yeniden eklenmeli (kimlikler sabit).
+- Doğrulama: dört demo öğrenci, 1440 ve 374px, birim testleri. Gerçek telefonda ya da takvim
+  uygulamasında açılmadı. OpenAI isteği yapılmadı.
 
 ### 22.12.2026 · Claude (iş 30: öğrenciye başvuru geçmişi)
 
