@@ -23,8 +23,9 @@ const TESLIM_BELGELERI = [
 ] as const;
 
 const HAZIRLIK_LISTESI = [
-  "Her iş günü için defterine en az bir sayfa yaz.",
-  "Her sayfayı işyeri sorumlusuna imzalat ve kaşelet.",
+  "Günlükten \"Defteri indir\" ile defterini bölüm şablonunda al; boş günleri tamamla.",
+  "Her sayfayı yazdır, işyeri sorumlusuna imzalat ve kaşelet.",
+  "İmzalı sayfaları tarayıp tek PDF olarak yükle, sonra komisyona teslim et.",
   "Son sayfaya staj videosunun bağlantısını ve karekodunu ekle.",
   "Teslim tarihini ve yöntemini bölümün dönem duyurusundan kontrol et.",
 ];

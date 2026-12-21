@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { aralikTatilleri, isGunuSay } from "../domain/kurallar";
 import { bitisTarihiBul } from "../domain/tarih-ayarlayici";
-import { acilisGunu, GUNLUK_SABLONU, gunlukAyikla, gunlukMetni, notDolu, gunlukDenetle, gunlukGunleri, gunlukOkunur, gunlukYazilir, haftalaraAyir, GUNLUK_EN_FAZLA } from "./plan";
+import { acilisGunu, GUNLUK_SABLONU, gunlukAyikla, notDolu, gunlukDenetle, gunlukGunleri, gunlukOkunur, gunlukYazilir, haftalaraAyir, GUNLUK_EN_FAZLA } from "./plan";
 
 const staj = { baslangic: "2027-07-05", bitis: "2027-08-02", cumartesi: false };
 const b = { ...staj, durum: "STAJDA" as const };
@@ -50,19 +50,9 @@ describe("günlüğe yazma kuralı", () => {
   });
 });
 
-describe("günlük dosyası", () => {
-  it("boş bırakılan şablonu yazılmamış sayar", () => {
+describe("boş şablon", () => {
+  it("yazılmamış sayılır", () => {
     expect([notDolu(GUNLUK_SABLONU), notDolu(" \n"), notDolu(undefined)]).toEqual([false, false, false]);
     expect(notDolu(GUNLUK_SABLONU.replace("- ", "- Ekranı çizdim"))).toBe(true);
-    expect(gunlukMetni({ ad: "A", firma: "F", gunler: ["2027-07-05"], notlar: { "2027-07-05": GUNLUK_SABLONU } })).toContain("1 iş günü, 0 günü yazıldı");
-  });
-  it("her iş gününü sırayla, boş günleri işaretleyerek yazar", () => {
-    const metin = gunlukMetni({ ad: "Ece Aydın", firma: "Kuzey Yazılım A.Ş.", gunler: ["2027-07-05", "2027-07-06"], notlar: { "2027-07-06": "Şema\nçizdim ğüşıöç" } });
-    expect(metin.startsWith("\uFEFFSTAJ GÜNLÜĞÜ\r\nEce Aydın · Kuzey Yazılım A.Ş.\r\n")).toBe(true);
-    expect(metin).toContain("2 iş günü, 1 günü yazıldı");
-    expect(metin).toContain("1. gün · 5 Temmuz 2027 Pazartesi\r\n");
-    expect(metin.indexOf("(not yazılmamış)")).toBeLessThan(metin.indexOf("2. gün"));
-    expect(metin).toContain("Şema\r\nçizdim ğüşıöç\r\n");
-    expect(metin).not.toMatch(/[^\r]\n/u);
   });
 });

@@ -1,4 +1,4 @@
-import { gunlugeYaz, gunlukDosyasi } from "@/lib/gunluk/kayit";
+import { defterDosyasi, gunlugeYaz } from "@/lib/gunluk/kayit";
 import { gunlukAyikla, GunlukHatasi } from "@/lib/gunluk/plan";
 import { gecerliKullanici } from "@/lib/oturum/sunucu";
 import { demoIstegi, govdeVar } from "@/lib/sunucu/demo-istegi";
@@ -6,19 +6,21 @@ import { raporGunu } from "@/lib/veri/okuma";
 
 const hata = (mesaj: string, status: number) => Response.json({ hata: mesaj }, { status });
 
-/** Bütün günlük tek metin dosyası olarak; yalnızca başvurunun sahibi indirir. */
+/** Günlükten hazırlanan staj defteri (Word, bölüm şablonu); yalnızca başvurunun sahibi indirir. */
 export async function GET(_: Request, { params }: { params: Promise<{ id: string }> }) {
   const kullanici = await gecerliKullanici();
   if (!kullanici) return new Response("Oturum gerekli.", { status: 401 });
   if (kullanici.rol !== "OGRENCI") return new Response("Erişim yok.", { status: 403 });
-  if (!process.env.DATABASE_URL) return new Response("Günlük için PostgreSQL bağlantısı gerekli.", { status: 503 });
+  if (!process.env.DATABASE_URL) return new Response("Defter için PostgreSQL bağlantısı gerekli.", { status: 503 });
   const { id } = await params;
   if (!/^[a-z0-9-]{1,80}$/iu.test(id)) return new Response("Başvuru bulunamadı.", { status: 404 });
   try {
-    return new Response(await gunlukDosyasi(kullanici, id), {
+    const belge = await defterDosyasi(kullanici, id);
+    return new Response(new Uint8Array(belge), {
       headers: {
-        "Content-Type": "text/plain; charset=utf-8",
-        "Content-Disposition": 'attachment; filename="staj-gunlugu.txt"',
+        "Content-Type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        "Content-Length": String(belge.byteLength),
+        "Content-Disposition": 'attachment; filename="staj-defteri.docx"',
         "Cache-Control": "private, no-store",
         "X-Content-Type-Options": "nosniff",
       },

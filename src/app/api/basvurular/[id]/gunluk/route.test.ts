@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import JSZip from "jszip";
 import { gecerliKullanici } from "@/lib/oturum/sunucu";
 import { GET, PUT } from "./route";
 
@@ -43,13 +44,20 @@ describe("günlük kaydı", () => {
     expect((await yaz(not)).status).toBe(404);
     expect(db.gunlukKaydi.upsert).not.toHaveBeenCalled();
   });
-  it("günlüğü yalnızca sahibine metin dosyası olarak verir", async () => {
-    db.basvuru.findFirst.mockResolvedValue({ ...(await db.basvuru.findFirst()), firma: { ad: "Kuzey Yazılım A.Ş." } });
+  it("defteri yalnızca sahibine Word belgesi olarak verir", async () => {
+    db.basvuru.findFirst.mockResolvedValue({
+      ...(await db.basvuru.findFirst()), donem: "2027 Yaz", firma: { ad: "Kuzey Yazılım A.Ş." },
+      ogrenci: { ad: "Ece", soyad: "Aydın", numara: "202413709111" },
+    });
     db.gunlukKaydi.findMany.mockResolvedValue([{ gun: new Date("2027-07-06"), metin: not.metin }]);
     const indir = () => GET(new Request("http://localhost/x"), { params: Promise.resolve({ id: "b-1" }) });
     const yanit = await indir();
-    expect(yanit.headers.get("content-disposition")).toContain("staj-gunlugu.txt");
-    expect(await yanit.text()).toMatch(new RegExp(`2\\. gün · 6 Temmuz 2027 Salı\\r\\n─+\\r\\n${not.metin}`, "u"));
+    expect(yanit.headers.get("content-disposition")).toContain("staj-defteri.docx");
+    const zip = await JSZip.loadAsync(await yanit.arrayBuffer());
+    const belge = await zip.file("word/document.xml")!.async("string");
+    expect(belge).toContain(not.metin);
+    expect(belge).toContain("> Ece Aydın<");
+    expect(await zip.file("word/footerGun2.xml")!.async("string")).toContain("06.07.2027");
     expect(db.gunlukKaydi.findMany).toHaveBeenCalledWith(expect.objectContaining({ where: { basvuruId: "b-1", basvuru: { ogrenciId: "o-1" } } }));
     db.basvuru.findFirst.mockResolvedValue(null);
     expect((await indir()).status).toBe(404);

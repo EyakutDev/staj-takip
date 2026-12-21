@@ -132,7 +132,7 @@ export function StajGunlugu({ basvuruId, gunler, bugun, ilkNotlar, yazilir }: {
           <div className="flex items-center justify-between gap-2 text-[12.5px] text-ink-5">
             <span>{yazilan} / {gunler.length} gün yazıldı</span>
             {/* Kaydedilmemiş not varsa önce kaydedilir; dosya son hâli içersin. */}
-            <a href={adres} download className="-my-1 inline-flex min-h-8 items-center gap-1 rounded-lg px-1.5 font-semibold text-signal hover:bg-signal-bg"
+            <a href={adres} download title="Bölüm şablonuyla, her iş günü bir sayfa (Word)" className="-my-1 inline-flex min-h-8 items-center gap-1 rounded-lg px-1.5 font-semibold text-signal hover:bg-signal-bg"
               onClick={async (e) => {
                 if (bekleyen.current.size === 0) return;
                 e.preventDefault();
@@ -141,7 +141,7 @@ export function StajGunlugu({ basvuruId, gunler, bugun, ilkNotlar, yazilir }: {
                 // Sıra boşaldıysa ikinci tıklama doğrudan indirir.
                 if (bekleyen.current.size === 0) baglanti.click();
               }}>
-              <Download className="size-3.5" aria-hidden="true" /> İndir
+              <Download className="size-3.5" aria-hidden="true" /> Defteri indir
             </a>
           </div>
           <div className="mt-2 h-1 overflow-hidden rounded-full bg-surface-2">

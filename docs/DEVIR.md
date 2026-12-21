@@ -360,7 +360,14 @@ Uygulama henüz yayında değil. Aşağıdaki ekran notlarının bir kısmı esk
 31. [x] **Takvimime ekle** (22.12.2026, kullanıcı seçti; Claude): menüdeki tarih kartından .ics.
 32. [x] **Staj günlüğü** (22.12.2026, kullanıcı seçti; Claude): defter sayfasında her iş günü için
    not, metin dosyası olarak indirme. KARARLAR 37.
-33. [ ] **Sıradaki iş kullanıcıyla belirlenecek.** Kalan adaylar:
+33. [x] **Günlükten staj defteri** (22.12.2026, kullanıcı seçti; Claude): bölümün Word şablonu
+   doldurulur, her iş günü bir sayfa. Kurala uygun yol (kullanıcı kararı): yazdır, imzalat,
+   tara, yükle, teslim et. Vlog bölümü yapılmayacak (kullanıcı kararı).
+34. [ ] **Sıradaki iş:** kullanıcıyla konuşulan defter adımları:
+   - **Günlüğe fotoğraf:** telefonda küçültme (JPEG, konum bilgisi silinir), gün başına en fazla 5,
+     yalnızca öğrenci görür; defterde o günün sayfasına girer.
+   - **Tarayıp yükleme ve teslim:** var olan akışı telefondan sırayla dene, gerekirse düzelt.
+   Diğer adaylar:
    - **Danışman kapsamı:** danışman ekranı bütün tamamlanan stajları listeliyor; yalnızca kendi
      öğrencileri mi görmeli, karar verilmedi. İşaret API'si de aynı kapsamı kullanıyor.
    - **Yayına alma:** uygulama yalnızca yerelde; telefondan açılması için sunucu ve veritabanı gerek.
@@ -376,6 +383,24 @@ Uygulama henüz yayında değil. Aşağıdaki ekran notlarının bir kısmı esk
 ---
 
 ## Devir günlüğü (en yeni en üstte)
+
+### 22.12.2026 · Claude (iş 33: günlükten staj defteri)
+
+- Bölüm şablonları (el kitabındaki bağlantılar, kullanıcı izniyle indirildi):
+  `docs/kaynaklar/orijinal/staj-defteri-{kapak,sayfa}.docx`, kopyası `src/lib/defter/`.
+- `lib/defter/word.ts` (jszip doğrudan bağımlılık oldu, sürüm exceljs'in getirdiğiyle aynı):
+  kapak doldurulur (bölüm, ad, numara, staj türü, yeri, tarihler); T.C. kimlik no, teslim tarihi,
+  imza ve danışman elle (kimlik no tutulmuyor; danışman satırı logonun yanında küçük el yazısı
+  alanı). Her iş günü ayrı Word bölümü, kendi alt bilgisiyle (Tarih, Konu = notun ilk satırı, Kaşe
+  ve İmza, PAGE alanıyla Sayfa No). Metin 12 punto Arial. Not yazılmamış gün boş sayfa.
+- Şablon tuzakları: kapaktaki `evenAndOddHeaders` çift sayfaların alt bilgisini siliyordu
+  (kaldırıldı); kapak başlığı `docProps/core.xml` başlığına bağlı ("STAJ DEFTERİ"); kapağın
+  sondaki boş paragrafı ikinci boş sayfa açıyordu (atılır).
+- `GET /api/basvurular/[id]/gunluk` artık .txt yerine `staj-defteri.docx` verir; günlükte
+  "Defteri indir". `next.config.ts`'e şablonlar eklendi.
+- Doğrulama: belge Word'de (COM) açılıp PDF'e çevrildi ve sayfalar resim olarak incelendi; uzun not
+  aynı alt bilgiyle sonraki sayfaya geçiyor. Tarayıcıdan yazıp hemen indirince son not belgede.
+  Testler: bilinen `prisma-depo.db.test.ts` hatası ile Ece'deki geçici deneme stajından gelen hata.
 
 ### 22.12.2026 · Claude (iş 32: staj günlüğü)
 

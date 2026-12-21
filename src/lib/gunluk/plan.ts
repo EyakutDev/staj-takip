@@ -69,23 +69,3 @@ export function gunlukDenetle(b: GunlukBasvurusu & { durum: BasvuruDurumu }, gun
   if (!gunlukGunleri(b).includes(gun)) throw new GunlukHatasi("Bu gün stajının iş günlerinden değil.", 400);
   if (gun > bugun) throw new GunlukHatasi("Gelecek bir güne not yazılamaz.", 400);
 }
-
-const uzun = (iso: string) => new Date(`${iso}T00:00:00Z`)
-  .toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric", weekday: "long", timeZone: "UTC" });
-
-/**
- * Bütün günlük tek metin dosyası: öğrenci defterini bunlara bakarak yazar. Windows Not
- * Defteri'nin Türkçe harfleri doğru açması için UTF-8 imiyle (BOM) ve CRLF satır sonuyla.
- */
-export function gunlukMetni({ ad, firma, gunler, notlar }: { ad: string; firma: string; gunler: string[]; notlar: Record<string, string> }) {
-  const yazilan = gunler.filter((g) => notDolu(notlar[g])).length;
-  const satirlar = [
-    "STAJ GÜNLÜĞÜ", `${ad} · ${firma}`,
-    `${uzun(gunler[0])} – ${uzun(gunler.at(-1)!)} · ${gunler.length} iş günü, ${yazilan} günü yazıldı`,
-    ...gunler.flatMap((g, i) => {
-      const baslik = `${i + 1}. gün · ${uzun(g)}`;
-      return ["", "", baslik, "─".repeat(baslik.length), notDolu(notlar[g]) ? notlar[g].trim() : "(not yazılmamış)"];
-    }),
-  ];
-  return `\uFEFF${satirlar.join("\n").replace(/\r?\n/gu, "\r\n")}\r\n`;
-}
