@@ -381,6 +381,13 @@ Uygulama henüz yayında değil. Aşağıdaki ekran notlarının bir kısmı esk
   - Süreç satırlarında etiket dar ekranda alta kayar (375px'te taşma vardı).
 - Doğrulama: 1440, 1280 ve 374px; tsc, lint temiz; testler 388 geçti, bilinen
   `prisma-depo.db.test` hatası sürüyor. OpenAI isteği yapılmadı.
+- Ek (kullanıcı: "asistan kompakt olsun, gözden kaçmasın"):
+  - Başvurusu olmayan öğrencinin ana sayfasında asistan yoktu (yüzen düğme de ana sayfada
+    gizli); artık orada da sağ sütunda.
+  - Asistan kartı: kısa alt başlık; konuşma yokken açıklama ve hazır sorular gövdede alt alta
+    liste, konuşma varken altta yalnızca yazma kutusu; kısa ipucu metni.
+  - Dar ekranda asistan durum kutusunun hemen altında (ızgara sırası), süreç listesi sonra.
+  - Masaüstü kontrolü başsız Chrome ekran görüntüsüyle (1440/1280/1024), yan panel dar.
 
 ### 21.12.2026 · Claude (iş 27b: başvuru formu ve hazır belgeler)
 

@@ -42,10 +42,13 @@ export default function OgrenciAnaSayfa() {
 async function AnaSayfaIcerigi() {
   const { kullanici, basvurular, son: b } = await ogrenciPaneliniOku();
   const bugun = await raporGunu();
+  const soruSayisi = (await sorularimiOku(kullanici.id)).length;
+  const asistan = <AsistanKarti oneriler={ORNEK_SORULAR.slice(0, 3)} soruSayisi={soruSayisi} />;
   if (!b) {
     return (
       <>
         <SayfaBasligi baslik={`Merhaba ${kullanici.ad}`} aciklama={uzunTarih(bugun)} />
+        <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_380px]">
         <section className="k-hero p-6 sm:px-7 sm:py-[26px]">
           <h2 className="text-[30px] font-[650] leading-tight tracking-[-0.03em] sm:text-[34px]">İlk staj başvurunu başlat</h2>
           <p className="mt-2 max-w-[56ch] text-[15px] text-white/85">
@@ -62,6 +65,8 @@ async function AnaSayfaIcerigi() {
             </Link>
           </div>
         </section>
+        {asistan}
+        </div>
       </>
     );
   }
@@ -71,7 +76,6 @@ async function AnaSayfaIcerigi() {
   const notGirildi = b.durum === "TAMAMLANDI" && b.notGirildi;
   const ek1 = b.belgeler.find((d) => d.tur === "BASVURU_FORMU");
   const surum = Math.max(0, ...b.belgeler.map((d) => d.surumler.length));
-  const soruSayisi = (await sorularimiOku(kullanici.id)).length;
   const eylem = yeniAcilabilir
     ? { href: "/ogrenci/basvuru", metin: `${DEMO_DONEM} stajı için yeni başvuru` }
     : DEFTER_EYLEMI[b.durum] && process.env.DATABASE_URL
@@ -82,54 +86,52 @@ async function AnaSayfaIcerigi() {
     <>
       <SayfaBasligi baslik={`Merhaba ${b.ogrenci.ad}`} aciklama={uzunTarih(bugun)} />
 
-      {/* Solda durum ve süreç, sağda boydan boya asistan (geniş ekranda yapışkan). */}
-      <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_380px]">
-        <div className="flex min-w-0 flex-col gap-4">
-          <section className="k-hero px-6 py-5">
-            <div className="relative z-[1] flex flex-wrap items-start gap-x-6 gap-y-3">
-              <div className="mr-auto min-w-0">
-                <div className="flex items-center gap-2 text-[12.5px] text-white/70">
-                  <span className="size-[7px] rounded-full bg-[#7ef0b0] shadow-[0_0_0_4px_rgba(126,240,176,.2)]" />
-                  Başvuru · {b.ucretli ? "EK-1, EK-3 ve Ek 2" : "EK-1 ve EK-3"} · {surum ? `${surum}. sürüm` : "belge yüklenmedi"}
-                </div>
-                <h2 className="mt-1 text-[22px] font-[650] leading-tight tracking-[-0.025em]">{hero.baslik}</h2>
-                <p className="mt-0.5 text-[13.5px] text-white/80">
-                  {notGirildi ? "Staj sürecin tamamlandı. Danışmanın not girişini işaretledi." : DURUM_BILGISI[b.durum].ogrenciMesaji}
-                </p>
+      {/* Geniş ekranda solda durum ve süreç, sağda boydan boya asistan; dar ekranda asistan durum kutusunun hemen altında. */}
+      <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_380px] xl:grid-rows-[auto_1fr]">
+        <section className="k-hero px-6 py-5">
+          <div className="relative z-[1] flex flex-wrap items-start gap-x-6 gap-y-3">
+            <div className="mr-auto min-w-0">
+              <div className="flex items-center gap-2 text-[12.5px] text-white/70">
+                <span className="size-[7px] rounded-full bg-[#7ef0b0] shadow-[0_0_0_4px_rgba(126,240,176,.2)]" />
+                Başvuru · {b.ucretli ? "EK-1, EK-3 ve Ek 2" : "EK-1 ve EK-3"} · {surum ? `${surum}. sürüm` : "belge yüklenmedi"}
               </div>
-              <div className="flex flex-wrap items-center gap-1.5 sm:justify-end">
-                {(notGirildi ? ["Not girildi"] : hero.notlar).map((n) => (
-                  <span key={n} className="rounded-full bg-white/12 px-2.5 py-1 text-[12px] backdrop-blur-sm">{n}</span>
-                ))}
-                {eylem && (
-                  <Link href={eylem.href}
-                    className="inline-flex h-9 shrink-0 items-center gap-2 rounded-full bg-white px-4 text-[13px] font-semibold text-ink hover:bg-white/90">
-                    {eylem.metin} <ArrowRight className="size-4" aria-hidden="true" />
-                  </Link>
-                )}
-              </div>
+              <h2 className="mt-1 text-[22px] font-[650] leading-tight tracking-[-0.025em]">{hero.baslik}</h2>
+              <p className="mt-0.5 text-[13.5px] text-white/80">
+                {notGirildi ? "Staj sürecin tamamlandı. Danışmanın not girişini işaretledi." : DURUM_BILGISI[b.durum].ogrenciMesaji}
+              </p>
             </div>
+            <div className="flex flex-wrap items-center gap-1.5 sm:justify-end">
+              {(notGirildi ? ["Not girildi"] : hero.notlar).map((n) => (
+                <span key={n} className="rounded-full bg-white/12 px-2.5 py-1 text-[12px] backdrop-blur-sm">{n}</span>
+              ))}
+              {eylem && (
+                <Link href={eylem.href}
+                  className="inline-flex h-9 shrink-0 items-center gap-2 rounded-full bg-white px-4 text-[13px] font-semibold text-ink hover:bg-white/90">
+                  {eylem.metin} <ArrowRight className="size-4" aria-hidden="true" />
+                </Link>
+              )}
+            </div>
+          </div>
 
-            <ol className="relative z-[1] mt-4 grid grid-cols-5 gap-1.5" aria-label="Staj aşamaları">
-              {OGRENCI_ASAMALARI.map(({ a, i }) => {
-                // Son aşama (Not) danışman notu girince yeşile döner.
-                const yesil = a.kisa === "Not" && notGirildi;
-                return (
-                  <li key={a.kisa} aria-current={i === asama ? "step" : undefined}
-                    className={clsx("text-[11.5px] font-medium", yesil ? "text-[#7ef0b0]" : i <= asama ? "text-white" : "text-white/55")}>
-                    <i className="mb-1.5 block h-1 overflow-hidden rounded-[2px] bg-white/20">
-                      <i className={clsx("block h-full rounded-[2px]", yesil ? "bg-[#7ef0b0]" : "bg-white")}
-                        style={{ width: yesil || i < asama ? "100%" : i === asama ? "60%" : 0 }} />
-                    </i>
-                    <span className="hidden sm:inline">{a.kisa}</span>
-                  </li>
-                );
-              })}
-            </ol>
-          </section>
-          <SurecListesi basvuru={b} ek1={ek1} />
-        </div>
-        <AsistanKarti oneriler={ORNEK_SORULAR.slice(0, 3)} soruSayisi={soruSayisi} />
+          <ol className="relative z-[1] mt-4 grid grid-cols-5 gap-1.5" aria-label="Staj aşamaları">
+            {OGRENCI_ASAMALARI.map(({ a, i }) => {
+              // Son aşama (Not) danışman notu girince yeşile döner.
+              const yesil = a.kisa === "Not" && notGirildi;
+              return (
+                <li key={a.kisa} aria-current={i === asama ? "step" : undefined}
+                  className={clsx("text-[11.5px] font-medium", yesil ? "text-[#7ef0b0]" : i <= asama ? "text-white" : "text-white/55")}>
+                  <i className="mb-1.5 block h-1 overflow-hidden rounded-[2px] bg-white/20">
+                    <i className={clsx("block h-full rounded-[2px]", yesil ? "bg-[#7ef0b0]" : "bg-white")}
+                      style={{ width: yesil || i < asama ? "100%" : i === asama ? "60%" : 0 }} />
+                  </i>
+                  <span className="hidden sm:inline">{a.kisa}</span>
+                </li>
+              );
+            })}
+          </ol>
+        </section>
+        <div className="xl:col-start-2 xl:row-span-2 xl:row-start-1 xl:self-stretch">{asistan}</div>
+        <div className="min-w-0 xl:col-start-1"><SurecListesi basvuru={b} ek1={ek1} /></div>
       </div>
     </>
   );

@@ -329,7 +329,24 @@ const haftaKisa = (iso: string) =>
   new Date(`${iso}T00:00:00Z`).toLocaleDateString("tr-TR", { weekday: "short", timeZone: "UTC" });
 
 /** Öneri soruları. */
-export function Oneriler({ sorular, sor }: { sorular: string[]; sor: (s: string) => void }) {
+export function Oneriler({ sorular, sor, dikey = false }: { sorular: string[]; sor: (s: string) => void; dikey?: boolean }) {
+  if (dikey) {
+    return (
+      <div className="flex flex-col gap-1.5">
+        {sorular.map((s) => (
+          <button
+            key={s}
+            type="button"
+            onClick={() => sor(s)}
+            className="group flex items-center gap-2 rounded-[14px] bg-surface px-3 py-2 text-left text-[13px] text-ink-3 hover:text-ink hover:shadow-edge"
+          >
+            <span className="min-w-0 flex-1">{s}</span>
+            <ArrowUp className="size-3.5 shrink-0 rotate-45 text-ink-5 group-hover:text-signal" aria-hidden="true" />
+          </button>
+        ))}
+      </div>
+    );
+  }
   return (
     <div className="flex flex-wrap gap-1.5">
       {sorular.map((s) => (
