@@ -353,8 +353,10 @@ Uygulama henüz yayında değil. Aşağıdaki ekran notlarının bir kısmı esk
      Sigorta yok, Not girilince yeşil.
 28. [x] **Ana sayfadan işe geçiş** (22.12.2026, kullanıcı seçti; Claude): "Düzeltmeye başla"
    düğmesi, tıklanan belge satırları, "Belgeler için son gün" (karar 34).
-29. [ ] **Sıradaki iş kullanıcıyla belirlenecek.** Kalan adaylar:
-   - **Konuşulan öğrenci eklemeleri:** son gün hatırlatması (bildirim ve e-posta), staj
+29. [x] **Belgeler için son gün hatırlatması** (22.12.2026, kullanıcı seçti; Claude): 14, 7 ve 1 gün
+   kala bildirim ve e-posta (karar 35).
+30. [ ] **Sıradaki iş kullanıcıyla belirlenecek.** Kalan adaylar:
+   - **Konuşulan öğrenci eklemeleri:** staj
      tarihlerini takvime ekleme, başvuru geçmişi, staj sırasında günlük not.
    - **Danışman kapsamı:** danışman ekranı bütün tamamlanan stajları listeliyor; yalnızca kendi
      öğrencileri mi görmeli, karar verilmedi. İşaret API'si de aynı kapsamı kullanıyor.
@@ -368,6 +370,22 @@ Uygulama henüz yayında değil. Aşağıdaki ekran notlarının bir kısmı esk
 ---
 
 ## Devir günlüğü (en yeni en üstte)
+
+### 22.12.2026 · Claude (iş 29: son gün hatırlatması)
+
+- Kural ve yazma `src/lib/hatirlatma/son-gun.ts`; zamanlayıcı `zamanlayici.ts`, sunucu açılırken
+  `src/instrumentation.ts` kurar. Açılışta ve her saat bakar, Türkiye saatiyle 09.00'dan önce
+  göndermez. Yalnızca taslak ve düzeltme bekleyen başvurular.
+- Uygulama eşik günü kapalıysa hatırlatma sonraki açılışta gerçek kalan günle gider.
+- Yeni geçiş `20261222010000_bildirim_anahtar`: `Bildirim.anahtar` (boş olabilir, tekil). Her
+  başvuru, son gün ve eşik için bir kez gönderilir. **Çeken kişi `npm run db:deploy` ve
+  `npx prisma generate` çalıştırıp geliştirme sunucusunu yeniden başlatmalı.**
+- E-posta mevcut `bildirimleriEpostala` ile, yalnızca Mailpit'e. Gidemeyen e-posta yeniden denenmez.
+- Sürekli çalışan Node sunucusu varsayılır; sunucusuz (serverless) yayında zamanlayıcı dışarıdan
+  tetiklenmeli.
+- Doğrulama: saat geçici olarak 04.06.2027 yapılıp sunucu yeniden açıldı; Zeynep'e bir bildirim ve
+  bir e-posta gitti, zilden düzeltme satırı açıldı. Deneme bildirimi silindi, ileti Mailpit'te
+  duruyor. OpenAI isteği yapılmadı.
 
 ### 22.12.2026 · Claude (iş 28: ana sayfadan işe geçiş)
 

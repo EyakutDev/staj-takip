@@ -4,6 +4,7 @@ import { LogOut } from "lucide-react";
 import { Avatar } from "@/components/ui";
 import { gecerliKullanici } from "@/lib/oturum/sunucu";
 import { belgeSonGunu, gunFarki } from "@/lib/domain/kurallar";
+import { BELGE_BEKLENEN } from "@/lib/hatirlatma/son-gun";
 import { listedekiler } from "@/lib/domain/kuyruk";
 import { sekmedekiler } from "@/lib/domain/sorular";
 import { basvurulariOku, firmaGruplariOku, ogrencininBasvurusu, raporGunu, soruGruplariOku } from "@/lib/veri/okuma";
@@ -55,9 +56,6 @@ const ROL_ADI: Record<PanelRolu, string> = {
 
 const ONCESI = new Set(["TASLAK", "GONDERILDI", "INCELENIYOR", "DUZELTME_BEKLIYOR", "ONAYLANDI", "BUROYA_ILETILDI"]);
 
-/** Belgeleri henüz öğrencide olan durumlar: son yükleme günü yalnızca bunlarda gösterilir. */
-const BELGE_BEKLENEN = new Set(["TASLAK", "DUZELTME_BEKLIYOR"]);
-
 /**
  * Menünün altındaki staj tarihi: staj başlamadıysa başlangıç, stajdaysa bitiş. Sonrasında
  * ya da başvuru yokken gösterilmez. Belge yüklemesi sürüyorsa altında md. 21'in son günü yazar.
@@ -70,7 +68,7 @@ async function StajTarihiKarti() {
   const tarih = stajda ? b.bitis : b.baslangic;
   const bugun = await raporGunu();
   const kalan = gunFarki(bugun, tarih);
-  const sonGun = BELGE_BEKLENEN.has(b.durum) ? belgeSonGunu(b.baslangic) : undefined;
+  const sonGun = BELGE_BEKLENEN.some((d) => d === b.durum) ? belgeSonGunu(b.baslangic) : undefined;
   const sonGunKalan = sonGun ? gunFarki(bugun, sonGun) : 0;
   const d = new Date(`${tarih}T00:00:00Z`);
   const gun = d.toLocaleDateString("tr-TR", { day: "numeric", timeZone: "UTC" });

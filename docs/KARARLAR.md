@@ -131,6 +131,8 @@ hocaya veya fakülteye sorulmalı; diğerleri teknik kararlar ve değiştirilebi
 34. **Mevcut tasarım kalıyor, mor kullanılmıyor** (kullanıcı kararı, 22.12.2026). Yeni tema
     denenmez; işlev eklenir ve yerleşim ayarlanır. Ana sayfa öğrenciyi doğrudan işe götürür:
     düzeltme düğmesi, tıklanan belge satırları ve belgeler için son gün (md. 21).
+35. **Son gün hatırlatması** (kullanıcı kararı, 22.12.2026). Md. 21'in son gününe 14, 7 ve 1 gün
+    kala, belgesi beklenen öğrenciye (taslak ya da düzeltme) uygulama içi bildirim ve e-posta gider.
 
 ## Varsayımlar (doğrulanacak)
 

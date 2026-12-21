@@ -199,13 +199,13 @@ model Basvuru {
 
 /// PDF indirilirken basılan alanlar. Kaydedilmemiş taslak için dönem yeterlidir.
 model Ek1Cikti {
-  id         String    @id @db.Uuid
-  ogrenciId  String
-  ogrenci    Kullanici @relation(fields: [ogrenciId], references: [id], onDelete: Cascade)
-  basvuruId  String?
-  basvuru    Basvuru?  @relation(fields: [basvuruId], references: [id], onDelete: Cascade)
-  donem      String
-  alanlar    Json
+  id        String    @id @db.Uuid
+  ogrenciId String
+  ogrenci   Kullanici @relation(fields: [ogrenciId], references: [id], onDelete: Cascade)
+  basvuruId String?
+  basvuru   Basvuru?  @relation(fields: [basvuruId], references: [id], onDelete: Cascade)
+  donem     String
+  alanlar   Json
 
   @@index([ogrenciId, donem])
 }
@@ -305,6 +305,8 @@ model Bildirim {
   baglanti    String?
   okundu      Boolean   @default(false)
   tarih       DateTime
+  /// Zamanlanmış hatırlatmanın kimliği: aynı hatırlatma ikinci kez yazılmasın.
+  anahtar     String?   @unique
 }
 
 model Tatil {
