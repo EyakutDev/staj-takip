@@ -364,6 +364,9 @@ Uygulama henüz yayında değil. Aşağıdaki ekran notlarının bir kısmı esk
    - **Danışman kapsamı:** danışman ekranı bütün tamamlanan stajları listeliyor; yalnızca kendi
      öğrencileri mi görmeli, karar verilmedi. İşaret API'si de aynı kapsamı kullanıyor.
    - **Yayına alma:** uygulama yalnızca yerelde; telefondan açılması için sunucu ve veritabanı gerek.
+   - **Mobilde gerçek uygulama hissi** (kullanıcı isteği, 22.12.2026; sonraya bırakıldı): altta
+     yüzen, cam görünümlü (liquid glass, özgün; mor yok) gezinme çubuğu, telefonda yan menü yerine;
+     asistan düğmesi çubuğa; büyük başlık, güvenli alan boşlukları, ana ekrana ekleme (PWA).
 
 ## Açık sorular
 
