@@ -133,6 +133,9 @@ hocaya veya fakülteye sorulmalı; diğerleri teknik kararlar ve değiştirilebi
     düzeltme düğmesi, tıklanan belge satırları ve belgeler için son gün (md. 21).
 35. **Son gün hatırlatması** (kullanıcı kararı, 22.12.2026). Md. 21'in son gününe 14, 7 ve 1 gün
     kala, belgesi beklenen öğrenciye (taslak ya da düzeltme) uygulama içi bildirim ve e-posta gider.
+36. **Öğrenci başvuru geçmişini görür** (kullanıcı kararı, 22.12.2026). Kararı verenin adı yerine
+    "Komisyon" yazar; sistem kontrolleri ve iç ayrıntılar gösterilmez. Düzeltme notunun tamamı
+    geçmişte saklanır, sonraki karar onu değiştirmez.
 
 ## Varsayımlar (doğrulanacak)
 

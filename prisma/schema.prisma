@@ -278,6 +278,8 @@ model IslemKaydi {
   yapan       String
   islem       String
   detay       String?
+  /// Komisyonun düzeltme gerekçesinin tamamı; `detay` yalnızca ilk satırını tutar.
+  notMetni    String?
   tarih       DateTime
   sira        Int        @default(0)
 

@@ -58,7 +58,7 @@ describe("komisyon karar planı", () => {
     expect(p.hedef).toBe("DUZELTME_BEKLIYOR");
     expect(p.kontroller.map((k) => k.sonuc)).toEqual(["TAMAM", "EKSIK"]);
     expect(p.belgeler).toEqual([{ belgeId: "d1", durum: "DUZELTME", komisyonNotu: "• Md. 19 · Kaşe: kaşe yok.\n• başka satır" }]);
-    expect(p.islem).toEqual({ islem: "Düzeltmeye gönderildi", detay: "Md. 19 · Kaşe: kaşe yok." });
+    expect(p.islem).toEqual({ islem: "Düzeltmeye gönderildi", detay: "Md. 19 · Kaşe: kaşe yok.", notMetni: p.belgeler[0].komisyonNotu });
     expect(p.bildirim.baglanti).toBe("/ogrenci/basvuru");
   });
 

@@ -355,9 +355,11 @@ Uygulama henüz yayında değil. Aşağıdaki ekran notlarının bir kısmı esk
    düğmesi, tıklanan belge satırları, "Belgeler için son gün" (karar 34).
 29. [x] **Belgeler için son gün hatırlatması** (22.12.2026, kullanıcı seçti; Claude): 14, 7 ve 1 gün
    kala bildirim ve e-posta (karar 35).
-30. [ ] **Sıradaki iş kullanıcıyla belirlenecek.** Kalan adaylar:
+30. [x] **Öğrenciye başvuru geçmişi** (22.12.2026, kullanıcı seçti; Claude): ana sayfada olay
+   listesi; komisyon notunun tamamı geçmişte (karar 36).
+31. [ ] **Sıradaki iş kullanıcıyla belirlenecek.** Kalan adaylar:
    - **Konuşulan öğrenci eklemeleri:** staj
-     tarihlerini takvime ekleme, başvuru geçmişi, staj sırasında günlük not.
+     tarihlerini takvime ekleme, staj sırasında günlük not.
    - **Danışman kapsamı:** danışman ekranı bütün tamamlanan stajları listeliyor; yalnızca kendi
      öğrencileri mi görmeli, karar verilmedi. İşaret API'si de aynı kapsamı kullanıyor.
    - **Yayına alma:** uygulama yalnızca yerelde; telefondan açılması için sunucu ve veritabanı gerek.
@@ -370,6 +372,19 @@ Uygulama henüz yayında değil. Aşağıdaki ekran notlarının bir kısmı esk
 ---
 
 ## Devir günlüğü (en yeni en üstte)
+
+### 22.12.2026 · Claude (iş 30: öğrenciye başvuru geçmişi)
+
+- `lib/domain/ogrenci-gecmisi.ts`: işlem kayıtlarını öğrencinin diline çevirir. İzin listesidir;
+  **yeni bir `islem` metni eklenirse öğrencinin görmesi için `GORUNUM` tablosuna da eklenmeli.**
+  Hoca adı, büro adresi ve dosya adı geçmez.
+- Ana sayfada "Staj sürecin" altında kart: son 3 olay, gerisi `<details>` ile açılır.
+- Yeni geçiş `20261222020000_islem_not_metni`: `IslemKaydi.notMetni`. Düzeltme gerekçesinin
+  tamamı artık geçmişe yazılır (`detay` ilk satır); eski kayıtlarda boş. **Çeken kişi
+  `npm run db:deploy` ve `npx prisma generate` çalıştırıp sunucuyu yeniden başlatmalı.**
+- Süreç listesindeki sabit "Doç. Dr. H. Güneş incelemeye aldı" metni "Komisyon" oldu.
+- Doğrulama: 1440 ve 374px, dört demo öğrenci; uzun geçmiş geçici kayıtlarla denendi, kayıtlar
+  silindi. Komisyon kararı arayüzden verilmedi; notun kaydı birim testiyle. OpenAI isteği yok.
 
 ### 22.12.2026 · Claude (iş 29: son gün hatırlatması)
 

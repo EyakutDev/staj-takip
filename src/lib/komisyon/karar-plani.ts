@@ -34,7 +34,7 @@ export interface KararPlani {
   hedef: BasvuruDurumu;
   kontroller: { belgeId: string; kod: string; sonuc: KontrolSonucu; aciklama: string }[];
   belgeler: { belgeId: string; durum: Belge["durum"]; komisyonNotu: string | null }[];
-  islem: { islem: string; detay?: string };
+  islem: { islem: string; detay?: string; notMetni?: string };
   bildirim: { baslik: string; metin: string; baglanti: string };
 }
 
@@ -163,7 +163,7 @@ export function kararPlani(once: KararOncesi, girdi: KararGirdisi): KararPlani {
     hedef,
     kontroller,
     belgeler,
-    islem: { islem: ISLEM[hedef]!, ...(detay ? { detay } : {}) },
+    islem: { islem: ISLEM[hedef]!, ...(detay ? { detay } : {}), ...(girdi.tur === "duzeltme" ? { notMetni: gerekce } : {}) },
     bildirim: { ...bildirim, metin: DURUM_BILGISI[hedef].ogrenciMesaji },
   };
 }

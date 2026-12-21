@@ -92,6 +92,8 @@ export interface IslemKaydi {
   kullanici: string;
   islem: string;
   detay?: string;
+  /** Komisyonun düzeltme gerekçesinin tamamı (`detay` ilk satırıdır). */
+  notMetni?: string;
 }
 
 export interface Basvuru {

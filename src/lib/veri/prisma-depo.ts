@@ -72,6 +72,7 @@ export function basvuruyaCevir(s: BasvuruSatiri): Basvuru {
       kullanici: g.yapan,
       islem: g.islem,
       ...varsa("detay", g.detay),
+      ...varsa("notMetni", g.notMetni),
     })),
     guncellenme: zamanYaz(s.guncellenme),
   };

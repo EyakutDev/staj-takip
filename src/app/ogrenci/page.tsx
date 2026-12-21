@@ -2,12 +2,13 @@ import clsx from "clsx";
 import { ArrowRight, Check, ChevronRight, Clock3, Plus } from "lucide-react";
 import Link from "next/link";
 import { AsistanKarti } from "@/components/asistan/asistan-karti";
-import { Chip, Panel, PanelBaslik, SayfaBasligi, type ChipTonu } from "@/components/ui";
+import { Chip, Panel, PanelBaslik, SayfaBasligi, tarihYaz, type ChipTonu } from "@/components/ui";
 import { BELGE_CHIP } from "@/components/ui/durum-rozeti";
 import { ORNEK_SORULAR } from "@/lib/asistan/yanitlayici";
 import { belgeCapasi, belgeDosyaYolu } from "@/lib/belgeler/dosya";
 import { BELGE_ETIKETLERI } from "@/lib/config/staj-kurallari";
 import { ANA_ASAMALAR, DURUM_BILGISI, OGRENCI_HERO, asamaIndeksi } from "@/lib/domain/durum";
+import { ogrenciGecmisi, type GecmisOlayi } from "@/lib/domain/ogrenci-gecmisi";
 import type { Basvuru, BasvuruDurumu, Belge } from "@/lib/domain/types";
 import { Suspense } from "react";
 import { DEMO_DONEM } from "@/lib/mock-data";
@@ -140,7 +141,10 @@ async function AnaSayfaIcerigi() {
           </ol>
         </section>
         <div className="xl:col-start-2 xl:row-span-2 xl:row-start-1 xl:self-stretch">{asistan}</div>
-        <div className="min-w-0 xl:col-start-1"><SurecListesi basvuru={b} ek1={ek1} /></div>
+        <div className="flex min-w-0 flex-col gap-4 xl:col-start-1">
+          <SurecListesi basvuru={b} ek1={ek1} />
+          <BasvuruGecmisi olaylar={ogrenciGecmisi(b.gecmis)} />
+        </div>
       </div>
     </>
   );
@@ -209,7 +213,7 @@ function SurecListesi({ basvuru, ek1 }: { basvuru: Basvuru; ek1: Belge | undefin
           chip: { ton: asama > 1 ? "ok" : "sig", metin: asama > 1 ? "Onaylandı" : DURUM_BILGISI[basvuru.durum].etiket },
           aciklama:
             basvuru.durum === "INCELENIYOR"
-              ? "Doç. Dr. H. Güneş incelemeye aldı. Onaylanınca sigorta girişin için staj bürosuna iletilecek."
+              ? "Komisyon başvurunu incelemeye aldı. Onaylanınca sigorta girişin için staj bürosuna iletilecek."
               : basvuru.durum === "DUZELTME_BEKLIYOR" && duzeltmeNotlari(basvuru).length
                 ? `Komisyon notu: ${duzeltmeNotlari(basvuru).join(" ")}`
                 : DURUM_BILGISI[basvuru.durum].ogrenciMesaji,
@@ -248,6 +252,57 @@ function SurecListesi({ basvuru, ek1 }: { basvuru: Basvuru; ek1: Belge | undefin
         ))}
       </div>
     </Panel>
+  );
+}
+
+/** Kapalıyken gösterilen olay sayısı. */
+const ILK_OLAYLAR = 3;
+
+/** Başvuruda ne zaman ne oldu: en yeni üstte, eskiler "Tümünü göster" altında. */
+function BasvuruGecmisi({ olaylar }: { olaylar: GecmisOlayi[] }) {
+  if (!olaylar.length) return null;
+  const eskiler = olaylar.slice(ILK_OLAYLAR);
+  return (
+    <Panel>
+      <PanelBaslik baslik="Başvuru geçmişi" sag={`${olaylar.length} olay`} />
+      <div className="px-6 pb-5 pt-2">
+        <OlayListesi olaylar={olaylar.slice(0, ILK_OLAYLAR)} />
+        {eskiler.length > 0 && (
+          <details className="group/gecmis mt-3">
+            <summary className="cursor-pointer list-none text-[13px] font-semibold text-signal hover:underline [&::-webkit-details-marker]:hidden">
+              <span className="group-open/gecmis:hidden">Tümünü göster ({eskiler.length} olay daha)</span>
+              <span className="hidden group-open/gecmis:inline">Eskileri gizle</span>
+            </summary>
+            <div className="mt-3"><OlayListesi olaylar={eskiler} /></div>
+          </details>
+        )}
+      </div>
+    </Panel>
+  );
+}
+
+function OlayListesi({ olaylar }: { olaylar: GecmisOlayi[] }) {
+  return (
+    <ol className="relative flex flex-col gap-3.5 before:absolute before:bottom-2 before:left-[5px] before:top-2 before:w-px before:bg-edge">
+      {olaylar.map((o, i) => (
+        <li key={i} className="relative flex gap-3.5 text-[13.5px]">
+          <span className="relative z-[1] mt-[5px] size-[11px] shrink-0 rounded-full border-2 border-card bg-signal" aria-hidden="true" />
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+              <span className="font-medium">{o.baslik}</span>
+              <time dateTime={o.tarih} className="text-[12.5px] text-ink-5">{tarihYaz(o.tarih, true)}</time>
+            </div>
+            {o.detay && <p className="mt-0.5 text-[13px] text-ink-3 wrap-anywhere">{o.detay}</p>}
+            {o.tamNot && (
+              <details className="mt-1">
+                <summary className="cursor-pointer text-[13px] font-medium text-signal">Notun tamamı</summary>
+                <p className="mt-1.5 whitespace-pre-line rounded-xl bg-amber-bg px-3 py-2 text-[13px] text-amber wrap-anywhere">{o.tamNot}</p>
+              </details>
+            )}
+          </div>
+        </li>
+      ))}
+    </ol>
   );
 }
 
