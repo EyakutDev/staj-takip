@@ -27,3 +27,6 @@ export function belgeYuklenebilirMi(durum: BasvuruDurumu, tur: YuklenebilenBelge
 export function belgeDosyaYolu(belgeId: string, surum: number) {
   return `/api/belgeler/${encodeURIComponent(belgeId)}/${surum}`;
 }
+
+/** Başvuru formundaki belge satırının çapası; ana sayfadaki bağlantılar buraya gelir. */
+export const belgeCapasi = (tur: BelgeTuru) => `belge-${tur}`;

@@ -3,7 +3,7 @@
 import clsx from "clsx";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ArrowRight, Check, CheckCircle2 } from "lucide-react";
 import { BelgeYukle } from "@/components/belgeler/belge-yukle";
 import { BelgeSurumleri } from "@/components/belgeler/belge-surumleri";
@@ -13,7 +13,7 @@ import { BASVURU_BELGE_ADI, basvuruOnKontrolu, type OnKontrol, type OnKontrolSev
 import { DURUM_BILGISI } from "@/lib/domain/durum";
 import { bitisTarihiBul } from "@/lib/domain/tarih-ayarlayici";
 import type { Basvuru, Belge, BelgeTuru } from "@/lib/domain/types";
-import { belgeYuklenebilirMi } from "@/lib/belgeler/dosya";
+import { belgeCapasi, belgeYuklenebilirMi } from "@/lib/belgeler/dosya";
 import { HazirBelgeler } from "./hazir-belgeler";
 
 const BELGE_ADI = BASVURU_BELGE_ADI;
@@ -68,6 +68,13 @@ export function BasvuruFormu({
   // Canlıda ekran başvurunun kayıtlı durumundan gelir: gönderildikten sonra form kapanır.
   const durumGonderilebilir = basvuru.durum === "TASLAK" || basvuru.durum === "DUZELTME_BEKLIYOR";
   const gonderildi = canli ? !durumGonderilebilir : demoGonderildi;
+
+  // Ana sayfadan belge satırına gelindiyse (#belge-…) o satıra kaydır: form istek anında çizildiği
+  // için tarayıcının kendi kaydırması satırı bulamayabilir.
+  useEffect(() => {
+    const id = window.location.hash.slice(1);
+    if (id.startsWith("belge-")) document.getElementById(id)?.scrollIntoView({ block: "center" });
+  }, []);
 
   const cmt = cumartesi === "E";
   const onKontrol = useMemo(
@@ -394,7 +401,7 @@ function SayfaIkonu() {
 function BelgeSatiri({ tur, belge, yukleyici }: { tur: BelgeTuru; belge?: Belge; yukleyici?: React.ReactNode }) {
   const dosya = belge?.surumler.at(-1);
   return (
-    <div className="flex items-start gap-3.5 rounded-[20px] bg-surface px-3.5 py-3 max-sm:flex-wrap">
+    <div id={belgeCapasi(tur)} className="flex scroll-mt-24 items-start gap-3.5 rounded-[20px] bg-surface px-3.5 py-3 max-sm:flex-wrap">
       <SayfaIkonu />
       <div className="min-w-0 flex-1 max-sm:order-last max-sm:basis-full">
         <div className="font-semibold">{BELGE_ADI[tur]}</div>

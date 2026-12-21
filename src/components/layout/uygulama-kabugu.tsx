@@ -3,6 +3,7 @@ import { Suspense, type ReactNode } from "react";
 import { LogOut } from "lucide-react";
 import { Avatar } from "@/components/ui";
 import { gecerliKullanici } from "@/lib/oturum/sunucu";
+import { belgeSonGunu, gunFarki } from "@/lib/domain/kurallar";
 import { listedekiler } from "@/lib/domain/kuyruk";
 import { sekmedekiler } from "@/lib/domain/sorular";
 import { basvurulariOku, firmaGruplariOku, ogrencininBasvurusu, raporGunu, soruGruplariOku } from "@/lib/veri/okuma";
@@ -54,9 +55,12 @@ const ROL_ADI: Record<PanelRolu, string> = {
 
 const ONCESI = new Set(["TASLAK", "GONDERILDI", "INCELENIYOR", "DUZELTME_BEKLIYOR", "ONAYLANDI", "BUROYA_ILETILDI"]);
 
+/** Belgeleri henüz öğrencide olan durumlar: son yükleme günü yalnızca bunlarda gösterilir. */
+const BELGE_BEKLENEN = new Set(["TASLAK", "DUZELTME_BEKLIYOR"]);
+
 /**
  * Menünün altındaki staj tarihi: staj başlamadıysa başlangıç, stajdaysa bitiş. Sonrasında
- * ya da başvuru yokken gösterilmez.
+ * ya da başvuru yokken gösterilmez. Belge yüklemesi sürüyorsa altında md. 21'in son günü yazar.
  */
 async function StajTarihiKarti() {
   const b = await ogrencininBasvurusu();
@@ -65,13 +69,16 @@ async function StajTarihiKarti() {
   if (!stajda && !ONCESI.has(b.durum)) return null;
   const tarih = stajda ? b.bitis : b.baslangic;
   const bugun = await raporGunu();
-  const kalan = Math.round((Date.parse(`${tarih}T00:00:00Z`) - Date.parse(`${bugun}T00:00:00Z`)) / 86_400_000);
+  const kalan = gunFarki(bugun, tarih);
+  const sonGun = BELGE_BEKLENEN.has(b.durum) ? belgeSonGunu(b.baslangic) : undefined;
+  const sonGunKalan = sonGun ? gunFarki(bugun, sonGun) : 0;
   const d = new Date(`${tarih}T00:00:00Z`);
   const gun = d.toLocaleDateString("tr-TR", { day: "numeric", timeZone: "UTC" });
   const ay = d.toLocaleDateString("tr-TR", { month: "short", timeZone: "UTC" });
   const yil = `${d.toLocaleDateString("tr-TR", { weekday: "long", timeZone: "UTC" })} · ${d.getUTCFullYear()}`;
   return (
-    <Link href="/ogrenci/defter" className="mt-4 flex items-center gap-3 rounded-[20px] bg-signal-bg p-3 hover:shadow-[inset_0_0_0_1.5px_var(--signal)]">
+    <div className="mt-4 rounded-[20px] bg-signal-bg">
+    <Link href="/ogrenci/defter" className="flex items-center gap-3 rounded-[20px] p-3 hover:shadow-[inset_0_0_0_1.5px_var(--signal)]">
       <span className="grid w-12 shrink-0 overflow-hidden rounded-xl bg-card text-center shadow-edge">
         <span className="bg-signal py-0.5 text-[10px] font-semibold uppercase text-white">{ay}</span>
         <span className="py-1 text-[20px] font-[650] leading-none tracking-[-0.03em]">{gun}</span>
@@ -82,6 +89,18 @@ async function StajTarihiKarti() {
         <span className="block text-[12px] text-ink-3">{kalan > 0 ? `${kalan} gün kaldı` : kalan === 0 ? "Bugün" : `${-kalan} gün önce`}</span>
       </span>
     </Link>
+    {sonGun && (
+      <Link href="/ogrenci/basvuru" className="mx-1.5 mb-1.5 block rounded-[14px] bg-card px-3 py-2 leading-tight hover:shadow-[inset_0_0_0_1.5px_var(--signal)]">
+        <span className="block text-[11.5px] text-ink-5">Belgeler için son gün</span>
+        <span className="block text-[13px] font-semibold">
+          {new Date(`${sonGun}T00:00:00Z`).toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}
+        </span>
+        <span className={sonGunKalan < 0 ? "block text-[12px] font-medium text-ember" : "block text-[12px] text-ink-3"}>
+          {sonGunKalan > 0 ? `${sonGunKalan} gün kaldı` : sonGunKalan === 0 ? "Son gün bugün" : `${-sonGunKalan} gün geçti`}
+        </span>
+      </Link>
+    )}
+    </div>
   );
 }
 

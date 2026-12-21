@@ -1,10 +1,11 @@
 import clsx from "clsx";
-import { ArrowRight, Check, Clock3, Plus } from "lucide-react";
+import { ArrowRight, Check, ChevronRight, Clock3, Plus } from "lucide-react";
 import Link from "next/link";
 import { AsistanKarti } from "@/components/asistan/asistan-karti";
 import { Chip, Panel, PanelBaslik, SayfaBasligi, type ChipTonu } from "@/components/ui";
 import { BELGE_CHIP } from "@/components/ui/durum-rozeti";
 import { ORNEK_SORULAR } from "@/lib/asistan/yanitlayici";
+import { belgeCapasi, belgeDosyaYolu } from "@/lib/belgeler/dosya";
 import { BELGE_ETIKETLERI } from "@/lib/config/staj-kurallari";
 import { ANA_ASAMALAR, DURUM_BILGISI, OGRENCI_HERO, asamaIndeksi } from "@/lib/domain/durum";
 import type { Basvuru, BasvuruDurumu, Belge } from "@/lib/domain/types";
@@ -20,6 +21,14 @@ const DEFTER_EYLEMI: Partial<Record<BasvuruDurumu, string>> = {
   STAJDA: "Defterini yükle ve teslim et",
   STAJ_SONU_DUZELTME: "Defter düzeltmesini yükle",
 };
+
+/** Sırası öğrencide olan başvurunun formdaki adımı; düzeltmede ilk işaretli belgeye gider. */
+function basvuruEylemi(b: Basvuru): { href: string; metin: string } | undefined {
+  if (b.durum === "TASLAK") return { href: "/ogrenci/basvuru", metin: "Başvuruya devam et" };
+  if (b.durum !== "DUZELTME_BEKLIYOR") return undefined;
+  const ilk = b.belgeler.find((d) => d.durum === "DUZELTME");
+  return { href: ilk ? `/ogrenci/basvuru#${belgeCapasi(ilk.tur)}` : "/ogrenci/basvuru", metin: "Düzeltmeye başla" };
+}
 
 /** Öğrencinin aşama çizgisi: sigortayı büro yaptığı için gösterilmez (kullanıcı kararı). */
 const OGRENCI_ASAMALARI = ANA_ASAMALAR.map((a, i) => ({ a, i })).filter(({ a }) => a.kisa !== "Sigorta");
@@ -80,7 +89,7 @@ async function AnaSayfaIcerigi() {
     ? { href: "/ogrenci/basvuru", metin: `${DEMO_DONEM} stajı için yeni başvuru` }
     : DEFTER_EYLEMI[b.durum] && process.env.DATABASE_URL
       ? { href: "/ogrenci/defter", metin: DEFTER_EYLEMI[b.durum]! }
-      : undefined;
+      : basvuruEylemi(b);
 
   return (
     <>
@@ -137,7 +146,7 @@ async function AnaSayfaIcerigi() {
   );
 }
 
-type Adim = { ad: string; durum: "bitti" | "acik" | "sirada"; chip?: { ton: ChipTonu; metin: string }; aciklama?: string; href?: string };
+type Adim = { ad: string; durum: "bitti" | "acik" | "sirada"; chip?: { ton: ChipTonu; metin: string }; aciklama?: string; href?: string; yeniSekme?: boolean };
 
 function ek1Ozeti(ek1: Belge | undefined): Adim["chip"] {
   if (!ek1 || ek1.kontroller.length === 0) return { ton: "n", metin: "Yüklenmedi" };
@@ -167,6 +176,14 @@ function SurecListesi({ basvuru, ek1 }: { basvuru: Basvuru; ek1: Belge | undefin
   const belgeAdimi = (d?: Belge): Adim["durum"] =>
     asama > 1 || (d?.surumler.length && d.durum !== "YUKLENMEDI" && d.durum !== "DUZELTME") ? "bitti" : "acik";
 
+  /** Sıra öğrencideyse formdaki satırına, değilse yüklenen son dosyaya götürür. */
+  const belgeBaglantisi = (tur: Belge["tur"]): Pick<Adim, "href" | "yeniSekme"> => {
+    if (basvuruEylemi(basvuru)) return { href: `/ogrenci/basvuru#${belgeCapasi(tur)}` };
+    const d = belge(tur);
+    const dosya = d?.surumler.findLast((s) => s.dosyaVarMi);
+    return d && dosya ? { href: belgeDosyaYolu(d.id, dosya.surum), yeniSekme: true } : {};
+  };
+
   const gruplar: { ad: string; adimlar: Adim[] }[] = [
     {
       ad: "Başvuru",
@@ -176,10 +193,10 @@ function SurecListesi({ basvuru, ek1 }: { basvuru: Basvuru; ek1: Belge | undefin
           durum: "bitti",
           chip: { ton: "n", metin: basvuru.ucretli ? "Ek 2 gerekli" : "Ek 2 gerekmez" },
         },
-        { ad: "EK-1 staj kabul formu", durum: belgeAdimi(ek1), chip: asama > 1 && !ek1 ? undefined : ek1Ozeti(ek1) },
-        { ad: "EK-3 başvuru listesi (Excel)", durum: belgeAdimi(ek3), chip: ek3 && BELGE_CHIP[ek3.durum] },
+        { ad: "EK-1 staj kabul formu", durum: belgeAdimi(ek1), chip: asama > 1 && !ek1 ? undefined : ek1Ozeti(ek1), ...belgeBaglantisi("BASVURU_FORMU") },
+        { ad: "EK-3 başvuru listesi (Excel)", durum: belgeAdimi(ek3), chip: ek3 && BELGE_CHIP[ek3.durum], ...belgeBaglantisi("BASVURU_EXCEL") },
         ...(basvuru.ucretli
-          ? [{ ad: "Ek 2 · Ücret formu", durum: belgeAdimi(ek2), chip: ek2 && BELGE_CHIP[ek2.durum] } as Adim]
+          ? [{ ad: "Ek 2 · Ücret formu", durum: belgeAdimi(ek2), chip: ek2 && BELGE_CHIP[ek2.durum], ...belgeBaglantisi("EK2_UCRET_FORMU") } as Adim]
           : []),
       ],
     },
@@ -235,12 +252,17 @@ function SurecListesi({ basvuru, ek1 }: { basvuru: Basvuru; ek1: Belge | undefin
 }
 
 function AdimSatiri({ adim }: { adim: Adim }) {
+  // Bağlantının tıklama alanı bütün satırı kaplar (after:inset-0).
+  const baglanti = "font-medium after:absolute after:inset-0 after:rounded-[22px] group-hover:underline";
   const ad = adim.href
-    ? <Link href={adim.href} className="font-medium text-signal hover:underline">{adim.ad}</Link>
+    ? adim.yeniSekme
+      ? <a href={adim.href} target="_blank" rel="noreferrer" className={baglanti}>{adim.ad}<span className="sr-only"> (yeni sekmede açılır)</span></a>
+      : <Link href={adim.href} className={baglanti}>{adim.ad}</Link>
     : <span className={clsx("font-medium", adim.durum === "sirada" && "text-ink-5")}>{adim.ad}</span>;
+  const ok = adim.href && <ChevronRight className="size-4 shrink-0 self-center text-signal" aria-hidden="true" />;
   if (adim.durum === "acik") {
     return (
-      <div className="flex items-start gap-3 rounded-[22px] bg-card py-3 pl-2.5 pr-3.5 shadow-[0_0_0_1.5px_var(--signal),0_8px_20px_-12px_rgba(34,49,221,.45)]">
+      <div className="group relative flex items-start gap-3 rounded-[22px] bg-card py-3 pl-2.5 pr-3.5 shadow-[0_0_0_1.5px_var(--signal),0_8px_20px_-12px_rgba(34,49,221,.45)]">
         <span className="grid size-[30px] shrink-0 place-items-center rounded-full bg-signal text-white shadow-[0_0_0_4px_var(--signal-bg)]">
           <Clock3 className="size-[15px]" />
         </span>
@@ -255,12 +277,13 @@ function AdimSatiri({ adim }: { adim: Adim }) {
           </div>
           {adim.aciklama && <p className="mt-0.5 text-[13px] text-ink-3">{adim.aciklama}</p>}
         </div>
+        {ok}
       </div>
     );
   }
   const bitti = adim.durum === "bitti";
   return (
-    <div className="flex items-center gap-3 rounded-[22px] bg-surface py-[9px] pl-[9px] pr-3.5">
+    <div className="group relative flex items-center gap-3 rounded-[22px] bg-surface py-[9px] pl-[9px] pr-3.5">
       <span
         className={clsx(
           "grid size-[30px] shrink-0 place-items-center rounded-full",
@@ -277,6 +300,7 @@ function AdimSatiri({ adim }: { adim: Adim }) {
           </Chip>
         )}
       </div>
+      {ok}
     </div>
   );
 }

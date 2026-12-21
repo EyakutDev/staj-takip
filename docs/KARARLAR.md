@@ -128,6 +128,9 @@ hocaya veya fakülteye sorulmalı; diğerleri teknik kararlar ve değiştirilebi
     Asistan sağ sütunda boydan boya, süreç solda. Sıradaki tarih kartı kaldırıldı; staj
     başlangıcı kenar menüsünün altında. Öğrencinin aşama çizgisinde Sigorta gösterilmez (büro
     yapar); Not aşaması not girilince yeşile döner.
+34. **Mevcut tasarım kalıyor, mor kullanılmıyor** (kullanıcı kararı, 22.12.2026). Yeni tema
+    denenmez; işlev eklenir ve yerleşim ayarlanır. Ana sayfa öğrenciyi doğrudan işe götürür:
+    düzeltme düğmesi, tıklanan belge satırları ve belgeler için son gün (md. 21).
 
 ## Varsayımlar (doğrulanacak)
 

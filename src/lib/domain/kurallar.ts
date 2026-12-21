@@ -29,6 +29,13 @@ export function gunFarki(baslangic: string, bitis: string): number {
   return Math.round((utc(bitis).getTime() - utc(baslangic).getTime()) / 86_400_000);
 }
 
+/** Md. 21: belgelerin yüklenebileceği son gün (başlangıçtan 20 takvim günü önce). */
+export function belgeSonGunu(baslangic: string): string {
+  const d = utc(baslangic);
+  d.setUTCDate(d.getUTCDate() - STAJ_KURALLARI.basvuruEnGecGunOnce);
+  return d.toISOString().slice(0, 10);
+}
+
 /** ISO tarihin haftanın hangi günü olduğu: 0 pazar … 6 cumartesi. */
 export function haftaGunu(iso: string): number {
   return utc(iso).getUTCDay();

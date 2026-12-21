@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   basvuruOnKontrol,
+  belgeSonGunu,
   gonderimEngelliMi,
   isGunuSay,
   takvimPenceresiDenetle,
@@ -19,6 +20,13 @@ describe("T.C. kimlik biçimi", () => {
   });
   it("0 ile başlayanı reddeder", () => {
     expect(tcKimlikBicimiGecerli("01234567890")).toBe(false);
+  });
+});
+
+describe("belgeler için son gün (md. 21)", () => {
+  it("başlangıçtan 20 takvim günü öncedir", () => {
+    expect(belgeSonGunu("2027-07-05")).toBe("2027-06-15");
+    expect(belgeSonGunu("2027-01-10")).toBe("2026-12-21");
   });
 });
 

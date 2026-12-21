@@ -136,7 +136,7 @@ export const ANA_ASAMALAR: { durumlar: BasvuruDurumu[]; etiket: string; kisa: st
 
 /** Öğrenci ana sayfasındaki hero: tek cümlelik durum ve iki kısa not. */
 export const OGRENCI_HERO: Record<BasvuruDurumu, { baslik: string; notlar: string[] }> = {
-  TASLAK: { baslik: "Başvurun taslakta", notlar: ["Kaldığın yerden devam et"] },
+  TASLAK: { baslik: "Başvurun taslakta", notlar: ["Komisyona henüz gönderilmedi"] },
   GONDERILDI: { baslik: "Başvurun gönderildi", notlar: ["Komisyon sıraya aldı", "Senden bir şey beklenmiyor"] },
   INCELENIYOR: { baslik: "Başvurun komisyonda", notlar: ["Karar genelde 1–2 iş günü", "Senden bir şey beklenmiyor"] },
   DUZELTME_BEKLIYOR: { baslik: "Düzeltme istendi", notlar: ["Yalnızca işaretli maddeleri düzelt"] },

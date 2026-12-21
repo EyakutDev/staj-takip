@@ -228,7 +228,7 @@ export function MaddeCubugu({
   );
 }
 
-const AVATAR_RENK = ["#dfe3ff", "#fde2d4", "#d9f0e1", "#fbefc8", "#e8defa", "#d6ecf5"];
+const AVATAR_RENK = ["#dfe3ff", "#fde2d4", "#d9f0e1", "#fbefc8", "#e6e5e1", "#d6ecf5"];
 
 /** Baş harfli yuvarlak avatar; renk addan türetilir. */
 export function Avatar({ ad, boyut = 34, className }: { ad: string; boyut?: number; className?: string }) {

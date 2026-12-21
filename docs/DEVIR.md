@@ -351,7 +351,11 @@ Uygulama henüz yayında değil. Aşağıdaki ekran notlarının bir kısmı esk
    - [x] 27c Yerleşim ve marka: asistan sağ sütunda boydan boya, süreç solda; staj tarihi
      kenar menüsünün altında; yeni kenar menüsü, logo ve asistan işareti; aşama çizgisinde
      Sigorta yok, Not girilince yeşil.
-28. [ ] **Sıradaki iş kullanıcıyla belirlenecek.** Kalan adaylar:
+28. [x] **Ana sayfadan işe geçiş** (22.12.2026, kullanıcı seçti; Claude): "Düzeltmeye başla"
+   düğmesi, tıklanan belge satırları, "Belgeler için son gün" (karar 34).
+29. [ ] **Sıradaki iş kullanıcıyla belirlenecek.** Kalan adaylar:
+   - **Konuşulan öğrenci eklemeleri:** son gün hatırlatması (bildirim ve e-posta), staj
+     tarihlerini takvime ekleme, başvuru geçmişi, staj sırasında günlük not.
    - **Danışman kapsamı:** danışman ekranı bütün tamamlanan stajları listeliyor; yalnızca kendi
      öğrencileri mi görmeli, karar verilmedi. İşaret API'si de aynı kapsamı kullanıyor.
    - **Yayına alma:** uygulama yalnızca yerelde; telefondan açılması için sunucu ve veritabanı gerek.
@@ -364,6 +368,23 @@ Uygulama henüz yayında değil. Aşağıdaki ekran notlarının bir kısmı esk
 ---
 
 ## Devir günlüğü (en yeni en üstte)
+
+### 22.12.2026 · Claude (iş 28: ana sayfadan işe geçiş)
+
+- Kullanıcı 15 tasarım maketini beğenmedi: mevcut tasarım kalıyor, mor kullanılmıyor, yalnızca
+  işlev ve yerleşim ekleniyor (`KARARLAR.md` 34).
+- Ana sayfa durum kutusu: düzeltmede "Düzeltmeye başla" (ilk işaretli belgeye), taslakta
+  "Başvuruya devam et" (`ogrenci/page.tsx`, `basvuruEylemi`).
+- Süreç listesinde satırın tamamı tıklanır. Sıra öğrencideyse formdaki belge satırına
+  (`#belge-<TÜR>`, `belgeCapasi`), değilse yüklenen son dosyaya yeni sekmede gider. Dosyası
+  olmayan örnek kayıtlarda bağlantı yok.
+- Menüdeki tarih kartının altında "Belgeler için son gün" (`belgeSonGunu`, md. 21): yalnızca
+  taslakta ve düzeltmede. Tarih geçtiyse kırmızı.
+- Başvuru formu geri sayımı sabit demo tarihiyle yapıyordu; artık `raporGunu()`.
+- Avatar renklerinden lila çıkarıldı, yerine açık gri.
+- Doğrulama: 1440, 1024 ve 374px, dört demo öğrenci, başsız Chrome; tsc ve lint temiz. Bilinen
+  `prisma-depo.db.test` hatası sürüyor. Yüklenmiş gerçek dosyanın yeni sekmede açılması
+  tarayıcıda denenmedi (demo kayıtlarda dosya yok). OpenAI isteği yapılmadı.
 
 ### 21.12.2026 · Claude (iş 27c: ana sayfa yerleşimi, kenar menüsü, logo)
 

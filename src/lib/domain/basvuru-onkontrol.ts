@@ -1,5 +1,5 @@
 import { BELGE_ETIKETLERI, STAJ_KURALLARI, gerekliBasvuruBelgeleri } from "../config/staj-kurallari";
-import { aralikTatilleri, gunFarki, haftaGunu, isGunuSay, takvimPenceresiDenetle } from "./kurallar";
+import { aralikTatilleri, belgeSonGunu, gunFarki, haftaGunu, isGunuSay, takvimPenceresiDenetle } from "./kurallar";
 import { bitisTarihiBul } from "./tarih-ayarlayici";
 import type { Belge, BelgeTuru } from "./types";
 
@@ -93,9 +93,7 @@ export function basvuruOnKontrolu(
     if (haftaGunu(girdi.baslangic) !== 1)
       k.push({ baslik: "Başlangıç pazartesi değil", alt: "Özel bir durum yoksa staj pazartesi başlar (el kitabı)", seviye: "uyari" });
 
-    const sonGun = new Date(`${girdi.baslangic}T00:00:00Z`);
-    sonGun.setUTCDate(sonGun.getUTCDate() - STAJ_KURALLARI.basvuruEnGecGunOnce);
-    const sonGunIso = sonGun.toISOString().slice(0, 10);
+    const sonGunIso = belgeSonGunu(girdi.baslangic);
     const kalan = gunFarki(bugun, sonGunIso);
     k.push(
       kalan >= 0
