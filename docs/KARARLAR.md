@@ -137,6 +137,11 @@ hocaya veya fakülteye sorulmalı; diğerleri teknik kararlar ve değiştirilebi
     "Komisyon" yazar; sistem kontrolleri ve iç ayrıntılar gösterilmez. Düzeltme notunun tamamı
     geçmişte saklanır, sonraki karar onu değiştirmez.
 
+37. **Staj günlüğünü yalnızca öğrenci görür** (kullanıcı kararı, 22.12.2026). Öğrenci stajdayken
+    her iş günü için not yazar; staj bitince notlar tek metin dosyası olarak iner ve defter bunlara
+    bakarak hazırlanır. Notlar komisyona, danışmana ve asistana gitmez; gelecek güne yazılmaz,
+    staj onaylanınca yalnızca okunur. Düzen Notion'dan uyarlandı, renkler mevcut tasarımın.
+
 ## Varsayımlar (doğrulanacak)
 
 - Md. 21'deki 20 gün takvim günü olarak sayılır.

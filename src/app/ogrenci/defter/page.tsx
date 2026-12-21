@@ -1,18 +1,21 @@
 import Link from "next/link";
-import { ArrowLeft, ArrowUpRight, BookOpen, Building2, CalendarDays, Check, FileText } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, BookOpen, Building2, CalendarDays, Check, FileText, Lock } from "lucide-react";
 import { Chip, Panel, PanelBaslik, SayfaBasligi, tarihYaz } from "@/components/ui";
 import { BELGE_CHIP, DurumRozeti } from "@/components/ui/durum-rozeti";
 import { BELGE_ETIKETLERI } from "@/lib/config/staj-kurallari";
 import { DURUM_BILGISI, OGRENCI_HERO } from "@/lib/domain/durum";
 import type { Belge } from "@/lib/domain/types";
 import { Suspense } from "react";
-import { ogrencininBasvurusu } from "@/lib/veri/okuma";
+import { asistanBaglami, ogrencininBasvurusu, raporGunu } from "@/lib/veri/okuma";
 import { BelgeYukle } from "@/components/belgeler/belge-yukle";
 import { BelgeSurumleri } from "@/components/belgeler/belge-surumleri";
 import { belgeYuklenebilirMi } from "@/lib/belgeler/dosya";
 import { defterTeslimEngeli } from "@/lib/basvuru/staj-asamasi-plani";
 import { DEMO_BUGUN } from "@/lib/mock-data";
+import { gunluguOku } from "@/lib/gunluk/kayit";
+import { gunlukGunleri, gunlukOkunur, gunlukYazilir } from "@/lib/gunluk/plan";
 import { StajAdimDugmesi } from "./staj-adimi";
+import { StajGunlugu } from "./staj-gunlugu";
 
 const TESLIM_BELGELERI = [
   { tur: "STAJ_DEFTERI", ikon: BookOpen, aciklama: "İmzalı ve kaşeli sayfaları tek PDF olarak hazırla." },
@@ -62,12 +65,42 @@ async function DefterIcerigi() {
   const canli = Boolean(process.env.DATABASE_URL);
   const stajaBaslayabilir = canli && durum === "BUROYA_ILETILDI";
   const defterTeslimEdilebilir = canli && (durum === "STAJDA" || durum === "STAJ_SONU_DUZELTME");
+  const notlar = canli && gunlukOkunur(durum) ? await gunluguOku(basvuru.ogrenci.id, id) : {};
+  const gunler = gunlukOkunur(durum) ? gunlukGunleri({ baslangic, bitis, cumartesi: Boolean(asistanBaglami(basvuru).cumartesi) }) : [];
+  const gunlukVar = canli && gunler.length > 0 && (gunlukYazilir(durum) || Object.keys(notlar).length > 0);
+  // Stajdayken sayfanın işi günlüktür: tanıtım kartının yerini alır.
+  const gunlukBasta = gunlukVar && durum === "STAJDA";
+  const bilgiler = (
+    <Panel className="flex flex-col">
+      <PanelBaslik baslik="Staj bilgilerin" sag={donem} />
+      <dl className="flex flex-col gap-3 px-[22px] pb-5">
+        <div className="flex items-start gap-2.5">
+          <Building2 className="mt-0.5 size-4 shrink-0 text-ink-5" aria-hidden="true" />
+          <div><dt className="text-xs text-ink-5">Firma</dt><dd className="font-semibold">{firma}</dd></div>
+        </div>
+        <div className="flex items-start gap-2.5">
+          <CalendarDays className="mt-0.5 size-4 shrink-0 text-ink-5" aria-hidden="true" />
+          <div><dt className="text-xs text-ink-5">Staj tarihleri</dt><dd className="text-[13px] font-semibold">{tarihYaz(baslangic)} – {tarihYaz(bitis)}</dd></div>
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-edge pt-3">
+          <dt className="text-[13px] text-ink-5">Başvuru durumu</dt>
+          <dd><DurumRozeti durum={durum} /></dd>
+        </div>
+      </dl>
+    </Panel>
+  );
+  const gunluk = gunlukVar && (
+    <Panel className="overflow-hidden">
+      <PanelBaslik baslik="Staj günlüğü" sag={<span className="inline-flex items-center gap-1.5"><Lock className="size-3.5" aria-hidden="true" /> Yalnızca sen görürsün</span>} />
+      <StajGunlugu key={id} basvuruId={id} gunler={gunler} bugun={await raporGunu()} ilkNotlar={notlar} yazilir={gunlukYazilir(durum)} />
+    </Panel>
+  );
 
   return (
     <>
-      <SayfaBasligi baslik="Staj defteri" aciklama="Defter ve sicil fişi" />
+      <SayfaBasligi baslik="Staj defteri" aciklama={gunlukBasta ? "Her iş günü kısa bir not yaz, defterini bunlardan hazırla" : "Defter ve sicil fişi"} />
 
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
+      {!gunlukBasta && <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
         <section className="k-hero p-6 sm:px-7 sm:py-[26px]">
           <div className="relative z-10">
             <div className="mb-4 flex items-center gap-3">
@@ -83,24 +116,9 @@ async function DefterIcerigi() {
           </div>
         </section>
 
-        <Panel className="flex flex-col">
-          <PanelBaslik baslik="Staj bilgilerin" sag={donem} />
-          <dl className="flex flex-col gap-3 px-[22px] pb-5">
-            <div className="flex items-start gap-2.5">
-              <Building2 className="mt-0.5 size-4 shrink-0 text-ink-5" aria-hidden="true" />
-              <div><dt className="text-xs text-ink-5">Firma</dt><dd className="font-semibold">{firma}</dd></div>
-            </div>
-            <div className="flex items-start gap-2.5">
-              <CalendarDays className="mt-0.5 size-4 shrink-0 text-ink-5" aria-hidden="true" />
-              <div><dt className="text-xs text-ink-5">Staj tarihleri</dt><dd className="text-[13px] font-semibold">{tarihYaz(baslangic)} – {tarihYaz(bitis)}</dd></div>
-            </div>
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-edge pt-3">
-              <dt className="text-[13px] text-ink-5">Başvuru durumu</dt>
-              <dd><DurumRozeti durum={durum} /></dd>
-            </div>
-          </dl>
-        </Panel>
-      </div>
+        {bilgiler}
+      </div>}
+      {gunluk}
 
       {stajaBaslayabilir && (
         <Panel className="flex flex-col gap-3 px-[22px] py-5">
@@ -135,6 +153,8 @@ async function DefterIcerigi() {
           )}
         </Panel>
 
+        <div className="flex flex-col gap-4">
+        {gunlukBasta && bilgiler}
         <Panel>
           <PanelBaslik baslik="Teslime hazırlık" />
           <ul className="space-y-2.5 px-[22px] pb-4 text-[13px] text-ink-3">
@@ -151,6 +171,7 @@ async function DefterIcerigi() {
             Bölümün staj duyuruları <ArrowUpRight className="size-3.5" aria-hidden="true" />
           </a>
         </Panel>
+        </div>
       </div>
 
       <Link href="/ogrenci" className="inline-flex w-fit items-center gap-2 px-1 py-1 text-[13px] font-medium text-ink-3 hover:text-signal hover:underline">

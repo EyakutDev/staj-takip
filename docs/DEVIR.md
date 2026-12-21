@@ -358,8 +358,9 @@ Uygulama henüz yayında değil. Aşağıdaki ekran notlarının bir kısmı esk
 30. [x] **Öğrenciye başvuru geçmişi** (22.12.2026, kullanıcı seçti; Claude): ana sayfada olay
    listesi; komisyon notunun tamamı geçmişte (karar 36).
 31. [x] **Takvimime ekle** (22.12.2026, kullanıcı seçti; Claude): menüdeki tarih kartından .ics.
-32. [ ] **Sıradaki iş kullanıcıyla belirlenecek.** Kalan adaylar:
-   - **Konuşulan öğrenci eklemesi:** staj sırasında günlük not (kapsamı önce konuşulacak).
+32. [x] **Staj günlüğü** (22.12.2026, kullanıcı seçti; Claude): defter sayfasında her iş günü için
+   not, metin dosyası olarak indirme. KARARLAR 37.
+33. [ ] **Sıradaki iş kullanıcıyla belirlenecek.** Kalan adaylar:
    - **Danışman kapsamı:** danışman ekranı bütün tamamlanan stajları listeliyor; yalnızca kendi
      öğrencileri mi görmeli, karar verilmedi. İşaret API'si de aynı kapsamı kullanıyor.
    - **Yayına alma:** uygulama yalnızca yerelde; telefondan açılması için sunucu ve veritabanı gerek.
@@ -372,6 +373,27 @@ Uygulama henüz yayında değil. Aşağıdaki ekran notlarının bir kısmı esk
 ---
 
 ## Devir günlüğü (en yeni en üstte)
+
+### 22.12.2026 · Claude (iş 32: staj günlüğü)
+
+- Yeni tablo `GunlukKaydi` (başvuru + gün tekil), geçiş `20261222030000_staj_gunlugu` yalnızca
+  tablo ekler: `npx prisma generate`, `npm run db:deploy`, sunucuyu yeniden başlat.
+- Notlar bilerek `VeriDeposu`, `Basvuru` tipi ve ortak önbellek dışında (`lib/gunluk/kayit.ts`):
+  komisyon ekranlarına ve asistana gitmez. Kayıtta işlem kaydı ya da bildirim yazılmaz.
+- `lib/gunluk/plan.ts`: iş günleri (`kurallar.ts`'e eklenen `isGunleri`; `isGunuSay` artık onu
+  sayar), haftalar, yazma kuralı (STAJDA ve STAJ_SONU_*: bugün ve geçmiş iş günleri; TAMAMLANDI'da
+  yalnızca okunur), en fazla 10.000 karakter, boş not kaydı siler, dosya metni.
+- `PUT/GET /api/basvurular/[id]/gunluk`: sahiplik sorguda (`ogrenciId`). GET, UTF-8 imli .txt.
+- Ekran (`ogrenci/defter/staj-gunlugu.tsx`): Notion düzeni; solda haftalara ayrılmış günler (dar
+  ekranda üstte yatay şerit), sağda çerçevesiz yazı sayfası, "Başlıklarla başla" şablonu. Kaydet
+  düğmesi yok: yazma durunca, gün değişince, odak çıkınca ve sayfadan çıkarken kaydeder; hata olursa
+  not ekranda kalır, "Tekrar dene". Stajdayken günlük tanıtım kartının yerini alır; ana sayfa
+  düğmesi "Günlüğünü yaz".
+- Doğrulama: Ece'ye geçici `STAJDA` başvurusu (7 Ara 2026 – 4 Oca 2027, Yılbaşı atlanır) ve
+  sentetik notlar eklenip denendi: yazma, gün değiştirme, sayfadan çıkıp dönme, bağlantı kopması,
+  silme, yazıp hemen indirme, 1440/1024/374px. Ardından silindi (başvuru 10, günlük 0, işlem 73,
+  bildirim 4: öncekiyle aynı). `prisma-depo.db.test.ts`'teki bilinen tek hata sürüyor (kullanıcının
+  kendi soru verisi). Gerçek telefonda denenmedi. OpenAI isteği yapılmadı.
 
 ### 22.12.2026 · Claude (iş 31: takvime ekleme)
 

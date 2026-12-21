@@ -190,11 +190,25 @@ model Basvuru {
   sigortaGonderimId String?
   sigortaGonderimi  SigortaGonderimi? @relation(fields: [sigortaGonderimId], references: [id])
   ek1Ciktilari      Ek1Cikti[]
+  gunluk            GunlukKaydi[]
   olusturulma       DateTime          @default(now())
   guncellenme       DateTime          @updatedAt
 
   @@index([durum])
   @@index([donem, firmaId])
+}
+
+/// Öğrencinin staj günlüğü: her iş günü için bir not. Yalnızca öğrenci görür (karar 37);
+/// bu yüzden başvuruyla birlikte okunmaz, komisyon ekranlarına ve asistana gitmez.
+model GunlukKaydi {
+  id          String   @id @default(cuid())
+  basvuruId   String
+  basvuru     Basvuru  @relation(fields: [basvuruId], references: [id], onDelete: Cascade)
+  gun         DateTime @db.Date
+  metin       String
+  guncellenme DateTime @updatedAt
+
+  @@unique([basvuruId, gun])
 }
 
 /// PDF indirilirken basılan alanlar. Kaydedilmemiş taslak için dönem yeterlidir.

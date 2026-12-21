@@ -89,7 +89,7 @@ async function AnaSayfaIcerigi() {
   const eylem = yeniAcilabilir
     ? { href: "/ogrenci/basvuru", metin: `${DEMO_DONEM} stajı için yeni başvuru` }
     : DEFTER_EYLEMI[b.durum] && process.env.DATABASE_URL
-      ? { href: "/ogrenci/defter", metin: DEFTER_EYLEMI[b.durum]! }
+      ? { href: "/ogrenci/defter", metin: b.durum === "STAJDA" && bugun <= b.bitis ? "Günlüğünü yaz" : DEFTER_EYLEMI[b.durum]! }
       : basvuruEylemi(b);
 
   return (

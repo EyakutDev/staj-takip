@@ -47,27 +47,32 @@ export interface IsGunuSecenegi {
 }
 
 /**
- * İş günü sayısı (başlangıç ve bitiş dahil). Pazarlar ve verilen tatiller düşülür;
+ * İş günleri (başlangıç ve bitiş dahil). Pazarlar ve verilen tatiller düşülür;
  * cumartesi seçili değilse cumartesiler de düşülür. Cumartesi seçiliyse cumartesiye
  * denk gelen tatil de düşülür (KARARLAR 20).
  */
-export function isGunuSay(
+export function isGunleri(
   baslangic: string,
   bitis: string,
   tatiller: string[] = [],
   secenek: IsGunuSecenegi = {},
-): number {
+): string[] {
   const tatilSeti = new Set(tatiller);
   const bit = utc(bitis);
-  let sayac = 0;
+  const gunler: string[] = [];
   for (let d = utc(baslangic); d <= bit; d.setUTCDate(d.getUTCDate() + 1)) {
     const gun = d.getUTCDay();
     if (gun === 0) continue;
     if (gun === 6 && !secenek.cumartesi) continue;
     if (tatilSeti.has(isoGun(d))) continue;
-    sayac++;
+    gunler.push(isoGun(d));
   }
-  return sayac;
+  return gunler;
+}
+
+/** İş günü sayısı; hangi günlerin sayıldığı için bkz. `isGunleri`. */
+export function isGunuSay(...girdi: Parameters<typeof isGunleri>): number {
+  return isGunleri(...girdi).length;
 }
 
 /** Aralığın kapsadığı yılların resmî ve dinî tatilleri. */
