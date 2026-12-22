@@ -74,7 +74,7 @@ export function GunlukFotograflari({ basvuruId, gun, fotolar, yazilir, degisti }
           <div key={f.id} className="relative">
             <button type="button" onClick={() => setBuyuk(f)} aria-label="Fotoğrafı büyüt"
               className="block size-[76px] overflow-hidden rounded-xl bg-surface shadow-edge sm:size-[88px]">
-              {/* eslint-disable-next-line @next/next/no-img-element -- oturumlu, önbelleksiz kişisel dosya */}
+              {/* eslint-disable-next-line @next/next/no-img-element -- oturumlu, önbelleğe alınmayan kişisel dosya */}
               <img src={`${adres}/${f.id}`} alt="" loading="lazy" className="size-full object-cover" />
             </button>
             {yazilir && (

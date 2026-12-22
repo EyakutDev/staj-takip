@@ -392,17 +392,27 @@ Uygulama henüz yayında değil. Aşağıdaki ekran notlarının bir kısmı esk
   (HEIC de açılabiliyorsa JPEG olur, EXIF ve konum tuvalden geçmez). Deneme: 4032×3024 fotoğraf
   250 KB'tan 41 KB'a indi (sentetik, sade görüntü; gerçek fotoğrafta ~300–500 KB beklenir).
 - Sunucu istemciye güvenmez: `lib/gunluk/jpeg.ts` gerçekten JPEG mi diye bakar, boyutu okur,
-  EXIF/XMP/yorum bölümlerini atar (renk için JFIF, ICC ve Adobe kalır). Sınır 2 MB, 3200 piksel.
+  EXIF/XMP/yorum bölümlerini ve bitişten sonra eklenmiş veriyi (hareketli fotoğraf) atar;
+  renk için JFIF, ICC ve Adobe kalır. Fotoğraf adresi önbelleğe alınmaz (`no-store`). Sınır 2 MB, 3200 piksel.
   Gün başına 5 sınırı başvuru satırı kilitlenerek denetlenir; gün kuralları nottakiyle aynı.
 - Adresler: `POST /api/basvurular/[id]/gunluk/fotograf?gun=`, `GET`/`DELETE …/fotograf/[fotoId]`;
   yalnızca başvurunun sahibi öğrenci. Yeni fotoğraf eklenince `IslemKaydi` ya da bildirim yok.
 - Günlükte gün metninin altında küçük resimler, büyütme, silme, "Fotoğraf" düğmesi; fazla seçilince
   ilk kalan kadarı eklenir. Defterde fotoğraflar notun altına, oranı korunarak, sayfa başına iki
   tane sığacak boyda konur (Word'de denendi: 4 fotoğraf iki sayfaya yayıldı, alt bilgi aynı gün).
+- Başlangıçta fotoğraf adresi `max-age=3600` veriyordu: Elif olarak Ece'nin fotoğrafı tarayıcı
+  önbelleğinden 200 geldi (sunucu 404 veriyordu). Ortak bilgisayarda sızıntı olurdu; `no-store` yapıldı.
+- Tarayıcıda denendi: başka öğrenci Ece'nin gerçek fotoğrafını okuyamıyor, silemiyor, ekleyemiyor
+  (404); gelecek gün ve hafta sonu 400; 6. fotoğraf eklenmiyor; yalnızca fotoğrafı olan gün listede
+  "1 fotoğraf"; TAMAMLANDI'da küçük resimler var, ekleme/silme yok, sunucu 409. 6 MB'lık 4032×3024
+  sentetik fotoğraf telefonda ortalama 259 KB'a iniyor (yükleme ~1 sn). 25 fotoğraflı defter 6,6 MB,
+  1,9 sn'de iniyor; Word'de 30 sayfa, 25 resim, alt bilgiler doğru. `next build` geçti.
+- Not: veritabanını betikle değiştirince (deneme aşaması) sayfa önbellekteki başvuruyu gösterir;
+  sunucuyu yeniden başlat. Gerçek akışta aşama değişince önbellek yenilenir.
 - Denetimler: tsc, eslint (İş 31'den kalan `<a>` takvim bağlantısı uyarısı gerekçeyle susturuldu),
   vitest; bilinen iki `prisma-depo.db.test.ts` hatası (kullanıcının kendi verisi ve Ece'nin deneme
   başvurusu) dışında geçti. Gerçek telefonda denenmedi; HEIC yalnızca tarayıcı açabiliyorsa çalışır.
-- Ece'nin deneme stajında 21 Aralık'a 4 sentetik fotoğraf eklendi. Deneme verisi silinirken
+- Ece'nin deneme stajında 25 sentetik fotoğraf var (7–11 ve 21 Aralık). Deneme verisi silinirken
   `.staj-dosyalari/` içindeki dosyaları da sil (satırlar başvuruyla birlikte gider).
 - OpenAI kullanılmadı. Sıradaki iş kullanıcıyla seçilecek.
 

@@ -20,7 +20,7 @@ export async function GET(_: Request, { params }: Parametre) {
     headers: {
       "Content-Type": "image/jpeg",
       "Content-Length": String(dosya.byteLength),
-      "Cache-Control": "private, max-age=3600",
+      "Cache-Control": "private, no-store",
       "Cross-Origin-Resource-Policy": "same-origin",
       "X-Content-Type-Options": "nosniff",
     },

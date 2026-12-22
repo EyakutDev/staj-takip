@@ -16,7 +16,13 @@ describe("JPEG denetimi", () => {
     expect(j.veri.subarray(-5)).toEqual(Buffer.from([1, 2, 3, 0xff, 0xd9]));
     expect(j.veri.length).toBe(jpeg.length - exif.length);
   });
+  it("bitişten sonra eklenmiş veriyi atar", () => {
+    const j = jpegOku(Buffer.concat([jpeg, Buffer.from("MotionPhoto-video")]))!;
+    expect(j.veri.includes(Buffer.from("MotionPhoto"))).toBe(false);
+    expect(j.veri.subarray(-2)).toEqual(Buffer.from([0xff, 0xd9]));
+  });
   it("JPEG olmayanı ve bozuğu reddeder", () => {
+    expect(jpegOku(jpeg.subarray(0, -2))).toBeNull();
     expect(jpegOku(Buffer.from("%PDF-1.7"))).toBeNull();
     expect(jpegOku(Buffer.from([0x89, 0x50, 0x4e, 0x47]))).toBeNull();
     expect(jpegOku(jpeg.subarray(0, 30))).toBeNull();

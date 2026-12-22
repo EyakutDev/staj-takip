@@ -1,6 +1,7 @@
 /**
  * Yüklenen fotoğrafın gerçekten JPEG olduğunu denetler, boyutunu okur ve üst verisini atar:
- * EXIF, konum, XMP ve yorum bölümleri çıkar; renk için gereken APP0 (JFIF), APP2 (ICC) ve APP14 (Adobe) kalır. Telefonda küçültme bunları zaten
+ * EXIF, konum, XMP ve yorum bölümleri ile bitiş işaretinden (EOI) sonra eklenmiş veri
+ * (hareketli fotoğraf, ikinci resim) çıkar; renk için gereken APP0 (JFIF), APP2 (ICC) ve APP14 (Adobe) kalır. Telefonda küçültme bunları zaten
  * silmeli; sunucu buna güvenmez. Görüntü verisine dokunulmaz.
  */
 export interface Jpeg {
@@ -9,6 +10,7 @@ export interface Jpeg {
   veri: Buffer;
 }
 
+const EOI = Buffer.from([0xff, 0xd9]);
 const SOF = new Set([0xc0, 0xc1, 0xc2, 0xc3, 0xc5, 0xc6, 0xc7, 0xc9, 0xca, 0xcb, 0xcd, 0xce, 0xcf]);
 
 export function jpegOku(girdi: Uint8Array): Jpeg | null {
@@ -32,10 +34,13 @@ export function jpegOku(girdi: Uint8Array): Jpeg | null {
     const ustVeri = (isaret >= 0xe1 && isaret <= 0xef && isaret !== 0xe2 && isaret !== 0xee) || isaret === 0xfe;
     if (!ustVeri) parcalar.push(b.subarray(i, i + 2 + uzunluk));
     i += 2 + uzunluk;
-    // Taramanın başı: buradan sonrası görüntü verisi, olduğu gibi kalır.
+    // Taramanın başı: buradan bitiş işaretine kadar görüntü verisi, olduğu gibi kalır. Sıkıştırılmış
+    // veride FF D9 geçemez (FF'den sonra 00 ya da RST gelir), ilk FF D9 bitiştir.
     if (isaret === 0xda) {
       if (!en || !boy) return null;
-      parcalar.push(b.subarray(i));
+      const bitis = b.indexOf(EOI, i);
+      if (bitis < 0) return null;
+      parcalar.push(b.subarray(i, bitis + 2));
       return { en, boy, veri: Buffer.concat(parcalar) };
     }
   }
