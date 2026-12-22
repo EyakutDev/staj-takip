@@ -5,7 +5,8 @@ import "./globals.css";
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin", "latin-ext"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin", "latin-ext"] });
 
-export const viewport: Viewport = { themeColor: "#2231dd" };
+// viewportFit: çentikli telefonlarda sayfa kenara kadar uzanır; boşlukları safe-area değişkenleri verir.
+export const viewport: Viewport = { themeColor: "#2231dd", viewportFit: "cover" };
 
 export const metadata: Metadata = {
   appleWebApp: { capable: true, title: "Staj Takip" },

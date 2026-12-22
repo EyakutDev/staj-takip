@@ -2,28 +2,29 @@
 
 import clsx from "clsx";
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { flushSync } from "react-dom";
-import { Menu, X } from "lucide-react";
+import { X } from "lucide-react";
 import { Logo } from "@/components/marka";
+import { MENU_DUGMESI, MenuDenetimi } from "./menu-denetimi";
 
 const MENU_KIMLIGI = "kenar-menusu";
 
 /**
  * Kenar menüsünü küçük ekranda soldan açılan çekmeceye çevirir. Menü tek kopyadır: geniş ekranda
- * (lg) 240px yapışkan kenar, dar ekranda gizli; üst çubuktaki düğmeyle açılır. Menü ve kullanıcı
- * kartı sunucuda çizilip `kenar` olarak gelir; burada yalnızca açık/kapalı durumu tutulur.
+ * (lg) 240px yapışkan kenar, dar ekranda gizli; alttaki cam çubuğun "Menü" düğmesiyle açılır.
+ * Telefonda sık kullanılan sayfalar o çubuktadır (`alt`, bkz. AltCubuk). Menü, çubuk ve kullanıcı
+ * kartı sunucuda çizilip gelir; burada yalnızca açık/kapalı durumu tutulur.
  * URL'ye (usePathname) bakılmaz: bağlantıya tıklanınca çekmece kendini kapatır.
  */
-export function MobilKabuk({ kenar, children }: { kenar: ReactNode; children: ReactNode }) {
+export function MobilKabuk({ kenar, alt, children }: { kenar: ReactNode; alt: ReactNode; children: ReactNode }) {
   const [acik, setAcik] = useState(false);
-  const menuDugmesi = useRef<HTMLButtonElement>(null);
   const kapatDugmesi = useRef<HTMLButtonElement>(null);
 
-  /** Kapatır ve odağı menü düğmesine geri verir (üst çubuk önce inert'ten çıkmalı: flushSync). */
+  /** Kapatır ve odağı alt çubuktaki menü düğmesine geri verir (çubuk önce inert'ten çıkmalı: flushSync). */
   const kapat = useCallback(() => {
     flushSync(() => setAcik(false));
-    menuDugmesi.current?.focus();
+    document.getElementById(MENU_DUGMESI)?.focus();
   }, []);
 
   useEffect(() => {
@@ -48,12 +49,15 @@ export function MobilKabuk({ kenar, children }: { kenar: ReactNode; children: Re
     };
   }, [acik, kapat]);
 
+  const denetim = useMemo(() => ({ ac: () => setAcik(true), acik }), [acik]);
+
   /** Menüdeki bir bağlantıya tıklanınca (gezinme) çekmece kapanır. Çıkış düz formdur, sayfa yenilenir. */
   const kenardaTik = (e: MouseEvent<HTMLElement>) => {
     if (acik && (e.target as Element).closest("a")) setAcik(false);
   };
 
   return (
+    <MenuDenetimi.Provider value={denetim}>
     <div className="grid min-h-screen grid-cols-1 bg-board max-lg:grid-rows-[auto_1fr] lg:grid-cols-[240px_minmax(0,1fr)]">
       <aside
         id={MENU_KIMLIGI}
@@ -86,28 +90,26 @@ export function MobilKabuk({ kenar, children }: { kenar: ReactNode; children: Re
 
       <header
         inert={acik}
-        className="sticky top-0 z-20 flex items-center gap-2 bg-board/95 px-2.5 py-2.5 backdrop-blur lg:hidden"
+        className="sticky top-0 z-20 flex items-center gap-2 bg-board/90 px-4 pb-2.5 pt-[max(10px,env(safe-area-inset-top))] backdrop-blur-xl lg:hidden"
       >
-        <button
-          ref={menuDugmesi}
-          type="button"
-          onClick={() => setAcik(true)}
-          aria-label="Menüyü aç"
-          aria-expanded={acik}
-          aria-controls={MENU_KIMLIGI}
-          className="grid size-10 place-items-center rounded-full text-ink-3 hover:bg-card hover:text-ink"
-        >
-          <Menu className="size-5" />
-        </button>
-        <Link href="/" className="flex items-center gap-2.5 text-base font-bold tracking-[-0.01em]">
+        <Link href="/" className="flex min-h-10 items-center gap-2.5 text-base font-bold tracking-[-0.01em]">
           <Logo className="size-7" />
           Staj Takip
         </Link>
       </header>
 
-      <main inert={acik} className="flex min-w-0 flex-col gap-4 px-4 pb-6 pt-4 max-lg:pt-1 lg:pl-4 lg:pr-6">
+      <main inert={acik} className="flex min-w-0 flex-col gap-4 px-4 pb-6 pt-4 max-lg:pb-[calc(env(safe-area-inset-bottom)+104px)] max-lg:pt-1 lg:pl-4 lg:pr-6">
         {children}
       </main>
+
+      {/* Telefonda altta yüzen cam çubuk; mevcut renkler, yarı saydam kart zemini ve bulanıklık. */}
+      <div
+        inert={acik}
+        className="fixed inset-x-3 bottom-[max(10px,env(safe-area-inset-bottom))] z-30 mx-auto max-w-[480px] rounded-[28px] bg-card/75 p-1.5 shadow-[0_0_0_1px_var(--edge),0_12px_32px_-12px_rgba(23,24,26,.28)] backdrop-blur-xl backdrop-saturate-150 lg:hidden"
+      >
+        {alt}
+      </div>
     </div>
+    </MenuDenetimi.Provider>
   );
 }

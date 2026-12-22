@@ -8,7 +8,7 @@ import { MesajListesi, Oneriler, SoruKutusu, useSohbet } from "./sohbet";
 import { AsistanIsareti } from "@/components/marka";
 
 
-/** Ana sayfa dışındaki öğrenci sayfalarında sağ altta duran küçük sohbet penceresi. */
+/** Ana sayfa dışındaki öğrenci sayfalarında sağ altta duran küçük sohbet penceresi. Telefonda yok: asistan alt çubukta. */
 export function StajAsistani() {
   const yol = usePathname();
   const [acik, setAcik] = useState(false);
@@ -18,7 +18,7 @@ export function StajAsistani() {
   if (yol === "/ogrenci" || yol === "/ogrenci/asistan") return null;
 
   return (
-    <>
+    <div className="max-lg:hidden">
       {acik && (
         <div className="fixed bottom-24 right-6 z-30 flex h-[520px] max-h-[calc(100dvh-7rem)] w-[min(380px,calc(100vw-3rem))] flex-col overflow-hidden rounded-pane bg-card shadow-[0_0_0_1px_var(--edge),0_16px_32px_-16px_rgba(23,24,26,.35)]">
           <div className="flex items-center gap-2.5 px-[22px] pb-2.5 pt-[18px]">
@@ -50,6 +50,6 @@ export function StajAsistani() {
           <AsistanIsareti className="size-14" />
         )}
       </button>
-    </>
+    </div>
   );
 }

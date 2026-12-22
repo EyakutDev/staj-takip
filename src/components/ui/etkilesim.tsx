@@ -133,7 +133,7 @@ export function Toast({ icerik, kapat, sure = 4500 }: { icerik: ToastIcerik | nu
   return (
     <div
       role={icerik.hata ? "alert" : "status"}
-      className="fixed bottom-6 right-4 z-50 flex w-[min(340px,calc(100vw-2rem))] sm:right-6 items-start gap-3 rounded-[22px] bg-card px-4 py-3.5 shadow-[0_0_0_1px_var(--edge),0_18px_40px_-18px_rgba(23,24,26,.35)]"
+      className="fixed bottom-6 right-4 z-50 max-lg:bottom-[calc(max(10px,env(safe-area-inset-bottom))+84px)] flex w-[min(340px,calc(100vw-2rem))] sm:right-6 items-start gap-3 rounded-[22px] bg-card px-4 py-3.5 shadow-[0_0_0_1px_var(--edge),0_18px_40px_-18px_rgba(23,24,26,.35)]"
     >
       <span className={clsx("grid size-8 shrink-0 place-items-center rounded-full", icerik.hata ? "bg-ember-bg text-ember" : "bg-ok-bg text-ok")}>
         {icerik.hata ? <TriangleAlert className="size-4" strokeWidth={2.4} /> : <Check className="size-4" strokeWidth={2.6} />}

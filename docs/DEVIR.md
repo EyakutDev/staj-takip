@@ -371,13 +371,15 @@ Uygulama henüz yayında değil. Aşağıdaki ekran notlarının bir kısmı esk
    fotoğrafları seçilir, sıralanır, telefonda tek PDF yapılıp yüklenir.
 37. [x] **Komisyon menüsü** (22.12.2026, kullanıcı seçti; Claude): başvuru ayrıntısı bulunduğu
    listenin adresinde açılır, menü doğru listeyi gösterir.
-38. [ ] **Sıradaki iş:** kullanıcıyla seçilecek. Adaylar:
+38. [x] **Mobilde uygulama hissi** (22.12.2026, kullanıcı "önerin neyse" dedi; Claude): telefonda
+   altta yüzen cam çubuk (mevcut renkler, mor yok), menü düğmesi çubukta, güvenli alan boşlukları,
+   büyük başlık; yüzen asistan düğmesi telefonda çubuktaki Asistan sekmesine bırakıldı.
+39. [ ] **Sıradaki iş:** kullanıcıyla seçilecek. Adaylar:
    - **Danışman kapsamı:** danışman ekranı bütün tamamlanan stajları listeliyor; yalnızca kendi
      öğrencileri mi görmeli, karar verilmedi. İşaret API'si de aynı kapsamı kullanıyor.
    - **Yayına alma:** uygulama yalnızca yerelde; telefondan açılması için sunucu ve veritabanı gerek.
-   - **Mobilde gerçek uygulama hissi** (kullanıcı isteği, 22.12.2026; sonraya bırakıldı): altta
-     yüzen, cam görünümlü (liquid glass, özgün; mor yok) gezinme çubuğu, telefonda yan menü yerine;
-     asistan düğmesi çubuğa; büyük başlık, güvenli alan boşlukları, ana ekrana ekleme (PWA).
+   - **Mobil devamı:** gerçek bir telefonda (iPhone/Android, ana ekrana eklenmiş halde) deneme;
+     çentik ve alt çizgi boşlukları yalnızca tarayıcı benzetiminde denendi.
 
 ## Açık sorular
 
@@ -387,6 +389,23 @@ Uygulama henüz yayında değil. Aşağıdaki ekran notlarının bir kısmı esk
 ---
 
 ## Devir günlüğü (en yeni en üstte)
+
+### 22.12.2026 · Claude (iş 38: mobilde uygulama hissi)
+
+- Telefonda (lg altı) üstteki menü düğmesi kalktı; altta yüzen cam çubuk geldi (`AltCubuk`,
+  `yan-menu.tsx`). Öğrenci: Ana sayfa, Başvurum, Defter, Asistan, Menü. Komisyon: İncelenecek,
+  Düzeltmede, Sorular, Staj sonu (sayaçlarıyla), Menü; Sigorta, Firmalar, Ayarlar menüde ve
+  oradayken "Menü" seçili görünür. Danışman: Notlar, Menü. "Menü" eski çekmeceyi açar; kapanınca
+  odak düğmeye döner (`menu-denetimi.tsx`).
+- Cam görünüm: yarı saydam kart zemini + bulanıklık + 1px çerçeve; yeni renk yok.
+- `viewportFit: "cover"`; üst çubuk ve alt çubuk `env(safe-area-inset-*)` boşluklarını kullanır,
+  ana alanın altında çubuk kadar boşluk var. Bildirim kutusu (toast) çubuğun üstünde açılır.
+- Yüzen asistan düğmesi telefonda gizli (çubukta Asistan sekmesi var); masaüstünde aynı.
+- Telefonda sayfa başlıkları 28px. Dokununca çıkan gri kutu kapatıldı, sekmelerde basılma görünümü.
+- PWA bildirimi (manifest, ikonlar) zaten vardı; değişmedi.
+- Denendi (390×844 benzetim): üç rolde seçili sekme doğru, yatay taşma yok, çekmece açılıp
+  kapanıyor, masaüstünde çubuk gizli. Gerçek telefonda denenmedi.
+- Denetimler: tsc, eslint, vitest (bilinen iki `prisma-depo.db.test.ts` hatası dışında), build.
 
 ### 22.12.2026 · Claude (iş 37: komisyon menüsü)
 

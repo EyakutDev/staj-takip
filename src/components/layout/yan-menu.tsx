@@ -3,6 +3,8 @@
 import clsx from "clsx";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useContext } from "react";
+import { MENU_DUGMESI, MenuDenetimi } from "./menu-denetimi";
 import { sekmedekiler } from "@/lib/domain/sorular";
 import type { SoruGrubu } from "@/lib/domain/types";
 import {
@@ -12,6 +14,7 @@ import {
   FileText,
   House,
   Inbox,
+  LayoutGrid,
   MessageCircle,
   RotateCcw,
   Send,
@@ -23,24 +26,32 @@ export type PanelRolu = "ogrenci" | "komisyon" | "danisman";
 /** Menü sayacı: `bekliyor` ise işlem bekleyen sayaç mavi gösterilir. */
 export type MenuSayaclari = Partial<Record<string, { n: number; bekliyor?: boolean }>>;
 
-const MENULER: Record<PanelRolu, { href: string; etiket: string; ikon: typeof Inbox }[]> = {
+/** `alt`: telefonda alttaki çubukta da durur (`kisa` oradaki etiket); ötekiler yalnızca menüde. */
+type MenuOgesi = { href: string; etiket: string; ikon: typeof Inbox; alt?: true; kisa?: string };
+
+const MENULER: Record<PanelRolu, MenuOgesi[]> = {
   ogrenci: [
-    { href: "/ogrenci", etiket: "Ana sayfa", ikon: House },
-    { href: "/ogrenci/basvuru", etiket: "Başvurum", ikon: FileText },
-    { href: "/ogrenci/defter", etiket: "Staj defteri", ikon: BookOpen },
-    { href: "/ogrenci/asistan", etiket: "Asistan", ikon: MessageCircle },
+    { href: "/ogrenci", etiket: "Ana sayfa", ikon: House, alt: true },
+    { href: "/ogrenci/basvuru", etiket: "Başvurum", ikon: FileText, alt: true },
+    { href: "/ogrenci/defter", etiket: "Staj defteri", ikon: BookOpen, alt: true, kisa: "Defter" },
+    { href: "/ogrenci/asistan", etiket: "Asistan", ikon: MessageCircle, alt: true },
   ],
   komisyon: [
-    { href: "/komisyon", etiket: "İncelenecek", ikon: Inbox },
-    { href: "/komisyon/duzeltme", etiket: "Düzeltmede", ikon: RotateCcw },
+    { href: "/komisyon", etiket: "İncelenecek", ikon: Inbox, alt: true },
+    { href: "/komisyon/duzeltme", etiket: "Düzeltmede", ikon: RotateCcw, alt: true },
     { href: "/komisyon/sigorta", etiket: "Sigorta", ikon: Send },
-    { href: "/komisyon/sorular", etiket: "Sorular", ikon: MessageCircle },
+    { href: "/komisyon/sorular", etiket: "Sorular", ikon: MessageCircle, alt: true },
     { href: "/komisyon/firmalar", etiket: "Firmalar", ikon: Building2 },
-    { href: "/komisyon/staj-sonu", etiket: "Staj sonu", ikon: BookOpen },
+    { href: "/komisyon/staj-sonu", etiket: "Staj sonu", ikon: BookOpen, alt: true },
     { href: "/komisyon/ayarlar", etiket: "Ayarlar", ikon: Settings },
   ],
-  danisman: [{ href: "/danisman", etiket: "Not bekleyenler", ikon: ClipboardList }],
+  danisman: [{ href: "/danisman", etiket: "Not bekleyenler", ikon: ClipboardList, alt: true, kisa: "Notlar" }],
 };
+
+/** Rolün kök sayfası yalnızca kendisi ve başvuru ayrıntısıyla seçili olur; ötekiler alt adresleriyle. */
+function aktifMi(rol: PanelRolu, href: string, yol: string) {
+  return href === `/${rol}` ? yol === href || yol.startsWith(`${href}/basvuru/`) : yol.startsWith(href);
+}
 
 /** Aktif sayfayı vurgulayan menü (URL'ye bağlı olduğu için Suspense içinde render edilir). */
 export function YanMenu({ rol, sayaclar, ilkSorular }: { rol: PanelRolu; sayaclar: MenuSayaclari; ilkSorular: SoruGrubu[] }) {
@@ -60,7 +71,7 @@ function MenuListesi({ rol, sayaclar, yol }: { rol: PanelRolu; sayaclar: MenuSay
   return (
     <nav className="flex flex-col gap-1">
       {MENULER[rol].map(({ href, etiket, ikon: Ikon }) => {
-        const aktif = href === `/${rol}` ? yol === href || yol.startsWith(`${href}/basvuru/`) : yol.startsWith(href);
+        const aktif = aktifMi(rol, href, yol);
         const sayac = sayaclar[href];
         return (
           <Link
@@ -93,5 +104,61 @@ function MenuListesi({ rol, sayaclar, yol }: { rol: PanelRolu; sayaclar: MenuSay
         );
       })}
     </nav>
+  );
+}
+
+/** Telefondaki alt çubuk: sık kullanılan sayfalar ve bütün menüyü açan "Menü" düğmesi. */
+export function AltCubuk({ rol, sayaclar, ilkSorular }: { rol: PanelRolu; sayaclar: MenuSayaclari; ilkSorular: SoruGrubu[] }) {
+  const canli = rol === "komisyon"
+    ? { ...sayaclar, "/komisyon/sorular": { n: sekmedekiler(ilkSorular, "aktarilan").length, bekliyor: true } }
+    : sayaclar;
+  return <AltSekmeler rol={rol} sayaclar={canli} yol={usePathname()} />;
+}
+
+/** Ön-render sırasında gösterilen, vurgusuz alt çubuk. */
+export function AltCubukStatik({ rol, sayaclar }: { rol: PanelRolu; sayaclar: MenuSayaclari }) {
+  return <AltSekmeler rol={rol} sayaclar={sayaclar} yol="" />;
+}
+
+function AltSekmeler({ rol, sayaclar, yol }: { rol: PanelRolu; sayaclar: MenuSayaclari; yol: string }) {
+  const menu = useContext(MenuDenetimi);
+  const sekmeler = MENULER[rol].filter((o) => o.alt);
+  // Alt çubukta olmayan bir sayfadaysa (Sigorta, Firmalar...) "Menü" seçili görünür.
+  const menudeki = yol !== "" && !sekmeler.some((o) => aktifMi(rol, o.href, yol));
+  return (
+    <nav aria-label="Alt menü" className="flex items-stretch gap-1">
+      {sekmeler.map(({ href, etiket, kisa, ikon: Ikon }) => {
+        const aktif = aktifMi(rol, href, yol);
+        const sayac = sayaclar[href];
+        return (
+          <Link key={href} href={href} aria-current={aktif ? "page" : undefined} aria-label={etiket}
+            className={clsx(SEKME, aktif ? "text-signal" : "text-ink-3")}>
+            <SekmeIkonu aktif={aktif}><Ikon className="size-[19px]" strokeWidth={aktif ? 2.2 : 1.9} /></SekmeIkonu>
+            {sayac && sayac.n > 0 && (
+              <b className={clsx(
+                "absolute left-[calc(50%+6px)] top-1 grid h-4 min-w-4 place-items-center rounded-full px-1 text-[10px] font-semibold ring-2 ring-card",
+                sayac.bekliyor ? "bg-signal text-white" : "bg-surface-2 text-ink-3",
+              )}>{sayac.n}</b>
+            )}
+            <span aria-hidden="true">{kisa ?? etiket}</span>
+          </Link>
+        );
+      })}
+      <button id={MENU_DUGMESI} type="button" onClick={menu.ac} aria-label="Menüyü aç" aria-expanded={menu.acik}
+        aria-controls="kenar-menusu" className={clsx(SEKME, menudeki ? "text-signal" : "text-ink-3")}>
+        <SekmeIkonu aktif={menudeki}><LayoutGrid className="size-[19px]" strokeWidth={menudeki ? 2.2 : 1.9} /></SekmeIkonu>
+        <span aria-hidden="true">Menü</span>
+      </button>
+    </nav>
+  );
+}
+
+const SEKME = "relative flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-[20px] text-[11px] font-medium transition active:scale-95 active:bg-surface/80";
+
+function SekmeIkonu({ aktif, children }: { aktif: boolean; children: React.ReactNode }) {
+  return (
+    <span className={clsx("grid h-7 w-12 place-items-center rounded-full transition", aktif && "bg-signal-bg")}>
+      {children}
+    </span>
   );
 }

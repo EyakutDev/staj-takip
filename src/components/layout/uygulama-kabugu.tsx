@@ -10,7 +10,7 @@ import { listedekiler } from "@/lib/domain/kuyruk";
 import { sekmedekiler } from "@/lib/domain/sorular";
 import { basvurulariOku, firmaGruplariOku, ogrencininBasvurusu, raporGunu, soruGruplariOku } from "@/lib/veri/okuma";
 import { MobilKabuk } from "./mobil-kabuk";
-import { YanMenu, YanMenuStatik, type MenuSayaclari, type PanelRolu } from "./yan-menu";
+import { AltCubuk, AltCubukStatik, YanMenu, YanMenuStatik, type MenuSayaclari, type PanelRolu } from "./yan-menu";
 import { Logo } from "@/components/marka";
 
 /** Kenar menüsünün altındaki kullanıcı kartı: oturumdaki kullanıcı ve çıkış düğmesi. */
@@ -119,7 +119,8 @@ async function OgrenciMenusu() {
 
 /**
  * K yerleşimi: 240px kenar menüsü (logo, menü, altta kullanıcı kartı) ve sağda ana alan.
- * Dar ekranda (lg altı) menü üst çubuktaki düğmeyle açılan çekmecedir (bkz. MobilKabuk).
+ * Dar ekranda (lg altı) sık sayfalar alttaki çubukta, bütün menü oradaki "Menü" düğmesiyle açılan
+ * çekmecededir (bkz. MobilKabuk).
  */
 export async function UygulamaKabugu({ rol, children }: { rol: PanelRolu; children: ReactNode }) {
   const s = rol === "komisyon" ? await komisyonSayaclari() : {};
@@ -153,5 +154,11 @@ export async function UygulamaKabugu({ rol, children }: { rol: PanelRolu; childr
     </div>
   );
 
-  return <MobilKabuk kenar={kenar}>{children}</MobilKabuk>;
+  const alt = (
+    <Suspense fallback={<AltCubukStatik rol={rol} sayaclar={s} />}>
+      <AltCubuk rol={rol} sayaclar={s} ilkSorular={ilkSorular} />
+    </Suspense>
+  );
+
+  return <MobilKabuk kenar={kenar} alt={alt}>{children}</MobilKabuk>;
 }
