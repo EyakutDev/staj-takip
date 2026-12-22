@@ -372,10 +372,12 @@ Uygulama henüz yayında değil. Aşağıdaki ekran notlarının bir kısmı esk
 37. [x] **Komisyon menüsü** (22.12.2026, kullanıcı seçti; Claude): başvuru ayrıntısı bulunduğu
    listenin adresinde açılır, menü doğru listeyi gösterir.
 38. [ ] **Sıradaki iş:** kullanıcıyla seçilecek. Adaylar:
-   - **Danışman kapsamı:** danışman bütün tamamlanan stajları görüyor; yalnızca kendi öğrencileri mi?
-   - **Mobilde gerçek uygulama hissi:** alttaki cam görünümlü gezinme çubuğu (mor yok), büyük
-     başlıklar, ana ekrana ekleme (PWA).
-   - **Yayına alma:** sunucu ve veritabanı.
+   - **Danışman kapsamı:** danışman ekranı bütün tamamlanan stajları listeliyor; yalnızca kendi
+     öğrencileri mi görmeli, karar verilmedi. İşaret API'si de aynı kapsamı kullanıyor.
+   - **Yayına alma:** uygulama yalnızca yerelde; telefondan açılması için sunucu ve veritabanı gerek.
+   - **Mobilde gerçek uygulama hissi** (kullanıcı isteği, 22.12.2026; sonraya bırakıldı): altta
+     yüzen, cam görünümlü (liquid glass, özgün; mor yok) gezinme çubuğu, telefonda yan menü yerine;
+     asistan düğmesi çubuğa; büyük başlık, güvenli alan boşlukları, ana ekrana ekleme (PWA).
 
 ## Açık sorular
 
