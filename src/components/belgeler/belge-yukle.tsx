@@ -51,7 +51,7 @@ export function BelgeYukle({ basvuruId, tur, ad }: { basvuruId: string; tur: Yuk
             if (dosya) void yukle(dosya);
           }} />
       </label>
-      <span className="ml-2 text-xs text-ink-5">{uzanti.slice(1).toUpperCase()} · en fazla {sinirMb} MB</span>
+      <span className="ml-2 inline-block text-xs text-ink-5">{uzanti.slice(1).toUpperCase()} · en fazla {sinirMb} MB</span>
       {hata && <p role="alert" className="mt-1 text-[13px] text-ember">{hata}</p>}
       {mesaj && <p role="status" className="mt-1 text-[13px] text-ok">{mesaj}</p>}
     </div>

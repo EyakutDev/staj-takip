@@ -115,7 +115,10 @@ export function Inceleme({
 
   /** "Hazır gerekçe": geri çevrilen maddelerden kendiliğinden yazılır, komisyon düzenleyebilir. */
   function hazirGerekce() {
+    // "Yüklenen belgeyi incele" maddesinin açıklaması sistemin durum notudur, öğrenciye gerekçe
+    // olmaz: bu maddeler hazır metne girmez, komisyon nedeni kendisi yazar.
     return geriDonenler
+      .filter((s) => s.kontrol.id !== "yeni-dosya")
       .map((s) => {
         const baslik = s.madde !== null ? `Md. ${s.madde} · ${sadeBaslik(s.kontrol)}` : `${SEKME_ADI[s.belge.tur]} · ${s.kontrol.baslik}`;
         const neden = kararlar[s.anahtar] === "SOR" ? "Bu madde için açıklama yazmanı istiyoruz." : (s.kontrol.aciklama ?? "Kurala uymuyor.");

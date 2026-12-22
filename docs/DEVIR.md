@@ -365,8 +365,15 @@ Uygulama henüz yayında değil. Aşağıdaki ekran notlarının bir kısmı esk
    tara, yükle, teslim et. Vlog bölümü yapılmayacak (kullanıcı kararı).
 34. [x] **Günlüğe fotoğraf** (22.12.2026, kullanıcı seçti; Claude): telefonda küçültülür, konum
    bilgisi silinir, gün başına en fazla 5, yalnızca öğrenci görür; defterde o günün sayfasına girer.
-35. [ ] **Sıradaki iş:** kullanıcıyla seçilecek. Öneri:
-   - **Tarayıp yükleme ve teslim:** var olan akışı telefondan sırayla dene, gerekirse düzelt.
+35. [x] **Tarayıp yükleme ve teslim denemesi** (22.12.2026, kullanıcı seçti; Claude): telefondan
+   yükleme → teslim → komisyon düzeltme → yeni sürüm → onay döngüsü denendi, metinler düzeltildi.
+36. [ ] **Sıradaki iş:** kullanıcıyla seçilecek. Bulunan açıklar:
+   - **Fotoğraftan PDF:** defter yalnızca PDF kabul ediyor; telefonda imzalı sayfaların fotoğrafını
+     çeken öğrenci yükleyemiyor ("Bu belge için .pdf dosyası seç"). Öneri: birden çok fotoğraf
+     seçilir, sırası ayarlanır, uygulama tek PDF yapar. Kullanıcıya sorulacak.
+   - **Komisyon menüsü:** `/komisyon/basvuru/[id]` hangi listeden açılırsa açılsın menüde
+     "İncelenecek" seçili görünüyor (Staj sonu, Düzeltmede listelerinde yanlış). Menü yalnızca
+     adrese bakıyor; düzeltmek için ayrıntı adresi listeyi taşımalı.
    Diğer adaylar:
    - **Danışman kapsamı:** danışman ekranı bütün tamamlanan stajları listeliyor; yalnızca kendi
      öğrencileri mi görmeli, karar verilmedi. İşaret API'si de aynı kapsamı kullanıyor.
@@ -383,6 +390,24 @@ Uygulama henüz yayında değil. Aşağıdaki ekran notlarının bir kısmı esk
 ---
 
 ## Devir günlüğü (en yeni en üstte)
+
+### 22.12.2026 · Claude (iş 35: tarayıp yükleme ve teslim denemesi)
+
+- Ece'nin deneme stajında telefon görünümünde (390 px) ve komisyon masaüstünde baştan sona
+  denendi: PDF (30 sayfa, 850 KB) yüklendi, "Defteri komisyona teslim et" açıldı, teslimle
+  STAJ_SONU_INCELEME; komisyona bildirim düştü, PDF komisyon ekranında açıldı; komisyon "Sayılmaz"
+  + gerekçeyle düzeltme istedi; öğrenci notu gördü, 2. sürümü yükleyip yeniden teslim etti;
+  komisyon onayladı → TAMAMLANDI. Mailpit kapalıydı (e-posta yalnızca günlüğe hata yazar).
+- Düzeltilenler: düzeltmede öğrenciye "Yalnızca işaretli sayfaları yükle" deniyordu, oysa her
+  sürüm defterin tamamı sayılıyor → "Defterin tamamını yeniden yükle", durum mesajı da buna göre.
+  Komisyonun hazır gerekçesine "Yüklenen belgeyi incele: Yeni sürüm komisyon incelemesini
+  bekliyor." sistem cümlesi giriyordu → bu madde hazır metne girmez. Telefonda "PDF · en fazla
+  15 MB" ikiye bölünüyordu → tek parça.
+- Açık kalanlar "Sıradaki işler" 36'da (fotoğraftan PDF, komisyon menüsü).
+- Deneme sırasında oluşan belge, dosya, işlem kaydı ve bildirimler silindi; Ece'nin deneme stajı
+  yeniden STAJDA (günlük ve fotoğraflar duruyor). Sayılar: başvuru 11, işlem 73, bildirim 4.
+- Denetimler: tsc, eslint, vitest (bilinen iki `prisma-depo.db.test.ts` hatası dışında). OpenAI
+  kullanılmadı.
 
 ### 22.12.2026 · Claude (iş 34: günlüğe fotoğraf)
 

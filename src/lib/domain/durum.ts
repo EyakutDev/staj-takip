@@ -53,7 +53,7 @@ export const DURUM_BILGISI: Record<
   STAJ_SONU_DUZELTME: {
     etiket: "Defter düzeltme",
     ton: "turuncu",
-    ogrenciMesaji: "Defterinin bazı sayfaları için düzeltme istendi.",
+    ogrenciMesaji: "Komisyon defterinde düzeltme istedi. Notunu oku, defterin yeni sürümünü yükle.",
   },
   TAMAMLANDI: {
     etiket: "Tamamlandı",
@@ -144,7 +144,7 @@ export const OGRENCI_HERO: Record<BasvuruDurumu, { baslik: string; notlar: strin
   BUROYA_ILETILDI: { baslik: "Sigorta girişin yapılıyor", notlar: ["İşe giriş bildirgeni e-Devlet'ten kontrol et"] },
   STAJDA: { baslik: "Stajdasın", notlar: ["Bitince defterini yükle"] },
   STAJ_SONU_INCELEME: { baslik: "Defterin komisyonda", notlar: ["Senden bir şey beklenmiyor"] },
-  STAJ_SONU_DUZELTME: { baslik: "Defter düzeltmesi istendi", notlar: ["Yalnızca işaretli sayfaları yükle"] },
+  STAJ_SONU_DUZELTME: { baslik: "Defter düzeltmesi istendi", notlar: ["Defterin tamamını yeniden yükle"] },
   TAMAMLANDI: { baslik: "Stajın tamamlandı", notlar: ["Danışmanının not girişi bekleniyor"] },
 };
 
