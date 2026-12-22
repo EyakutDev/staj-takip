@@ -363,9 +363,9 @@ Uygulama henüz yayında değil. Aşağıdaki ekran notlarının bir kısmı esk
 33. [x] **Günlükten staj defteri** (22.12.2026, kullanıcı seçti; Claude): bölümün Word şablonu
    doldurulur, her iş günü bir sayfa. Kurala uygun yol (kullanıcı kararı): yazdır, imzalat,
    tara, yükle, teslim et. Vlog bölümü yapılmayacak (kullanıcı kararı).
-34. [ ] **Sıradaki iş:** kullanıcıyla konuşulan defter adımları:
-   - **Günlüğe fotoğraf:** telefonda küçültme (JPEG, konum bilgisi silinir), gün başına en fazla 5,
-     yalnızca öğrenci görür; defterde o günün sayfasına girer.
+34. [x] **Günlüğe fotoğraf** (22.12.2026, kullanıcı seçti; Claude): telefonda küçültülür, konum
+   bilgisi silinir, gün başına en fazla 5, yalnızca öğrenci görür; defterde o günün sayfasına girer.
+35. [ ] **Sıradaki iş:** kullanıcıyla seçilecek. Öneri:
    - **Tarayıp yükleme ve teslim:** var olan akışı telefondan sırayla dene, gerekirse düzelt.
    Diğer adaylar:
    - **Danışman kapsamı:** danışman ekranı bütün tamamlanan stajları listeliyor; yalnızca kendi
@@ -383,6 +383,28 @@ Uygulama henüz yayında değil. Aşağıdaki ekran notlarının bir kısmı esk
 ---
 
 ## Devir günlüğü (en yeni en üstte)
+
+### 22.12.2026 · Claude (iş 34: günlüğe fotoğraf)
+
+- Tablo `GunlukFotografi` (geçiş `20261222040000_gunluk_fotografi`, yalnızca ekler; başvuru
+  silinince satırlar gider, dosyalar gitmez). Dosyalar belgelerle aynı yerde, `.staj-dosyalari/`.
+- Telefonda/tarayıcıda `lib/gunluk/kucult.ts`: tuvale çizip uzun kenarı 1600 piksel JPEG yapar
+  (HEIC de açılabiliyorsa JPEG olur, EXIF ve konum tuvalden geçmez). Deneme: 4032×3024 fotoğraf
+  250 KB'tan 41 KB'a indi (sentetik, sade görüntü; gerçek fotoğrafta ~300–500 KB beklenir).
+- Sunucu istemciye güvenmez: `lib/gunluk/jpeg.ts` gerçekten JPEG mi diye bakar, boyutu okur,
+  EXIF/XMP/yorum bölümlerini atar (renk için JFIF, ICC ve Adobe kalır). Sınır 2 MB, 3200 piksel.
+  Gün başına 5 sınırı başvuru satırı kilitlenerek denetlenir; gün kuralları nottakiyle aynı.
+- Adresler: `POST /api/basvurular/[id]/gunluk/fotograf?gun=`, `GET`/`DELETE …/fotograf/[fotoId]`;
+  yalnızca başvurunun sahibi öğrenci. Yeni fotoğraf eklenince `IslemKaydi` ya da bildirim yok.
+- Günlükte gün metninin altında küçük resimler, büyütme, silme, "Fotoğraf" düğmesi; fazla seçilince
+  ilk kalan kadarı eklenir. Defterde fotoğraflar notun altına, oranı korunarak, sayfa başına iki
+  tane sığacak boyda konur (Word'de denendi: 4 fotoğraf iki sayfaya yayıldı, alt bilgi aynı gün).
+- Denetimler: tsc, eslint (İş 31'den kalan `<a>` takvim bağlantısı uyarısı gerekçeyle susturuldu),
+  vitest; bilinen iki `prisma-depo.db.test.ts` hatası (kullanıcının kendi verisi ve Ece'nin deneme
+  başvurusu) dışında geçti. Gerçek telefonda denenmedi; HEIC yalnızca tarayıcı açabiliyorsa çalışır.
+- Ece'nin deneme stajında 21 Aralık'a 4 sentetik fotoğraf eklendi. Deneme verisi silinirken
+  `.staj-dosyalari/` içindeki dosyaları da sil (satırlar başvuruyla birlikte gider).
+- OpenAI kullanılmadı. Sıradaki iş kullanıcıyla seçilecek.
 
 ### 22.12.2026 · Claude (iş 33: günlükten staj defteri)
 

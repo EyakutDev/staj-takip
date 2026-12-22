@@ -4,6 +4,12 @@ import type { Basvuru, BasvuruDurumu } from "../domain/types";
 /** Bir günün notu en fazla bu kadar karakter olabilir (yaklaşık dört sayfa). */
 export const GUNLUK_EN_FAZLA = 10_000;
 
+/** Bir güne en fazla bu kadar fotoğraf eklenir. */
+export const GUNLUK_FOTO_SAYISI = 5;
+/** Küçültülmüş fotoğrafın üst sınırı: telefon uzun kenarı 1600 piksele indirir (~300–500 KB). */
+export const GUNLUK_FOTO_BAYT = 2 * 1024 * 1024;
+export const GUNLUK_FOTO_KENAR = 1600;
+
 /** Staj sürerken ve staj sonu incelemesi bitene kadar yazılır; staj onaylanınca yalnızca okunur. */
 const YAZILIR = new Set<BasvuruDurumu>(["STAJDA", "STAJ_SONU_INCELEME", "STAJ_SONU_DUZELTME"]);
 

@@ -12,7 +12,7 @@ import { BelgeSurumleri } from "@/components/belgeler/belge-surumleri";
 import { belgeYuklenebilirMi } from "@/lib/belgeler/dosya";
 import { defterTeslimEngeli } from "@/lib/basvuru/staj-asamasi-plani";
 import { DEMO_BUGUN } from "@/lib/mock-data";
-import { gunluguOku } from "@/lib/gunluk/kayit";
+import { fotograflariOku, gunluguOku } from "@/lib/gunluk/kayit";
 import { gunlukGunleri, gunlukOkunur, gunlukYazilir } from "@/lib/gunluk/plan";
 import { StajAdimDugmesi } from "./staj-adimi";
 import { StajGunlugu } from "./staj-gunlugu";
@@ -66,9 +66,11 @@ async function DefterIcerigi() {
   const canli = Boolean(process.env.DATABASE_URL);
   const stajaBaslayabilir = canli && durum === "BUROYA_ILETILDI";
   const defterTeslimEdilebilir = canli && (durum === "STAJDA" || durum === "STAJ_SONU_DUZELTME");
-  const notlar = canli && gunlukOkunur(durum) ? await gunluguOku(basvuru.ogrenci.id, id) : {};
+  const [notlar, fotolar] = canli && gunlukOkunur(durum)
+    ? await Promise.all([gunluguOku(basvuru.ogrenci.id, id), fotograflariOku(basvuru.ogrenci.id, id)])
+    : [{}, {}];
   const gunler = gunlukOkunur(durum) ? gunlukGunleri({ baslangic, bitis, cumartesi: Boolean(asistanBaglami(basvuru).cumartesi) }) : [];
-  const gunlukVar = canli && gunler.length > 0 && (gunlukYazilir(durum) || Object.keys(notlar).length > 0);
+  const gunlukVar = canli && gunler.length > 0 && (gunlukYazilir(durum) || Object.keys(notlar).length > 0 || Object.keys(fotolar).length > 0);
   // Stajdayken sayfanın işi günlüktür: tanıtım kartının yerini alır.
   const gunlukBasta = gunlukVar && durum === "STAJDA";
   const bilgiler = (
@@ -93,7 +95,7 @@ async function DefterIcerigi() {
   const gunluk = gunlukVar && (
     <Panel className="overflow-hidden">
       <PanelBaslik baslik="Staj günlüğü" sag={<span className="inline-flex items-center gap-1.5"><Lock className="size-3.5" aria-hidden="true" /> Yalnızca sen görürsün</span>} />
-      <StajGunlugu key={id} basvuruId={id} gunler={gunler} bugun={await raporGunu()} ilkNotlar={notlar} yazilir={gunlukYazilir(durum)} />
+      <StajGunlugu key={id} basvuruId={id} gunler={gunler} bugun={await raporGunu()} ilkNotlar={notlar} ilkFotolar={fotolar} yazilir={gunlukYazilir(durum)} />
     </Panel>
   );
 

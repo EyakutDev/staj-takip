@@ -101,6 +101,7 @@ async function StajTarihiKarti() {
       </Link>
     )}
     {takvimVar && (
+      // eslint-disable-next-line @next/next/no-html-link-for-pages -- sayfa değil, .ics dosyası veren adres
       <a href="/api/basvurular/takvim"
         className="mx-1.5 mb-1.5 flex min-h-9 items-center justify-center gap-1.5 rounded-[14px] text-[12.5px] font-semibold text-signal hover:bg-card">
         <CalendarPlus className="size-3.5" aria-hidden="true" /> Takvimime ekle

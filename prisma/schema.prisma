@@ -191,6 +191,7 @@ model Basvuru {
   sigortaGonderimi  SigortaGonderimi? @relation(fields: [sigortaGonderimId], references: [id])
   ek1Ciktilari      Ek1Cikti[]
   gunluk            GunlukKaydi[]
+  gunlukFotograflari GunlukFotografi[]
   olusturulma       DateTime          @default(now())
   guncellenme       DateTime          @updatedAt
 
@@ -209,6 +210,22 @@ model GunlukKaydi {
   guncellenme DateTime @updatedAt
 
   @@unique([basvuruId, gun])
+}
+
+/// Günlüğe eklenen fotoğraf: telefonda küçültülmüş, sunucuda üst verisi (konum dahil) silinmiş
+/// JPEG. Dosya `.staj-dosyalari/` altında; yalnızca öğrenci görür (karar 37).
+model GunlukFotografi {
+  id          String   @id @default(uuid()) @db.Uuid
+  basvuruId   String
+  basvuru     Basvuru  @relation(fields: [basvuruId], references: [id], onDelete: Cascade)
+  gun         DateTime @db.Date
+  dosyaYolu   String   @unique
+  en          Int
+  boy         Int
+  boyut       Int
+  olusturulma DateTime @default(now())
+
+  @@index([basvuruId, gun])
 }
 
 /// PDF indirilirken basılan alanlar. Kaydedilmemiş taslak için dönem yeterlidir.

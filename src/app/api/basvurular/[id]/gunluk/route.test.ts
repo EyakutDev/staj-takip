@@ -6,7 +6,7 @@ import { GET, PUT } from "./route";
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/oturum/sunucu", () => ({ gecerliKullanici: vi.fn() }));
 vi.mock("@/lib/veri/okuma", () => ({ raporGunu: async () => "2027-07-07" }));
-const db = vi.hoisted(() => ({ basvuru: { findFirst: vi.fn() }, gunlukKaydi: { upsert: vi.fn(), deleteMany: vi.fn(), findMany: vi.fn() } }));
+const db = vi.hoisted(() => ({ basvuru: { findFirst: vi.fn() }, gunlukKaydi: { upsert: vi.fn(), deleteMany: vi.fn(), findMany: vi.fn() }, gunlukFotografi: { findMany: vi.fn(async () => []) } }));
 vi.mock("@/lib/veri/prisma-istemcisi", () => ({ prismaIstemcisi: () => db }));
 
 const yaz = (govde: unknown, headers = {}) => {

@@ -8,9 +8,38 @@ import JSZip from "jszip";
  * imza ve danışman (logonun yanındaki küçük el yazısı alanı) öğrencinin eliyle doldurulur.
  */
 
+export interface DefterFotosu {
+  /** JPEG baytları. */
+  veri: Uint8Array;
+  en: number;
+  boy: number;
+}
+
 export interface DefterGunu {
   gun: string;
   metin: string;
+  fotograflar?: DefterFotosu[];
+}
+
+/** Fotoğrafın sayfadaki en büyük boyutu (EMU): metin genişliği ve iki fotoğrafın sığacağı yükseklik. */
+const FOTO_EN = 5_486_400;
+const FOTO_BOY = 3_429_000;
+
+function fotografParagrafi(kimlik: string, sira: number, f: DefterFotosu): string {
+  const oran = Math.min(FOTO_EN / f.en, FOTO_BOY / f.boy);
+  const cx = Math.round(f.en * oran);
+  const cy = Math.round(f.boy * oran);
+  const a = "http://schemas.openxmlformats.org/drawingml/2006/main";
+  const pic = "http://schemas.openxmlformats.org/drawingml/2006/picture";
+  return '<w:p><w:pPr><w:spacing w:before="120" w:after="120"/><w:jc w:val="center"/></w:pPr><w:r><w:drawing>'
+    + `<wp:inline xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" distT="0" distB="0" distL="0" distR="0">`
+    + `<wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="${sira}" name="Fotoğraf ${sira}"/>`
+    + `<wp:cNvGraphicFramePr><a:graphicFrameLocks xmlns:a="${a}" noChangeAspect="1"/></wp:cNvGraphicFramePr>`
+    + `<a:graphic xmlns:a="${a}"><a:graphicData uri="${pic}"><pic:pic xmlns:pic="${pic}">`
+    + `<pic:nvPicPr><pic:cNvPr id="${sira}" name="fotograf-${sira}.jpeg"/><pic:cNvPicPr/></pic:nvPicPr>`
+    + `<pic:blipFill><a:blip r:embed="${kimlik}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>`
+    + `<pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr>`
+    + "</pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>";
 }
 
 export interface DefterVerisi {
@@ -64,10 +93,11 @@ function bolumSonu(paragraf: string, sectPr: string): string {
   return paragraf.replace(/^<w:p( [^>]*)?>/u, (b) => `${b}<w:pPr>${sectPr}</w:pPr>`);
 }
 
-function gunBolumu(no: number, ilk: boolean, sonuncu: boolean, metin: string): string {
+function gunBolumu(no: number, ilk: boolean, sonuncu: boolean, metin: string, fotolar: string[] = []): string {
   const rPr = `${ARIAL}<w:sz w:val="24"/><w:szCs w:val="24"/>`;
   const paragraflar = (metin.trim() ? metin.trim().split(/\r?\n/u) : [""])
-    .map((s) => `<w:p><w:pPr><w:spacing w:after="120" w:line="300" w:lineRule="auto"/><w:rPr>${rPr}</w:rPr></w:pPr>${s ? calisma(s, rPr) : ""}</w:p>`);
+    .map((s) => `<w:p><w:pPr><w:spacing w:after="120" w:line="300" w:lineRule="auto"/><w:rPr>${rPr}</w:rPr></w:pPr>${s ? calisma(s, rPr) : ""}</w:p>`)
+    .concat(fotolar);
   const sectPr = `<w:sectPr><w:footerReference w:type="default" r:id="rIdGun${no}"/><w:footerReference w:type="first" r:id="rIdGun${no}"/>`
     + `<w:type w:val="nextPage"/><w:pgSz w:w="12240" w:h="15840"/>`
     + `<w:pgMar w:top="1417" w:right="1417" w:bottom="2268" w:left="1417" w:header="720" w:footer="1008" w:gutter="0"/>`
@@ -128,14 +158,26 @@ export async function defterBelgesi(kapakSablonu: Uint8Array, sayfaSablonu: Uint
   const sonuc = belge.indexOf("</w:body>");
   const sonP = Math.max(belge.lastIndexOf("<w:p>", sonuc), belge.lastIndexOf("<w:p ", sonuc));
   belge = belge.slice(0, sonP) + bolumSonu(belge.slice(sonP, sonuc), kapakSectPr) + belge.slice(sonuc);
-  const gunler = v.gunler.map((g, i) => gunBolumu(i + 1, i === 0, i === v.gunler.length - 1, g.metin)).join("");
+  // Fotoğraflar `word/media/` altına; kimlikleri kapaktaki çizimlerle çakışmasın diye 5000'den başlar.
+  let iliskiler = await oku(zip, "word/_rels/document.xml.rels");
+  let turler = await oku(zip, "[Content_Types].xml");
+  if (!/Extension="jpeg"/u.test(turler)) turler = turler.replace("<Default ", '<Default Extension="jpeg" ContentType="image/jpeg"/><Default ');
+  let sira = 5000;
+  const gunler = v.gunler.map((g, i) => {
+    const fotolar = (g.fotograflar ?? []).map((f, k) => {
+      const kimlik = `rIdFoto${i + 1}_${k + 1}`;
+      zip.file(`word/media/gun${i + 1}-${k + 1}.jpeg`, f.veri);
+      iliskiler = iliskiler.replace("</Relationships>",
+        `<Relationship Id="${kimlik}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/gun${i + 1}-${k + 1}.jpeg"/></Relationships>`);
+      return fotografParagrafi(kimlik, ++sira, f);
+    });
+    return gunBolumu(i + 1, i === 0, i === v.gunler.length - 1, g.metin, fotolar);
+  }).join("");
   belge = belge.replace("</w:body>", `${gunler}</w:body>`);
   zip.file("word/document.xml", belge);
 
   // Her güne kendi alt bilgisi.
   const altSablon = await oku(sayfa, "word/footer1.xml");
-  let iliskiler = await oku(zip, "word/_rels/document.xml.rels");
-  let turler = await oku(zip, "[Content_Types].xml");
   v.gunler.forEach((g, i) => {
     const ad = `footerGun${i + 1}.xml`;
     zip.file(`word/${ad}`, altBilgi(altSablon, g.gun, konuSatiri(g.metin)));

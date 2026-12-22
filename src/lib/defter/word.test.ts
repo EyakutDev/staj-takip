@@ -10,6 +10,7 @@ const veri: DefterVerisi = {
   gunler: [{ gun: "2027-07-05", metin: "Bugün yaptıklarım\n- Şema çizdim\n\nÖğrendiklerim" }, { gun: "2027-07-06", metin: "" }, { gun: "2027-07-07", metin: "Son gün" }],
 };
 
+const veri0 = veri;
 async function ac(v = veri) {
   const zip = await JSZip.loadAsync(await defterBelgesi(sablon("kapak"), sablon("sayfa"), v));
   const oku = (ad: string) => zip.file(ad)!.async("string");
@@ -39,6 +40,16 @@ describe("staj defteri belgesi", () => {
     expect(await oku("word/_rels/document.xml.rels")).toContain('Id="rIdGun3"');
     expect(zip.file("word/styles.xml")).toBeTruthy();
     expect(await oku("word/styles.xml")).toContain('w:styleId="AltBilgi"');
+  });
+  it("fotoğrafları o günün sayfasına oranı koruyarak koyar", async () => {
+    const veri = new Uint8Array([0xff, 0xd8, 0xff, 0xd9]);
+    const { belge, oku, zip } = await ac({ ...veri0, gunler: [{ gun: "2027-07-05", metin: "Not", fotograflar: [{ veri, en: 1600, boy: 1200 }, { veri, en: 900, boy: 1600 }] }] });
+    expect(zip.file("word/media/gun1-2.jpeg")).toBeTruthy();
+    expect(await oku("[Content_Types].xml")).toContain('Extension="jpeg"');
+    expect(await oku("word/_rels/document.xml.rels")).toContain('Id="rIdFoto1_2"');
+    expect(belge).toContain('<wp:extent cx="4572000" cy="3429000"/>');
+    expect(belge).toContain('<wp:extent cx="1928813" cy="3429000"/>');
+    expect(belge.indexOf("rIdFoto1_1")).toBeGreaterThan(belge.indexOf(">Not<"));
   });
   it("konu, notun ilk anlamlı satırıdır", () => {
     expect(konuSatiri("Bugün yaptıklarım\n- Şema çizdim")).toBe("Şema çizdim");

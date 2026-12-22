@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { clsx } from "clsx";
 import { Check, ChevronLeft, ChevronRight, CloudOff, Download, ListPlus, LoaderCircle, Lock } from "lucide-react";
+import { type Foto, GunlukFotograflari } from "./gunluk-fotograflari";
 import { acilisGunu, GUNLUK_EN_FAZLA, GUNLUK_SABLONU as SABLON, haftalaraAyir, notDolu } from "@/lib/gunluk/plan";
 
 type Durum = "bos" | "kaydediliyor" | "kaydedildi" | "hata";
@@ -28,14 +29,16 @@ const onizleme = (metin: string) => notDolu(metin) ? metin.split("\n").map((s) =
  * yazı sayfası. Kaydet düğmesi yoktur; yazma durunca, gün değişince ve sayfadan çıkarken kaydeder.
  * Kaydedilemeyen not ekranda kalır ve yeniden denenir.
  */
-export function StajGunlugu({ basvuruId, gunler, bugun, ilkNotlar, yazilir }: {
+export function StajGunlugu({ basvuruId, gunler, bugun, ilkNotlar, ilkFotolar, yazilir }: {
   basvuruId: string;
   gunler: string[];
   bugun: string;
   ilkNotlar: Record<string, string>;
+  ilkFotolar: Record<string, Foto[]>;
   yazilir: boolean;
 }) {
   const [notlar, setNotlar] = useState(ilkNotlar);
+  const [fotolar, setFotolar] = useState(ilkFotolar);
   const [gun, setGun] = useState(() => acilisGunu(gunler, bugun));
   const [durum, setDurum] = useState<Durum>("bos");
   const [hata, setHata] = useState("");
@@ -155,7 +158,7 @@ export function StajGunlugu({ basvuruId, gunler, bugun, ilkNotlar, yazilir }: {
                 <p className="px-2 pb-1 pt-2.5 text-[11.5px] text-ink-5 max-lg:hidden"><span className="font-semibold">{h.no}. hafta</span> · {araligi(h.gunler)}</p>
                 {h.gunler.map((g) => (
                   <GunDugmesi key={g} gun={g} secili={g === gun} bugun={g === bugun} gelecek={g > bugun}
-                    ozet={onizleme(notlar[g] ?? "")} sec={() => gunSec(g)} />
+                    ozet={onizleme(notlar[g] ?? "") ?? (fotolar[g]?.length ? `${fotolar[g].length} fotoğraf` : undefined)} sec={() => gunSec(g)} />
                 ))}
               </div>
             ))}
@@ -212,6 +215,10 @@ export function StajGunlugu({ basvuruId, gunler, bugun, ilkNotlar, yazilir }: {
           <p className="mt-4 min-h-[200px] flex-1 whitespace-pre-wrap text-[16px] leading-[1.7] text-ink-2 wrap-anywhere">
             {metin || <span className="text-ink-5">Bu güne not yazılmamış.</span>}
           </p>
+        )}
+        {gun <= bugun && (
+          <GunlukFotograflari key={gun} basvuruId={basvuruId} gun={gun} fotolar={fotolar[gun] ?? []} yazilir={yazilir}
+            degisti={(liste) => setFotolar((f) => ({ ...f, [gun]: liste }))} />
         )}
 
         <div className="mt-3 flex flex-wrap gap-x-1 border-t border-edge pt-3 text-[13px] font-medium text-ink-3">
