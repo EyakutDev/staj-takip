@@ -4,6 +4,7 @@ import { ArrowRight, ChevronDown } from "lucide-react";
 import { Avatar, Chip, Panel, PanelBaslik, TON_CHIP, tarihYaz } from "@/components/ui";
 import { DURUM_BILGISI } from "@/lib/domain/durum";
 import { basvuruYolu, firmaKarsilastirmasi, type FirmaGrubu } from "@/lib/domain/firmalar";
+import { kuyrukYolu } from "@/lib/domain/kuyruk";
 import { gunFarki } from "@/lib/domain/kurallar";
 import { listedekiler } from "@/lib/domain/kuyruk";
 import type { Basvuru } from "@/lib/domain/types";
@@ -134,7 +135,7 @@ function OgrenciTablosu({ basvurular, tarihGoster }: { basvurular: Basvuru[]; ta
           return (
             <tr key={b.id} className="bg-surface">
               <td className="rounded-l-[16px] px-2.5 py-2">
-                <Link href={basvuruYolu(b.id)} className="font-semibold hover:text-signal hover:underline">{ogrenciAdi(b)}</Link>
+                <Link href={kuyrukYolu(b)} className="font-semibold hover:text-signal hover:underline">{ogrenciAdi(b)}</Link>
                 {tarihGoster && <span className="block text-xs text-ink-5">{tarihYaz(b.baslangic)} – {tarihYaz(b.bitis)}</span>}
               </td>
               <td className="px-1 py-2"><Chip ton={TON_CHIP[durum.ton]} className="px-2 whitespace-normal">{durum.etiket}{(form?.surumler.length ?? 0) > 1 ? ` · v${form?.surumler.length}` : ""}</Chip></td>

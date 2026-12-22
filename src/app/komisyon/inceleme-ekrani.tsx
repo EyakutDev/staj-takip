@@ -1,8 +1,8 @@
 import { notFound } from "next/navigation";
 import { Panel, SayfaBasligi } from "@/components/ui";
 import Link from "next/link";
-import { basvuruYolu, firmaYolu } from "@/lib/domain/firmalar";
-import { KUYRUK_LISTELERI, kuyrukListesiBul, listedekiler, type KuyrukListesi } from "@/lib/domain/kuyruk";
+import { firmaYolu } from "@/lib/domain/firmalar";
+import { KUYRUK_LISTELERI, kuyrukListesiBul, kuyrukYolu, listedekiler, type KuyrukListesi } from "@/lib/domain/kuyruk";
 import { DEMO_DONEM } from "@/lib/mock-data";
 import { basvurulariOku, firmaGruplariOku, firmaKaydiOku } from "@/lib/veri/okuma";
 import { Inceleme } from "./basvuru/[id]/inceleme";
@@ -49,8 +49,8 @@ export async function IncelemeEkrani({ liste, seciliId, firmaSirasi }: { liste?:
             firmaOnaylari={process.env.DATABASE_URL ? (await firmaKaydiOku(firma)).onaylar : undefined}
             firmaId={firma?.id}
             firmaFormlari={firmaFormlari}
-            onceki={i > 0 ? basvuruYolu(sira[i - 1].id, firmaId) : undefined}
-            sonraki={i >= 0 && i < sira.length - 1 ? basvuruYolu(sira[i + 1].id, firmaId) : undefined}
+            onceki={i > 0 ? kuyrukYolu(sira[i - 1], firmaId) : undefined}
+            sonraki={i >= 0 && i < sira.length - 1 ? kuyrukYolu(sira[i + 1], firmaId) : undefined}
           />
         ) : (
           <Panel className="grid place-items-center p-10 text-ink-5 xl:col-span-2">Bu listede başvuru yok.</Panel>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { hazirMi, ilkKezMi, kuyrukGruplari, kuyrukListesiBul, listedekiler } from "./kuyruk";
+import { hazirMi, ilkKezMi, kuyrukGruplari, kuyrukListesiBul, kuyrukYolu, listedekiler } from "./kuyruk";
 import { firmaGruplari } from "./firmalar";
 import type { Basvuru, KontrolSonucu } from "./types";
 
@@ -76,5 +76,15 @@ describe("komisyon kuyruğu", () => {
     expect(listedekiler(tumu, "inceleme").map((x) => x.id)).toEqual(["2", "1"]);
     expect(kuyrukListesiBul("DUZELTME_BEKLIYOR")).toBe("duzeltme");
     expect(kuyrukListesiBul("ONAYLANDI")).toBeNull();
+  });
+});
+
+describe("ayrıntı adresi", () => {
+  it("başvuruyu bulunduğu listenin altında açar; firma sırası yalnızca İncelenecek'te kalır", () => {
+    expect(kuyrukYolu({ id: "b-1", durum: "INCELENIYOR" }, "f-1")).toBe("/komisyon/basvuru/b-1?firma=f-1");
+    expect(kuyrukYolu({ id: "b-1", durum: "DUZELTME_BEKLIYOR" }, "f-1")).toBe("/komisyon/duzeltme/b-1");
+    expect(kuyrukYolu({ id: "b-1", durum: "STAJ_SONU_DUZELTME" })).toBe("/komisyon/duzeltme/b-1");
+    expect(kuyrukYolu({ id: "b-1", durum: "STAJ_SONU_INCELEME" })).toBe("/komisyon/staj-sonu/b-1");
+    expect(kuyrukYolu({ id: "b-1", durum: "TAMAMLANDI" })).toBe("/komisyon/basvuru/b-1");
   });
 });

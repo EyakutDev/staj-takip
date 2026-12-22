@@ -369,17 +369,13 @@ Uygulama henüz yayında değil. Aşağıdaki ekran notlarının bir kısmı esk
    yükleme → teslim → komisyon düzeltme → yeni sürüm → onay döngüsü denendi, metinler düzeltildi.
 36. [x] **Fotoğraftan PDF** (22.12.2026, kullanıcı seçti; Claude): defter yüklemesinde sayfa
    fotoğrafları seçilir, sıralanır, telefonda tek PDF yapılıp yüklenir.
-37. [ ] **Sıradaki iş:** kullanıcıyla seçilecek. Bilinen açık:
-   - **Komisyon menüsü:** `/komisyon/basvuru/[id]` hangi listeden açılırsa açılsın menüde
-     "İncelenecek" seçili görünüyor (Staj sonu, Düzeltmede listelerinde yanlış). Menü yalnızca
-     adrese bakıyor; düzeltmek için ayrıntı adresi listeyi taşımalı.
-   Diğer adaylar:
-   - **Danışman kapsamı:** danışman ekranı bütün tamamlanan stajları listeliyor; yalnızca kendi
-     öğrencileri mi görmeli, karar verilmedi. İşaret API'si de aynı kapsamı kullanıyor.
-   - **Yayına alma:** uygulama yalnızca yerelde; telefondan açılması için sunucu ve veritabanı gerek.
-   - **Mobilde gerçek uygulama hissi** (kullanıcı isteği, 22.12.2026; sonraya bırakıldı): altta
-     yüzen, cam görünümlü (liquid glass, özgün; mor yok) gezinme çubuğu, telefonda yan menü yerine;
-     asistan düğmesi çubuğa; büyük başlık, güvenli alan boşlukları, ana ekrana ekleme (PWA).
+37. [x] **Komisyon menüsü** (22.12.2026, kullanıcı seçti; Claude): başvuru ayrıntısı bulunduğu
+   listenin adresinde açılır, menü doğru listeyi gösterir.
+38. [ ] **Sıradaki iş:** kullanıcıyla seçilecek. Adaylar:
+   - **Danışman kapsamı:** danışman bütün tamamlanan stajları görüyor; yalnızca kendi öğrencileri mi?
+   - **Mobilde gerçek uygulama hissi:** alttaki cam görünümlü gezinme çubuğu (mor yok), büyük
+     başlıklar, ana ekrana ekleme (PWA).
+   - **Yayına alma:** sunucu ve veritabanı.
 
 ## Açık sorular
 
@@ -389,6 +385,21 @@ Uygulama henüz yayında değil. Aşağıdaki ekran notlarının bir kısmı esk
 ---
 
 ## Devir günlüğü (en yeni en üstte)
+
+### 22.12.2026 · Claude (iş 37: komisyon menüsü)
+
+- Menü adrese bakıyordu, ayrıntı adresi ise hep `/komisyon/basvuru/[id]` idi; Düzeltmede ve Staj
+  sonu kayıtlarında "İncelenecek" seçili görünüyordu. Yeni adresler: `/komisyon/duzeltme/[id]`,
+  `/komisyon/staj-sonu/[id]`. Ortak sayfa `app/komisyon/basvuru-detayi.tsx`: başvuru başka listenin
+  adresinden açılırsa (bildirim bağlantısı, karar sonrası yenileme, eski yer imi) doğru adrese
+  yönlendirir. Bağlantılar `kuyrukYolu` ile kurulur (kuyruk, önceki/sonraki, firma sayfası).
+  Bildirimler eski adresi tutmaya devam eder, yönlendirme düzeltir.
+- Denendi: her listede menü ve başlık doğru; bildirimden açılan staj sonu kaydı Staj sonu altında;
+  düzeltme gönderilince sayfa kendiliğinden Düzeltmede'ye geçti; yanlış listeden açılan kayıt
+  doğru adrese gitti; olmayan kayıt 404. Tamamlanan kayıtlar İncelenecek altında kalır (liste yok).
+- Yeni adres tipleri için `npx next typegen` gerekti (dev sunucusu da üretir). `next build` geçti.
+- Denetimler: tsc, eslint, vitest (bilinen iki `prisma-depo.db.test.ts` hatası dışında). Deneme
+  kayıtları silindi; sayılar başvuru 11, işlem 73, bildirim 4. OpenAI kullanılmadı.
 
 ### 22.12.2026 · Claude (iş 36: fotoğraflardan defter PDF'i)
 

@@ -5,8 +5,8 @@ import Link from "next/link";
 import { useState } from "react";
 import { Check } from "lucide-react";
 import { Avatar, Buton, Chip, MaddeCubugu, Segment, tarihYaz } from "@/components/ui";
-import { kuyrukGruplari, type KuyrukGorunumu } from "@/lib/domain/kuyruk";
-import { basvuruYolu, firmaYolu, type FirmaGrubu } from "@/lib/domain/firmalar";
+import { kuyrukGruplari, kuyrukYolu, type KuyrukGorunumu } from "@/lib/domain/kuyruk";
+import { firmaYolu, type FirmaGrubu } from "@/lib/domain/firmalar";
 import type { Basvuru } from "@/lib/domain/types";
 
 const GORUNUMLER = [
@@ -52,7 +52,7 @@ export function Kuyruk({ liste, firmalar, seciliId, firmaId }: {
               </div>
             )}
             {g.basvurular.map((b) => (
-              <KuyrukSatiri key={b.id} b={b} href={basvuruYolu(b.id, firmaId)} secili={b.id === seciliId} onaylandi={topluOnaylanan.has(b.id)} />
+              <KuyrukSatiri key={b.id} b={b} href={kuyrukYolu(b, firmaId)} secili={b.id === seciliId} onaylandi={topluOnaylanan.has(b.id)} />
             ))}
             {g.basvurular.length === 0 && <p className="px-3 py-8 text-center text-[13px] text-ink-5">Bu görünümde başvuru yok.</p>}
           </div>

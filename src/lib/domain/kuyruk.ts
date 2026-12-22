@@ -2,7 +2,7 @@
  * Komisyon kuyruğu (UYGULAMA_PLANI 3.3): listeler, firma gruplaması, "Hazır" grubu ve "ilk kez" rozeti.
  */
 import type { Basvuru, BasvuruDurumu, KontrolMaddesi } from "./types";
-import { firmaGruplari, type FirmaGrubu } from "./firmalar";
+import { basvuruYolu, firmaGruplari, type FirmaGrubu } from "./firmalar";
 
 export type KuyrukListesi = "inceleme" | "duzeltme" | "stajsonu";
 
@@ -11,6 +11,21 @@ export const KUYRUK_LISTELERI: Record<KuyrukListesi, { baslik: string; href: str
   duzeltme: { baslik: "Düzeltmede", href: "/komisyon/duzeltme", durumlar: ["DUZELTME_BEKLIYOR", "STAJ_SONU_DUZELTME"] },
   stajsonu: { baslik: "Staj sonu", href: "/komisyon/staj-sonu", durumlar: ["STAJ_SONU_INCELEME"] },
 };
+
+/** Düzeltmede ve staj sonu başvuruları kendi listelerinin altında açılır; menü adrese bakar. */
+const AYRINTI_KOKU: Partial<Record<KuyrukListesi, string>> = { duzeltme: "/komisyon/duzeltme", stajsonu: "/komisyon/staj-sonu" };
+
+/** Başvurunun ayrıntı sayfası hangi listenin altında açılır: "basvuru" İncelenecek ve diğerleri. */
+export function ayrintiListesi(durum: BasvuruDurumu): "basvuru" | "duzeltme" | "stajsonu" {
+  const liste = kuyrukListesiBul(durum);
+  return liste && AYRINTI_KOKU[liste] ? (liste as "duzeltme" | "stajsonu") : "basvuru";
+}
+
+/** Başvurunun komisyon ayrıntı adresi, bulunduğu listenin altında. Firma sırası yalnızca İncelenecek'te. */
+export function kuyrukYolu(b: Pick<Basvuru, "id" | "durum">, firmaId?: string) {
+  const liste = ayrintiListesi(b.durum);
+  return liste === "basvuru" ? basvuruYolu(b.id, firmaId) : `${AYRINTI_KOKU[liste]}/${b.id}`;
+}
 
 /** Başvurunun hangi kuyruk listesinde durduğu; hiçbirinde değilse null. */
 export function kuyrukListesiBul(durum: BasvuruDurumu): KuyrukListesi | null {
