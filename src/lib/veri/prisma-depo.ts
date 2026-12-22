@@ -22,7 +22,7 @@ type OgrenciSatiri = BasvuruSatiri["ogrenci"];
 function ogrenciyeCevir(k: OgrenciSatiri): Ogrenci {
   return {
     id: k.id, ad: k.ad, soyad: k.soyad, numara: k.numara ?? "", eposta: k.eposta,
-    telefon: k.telefon ?? "", danisman: k.danisman ? tamAd(k.danisman) : "",
+    telefon: k.telefon ?? "", danisman: k.danisman ? tamAd(k.danisman) : "", danismanId: k.danismanId ?? "",
   };
 }
 /** Boş (null) alanları domain tiplerindeki gibi hiç yazmaz. */

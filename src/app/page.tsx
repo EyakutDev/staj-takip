@@ -8,7 +8,7 @@ import { Logo } from "@/components/marka";
 const ROL_BILGISI: Partial<Record<Rol, { baslik: string; aciklama: string; ikon: LucideIcon }>> = {
   OGRENCI: { baslik: "Öğrenci", aciklama: "Başvur, belgelerini yükle, durumunu takip et, asistana sor.", ikon: GraduationCap },
   KOMISYON: { baslik: "Staj komisyonu", aciklama: "Başvuruları incele, düzeltme iste, sigorta listesini büroya gönder.", ikon: ShieldCheck },
-  DANISMAN: { baslik: "Danışman", aciklama: "Tamamlanan stajları gör, OBS'ye not girişini takip et.", ikon: ClipboardList },
+  DANISMAN: { baslik: "Danışman", aciklama: "Öğrencilerinin tamamlanan stajlarını gör, OBS'ye not girişini takip et.", ikon: ClipboardList },
 };
 
 const HESAPLAR = GIRIS_HESAPLARI.map((id) => oturumKullanicisi(demoKullanicilar.find((k) => k.id === id)!));

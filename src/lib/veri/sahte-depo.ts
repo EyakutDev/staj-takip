@@ -22,7 +22,7 @@ export const sahteDepo: VeriDeposu = {
     const danisman = demoKullanicilar.find((d) => d.id === k.danismanId);
     return {
       id, ad: k.ad, soyad: k.soyad, eposta: k.eposta,
-      numara: k.numara ?? "", telefon: k.telefon ?? "", danisman: danisman ? tamAd(danisman) : "",
+      numara: k.numara ?? "", telefon: k.telefon ?? "", danisman: danisman ? tamAd(danisman) : "", danismanId: k.danismanId ?? "",
     };
   },
   bildirimler: async (kullaniciId) => (kullaniciId === DEMO_OGRENCI_ID ? ogrenciBildirimleri : []),

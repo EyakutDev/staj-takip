@@ -13,7 +13,7 @@ function b(id: string, gecmis: [string, string][], kontroller: Partial<KontrolMa
     baslangic: "2027-07-05",
     bitis: "2027-08-02",
     ucretli: false,
-    ogrenci: { id, ad: "A", soyad: "B", numara: "202313709001", eposta: "a@ornek", telefon: "0500 000 00 00", danisman: "X" },
+    ogrenci: { id, ad: "A", soyad: "B", numara: "202313709001", eposta: "a@ornek", telefon: "0500 000 00 00", danisman: "X", danismanId: "" },
     belgeler: [
       {
         id: `${id}-d`,

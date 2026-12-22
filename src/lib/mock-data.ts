@@ -21,16 +21,16 @@ import type {
 import { DOGRU_EK1 } from "./ornek-ek1";
 
 const ogrenciler: Ogrenci[] = [
-  { id: "o1", ad: "Elif", soyad: "Kaya", numara: "202313709012", eposta: "elif.kaya@ogr.ornek.edu.tr", telefon: "0500 000 00 01", danisman: "Dr. Öğr. Üyesi A. Demir" },
-  { id: "o2", ad: "Mert", soyad: "Yılmaz", numara: "202313709027", eposta: "mert.yilmaz@ogr.ornek.edu.tr", telefon: "0500 000 00 02", danisman: "Dr. Öğr. Üyesi A. Demir" },
-  { id: "o3", ad: "Zeynep", soyad: "Arslan", numara: "202313709033", eposta: "zeynep.arslan@ogr.ornek.edu.tr", telefon: "0500 000 00 03", danisman: "Doç. Dr. B. Şahin" },
-  { id: "o4", ad: "Can", soyad: "Öztürk", numara: "202313709048", eposta: "can.ozturk@ogr.ornek.edu.tr", telefon: "0500 000 00 04", danisman: "Doç. Dr. B. Şahin" },
-  { id: "o5", ad: "Ayşe", soyad: "Çelik", numara: "202313709051", eposta: "ayse.celik@ogr.ornek.edu.tr", telefon: "0500 000 00 05", danisman: "Dr. Öğr. Üyesi A. Demir" },
-  { id: "o6", ad: "Burak", soyad: "Koç", numara: "202313709064", eposta: "burak.koc@ogr.ornek.edu.tr", telefon: "0500 000 00 06", danisman: "Doç. Dr. B. Şahin" },
-  { id: "o7", ad: "Deniz", soyad: "Aydın", numara: "202213709079", eposta: "deniz.aydin@ogr.ornek.edu.tr", telefon: "0500 000 00 07", danisman: "Dr. Öğr. Üyesi A. Demir" },
-  { id: "o8", ad: "Selin", soyad: "Güler", numara: "202213709082", eposta: "selin.guler@ogr.ornek.edu.tr", telefon: "0500 000 00 08", danisman: "Doç. Dr. B. Şahin" },
-  { id: "o9", ad: "Kerem", soyad: "Polat", numara: "202313709095", eposta: "kerem.polat@ogr.ornek.edu.tr", telefon: "0500 000 00 09", danisman: "Dr. Öğr. Üyesi A. Demir" },
-  { id: "o10", ad: "Duru", soyad: "Yalçın", numara: "202313709103", eposta: "duru.yalcin@ogr.ornek.edu.tr", telefon: "0500 000 00 10", danisman: "Doç. Dr. B. Şahin" },
+  { id: "o1", ad: "Elif", soyad: "Kaya", numara: "202313709012", eposta: "elif.kaya@ogr.ornek.edu.tr", telefon: "0500 000 00 01", danisman: "Dr. Öğr. Üyesi A. Demir", danismanId: "dan-1" },
+  { id: "o2", ad: "Mert", soyad: "Yılmaz", numara: "202313709027", eposta: "mert.yilmaz@ogr.ornek.edu.tr", telefon: "0500 000 00 02", danisman: "Dr. Öğr. Üyesi A. Demir", danismanId: "dan-1" },
+  { id: "o3", ad: "Zeynep", soyad: "Arslan", numara: "202313709033", eposta: "zeynep.arslan@ogr.ornek.edu.tr", telefon: "0500 000 00 03", danisman: "Doç. Dr. B. Şahin", danismanId: "dan-2" },
+  { id: "o4", ad: "Can", soyad: "Öztürk", numara: "202313709048", eposta: "can.ozturk@ogr.ornek.edu.tr", telefon: "0500 000 00 04", danisman: "Doç. Dr. B. Şahin", danismanId: "dan-2" },
+  { id: "o5", ad: "Ayşe", soyad: "Çelik", numara: "202313709051", eposta: "ayse.celik@ogr.ornek.edu.tr", telefon: "0500 000 00 05", danisman: "Dr. Öğr. Üyesi A. Demir", danismanId: "dan-1" },
+  { id: "o6", ad: "Burak", soyad: "Koç", numara: "202313709064", eposta: "burak.koc@ogr.ornek.edu.tr", telefon: "0500 000 00 06", danisman: "Doç. Dr. B. Şahin", danismanId: "dan-2" },
+  { id: "o7", ad: "Deniz", soyad: "Aydın", numara: "202213709079", eposta: "deniz.aydin@ogr.ornek.edu.tr", telefon: "0500 000 00 07", danisman: "Dr. Öğr. Üyesi A. Demir", danismanId: "dan-1" },
+  { id: "o8", ad: "Selin", soyad: "Güler", numara: "202213709082", eposta: "selin.guler@ogr.ornek.edu.tr", telefon: "0500 000 00 08", danisman: "Doç. Dr. B. Şahin", danismanId: "dan-2" },
+  { id: "o9", ad: "Kerem", soyad: "Polat", numara: "202313709095", eposta: "kerem.polat@ogr.ornek.edu.tr", telefon: "0500 000 00 09", danisman: "Dr. Öğr. Üyesi A. Demir", danismanId: "dan-1" },
+  { id: "o10", ad: "Duru", soyad: "Yalçın", numara: "202313709103", eposta: "duru.yalcin@ogr.ornek.edu.tr", telefon: "0500 000 00 10", danisman: "Doç. Dr. B. Şahin", danismanId: "dan-2" },
 ];
 
 const TC = ["10000000146", "10000000214", "10000000382", "10000000450", "10000000528", "10000000696", "10000000764", "10000000832", "10000000900", "10000001068"];

@@ -374,14 +374,18 @@ Uygulama henüz yayında değil. Aşağıdaki ekran notlarının bir kısmı esk
 38. [x] **Mobilde uygulama hissi** (22.12.2026, kullanıcı "önerin neyse" dedi; Claude): telefonda
    altta yüzen cam çubuk (mevcut renkler, mor yok), menü düğmesi çubukta, güvenli alan boşlukları,
    büyük başlık; yüzen asistan düğmesi telefonda çubuktaki Asistan sekmesine bırakıldı.
-39. [ ] **Sıradaki iş:** kullanıcıyla seçilecek. Adaylar:
-   - **Danışman kapsamı:** danışman ekranı bütün tamamlanan stajları listeliyor; yalnızca kendi
-     öğrencileri mi görmeli, karar verilmedi. İşaret API'si de aynı kapsamı kullanıyor.
-   - **Yayına alma:** uygulama yalnızca yerelde; telefondan açılması için sunucu ve veritabanı gerek.
-   - **Mobil devamı:** gerçek bir telefonda (iPhone/Android, ana ekrana eklenmiş halde) deneme;
-     çentik ve alt çizgi boşlukları yalnızca tarayıcı benzetiminde denendi.
+39. [x] **Danışman kapsamı** (22.12.2026, kullanıcı "önerini yapalım" dedi; Claude önerdi): danışman
+   yalnızca danışmanı olduğu öğrencilerin tamamlanan stajlarını görür ve yalnızca onları işaretler.
+   Geri almak kolay: `danisman/page.tsx` süzgeci ve `not-girisi.ts` denetimi.
+40. [ ] **Sıradaki iş:** kullanıcıyla seçilecek. Adaylar:
+   - **Yayına alma:** uygulama yalnızca yerelde; telefondan açılması için sunucu ve veritabanı gerek
+     (hesap ve ücret kullanıcının kararı).
+   - **Mobil devamı:** gerçek bir telefonda (ana ekrana eklenmiş halde) deneme; yayına almayı bekler.
 
 ## Açık sorular
+
+- **Danışmansız öğrenci** (22.12.2026, iş 39): `danismanId` boş olan öğrencinin tamamlanan stajı
+  hiçbir danışmanın listesine düşmez. Kurumda danışman ataması nasıl yapılıyor, boş kalabilir mi?
 
 `docs/KARARLAR.md` → "Kuruma sorulacaklar" ve `docs/kaynaklar/KAYNAKLAR.md` → "Kaynaklar arası
 çelişkiler". Bunlar cevaplanmadan ilgili kural varsayımla kodlanır ve varsayım işaretlenir.
@@ -389,6 +393,21 @@ Uygulama henüz yayında değil. Aşağıdaki ekran notlarının bir kısmı esk
 ---
 
 ## Devir günlüğü (en yeni en üstte)
+
+### 22.12.2026 · Claude (iş 39: danışman kapsamı)
+
+- Açık soruydu; kullanıcı kararı bana bıraktı ("önerini yapalım"). Seçilen: danışman yalnızca kendi
+  öğrencilerini görür. Kimlikle (`Ogrenci.danismanId`), adla değil.
+- `Ogrenci` tipine `danismanId` eklendi (prisma-depo, sahte-depo, `mock-data.ts` öğrencilerine
+  `dan-1`/`dan-2`; demo danışman kimlikleri artık buradan geliyor, değerler aynı).
+- Ekran: `/danisman` listesi oturumdaki danışmana göre süzülür (önbellekli ortak veriden, Suspense
+  içinde). Yazma: `notIsaretiniKaydet` kilitten sonra öğrencinin danışmanına bakar; başkasının
+  öğrencisi 404, işlem kaydı yazılmaz (`not-girisi.test.ts`).
+- Giriş ekranına ikinci danışman (Doç. Dr. B. Şahin) eklendi: tek tamamlanan staj (Selin) onun
+  öğrencisi; Demir'in listesi artık boş ("Not girişi bekleyen öğrenci yok").
+- Denendi: Demir boş liste, Selin'e işaret 404; Şahin Selin'i görüyor, işaret ve geri alma 200.
+  Deneme işlem kayıtları silindi; sayılar başvuru 11, işlem 73, bildirim 4.
+- Denetimler: tsc, eslint, vitest (bilinen iki `prisma-depo.db.test.ts` hatası dışında), build.
 
 ### 22.12.2026 · Claude (iş 38: mobilde uygulama hissi)
 

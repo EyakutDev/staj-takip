@@ -85,6 +85,8 @@ export interface Ogrenci {
   eposta: string;
   telefon: string;
   danisman: string;
+  /** Danışmanın kullanıcı kimliği; danışman atanmamışsa boş. Kapsam bununla belirlenir, adla değil. */
+  danismanId: string;
 }
 
 export interface IslemKaydi {

@@ -54,9 +54,9 @@ const epostaParcasi = (metin: string) =>
 
 const ogrenciler = [...new Map(basvurular.map((b) => [b.ogrenci.id, b.ogrenci])).values()];
 
-const danismanlar: DemoKullanici[] = [...new Set(ogrenciler.map((o) => o.danisman))].map((ad, i) => {
+const danismanlar: DemoKullanici[] = [...new Map(ogrenciler.map((o) => [o.danismanId, o.danisman])).entries()].map(([id, ad]) => {
   const kisi = kisiAdiniAyir(ad);
-  return { id: `dan-${i + 1}`, rol: "DANISMAN", ...kisi, eposta: `${epostaParcasi(kisi.ad)}.${epostaParcasi(kisi.soyad)}@ornek.edu.tr` };
+  return { id, rol: "DANISMAN", ...kisi, eposta: `${epostaParcasi(kisi.ad)}.${epostaParcasi(kisi.soyad)}@ornek.edu.tr` };
 });
 
 export const demoKullanicilar: DemoKullanici[] = [
@@ -65,7 +65,7 @@ export const demoKullanicilar: DemoKullanici[] = [
   ...danismanlar,
   ...ogrenciler.map((o): DemoKullanici => ({
     id: o.id, rol: "OGRENCI", eposta: o.eposta, unvan: null, ad: o.ad, soyad: o.soyad, numara: o.numara, telefon: o.telefon,
-    danismanId: danismanlar.find((d) => tamAd(d) === o.danisman)?.id,
+    danismanId: o.danismanId,
   })),
   {
     id: "o11", rol: "OGRENCI", ad: "Ece", soyad: "Aydın", unvan: null,
@@ -77,5 +77,6 @@ export const demoKullanicilar: DemoKullanici[] = [
  * Giriş ekranında gösterilen demo hesaplar. Zeynep'in başvurusu düzeltmede olduğu için
  * belge yükleme ve sürüm yenileme akışı bu hesapla denenebilir. Selin'in tek stajı (2026)
  * tamamlandığı için yeni başvuru açma ve taslak akışı onunla denenir. Ece ilk başvurusunu açar.
+ * İki danışman var: her biri yalnızca kendi öğrencilerini görür (Selin'in danışmanı B. Şahin).
  */
-export const GIRIS_HESAPLARI = ["o1", "o3", "o8", "o11", "kom-1", "dan-1"] as const;
+export const GIRIS_HESAPLARI = ["o1", "o3", "o8", "o11", "kom-1", "dan-1", "dan-2"] as const;

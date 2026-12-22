@@ -10,7 +10,7 @@ function b(id: string, firma: string, sonuclar: KontrolSonucu[], durum: Basvuru[
     firma,
     durum,
     guncellenme,
-    ogrenci: { id, ad: "A", soyad: "B", numara: "202313709001", eposta: "a@ornek", telefon: "0500 000 00 00", danisman: "X" },
+    ogrenci: { id, ad: "A", soyad: "B", numara: "202313709001", eposta: "a@ornek", telefon: "0500 000 00 00", danisman: "X", danismanId: "" },
     donem: "2027 Yaz",
     firmaSehir: "X",
     baslangic: "2027-07-05",

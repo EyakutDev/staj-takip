@@ -15,7 +15,7 @@ vi.mock("@/lib/veri", () => ({ veriDeposu: () => ({ ogrenci: ogrenciOku }) }));
 
 const ogrenci = {
   id: "o8", ad: "Işıl", soyad: "Gökçeoğlu", numara: "202313709045",
-  eposta: "isil@example.test", telefon: "0555 010 20 30", danisman: "",
+  eposta: "isil@example.test", telefon: "0555 010 20 30", danisman: "", danismanId: "",
 };
 const basvuru = {
   id: "b-test", ogrenci, firma: "Kayıtlı Firma", firmaSehir: "Balıkesir",
