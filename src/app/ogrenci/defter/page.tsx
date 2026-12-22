@@ -18,14 +18,14 @@ import { StajAdimDugmesi } from "./staj-adimi";
 import { StajGunlugu } from "./staj-gunlugu";
 
 const TESLIM_BELGELERI = [
-  { tur: "STAJ_DEFTERI", ikon: BookOpen, aciklama: "İmzalı ve kaşeli sayfaları tek PDF olarak hazırla." },
+  { tur: "STAJ_DEFTERI", ikon: BookOpen, aciklama: "İmzalı ve kaşeli sayfaları tek PDF olarak ya da sayfa sayfa fotoğrafını çekerek yükle." },
   { tur: "SICIL_FISI", ikon: FileText, aciklama: "İşyerinin doldurduğu sicil fişini kapalı zarfla teslim et." },
 ] as const;
 
 const HAZIRLIK_LISTESI = [
   "Günlükten \"Defteri indir\" ile defterini bölüm şablonunda al; boş günleri tamamla.",
   "Her sayfayı yazdır, işyeri sorumlusuna imzalat ve kaşelet.",
-  "İmzalı sayfaları tarayıp tek PDF olarak yükle, sonra komisyona teslim et.",
+  "İmzalı sayfaları tara ya da fotoğrafını çek; fotoğrafları uygulama tek PDF yapar. Sonra komisyona teslim et.",
   "Son sayfaya staj videosunun bağlantısını ve karekodunu ekle.",
   "Teslim tarihini ve yöntemini bölümün dönem duyurusundan kontrol et.",
 ];
@@ -144,7 +144,7 @@ async function DefterIcerigi() {
               const belge = belgeler.find((b) => b.tur === tur);
               return <BelgeSatiri key={tur} ikon={Ikon} belge={belge} baslik={BELGE_ETIKETLERI[tur]} aciklama={aciklama}
                 yukleyici={tur === "STAJ_DEFTERI" && process.env.DATABASE_URL && belgeYuklenebilirMi(durum, tur)
-                  ? <BelgeYukle basvuruId={id} tur={tur} ad={BELGE_ETIKETLERI[tur]} />
+                  ? <BelgeYukle basvuruId={id} tur={tur} ad={BELGE_ETIKETLERI[tur]} fotograflar />
                   : undefined} />;
             })}
           </ul>

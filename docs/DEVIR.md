@@ -367,10 +367,9 @@ Uygulama henüz yayında değil. Aşağıdaki ekran notlarının bir kısmı esk
    bilgisi silinir, gün başına en fazla 5, yalnızca öğrenci görür; defterde o günün sayfasına girer.
 35. [x] **Tarayıp yükleme ve teslim denemesi** (22.12.2026, kullanıcı seçti; Claude): telefondan
    yükleme → teslim → komisyon düzeltme → yeni sürüm → onay döngüsü denendi, metinler düzeltildi.
-36. [ ] **Sıradaki iş:** kullanıcıyla seçilecek. Bulunan açıklar:
-   - **Fotoğraftan PDF:** defter yalnızca PDF kabul ediyor; telefonda imzalı sayfaların fotoğrafını
-     çeken öğrenci yükleyemiyor ("Bu belge için .pdf dosyası seç"). Öneri: birden çok fotoğraf
-     seçilir, sırası ayarlanır, uygulama tek PDF yapar. Kullanıcıya sorulacak.
+36. [x] **Fotoğraftan PDF** (22.12.2026, kullanıcı seçti; Claude): defter yüklemesinde sayfa
+   fotoğrafları seçilir, sıralanır, telefonda tek PDF yapılıp yüklenir.
+37. [ ] **Sıradaki iş:** kullanıcıyla seçilecek. Bilinen açık:
    - **Komisyon menüsü:** `/komisyon/basvuru/[id]` hangi listeden açılırsa açılsın menüde
      "İncelenecek" seçili görünüyor (Staj sonu, Düzeltmede listelerinde yanlış). Menü yalnızca
      adrese bakıyor; düzeltmek için ayrıntı adresi listeyi taşımalı.
@@ -390,6 +389,24 @@ Uygulama henüz yayında değil. Aşağıdaki ekran notlarının bir kısmı esk
 ---
 
 ## Devir günlüğü (en yeni en üstte)
+
+### 22.12.2026 · Claude (iş 36: fotoğraflardan defter PDF'i)
+
+- Defter yüklemesinde (`BelgeYukle fotograflar`) PDF ya da sayfa fotoğrafları seçilebilir. Karışık
+  seçim reddedilir. Fotoğraflar `components/belgeler/sayfa-duzeni.tsx` ekranında sıralanır (öne/geri
+  al, çıkar, sayfa ekle); "PDF yap ve yükle" telefonda her fotoğrafı küçültür (`resmiKucult`;
+  ≤25 sayfa 1800 px/0,75, fazlası 1500 px/0,70; 15 MB'ı aşarsa bir kez daha küçük), tuvalden
+  geçtiği için konum bilgisi gitmez, `lib/belgeler/fotograftan-pdf.ts` (pdf-lib, istemcide
+  dinamik yüklenir) her fotoğrafı kendi oranında, kısa kenarı A4 genişliğinde bir sayfa yapar.
+  Sunucu değişmedi: yalnızca PDF gelir, var olan PDF denetimi geçerli.
+- Denendi (telefon görünümü, Ece deneme stajı): 4 sentetik 12 MP sayfa fotoğrafı sıralanıp 1,3 sn'de
+  347 KB PDF oldu, sıra doğru; 30 fotoğraf 4,6 sn'de (masaüstü işlemci; telefonda daha yavaş)
+  1,8 MB, yazılar okunuyor. Komisyon ekranı aynı PDF'i gösterir.
+- Hata bulundu ve düzeltildi: önizleme adresleri etki temizliğinde siliniyordu; geliştirme
+  modunun çift bağlaması ilk seçilen fotoğrafların önizlemesini kırıyordu. Artık ekran kapanırken
+  silinir.
+- Gerçek telefonda denenmedi (kamera/galeri seçici, HEIC, telefon belleği). `next build` geçti.
+  Deneme kayıtları silindi; sayılar başvuru 11, işlem 73, bildirim 4. OpenAI kullanılmadı.
 
 ### 22.12.2026 · Claude (iş 35: tarayıp yükleme ve teslim denemesi)
 
