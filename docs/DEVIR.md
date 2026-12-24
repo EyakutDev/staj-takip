@@ -378,7 +378,7 @@ Uygulama henüz yayında değil. Aşağıdaki ekran notlarının bir kısmı esk
    yalnızca danışmanı olduğu öğrencilerin tamamlanan stajlarını görür ve yalnızca onları işaretler.
    Geri almak kolay: `danisman/page.tsx` süzgeci ve `not-girisi.ts` denetimi.
 40. [ ] **Sıradaki iş:** kullanıcıyla seçilecek. Adaylar:
-   - **Yayına alma:** uygulama yalnızca yerelde; telefondan açılması için sunucu ve veritabanı gerek
+   - **Yayına alma:** uygulama yalnızca yerelde; telefondan açılması için sunucu ve veritabanı gerek (yer: kullanıcının Contabo sunucusu, bkz. günlük 24.12.2026)
      (hesap ve ücret kullanıcının kararı).
    - **Mobil devamı:** gerçek bir telefonda (ana ekrana eklenmiş halde) deneme; yayına almayı bekler.
 
@@ -393,6 +393,19 @@ Uygulama henüz yayında değil. Aşağıdaki ekran notlarının bir kısmı esk
 ---
 
 ## Devir günlüğü (en yeni en üstte)
+
+### 24.12.2026 · Claude (yayın yeri: kullanıcının Contabo sunucusu; kod değişmedi)
+
+- Kullanıcının kendi Contabo sunucusu var; demo sürüm oraya kurulacak, Railway'e gerek kalmadı.
+  Sunucu adresi ve anahtar bu depoya yazılmaz.
+- Sunucuya yalnızca okunarak bakıldı: Ubuntu 24.04, 6 çekirdek, 12 GB bellek (yaklaşık 10 GB
+  kullanılabilir), 167 GB boş disk, Docker ve Compose kurulu, takas alanı yok.
+- Orada başka canlı siteler var, hepsi ortak bir Caddy konteynerinin arkasında (80/443). Staj Takip
+  ayrı klasör, ayrı Compose projesi ve kendi veritabanıyla kurulacak; dışarı port açılmayacak.
+- Caddy'ye adres eklemek onu yeniden başlatmayı gerektiriyor, bütün siteler birkaç saniye kesilir:
+  sunucuya kurulum ve bu adım için kullanıcıdan ayrıca onay alınacak.
+- **Sırada:** erişim şifresi ekranı, Docker dosyaları, burada deneme. Gerçek öğrenci verisi KVKK
+  konusu okulla netleşmeden konmayacak.
 
 ### 24.12.2026 · Claude (yayına alma araştırması; kod değişmedi)
 
