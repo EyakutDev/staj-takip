@@ -394,6 +394,18 @@ Uygulama henüz yayında değil. Aşağıdaki ekran notlarının bir kısmı esk
 
 ## Devir günlüğü (en yeni en üstte)
 
+### 24.12.2026 · Claude (yayına alma araştırması; kod değişmedi)
+
+- **Karar verilmedi**, kullanıcı seçecek. Öneri: demo verilerle Railway Hobby (en az 5 $/ay,
+  Amsterdam bölgesi var); gerçek öğrenci verisi için okulun sunucusu ya da Türkiye'de sunucu.
+- İhtiyaç (bu bilgisayarda ölçüldü): sunucu en çok 209 MB (yalnızca giriş sayfası istendi), EK-1
+  okuma süreci en çok 418 MB, aynı anda en çok 2 tane; yani en az 1 GB, rahatı 2 GB. Kalıcı disk
+  gerekir (`.staj-dosyalari`).
+- Elenenler: Vercel (kalıcı disk yok, yanıt sınırı 4,5 MB; dosyalar 15 MB'a çıkıyor), Render (2 GB
+  sunucu 25 $ + veritabanı 6 $), Hetzner (ucuz paketler ekimde satışta görünmüyordu).
+- Yayından önce gerekli: demo hesaplar herkese açık olduğundan siteye erişim şifresi; yeni
+  veritabanı; e-posta yalnızca yerele gidiyor. OpenAI çağrıları localhost dışında zaten kapalı.
+
 ### 22.12.2026 · Claude (iş 39: danışman kapsamı)
 
 - Açık soruydu; kullanıcı kararı bana bıraktı ("önerini yapalım"). Seçilen: danışman yalnızca kendi
