@@ -1,0 +1,12 @@
+# Sunucuda uygulamayı ortak Caddy'nin ağına da bağlar; Caddy oraya `staj-takip-web:3000` ile ulaşır.
+services:
+  uygulama:
+    networks:
+      default:
+      caddy:
+        aliases: [staj-takip-web]
+
+networks:
+  caddy:
+    external: true
+    name: ${CADDY_AGI:?Ortak Caddy aginin adi}

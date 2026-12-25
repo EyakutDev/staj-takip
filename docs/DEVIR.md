@@ -378,7 +378,7 @@ Uygulama henüz yayında değil. Aşağıdaki ekran notlarının bir kısmı esk
    yalnızca danışmanı olduğu öğrencilerin tamamlanan stajlarını görür ve yalnızca onları işaretler.
    Geri almak kolay: `danisman/page.tsx` süzgeci ve `not-girisi.ts` denetimi.
 40. [ ] **Sıradaki iş:** kullanıcıyla seçilecek. Adaylar:
-   - **Yayına alma:** uygulama yalnızca yerelde; telefondan açılması için sunucu ve veritabanı gerek (yer: kullanıcının Contabo sunucusu, bkz. günlük 24.12.2026)
+   - **Yayına alma:** uygulama yalnızca yerelde; telefondan açılması için sunucu ve veritabanı gerek (yer: kullanıcının Contabo sunucusu, hazırlık bitti, kurulum bekliyor: `docs/YAYIN.md`)
      (hesap ve ücret kullanıcının kararı).
    - **Mobil devamı:** gerçek bir telefonda (ana ekrana eklenmiş halde) deneme; yayına almayı bekler.
 
@@ -393,6 +393,24 @@ Uygulama henüz yayında değil. Aşağıdaki ekran notlarının bir kısmı esk
 ---
 
 ## Devir günlüğü (en yeni en üstte)
+
+### 26.12.2026 · Claude (iş 40a: erişim şifresi ve yayın dosyaları)
+
+- **Yapılanlar:** ayrıntı ve komutlar `docs/YAYIN.md`'de. `SITE_SIFRESI` tanımlıysa bütün site
+  `/erisim` ekranının arkasında (`src/proxy.ts` rol kapısından önce buna bakar; artık her yolda
+  çalışır). `Dockerfile`, `compose.yaml`, `yayin/` (açılış, gizli değer üretme, Caddy ağı),
+  `prisma/ilk-kurulum.ts` (yalnızca boş veritabanına demo verisi yazar).
+- `proxyClientMaxBodySize` 16 MB: proxy her yolda çalışınca Next gövdeyi varsayılan 10 MB'ta
+  sessizce kesiyor; en büyük yükleme 15 MB. Yükleme sınırı artarsa bu da artmalı.
+- **Denendi (bu bilgisayarda, geçici ayrı PostgreSQL ile, Docker'sız):** boş veritabanından açılış,
+  derleme, ikinci açılışta verinin korunması; şifresiz erişim denemeleri, yanlış şifre sınırı,
+  13 MB PDF yükleme, tarayıcıda telefon boyutunda giriş. Asıl veritabanına yazılmadı.
+- **Denenmedi:** Docker görüntüsünün kendisi. Bilgisayarda yaklaşık 1 GB boş bellek kaldığı için
+  Docker Desktop açılmadı; yalnızca `docker compose config` doğrulandı. İlk gerçek derleme sunucuda
+  (ya da bellek boşken burada) yapılacak.
+- **Bilinen eksik:** yayında e-posta yok, "Büroya gönder" hata verir.
+- Denetimler: tsc, eslint, vitest (bilinen iki `prisma-depo.db.test.ts` hatası dışında), build.
+- **Sırada (40b):** kullanıcının onayıyla sunucuya kurulum, sonra gerçek telefonda deneme.
 
 ### 24.12.2026 · Claude (yayın yeri: kullanıcının Contabo sunucusu; kod değişmedi)
 

@@ -1,0 +1,51 @@
+# Demo sürümün yayını (bkz. docs/YAYIN.md). Gizli değerler depoda değil, `sh yayin/ayarla.sh`
+# ile sunucuda üretilen .env dosyasındadır. OpenAI anahtarı bilerek verilmez.
+name: staj-takip
+
+services:
+  uygulama:
+    build: .
+    init: true
+    restart: unless-stopped
+    depends_on:
+      staj-db: { condition: service_healthy }
+    environment:
+      DATABASE_URL: postgresql://staj_takip:${DB_SIFRESI:?sh yayin/ayarla.sh calistir}@staj-db:5432/staj_takip
+      OTURUM_SIRRI: ${OTURUM_SIRRI:?sh yayin/ayarla.sh calistir}
+      SITE_SIFRESI: ${SITE_SIFRESI:?sh yayin/ayarla.sh calistir}
+      UYGULAMA_ADRESI: ${UYGULAMA_ADRESI:-http://localhost:3100}
+    ports: ["127.0.0.1:${YEREL_PORT:-3100}:3000"]
+    volumes: ["dosyalar:/app/.staj-dosyalari"]
+    # Aynı sunucudaki diğer siteleri etkilemesin.
+    mem_limit: 3g
+    cpus: 3
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/erisim').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 5m
+      start_interval: 5s
+    logging: &gunluk
+      driver: json-file
+      options: { max-size: 10m, max-file: "3" }
+
+  staj-db:
+    image: postgres:18-bookworm
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: staj_takip
+      POSTGRES_DB: staj_takip
+      POSTGRES_PASSWORD: ${DB_SIFRESI:?sh yayin/ayarla.sh calistir}
+    volumes: ["veritabani:/var/lib/postgresql"]
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U staj_takip -d staj_takip -h 127.0.0.1"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    logging: *gunluk
+
+volumes:
+  veritabani:
+  dosyalar:

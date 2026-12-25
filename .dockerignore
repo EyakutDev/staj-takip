@@ -1,0 +1,9 @@
+.git
+.claude
+.next
+.env*
+.staj-dosyalari
+node_modules
+src/generated
+*.tsbuildinfo
+next-env.d.ts

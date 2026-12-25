@@ -1,0 +1,3 @@
+# Linux kapsayıcısında çalışan betikler Windows'ta da LF ile kalsın.
+*.sh text eol=lf
+Dockerfile text eol=lf

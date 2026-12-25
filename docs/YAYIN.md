@@ -1,0 +1,36 @@
+# Yayın (demo sürüm)
+
+Yalnızca sentetik veriyle. Gerçek öğrenci verisi, KVKK konusu okulla netleşmeden konmaz. Sunucu
+adresi, anahtar ve şifreler bu depoya yazılmaz.
+
+## Nasıl çalışır
+
+- `compose.yaml`: uygulama ve kendi PostgreSQL'i. Dışarıya port açılmaz; yalnızca sunucunun
+  kendisinden `127.0.0.1:3100`. Kalıcı veri iki birimdedir: `veritabani`, `dosyalar`.
+- `yayin/compose.sunucu.yaml`: uygulamayı ortak Caddy'nin ağına bağlar (`staj-takip-web:3000`).
+- `yayin/baslat.sh`: geçişleri uygular, veritabanı **boşsa** demo verisini yazar, derler, başlatır.
+  Derleme görüntüde değil ilk açılışta yapılır: önbellekli sayfalar derlemede veritabanından okur,
+  veritabanısız derlense ilk ziyaretlerde örnek veri görünürdü. Bu yüzden ilk açılış birkaç dakika
+  sürebilir ve her güncellemede site o süre kapalı kalır.
+- **Erişim şifresi** (`SITE_SIFRESI`): tanımlıysa bütün site `/erisim` ekranının arkasındadır
+  (`src/proxy.ts`, `src/lib/oturum/erisim.ts`). Çerez 30 gün geçerli; şifre değişince hepsi düşer.
+  Aynı adresten 10 yanlış denemede 10 dakika bekletir. Yerelde boş bırakılır, kapı yoktur.
+- OpenAI anahtarı verilmez, ücretli istek gitmez. E-posta gönderilmez: bildirim e-postaları
+  günlüğe hata yazar, **"Büroya gönder" yayında hata verir** (öğrenciler listede kalır).
+
+## Kurulum (sunucuda, kullanıcının onayıyla)
+
+1. Depoyu ayrı bir klasöre koy.
+2. `sh yayin/ayarla.sh https://ADRES CADDY_AGI` (şifreyi kullanıcı kendisi girer; `.env` yazılır).
+3. `docker compose up -d --build`, sonra `docker compose ps` ile `healthy` olmasını bekle.
+4. Caddyfile'ı yedekle, siteyi ekle, `caddy validate` ile doğrula, Caddy'yi yeniden başlat
+   (**sunucudaki bütün siteler birkaç saniye kesilir**, ayrıca onay al):
+
+   ```caddyfile
+   ADRES {
+       reverse_proxy staj-takip-web:3000
+   }
+   ```
+
+Güncelleme: yeni kodu koy, `docker compose up -d --build`. Şifre değiştirme: `sh yayin/ayarla.sh`,
+sonra `docker compose up -d`. Durdurma: `docker compose down` (`-v` ekleme, kayıtları siler).
