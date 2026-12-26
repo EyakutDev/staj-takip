@@ -1,6 +1,7 @@
 import clsx from "clsx";
 import type { ComponentProps, ReactNode } from "react";
-import { CheckCircle2, CircleAlert, CircleHelp, CircleX, Search } from "lucide-react";
+import { CheckCircle2, CircleAlert, CircleHelp, CircleX } from "lucide-react";
+import { AramaKutusu } from "@/components/arama/arama-kutusu";
 import { BildirimZili } from "@/components/bildirim/bildirim-zili";
 import type { Ton } from "@/lib/domain/durum";
 import type { KontrolSonucu } from "@/lib/domain/types";
@@ -264,7 +265,7 @@ export function SonucIkonu({ sonuc, className }: { sonuc: KontrolSonucu; classNa
 }
 
 /**
- * Üst çubuk: başlık, gri alt başlık, sağda eylemler, ⌘K arama ve bildirim.
+ * Üst çubuk: başlık, gri alt başlık, sağda eylemler, arama (Ctrl+K) ve bildirim.
  * Her ekran kendi başlığını bununla verir.
  */
 export function SayfaBasligi({ baslik, aciklama, sag }: { baslik: ReactNode; aciklama?: ReactNode; sag?: ReactNode }) {
@@ -274,14 +275,7 @@ export function SayfaBasligi({ baslik, aciklama, sag }: { baslik: ReactNode; aci
       {aciklama && <span className="text-ink-5 max-sm:col-start-1"><span className="max-sm:hidden">· </span>{aciklama}</span>}
       <div className="contents sm:ml-auto sm:flex sm:items-center sm:gap-2">
         {sag && <div className="col-span-2 flex flex-wrap items-center gap-2 empty:hidden max-sm:mt-2 sm:contents">{sag}</div>}
-        <div className="hidden h-10 w-[280px] items-center gap-2 rounded-full bg-card pl-3.5 pr-2 text-ink-5 shadow-edge xl:flex">
-          <Search className="size-4" />
-          Ara ya da sor
-          <span className="ml-auto">
-            <Kbd>⌘K</Kbd>
-          </span>
-        </div>
-        <div className="col-start-2 row-start-1 row-span-2 sm:contents"><BildirimZili /></div>
+        <div className="col-start-2 row-start-1 row-span-2 flex items-center gap-2 sm:contents"><AramaKutusu /><BildirimZili /></div>
       </div>
     </div>
   );

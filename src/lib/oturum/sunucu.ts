@@ -1,4 +1,5 @@
 import "server-only";
+import { io } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import type { Rol } from "../domain/types";
@@ -8,7 +9,10 @@ import { jetonDogrula, OTURUM_CEREZI, oturumSirri, type Oturum } from "./jeton";
 
 /** Çerezdeki oturum; yoksa ya da geçersizse `null`. Çalışma anı verisidir: `<Suspense>` içinde çağrılır. */
 export async function oturumuOku(): Promise<Oturum | null> {
-  return jetonDogrula((await cookies()).get(OTURUM_CEREZI)?.value, oturumSirri());
+  const jeton = (await cookies()).get(OTURUM_CEREZI)?.value;
+  // Süre denetimi şu anki saate bakar; ön üretimde değil istek anında çalışmalı.
+  await io();
+  return jetonDogrula(jeton, oturumSirri());
 }
 
 /**

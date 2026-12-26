@@ -64,7 +64,7 @@ export function FirmaListesi({ firmalar, donem, children }: { firmalar: FirmaSat
         <label className="flex h-10 w-full items-center gap-2 rounded-full bg-card px-3.5 text-ink-5 shadow-edge sm:ml-auto sm:w-72">
           <Search className="size-4 shrink-0" aria-hidden="true" />
           <input ref={girdi} type="search" aria-label="Firma ara" placeholder="Firma adı, şehir, alan" className="min-w-0 flex-1 bg-transparent text-ink outline-none" value={arama} onChange={(e) => setArama(e.target.value)} />
-          <span className="hidden sm:block"><Kbd>⌘K</Kbd></span>
+          <span className="hidden sm:block"><Kbd>Ctrl K</Kbd></span>
         </label>
       </header>
       <div className="grid items-stretch gap-4 xl:h-[calc(100dvh-100px)] xl:min-h-[720px] xl:grid-cols-[minmax(240px,27%)_minmax(0,1fr)] 2xl:grid-cols-[300px_minmax(0,1fr)]">

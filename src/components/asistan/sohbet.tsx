@@ -3,6 +3,7 @@
 import clsx from "clsx";
 import { createContext, useContext, Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowUp, BadgeCheck, CircleAlert, FileText, Forward } from "lucide-react";
+import { AsistanaSor } from "@/components/arama/arama-baglami";
 import { ASISTAN_HATASI, SORU_UZUNLUGU, type AsistanYaniti, type Kaynak, type TarihHesabi } from "@/lib/asistan/yanitlayici";
 import { useRouter } from "next/navigation";
 import { komisyonListesineGirer, type Mesaj, type SohbetSayfasi } from "@/lib/asistan/sohbet";
@@ -14,7 +15,11 @@ export function SohbetSaglayici({ ilk, kalici, hesap, children }: {
   ilk: SohbetSayfasi; kalici: boolean; hesap: string; children: ReactNode;
 }) {
   const durum = useSohbetDurumu(ilk, kalici, hesap);
-  return <Sohbet.Provider value={durum}>{children}</Sohbet.Provider>;
+  return (
+    <Sohbet.Provider value={durum}>
+      <AsistanaSor.Provider value={durum}>{children}</AsistanaSor.Provider>
+    </Sohbet.Provider>
+  );
 }
 
 export function useSohbet() {

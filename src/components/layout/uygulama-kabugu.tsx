@@ -160,5 +160,5 @@ export async function UygulamaKabugu({ rol, children }: { rol: PanelRolu; childr
     </Suspense>
   );
 
-  return <MobilKabuk kenar={kenar} alt={alt}>{children}</MobilKabuk>;
+  return <MobilKabuk rol={rol} kenar={kenar} alt={alt}>{children}</MobilKabuk>;
 }

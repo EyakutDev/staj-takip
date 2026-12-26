@@ -29,7 +29,7 @@ export type MenuSayaclari = Partial<Record<string, { n: number; bekliyor?: boole
 /** `alt`: telefonda alttaki çubukta da durur (`kisa` oradaki etiket); ötekiler yalnızca menüde. */
 type MenuOgesi = { href: string; etiket: string; ikon: typeof Inbox; alt?: true; kisa?: string };
 
-const MENULER: Record<PanelRolu, MenuOgesi[]> = {
+export const MENULER: Record<PanelRolu, MenuOgesi[]> = {
   ogrenci: [
     { href: "/ogrenci", etiket: "Ana sayfa", ikon: House, alt: true },
     { href: "/ogrenci/basvuru", etiket: "Başvurum", ikon: FileText, alt: true },

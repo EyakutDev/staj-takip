@@ -380,6 +380,8 @@ Uygulama henüz yayında değil. Aşağıdaki ekran notlarının bir kısmı esk
    - **Yayına alma:** uygulama yalnızca yerelde; telefondan açılması için sunucu ve veritabanı gerek (yer: kullanıcının Contabo sunucusu, hazırlık bitti, kurulum teslime yakın yapılacak: `docs/YAYIN.md`)
      (hesap ve ücret kullanıcının kararı).
    - **Mobil devamı:** gerçek bir telefonda (ana ekrana eklenmiş halde) deneme; yayına almayı bekler.
+41. [x] **Üst çubuk araması** (27.12.2026, kullanıcı onayladı; Claude): komisyon öğrenci, firma ve
+   sayfa arar; öğrenci sayfa arar ya da asistana sorar.
 
 ## Açık sorular
 
@@ -392,6 +394,20 @@ Uygulama henüz yayında değil. Aşağıdaki ekran notlarının bir kısmı esk
 ---
 
 ## Devir günlüğü (en yeni en üstte)
+
+### 27.12.2026 · Claude (iş 41: üst çubuk araması)
+
+- Kullanıcı onayladı. Yalnızca görüntü olan "Ara ya da sor" kutusu çalışıyor: Ctrl+K (Mac'te ⌘K)
+  ya da tıklama; telefonda zilin yanında büyüteç düğmesi. `components/arama/`, `domain/arama.ts`.
+- **Komisyon:** öğrenci (ad, numara), firma ve sayfa. Kayıtlar `/api/arama`'dan bir kez gelir, süzme
+  tarayıcıda: aranan adlar adrese ve sunucu günlüğüne düşmez. Taslaklar görünmez.
+- **Öğrenci:** sayfa arar ya da "Asistana sor" satırıyla sorar. Yazarken istek gitmez.
+- **Danışman:** tek sayfası olduğu için kutu yok. Firmalar sayfasında o sayfanın kendi araması kalır.
+- Geliştirme modundaki kırmızı `Date.now()` uyarısı giderildi (`oturumuOku` içinde `io()`).
+- **Bulundu:** asistan Türkçe harfsiz yazılan soruyu ("son yukleme gunum ne?") tanımıyor, komisyona
+  aktarıyor. Telefonda sık olur; kullanıcıya soruldu.
+- Denendi: komisyon ve öğrenci, masaüstü ve 390 px. Deneme kayıtları silindi (11/73/4).
+- Denetimler: tsc, eslint, vitest (bilinen iki `prisma-depo.db.test.ts` hatası dışında), build.
 
 ### 26.12.2026 · Claude (teslim öncesi toparlama)
 

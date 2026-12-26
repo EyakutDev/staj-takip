@@ -5,8 +5,10 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { X } from "lucide-react";
+import { AramaRolu } from "@/components/arama/arama-baglami";
 import { Logo } from "@/components/marka";
 import { MENU_DUGMESI, MenuDenetimi } from "./menu-denetimi";
+import type { PanelRolu } from "./yan-menu";
 
 const MENU_KIMLIGI = "kenar-menusu";
 
@@ -17,7 +19,7 @@ const MENU_KIMLIGI = "kenar-menusu";
  * kartı sunucuda çizilip gelir; burada yalnızca açık/kapalı durumu tutulur.
  * URL'ye (usePathname) bakılmaz: bağlantıya tıklanınca çekmece kendini kapatır.
  */
-export function MobilKabuk({ kenar, alt, children }: { kenar: ReactNode; alt: ReactNode; children: ReactNode }) {
+export function MobilKabuk({ rol, kenar, alt, children }: { rol: PanelRolu; kenar: ReactNode; alt: ReactNode; children: ReactNode }) {
   const [acik, setAcik] = useState(false);
   const kapatDugmesi = useRef<HTMLButtonElement>(null);
 
@@ -99,7 +101,7 @@ export function MobilKabuk({ kenar, alt, children }: { kenar: ReactNode; alt: Re
       </header>
 
       <main inert={acik} className="flex min-w-0 flex-col gap-4 px-4 pb-6 pt-4 max-lg:pb-[calc(env(safe-area-inset-bottom)+104px)] max-lg:pt-1 lg:pl-4 lg:pr-6">
-        {children}
+        <AramaRolu.Provider value={rol}>{children}</AramaRolu.Provider>
       </main>
 
       {/* Telefonda altta yüzen cam çubuk; mevcut renkler, yarı saydam kart zemini ve bulanıklık. */}
