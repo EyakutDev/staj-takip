@@ -232,7 +232,6 @@ Uygulama henüz yayında değil. Aşağıdaki ekran notlarının bir kısmı esk
     "Bakılan" kaynaklar ve komisyonun kullanabildiği alıntı taslağı doğrulanmış metinden geliyor.
   - Hepsine gönder kapalıysa yanıt yalnızca ilk soran öğrenciye gider (benim kararım, değiştirilebilir).
   - Yanıtlar ve menü sayacı veritabanından gelir (iş 20b); yanıt soran öğrencilere bildirim ve e-posta olur.
-    "Kaynağa madde ekle" devre dışı (yakında).
 - Öğrenci asistan sayfası bitti (`/ogrenci/asistan`, menüde "Asistan"): geniş sohbet, tarih ayarlayıcı
   ve Sorularım. Sağ alttaki küçük pencere bu sayfada gizli.
   - **Hesap yanıtı:** "9 Ağustos'ta başlarsam ne zaman biter?" gibi sorular `bitisTarihiBul` ile
@@ -378,7 +377,7 @@ Uygulama henüz yayında değil. Aşağıdaki ekran notlarının bir kısmı esk
    yalnızca danışmanı olduğu öğrencilerin tamamlanan stajlarını görür ve yalnızca onları işaretler.
    Geri almak kolay: `danisman/page.tsx` süzgeci ve `not-girisi.ts` denetimi.
 40. [ ] **Sıradaki iş:** kullanıcıyla seçilecek. Adaylar:
-   - **Yayına alma:** uygulama yalnızca yerelde; telefondan açılması için sunucu ve veritabanı gerek (yer: kullanıcının Contabo sunucusu, hazırlık bitti, kurulum bekliyor: `docs/YAYIN.md`)
+   - **Yayına alma:** uygulama yalnızca yerelde; telefondan açılması için sunucu ve veritabanı gerek (yer: kullanıcının Contabo sunucusu, hazırlık bitti, kurulum teslime yakın yapılacak: `docs/YAYIN.md`)
      (hesap ve ücret kullanıcının kararı).
    - **Mobil devamı:** gerçek bir telefonda (ana ekrana eklenmiş halde) deneme; yayına almayı bekler.
 
@@ -393,6 +392,16 @@ Uygulama henüz yayında değil. Aşağıdaki ekran notlarının bir kısmı esk
 ---
 
 ## Devir günlüğü (en yeni en üstte)
+
+### 26.12.2026 · Claude (teslim öncesi toparlama)
+
+- **Kullanıcı kararı:** yayına alma (40b) teslime yakın yapılacak; şimdi projenin son hali
+  hazırlanıyor. Yayın dosyaları hazır bekliyor (`docs/YAYIN.md`).
+- README güncel hale getirildi. Sorular ekranındaki çalışmayan "Kaynağa madde ekle" düğmesi ve
+  kullanılmayan şablon SVG'leri kaldırıldı.
+- **Bulundu, kullanıcıya soruldu:** masaüstünde üst çubuktaki "Ara ya da sor ⌘K" kutusu
+  (`SayfaBasligi`, `components/ui/index.tsx`) yalnızca görüntü; tıklanınca bir şey yapmıyor.
+- Teslimden önce: yayın, gerçek telefonda deneme, Ece'nin deneme stajının akıbeti (kullanıcı kararı).
 
 ### 26.12.2026 · Claude (iş 40a: erişim şifresi ve yayın dosyaları)
 

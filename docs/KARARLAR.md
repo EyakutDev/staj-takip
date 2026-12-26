@@ -164,8 +164,4 @@ hocaya veya fakülteye sorulmalı; diğerleri teknik kararlar ve değiştirilebi
 
 ## Sıradaki adımlar
 
-1. PostgreSQL + Prisma bağlantısı, seed betiği (`mock-data.ts` taşınacak)
-2. Giriş ve rol yetkileri
-3. Gerçek dosya yükleme ve PDF görüntüleyici
-4. Excel üretimi (exceljs) ve e-posta gönderimi (geliştirmede Mailpit)
-5. Yapay zekâ fazı: belge kontrolü, defter özeti, asistan
+Buradaki ilk liste, yapay zekâyla defter özeti dışında tamamlandı (özet yapılmadı). Güncel iş listesi: `docs/DEVIR.md` → "Sıradaki işler".

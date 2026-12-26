@@ -376,9 +376,6 @@ function AktarilanDetay({
         )}
       </div>
       <Altlik g={g}>
-        <Buton disabled title="Kaynak düzenleme yakında">
-          Kaynağa madde ekle
-        </Buton>
         <Buton varyant="ink" disabled={bos} onClick={gonder}>
           {arsive ? "Yanıtla ve arşive ekle" : "Yanıtla"} <Kbd koyu>⌘↵</Kbd>
         </Buton>
