@@ -1,6 +1,7 @@
 import { DURUM_BILGISI } from "./durum";
-import { aramaMetni, firmaYolu, type FirmaGrubu } from "./firmalar";
+import { firmaYolu, type FirmaGrubu } from "./firmalar";
 import { kuyrukYolu } from "./kuyruk";
+import { aramaMetni } from "./metin";
 import type { Basvuru } from "./types";
 
 /** Üst çubuktaki aramada çıkan bir satır. */

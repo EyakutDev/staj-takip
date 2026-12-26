@@ -382,6 +382,7 @@ Uygulama henüz yayında değil. Aşağıdaki ekran notlarının bir kısmı esk
    - **Mobil devamı:** gerçek bir telefonda (ana ekrana eklenmiş halde) deneme; yayına almayı bekler.
 41. [x] **Üst çubuk araması** (27.12.2026, kullanıcı onayladı; Claude): komisyon öğrenci, firma ve
    sayfa arar; öğrenci sayfa arar ya da asistana sorar.
+42. [x] **Asistan Türkçe harfsiz yazılan soruları anlar** (27.12.2026, kullanıcı onayladı; Claude).
 
 ## Açık sorular
 
@@ -394,6 +395,19 @@ Uygulama henüz yayında değil. Aşağıdaki ekran notlarının bir kısmı esk
 ---
 
 ## Devir günlüğü (en yeni en üstte)
+
+### 27.12.2026 · Claude (iş 42: Türkçe harfsiz sorular)
+
+- Kullanıcı onayladı. Asistan "son yukleme gunum ne?" ya da "SON YÜKLEME GÜNÜM" gibi yazımları da
+  tanıyor. Eşleştirme `domain/metin.ts` içindeki `aramaMetni` ile yapılır; `lib/asistan` içindeki
+  soru kalıpları bu yüzden Türkçe harfsiz yazılır, yeni kalıp eklerken de öyle yaz.
+- Ay adları, cumartesi, komisyonun arşivdeki yanıtları ve benzer soru gruplaması da kapsamda.
+- Kaynak araması (model yolu) yalnızca hiç Türkçe harf içermeyen soruda harfsiz yapılır; düzgün
+  yazılan soruda seçilen kaynaklar eskisiyle aynı (örnek sorularla karşılaştırıldı).
+- "harç" kalıbı "harcama" ve "harcırah" sorularını kapsam dışı saymaz.
+- Kelime yanlışları ("yüklme") hâlâ tanınmaz, komisyona gider. OpenAI'ye istek gönderilmedi.
+- Denetimler: tsc, eslint, vitest (bilinen iki `prisma-depo.db.test.ts` hatası dışında), build.
+  Tarayıcıda denenmedi; yanıtlar testlerle doğrulandı.
 
 ### 27.12.2026 · Claude (iş 41: üst çubuk araması)
 

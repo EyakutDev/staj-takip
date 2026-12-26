@@ -7,11 +7,13 @@ describe("asistan yanıtlayıcı", () => {
     expect(tarihleriBul("05.07.2027 ile 2027-08-02 arası")).toEqual(["2027-07-05", "2027-08-02"]);
     expect(tarihleriBul("3 temmuz 2026")).toEqual(["2026-07-03"]);
     expect(tarihleriBul("31 Şubat")).toEqual([]);
+    expect(tarihleriBul("9 agustosta baslarsam, 3 EYLÜL, 5 subat 2026")).toEqual(["2027-08-09", "2027-09-03", "2026-02-05"]);
   });
 
   it("cumartesi niyetini anlar", () => {
     expect(cumartesiNiyeti("Cumartesi çalışmayacağım.")).toBe(false);
     expect(cumartesiNiyeti("Cumartesi çalışırsam ne değişir?")).toBe(true);
+    expect(cumartesiNiyeti("cumartesi calismayacagim")).toBe(false);
     expect(cumartesiNiyeti("Ne zaman biter?")).toBeUndefined();
   });
 
@@ -44,5 +46,8 @@ describe("asistan yanıtlayıcı", () => {
   it("kaynak bulamazsa komisyona aktarır", () => {
     expect(yanitUret("Stajda rapor alırsam ne olur?").tur).toBe("YETKILIYE_AKTARILDI");
     expect(yanitUret("Yemekhane kaçta açılıyor?").tur).toBe("KAPSAM_DISI");
+    // Harfsiz "harç" araması stajla ilgili "harcama"yı kapsam dışı saymamalı.
+    expect(yanitUret("harc ne zaman yatirilir").tur).toBe("KAPSAM_DISI");
+    expect(yanitUret("Yol harcamalarımı firma öder mi?").tur).toBe("YETKILIYE_AKTARILDI");
   });
 });

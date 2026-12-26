@@ -6,7 +6,8 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Search } from "lucide-react";
 import { Avatar, Chip, Kbd, Panel, Segment } from "@/components/ui";
-import { aramaMetni, firmaYolu } from "@/lib/domain/firmalar";
+import { firmaYolu } from "@/lib/domain/firmalar";
+import { aramaMetni } from "@/lib/domain/metin";
 
 const GORUNUMLER = [
   { deger: "donem", etiket: "Bu dönem" },

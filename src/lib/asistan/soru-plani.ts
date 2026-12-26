@@ -1,4 +1,5 @@
 import { komisyonListesineGirer } from "./sohbet";
+import { aramaMetni } from "../domain/metin";
 import type { OgrenciSorusu, SoruGrubu } from "../domain/types";
 import type { AsistanYaniti, Kaynak } from "./yanitlayici";
 
@@ -7,7 +8,7 @@ import type { AsistanYaniti, Kaynak } from "./yanitlayici";
  * ürettiği istekte bu planı veritabanındaki gruplara uygular; tarayıcıda kayıt tutulmaz.
  */
 
-export const soruAnahtari = (soru: string) => soru.normalize("NFC").toLocaleLowerCase("tr-TR")
+export const soruAnahtari = (soru: string) => aramaMetni(soru)
   .replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 
 /** Aynı soru ya da sayıları aynı, kelimelerinin çoğu ortak soru. */

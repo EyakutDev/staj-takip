@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { alintilariDogrula, type KaynakParcasi } from "./kaynaklar";
+import { soruGruplari } from "../mock-data";
+import { alintilariDogrula, ilgiliKaynaklar, kaynaklariAl, type KaynakParcasi } from "./kaynaklar";
 import { dogrulanmisYanit, kaynakliYanitlayici, openAIYanitlayici } from "./openai-yanitlayici";
+import { ORNEK_SORULAR } from "./yanitlayici";
 
 const { responsesCreate } = vi.hoisted(() => ({ responsesCreate: vi.fn() }));
 vi.mock("openai", () => ({
@@ -42,6 +44,40 @@ describe("asistanın kaynak denetimi", () => {
     expect(y).toMatchObject({ tur: "YANIT", dogrulandi: false, kaynaklar: [
       { alinti: "Staj defterinizde her staj günü için en az 1 sayfa doldurulmalıdır." },
     ] });
+  });
+});
+
+/** Telefonda sık görülen yazım: "Son yükleme günüm" → "Son yukleme gunum". */
+const harfsiz = (s: string) => s.replace(/[çğıöşüÇĞİÖŞÜ]/g, (h) => "cgiosuCGIOSU"["çğıöşüÇĞİÖŞÜ".indexOf(h)]);
+
+describe("Türkçe harfsiz yazılan sorular", () => {
+  const baglam = { baslangic: "2027-07-05" };
+  const sorular = [
+    ...ORNEK_SORULAR,
+    ...soruGruplari.flatMap((g) => g.sorular.map((s) => s.metin)),
+    "Son yükleme günüm ne?",
+    "Başvurumun son günü ne zaman?",
+    "9 Ağustos'ta başlarsam stajım ne zaman biter? Cumartesi çalışmayacağım.",
+    "5 Şubat ile 3 Mayıs arası kaç iş günü?",
+    "Cumartesi çalışırsam ne değişir?",
+    "Başvuru belgeleri kaç gün önce teslim edilir?",
+    "Sigorta girişini ne zaman kontrol etmeliyim?",
+    "Şifremi unuttum",
+    "Harç ne zaman yatırılır?",
+  ];
+
+  it.each(sorular)("aynı yanıtı alır: %s", async (soru) => {
+    const yanitlayici = kaynakliYanitlayici();
+    const beklenen = await yanitlayici.yanitla(soru, baglam);
+    expect(await yanitlayici.yanitla(harfsiz(soru), baglam)).toEqual(beklenen);
+    expect(await yanitlayici.yanitla(soru.toLocaleUpperCase("tr-TR"), baglam)).toEqual(beklenen);
+  });
+
+  it.each([
+    ["staj defterine kac sayfa yazmaliyim", "en az 1 sayfa"],
+    ["SIGORTA GIRISINI NE ZAMAN KONTROL ETMELIYIM", "4A İşe Giriş"],
+  ])("modele cevabın geçtiği kaynak parçası seçilir: %s", async (soru, ifade) => {
+    expect(ilgiliKaynaklar(soru, await kaynaklariAl()).some((k) => k.metin.includes(ifade))).toBe(true);
   });
 });
 

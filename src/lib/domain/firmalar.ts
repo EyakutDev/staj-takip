@@ -1,5 +1,6 @@
 import { bosMu, epostaBicimiGecerli, telefonlariAyir, telefonSadelestir, telefonTuru } from "./bicim";
 import { EK1_MADDELERI, type Ek1Okuma } from "./denetim";
+import { aramaMetni } from "./metin";
 import type { Basvuru, KontrolMaddesi } from "./types";
 
 export const FIRMA_ALANLARI = {
@@ -22,10 +23,6 @@ export const karsilastirilanMaddeler = EK1_MADDELERI.filter((m) => m.madde in FI
 export function firmaAlanDegeri(okuma: Ek1Okuma, madde: number): string {
   const alan = FIRMA_ALANLARI[madde as keyof typeof FIRMA_ALANLARI];
   return okuma[alan] ?? "";
-}
-
-export function aramaMetni(metin: string): string {
-  return metin.trim().toLocaleLowerCase("tr-TR").normalize("NFD").replace(/\p{M}/gu, "").replace(/ı/g, "i");
 }
 
 const adAnahtari = (ad: string) => aramaMetni(ad).replace(/[^a-z0-9]/g, "");

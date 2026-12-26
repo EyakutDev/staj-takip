@@ -1,6 +1,7 @@
 import OpenAI from "openai";
 import { alintilariDogrula, ilgiliKaynaklar, kaynaklariAl, type AlintiSecimi, type KaynakParcasi } from "./kaynaklar";
 import { ASISTAN_HATASI, yerelYanitUret, type AsistanYaniti, type Kaynak, type Yanitlayici } from "./yanitlayici";
+import { aramaMetni } from "../domain/metin";
 import type { AktarmaNedeni } from "../domain/types";
 import { VARSAYILAN_OPENAI_MODELI } from "../sunucu/openai-modeli";
 
@@ -80,9 +81,9 @@ const BASVURU_CELISKISI = [
 ] as const;
 
 const DEMO_ALINTILARI = [
-  { soru: /^sigorta girişini ne zaman kontrol etmeliyim\??$/iu, belge: "basvuru",
+  { soru: /^sigorta girisini ne zaman kontrol etmeliyim\??$/u, belge: "basvuru",
     alinti: "Staj başlangıcından yaklaşık 3 gün önce e-Devlet üzerinden 4A İşe Giriş/Çıkış Bildirimi kontrol edilir. SGK girişi yapılmadan staja başlanamaz." },
-  { soru: /^(?:staj )?defterin?e kaç sayfa yazmalıyım\??$/iu, belge: "el-kitabi",
+  { soru: /^(?:staj )?defterin?e kac sayfa yazmaliyim\??$/u, belge: "el-kitabi",
     alinti: "Staj defterinizde her staj günü için en az 1 sayfa doldurulmalıdır." },
 ];
 
@@ -100,10 +101,10 @@ export function kaynakliYanitlayici(sec?: KaynakSecici): Yanitlayici {
       if (yerel) return yerel;
       try {
         const kaynaklar = await kaynaklariAl();
-        const s = soru.toLocaleLowerCase("tr-TR");
+        const s = aramaMetni(soru);
         // Bilinen 15/20 gün çelişkisi, hesap sorularından ayrı olarak iki kaynakla gösterilir.
-        if (/(?:başvuru|ek[- ]?1|form|belge)/u.test(s) &&
-          /(?:kaç gün önce|teslim.*(?:ne zaman|süre)|ne zamana kadar.*(?:yükle|teslim))|son yükleme/u.test(s) &&
+        if (/(?:basvuru|ek[- ]?1|form|belge)/u.test(s) &&
+          /(?:kac gun once|teslim.*(?:ne zaman|sure)|ne zamana kadar.*(?:yukle|teslim))|son yukleme/u.test(s) &&
           !/defter|sicil|ek[- ]?2|ek[- ]?3/u.test(s)) {
           const alintilar = kaynakSecimleri(BASVURU_CELISKISI, kaynaklar);
           return dogrulanmisYanit({ sonuc: "CELISKI", alintilar }, kaynaklar);

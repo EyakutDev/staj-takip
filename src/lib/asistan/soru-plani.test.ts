@@ -51,6 +51,7 @@ describe("arsivYaniti", () => {
 
   it("yalnızca komisyonun arşive aldığı aynı soruyu doğrulanmış yanıt olarak verir", () => {
     expect(arsivYaniti(`${soru}?`, [arsivde("KOMISYON_ONAYLI")])).toMatchObject({ tur: "YANIT", metin: "Sayılmaz.", dogrulandi: true });
+    expect(arsivYaniti("staj sirasinda yurt disindaki bir konferansa katilirsam o gunler sayilir mi", [arsivde("KOMISYON_ONAYLI")])).toMatchObject({ metin: "Sayılmaz." });
     expect(arsivYaniti(soru, [arsivde("OTOMATIK")])).toBeUndefined();
     expect(arsivYaniti("Başka bir soru", [arsivde("KOMISYON_ONAYLI")])).toBeUndefined();
   });

@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
+import { aramaMetni } from "../domain/metin";
 import { KAYNAK_OZETI, KAYNAKLAR, type Kaynak } from "./yanitlayici";
 
 const BELGELER = [
@@ -64,17 +65,22 @@ export function kaynaklariAl() {
   return kaynaklar ??= kaynaklariOku();
 }
 
-const ONEMSIZ = new Set(["staj", "stajı", "için", "hangi", "nasıl", "nedir", "gerekiyor", "gerekli", "ilgili", "yapılır", "zaman"]);
-function aramaKelimeleri(soru: string) {
-  return [...new Set(soru.toLocaleLowerCase("tr-TR").match(/[\p{L}\p{N}]+/gu) ?? [])]
-    .filter((k) => k.length >= 3 && !ONEMSIZ.has(k)).map((k) => k.length >= 6 ? k.slice(0, 5) : k);
+const ONEMSIZ = new Set(["staj", "staji", "icin", "hangi", "nasil", "nedir", "gerekiyor", "gerekli", "ilgili", "yapilir", "zaman"]);
+const kucukHarf = (metin: string) => metin.toLocaleLowerCase("tr-TR");
+/** Türkçe harfsiz yazılmış soru sadeleştirilmiş metinde, ötekiler yazıldığı harflerle aranır ("dışı" ≠ "disiplin"). */
+const aramaBicimi = (soru: string) => /[çğıöşüÇĞİÖŞÜ]/u.test(soru) ? kucukHarf : aramaMetni;
+
+function aramaKelimeleri(soru: string, bicim: (metin: string) => string) {
+  return [...new Set(bicim(soru).match(/[\p{L}\p{N}]+/gu) ?? [])]
+    .filter((k) => k.length >= 3 && !ONEMSIZ.has(aramaMetni(k))).map((k) => k.length >= 6 ? k.slice(0, 5) : k);
 }
 
 /** Soruya en yakın parçaları seçer ve bir belgenin tüm bağlamı doldurmasını önler. */
 export function ilgiliKaynaklar(soru: string, kaynaklar: KaynakParcasi[]) {
-  const kelimeler = aramaKelimeleri(soru);
+  const bicim = aramaBicimi(soru);
+  const kelimeler = aramaKelimeleri(soru, bicim);
   const sirali = kaynaklar.map((parca) => {
-    const metin = parca.metin.toLocaleLowerCase("tr-TR");
+    const metin = bicim(parca.metin);
     return { parca, puan: kelimeler.filter((k) => metin.includes(k)).length };
   }).filter((x) => x.puan > 0).sort((a, b) => b.puan - a.puan).map((x) => x.parca);
   const belgeSayilari = new Map<string, number>();

@@ -1,5 +1,6 @@
 import { resmiTatiller, STAJ_KURALLARI } from "../config/staj-kurallari";
 import { isGunuSay } from "../domain/kurallar";
+import { aramaMetni } from "../domain/metin";
 import { bitisTarihiBul, type AtlananTatil } from "../domain/tarih-ayarlayici";
 import type { AktarmaNedeni } from "../domain/types";
 
@@ -76,9 +77,14 @@ export const KAYNAKLAR = {
   ek1: { baslik: "EK-1 formu", guncelleme: INDIRME },
 } satisfies Record<string, Kaynak>;
 
-const KAPSAM_DISI = ["e-posta şifre", "şifremi", "wifi", "yemekhane", "harç", "ders kaydı"];
+/*
+ * Soru kalıpları `aramaMetni` ile sadeleştirilmiş metinde aranır; bu yüzden Türkçe harfsiz yazılır.
+ * Böylece "Son yükleme günüm ne?" ile "son yukleme gunum ne" aynı yanıtı alır.
+ */
+const KAPSAM_DISI = /e-posta sifre|sifremi|wifi|yemekhane|\bharc(?!am|an|irah)|ders kaydi/u;
 
 const AYLAR = ["ocak", "şubat", "mart", "nisan", "mayıs", "haziran", "temmuz", "ağustos", "eylül", "ekim", "kasım", "aralık"];
+const SADE_AYLAR = AYLAR.map(aramaMetni);
 /** Ay adlarının ayrılma (-den) ve yönelme (-e) ekleri. */
 const AY_EKLERI = [
   ["'tan", "'a"], ["'tan", "'a"], ["'tan", "'a"], ["'dan", "'a"], ["'tan", "'a"], ["'dan", "'a"],
@@ -110,16 +116,16 @@ function gunEkle(iso: string, gun: number): string {
 
 /** Sorudaki tarihleri bulur: 2027-08-09, 09.08.2027 ya da "9 Ağustos (2027)". Yıl yoksa varsayılan yıl. */
 export function tarihleriBul(metin: string, varsayilanYil = 2027): string[] {
-  const s = metin.toLocaleLowerCase("tr-TR");
+  const s = aramaMetni(metin);
   const bulunan: { konum: number; iso: string }[] = [];
   for (const m of s.matchAll(/(\d{4})-(\d{2})-(\d{2})/g)) bulunan.push({ konum: m.index, iso: m[0] });
   for (const m of s.matchAll(/\b(\d{1,2})[./](\d{1,2})[./](\d{4})\b/g)) {
     bulunan.push({ konum: m.index, iso: `${m[3]}-${iki(+m[2])}-${iki(+m[1])}` });
   }
-  const ayDeseni = new RegExp(`\\b(\\d{1,2})\\s+(${AYLAR.join("|")})\\S*(?:\\s+(\\d{4}))?`, "gu");
+  const ayDeseni = new RegExp(`\\b(\\d{1,2})\\s+(${SADE_AYLAR.join("|")})\\S*(?:\\s+(\\d{4}))?`, "gu");
   for (const m of s.matchAll(ayDeseni)) {
     const yil = m[3] ? +m[3] : varsayilanYil;
-    bulunan.push({ konum: m.index, iso: `${yil}-${iki(AYLAR.indexOf(m[2]) + 1)}-${iki(+m[1])}` });
+    bulunan.push({ konum: m.index, iso: `${yil}-${iki(SADE_AYLAR.indexOf(m[2]) + 1)}-${iki(+m[1])}` });
   }
   return bulunan
     .filter((b) => !Number.isNaN(utc(b.iso).getTime()) && utc(b.iso).toISOString().startsWith(b.iso))
@@ -129,9 +135,9 @@ export function tarihleriBul(metin: string, varsayilanYil = 2027): string[] {
 
 /** Soruda cumartesi geçiyorsa niyeti: çalışacak mı? Geçmiyorsa undefined. */
 export function cumartesiNiyeti(metin: string): boolean | undefined {
-  const s = metin.toLocaleLowerCase("tr-TR");
+  const s = aramaMetni(metin);
   if (!s.includes("cumartesi")) return undefined;
-  return !/cumartesi[^.?!]*(çalışma(yacağım|yacak|m|z)|çalışmıyor|yok|hayır|olmayacak)/u.test(s);
+  return !/cumartesi[^.?!]*(calisma(yacagim|yacak|m|z)|calismiyor|yok|hayir|olmayacak)/u.test(s);
 }
 
 /** Tarih ayarlayıcının hesabı, asistan yanıtındaki biçimde. */
@@ -193,9 +199,9 @@ function bitisYaniti(baslangic: string, cumartesi: boolean): AsistanYaniti {
 
 /** Tarih ve kişisel başvuru hesapları model kullanılmadan çözülür. */
 export function yerelYanitUret(soru: string, baglam: SoruBaglami = {}): AsistanYaniti | undefined {
-  const s = soru.toLocaleLowerCase("tr-TR");
+  const s = aramaMetni(soru);
 
-  if (KAPSAM_DISI.some((k) => s.includes(k))) {
+  if (KAPSAM_DISI.test(s)) {
     return {
       tur: "KAPSAM_DISI",
       metin: "Ben yalnızca staj süreciyle ilgili soruları yanıtlayabiliyorum. Bu konu için öğrenci işleri veya bilgi işlem birimine başvurabilirsin.",
@@ -206,7 +212,7 @@ export function yerelYanitUret(soru: string, baglam: SoruBaglami = {}): AsistanY
   const niyet = cumartesiNiyeti(soru);
 
   // İki tarih: aradaki iş günü sayısı.
-  if (tarihler.length === 2 && (s.includes("gün") || s.includes("yeter"))) {
+  if (tarihler.length === 2 && /(?<!uy)gun|yeter/u.test(s)) {
     const [ilk, son] = tarihler;
     const ilkYil = Number(ilk.slice(0, 4));
     const sonYil = Number(son.slice(0, 4));
@@ -228,12 +234,12 @@ export function yerelYanitUret(soru: string, baglam: SoruBaglami = {}): AsistanY
   }
 
   // Tek tarih: bitiş tarihi hesabı.
-  if (tarihler.length === 1 && /biter|bitiş|bitir|başla.*ne zaman/u.test(s) && !/defter|sicil|sigorta/u.test(s)) {
+  if (tarihler.length === 1 && /biter|bitis|bitir|basla.*ne zaman/u.test(s) && !/defter|sicil|sigorta/u.test(s)) {
     return bitisYaniti(tarihler[0], niyet ?? baglam.cumartesi ?? false);
   }
 
   // Kişisel: kendi başvurusundaki tarihten.
-  if (baglam.baslangic && /yükleme günüm|yükleme tarihim|başvurumun son|belgelerimi.*(?:ne zaman|en geç)|formu ne zamana kadar yüklemeliyim/u.test(s)) {
+  if (baglam.baslangic && /yukleme gunum|yukleme tarihim|basvurumun son|belgelerimi.*(?:ne zaman|en gec)|formu ne zamana kadar yuklemeliyim/u.test(s)) {
     const son = gunEkle(baglam.baslangic, -STAJ_KURALLARI.basvuruEnGecGunOnce);
     return {
       tur: "YANIT",
@@ -244,7 +250,7 @@ export function yerelYanitUret(soru: string, baglam: SoruBaglami = {}): AsistanY
     };
   }
 
-  if (baglam.baslangic && niyet !== undefined && /değiş|çalışırsam|ne olur/u.test(s)) {
+  if (baglam.baslangic && niyet !== undefined && /degis|calisirsam|ne olur/u.test(s)) {
     const hayir = bitisTarihiBul(baglam.baslangic, { cumartesi: false }).bitis;
     const evet = tarihHesabi(baglam.baslangic, true);
     return {
