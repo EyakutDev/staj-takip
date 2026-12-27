@@ -114,7 +114,17 @@ export function MesajListesi({
   useEffect(() => {
     // Yalnızca sohbet alanını kaydır. Eski sayfa eklenince son mesaj değişmez.
     const kutu = altRef.current?.parentElement?.parentElement;
-    if (kutu) kutu.scrollTop = kutu.scrollHeight;
+    if (!kutu) return;
+    const sonaKay = () => { kutu.scrollTop = kutu.scrollHeight; };
+    sonaKay();
+    // Dar ekranda gizli duran kart ekran genişleyip görününce de son mesajdan başlar.
+    let gizli = kutu.clientHeight === 0;
+    const izle = new ResizeObserver(() => {
+      if (gizli && kutu.clientHeight > 0) sonaKay();
+      gizli = kutu.clientHeight === 0;
+    });
+    izle.observe(kutu);
+    return () => izle.disconnect();
   }, [son]);
 
   return (
@@ -228,7 +238,7 @@ export function AsistanBalonu({ yanit }: { yanit: AsistanYaniti }) {
   return (
     <div
       className={clsx(
-        "max-w-[88%] rounded-[20px] rounded-bl-md px-3.5 py-2.5 text-[13.5px]",
+        "max-w-[94%] rounded-[20px] rounded-bl-md px-3.5 py-2.5 text-[13.5px]",
         yanit.tur === "YETKILIYE_AKTARILDI" ? "bg-amber-bg text-ink-2" : "bg-surface",
       )}
     >
@@ -286,12 +296,12 @@ export function TakvimKarti({ hesap, genis }: { hesap: TarihHesabi; genis?: bool
   return (
     <div
       className={clsx(
-        "mt-3 grid gap-4 rounded-[22px] bg-surface p-4 shadow-edge",
-        genis ? "sm:grid-cols-[auto_minmax(0,1fr)] sm:items-center" : "",
+        "mt-3 grid rounded-[22px] bg-surface shadow-edge",
+        genis ? "gap-4 p-4 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-center" : "gap-3 p-3",
       )}
     >
       <div>
-        <div className="grid grid-cols-7 gap-1" style={{ width: genis ? 236 : 220 }}>
+        <div className={clsx("grid grid-cols-7", genis ? "w-[236px] gap-1" : "max-w-[220px] gap-[3px]")}>
           {GUN_BASLIK.map((g) => (
             <span key={g} className="text-center text-[10.5px] text-ink-5">
               {g}
@@ -313,14 +323,14 @@ export function TakvimKarti({ hesap, genis }: { hesap: TarihHesabi; genis?: bool
         <p className="text-[26px] font-[650] leading-tight tracking-[-0.03em]">{hesap.isGunu} iş günü</p>
         {hesap.atlananTatiller.map((t) => (
           <p key={t.tarih} className="mt-2 flex items-center gap-2 rounded-full bg-card px-2 py-1 text-[13px] shadow-edge">
-            <span className="rounded-full bg-ember-bg px-2 font-mono text-[11.5px] font-semibold text-ember">−1</span>
+            <span className="shrink-0 whitespace-nowrap rounded-full bg-ember-bg px-2 font-mono text-[11.5px] font-semibold text-ember">−1</span>
             <span className="truncate">
               {kisa(t.tarih)} {haftaKisa(t.tarih)} · {t.ad}
             </span>
           </p>
         ))}
         <p className="mt-2.5 flex items-center gap-2 text-[12px] text-ink-5">
-          <span className="rounded-md bg-card px-1.5 py-px font-mono text-[10.5px] font-semibold text-ink-3 shadow-edge">HESAP</span>
+          <span className="shrink-0 rounded-md bg-card px-1.5 py-px font-mono text-[10.5px] font-semibold text-ink-3 shadow-edge">HESAP</span>
           Tarih fonksiyonu hesapladı, model değil
         </p>
       </div>

@@ -18,7 +18,7 @@ async function KullaniciKarti() {
   const kullanici = await gecerliKullanici();
   if (!kullanici) return <KartIskeleti />;
   return (
-    <div className="mt-auto flex items-center gap-2.5 rounded-[18px] bg-surface p-2.5">
+    <div className="mt-auto flex items-center gap-2.5 rounded-[18px] bg-surface p-2.5 max-lg:mt-3">
       <Avatar ad={kullanici.ad} />
       <div className="min-w-0 flex-1 leading-tight">
         <p className="truncate font-semibold">{kullanici.ad}</p>
@@ -26,7 +26,7 @@ async function KullaniciKarti() {
       </div>
       {/* Düz form: çıkışta sayfa baştan yüklenir, önceki kullanıcının ekranı bellekte kalmaz. */}
       <form action="/cikis" method="post">
-        <button type="submit" title="Çıkış yap" aria-label="Çıkış yap" className="p-1 text-ink-5 hover:text-ink">
+        <button type="submit" title="Çıkış yap" aria-label="Çıkış yap" className="grid place-items-center p-1 text-ink-5 hover:text-ink max-lg:size-10">
           <LogOut className="size-4" />
         </button>
       </form>
@@ -77,7 +77,7 @@ async function StajTarihiKarti() {
   const ay = d.toLocaleDateString("tr-TR", { month: "short", timeZone: "UTC" });
   const yil = `${d.toLocaleDateString("tr-TR", { weekday: "long", timeZone: "UTC" })} · ${d.getUTCFullYear()}`;
   return (
-    <div className="mt-4 rounded-[20px] bg-signal-bg">
+    <div className="mt-4 rounded-[20px] bg-signal-bg max-lg:mt-0">
     <Link href="/ogrenci/defter" className="flex items-center gap-3 rounded-[20px] p-3 hover:shadow-[inset_0_0_0_1.5px_var(--signal)]">
       <span className="grid w-12 shrink-0 overflow-hidden rounded-xl bg-card text-center shadow-edge">
         <span className="bg-signal py-0.5 text-[10px] font-semibold uppercase text-white">{ay}</span>
@@ -119,8 +119,8 @@ async function OgrenciMenusu() {
 
 /**
  * K yerleşimi: 240px kenar menüsü (logo, menü, altta kullanıcı kartı) ve sağda ana alan.
- * Dar ekranda (lg altı) sık sayfalar alttaki çubukta, bütün menü oradaki "Menü" düğmesiyle açılan
- * çekmecededir (bkz. MobilKabuk).
+ * Dar ekranda (lg altı) sayfalar alttaki çubukta; çubuğa sığmayanlar, staj tarihi ve hesap oradaki
+ * "Diğer"/"Hesabım" düğmesiyle açılan penceredir (bkz. MobilKabuk).
  */
 export async function UygulamaKabugu({ rol, children }: { rol: PanelRolu; children: ReactNode }) {
   const s = rol === "komisyon" ? await komisyonSayaclari() : {};
@@ -128,8 +128,9 @@ export async function UygulamaKabugu({ rol, children }: { rol: PanelRolu; childr
 
   // Kenar içeriği sunucuda çizilir; dar ekranda çekmeceye çeviren kabuk istemcidedir.
   const kenar = (
-    <div className="flex min-h-full flex-1 flex-col gap-1 rounded-[26px] bg-card p-3 shadow-edge">
-      <Link href="/" className="flex items-center gap-2.5 rounded-[18px] px-1.5 pb-4 pt-1">
+    <div className="flex min-h-full flex-1 flex-col gap-1 rounded-[26px] bg-card p-3 lg:shadow-edge">
+      <p className="px-1.5 pb-3 pt-1.5 text-[17px] font-semibold lg:hidden">{rol === "komisyon" ? "Diğer" : "Hesabım"}</p>
+      <Link href="/" className="flex items-center gap-2.5 max-lg:hidden rounded-[18px] px-1.5 pb-4 pt-1">
         <Logo className="size-9" />
         <span className="leading-tight">
           <span className="block text-[15px] font-bold tracking-[-0.01em]">Staj Takip</span>
@@ -137,7 +138,7 @@ export async function UygulamaKabugu({ rol, children }: { rol: PanelRolu; childr
         </span>
       </Link>
 
-      <p className="px-2 pb-1 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-ink-5">Menü</p>
+      <p className="px-2 pb-1 max-lg:hidden text-[10.5px] font-semibold uppercase tracking-[0.08em] text-ink-5">Menü</p>
       <Suspense fallback={<YanMenuStatik rol={rol} sayaclar={s} />}>
         {rol === "ogrenci" ? <OgrenciMenusu /> : <YanMenu rol={rol} sayaclar={s} ilkSorular={ilkSorular} />}
       </Suspense>

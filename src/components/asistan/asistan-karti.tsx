@@ -8,19 +8,19 @@ import { MesajListesi, Oneriler, SoruKutusu, useSohbet } from "./sohbet";
 
 /**
  * Ana sayfadaki asistan: geniş ekranda sağ sütunda ekran boyunca uzanır ve yapışkan kalır,
- * konuşma ortada kayar. Dar ekranda içeriğe göre uzar. Eski konuşma ve Sorularım asistan
+ * konuşma ortada kayar. Telefonda gösterilmez (bkz. StajAsistani). Eski konuşma ve Sorularım asistan
  * sayfasında.
  */
 export function AsistanKarti({ oneriler, soruSayisi }: { oneriler: string[]; soruSayisi: number }) {
   const { mesajlar, bekliyor, sor } = useSohbet();
 
   return (
-    <Panel className="flex flex-col xl:sticky xl:top-3 xl:h-[calc(100dvh-5.5rem)]">
+    <Panel className="flex flex-col sticky top-3 h-[calc(100dvh-5.5rem)]">
       <div className="flex items-center gap-3 border-b border-edge px-5 py-3.5">
         <AsistanIsareti className="size-9" />
         <div className="min-w-0 flex-1 leading-tight">
           <h3 className="text-[15px] font-semibold">Staj asistanı</h3>
-          <p className="truncate text-[12px] text-ink-5">Yönergeden yanıtlar</p>
+          <p className="truncate text-[12px] text-ink-5 max-xl:hidden">Yönergeden yanıtlar</p>
         </div>
         <Link
           href="/ogrenci/asistan#sorularim"
@@ -35,11 +35,11 @@ export function AsistanKarti({ oneriler, soruSayisi }: { oneriler: string[]; sor
       </div>
 
       {mesajlar.length > 0 ? (
-        <div className="max-h-[360px] min-h-0 overflow-y-auto px-5 py-4 xl:max-h-none xl:flex-1">
+        <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4">
           <MesajListesi mesajlar={mesajlar} bekliyor={bekliyor} />
         </div>
       ) : (
-        <div className="flex flex-col gap-3 px-5 py-4 xl:flex-1">
+        <div className="flex flex-col gap-3 min-h-0 flex-1 overflow-y-auto px-5 py-4">
           <p className="text-[13px] leading-relaxed text-ink-3">
             Staj tarihleri, belgeler, sigorta ya da defterle ilgili sor. Yanıt yönergeden gelir;
             bulunamazsa soru komisyona iletilir.

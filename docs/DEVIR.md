@@ -383,6 +383,8 @@ Uygulama henüz yayında değil. Aşağıdaki ekran notlarının bir kısmı esk
 41. [x] **Üst çubuk araması** (27.12.2026, kullanıcı onayladı; Claude): komisyon öğrenci, firma ve
    sayfa arar; öğrenci sayfa arar ya da asistana sorar.
 42. [x] **Asistan Türkçe harfsiz yazılan soruları anlar** (27.12.2026, kullanıcı onayladı; Claude).
+43. [x] **Asistan sağ sütunda, telefonda düğmeyle açılır; menü tekrarı kalktı** (27.12.2026, kullanıcı
+   istedi; Claude).
 
 ## Açık sorular
 
@@ -395,6 +397,21 @@ Uygulama henüz yayında değil. Aşağıdaki ekran notlarının bir kısmı esk
 ---
 
 ## Devir günlüğü (en yeni en üstte)
+
+### 27.12.2026 · Claude (iş 43: asistan sütunu ve telefon menüsü)
+
+- Kullanıcı istedi. **Geniş ekran:** ana sayfada asistan sağda dar, yapışkan sütun. Sütun önceden
+  yalnızca 1280 px üstünde çıkıyordu, artık 1024 px'ten (menünün göründüğü her genişlikte) var.
+- **Telefon, asistan:** ana sayfadaki kart kalktı; alt çubuktaki "Asistan" düğmesi bulunulan sayfanın
+  üstünde pencere açar, aynı düğme, ✕, Esc ya da dışına dokunmak kapatır. `/ogrenci/asistan` sayfası
+  "Sorularım" ve üst çubuk aramasıyla açılmaya devam eder.
+- **Telefon, menü:** soldan açılan çekmece kalktı. Alt çubukta duran sayfa ikinci kez gösterilmez:
+  öğrenci ve danışmanda son düğme "Hesabım" (staj tarihi, hesap, çıkış), komisyonda "Diğer"
+  (Sigorta, Firmalar, Ayarlar, hesap). Kural `yan-menu.tsx` içindeki `alt` alanından gelir.
+- Takvim kartı dar sütunda taşmıyor.
+- Tarayıcıda denendi: 1118 px ve 390 px, üç rol. Asistana soru gönderilmedi. Gerçek telefonda klavye
+  açıkken pencerenin duruşu denenmedi.
+- Denetimler: tsc, eslint, vitest (bilinen iki `prisma-depo.db.test.ts` hatası dışında), build.
 
 ### 27.12.2026 · Claude (iş 42: Türkçe harfsiz sorular)
 

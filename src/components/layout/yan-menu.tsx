@@ -4,7 +4,7 @@ import clsx from "clsx";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useContext } from "react";
-import { MENU_DUGMESI, MenuDenetimi } from "./menu-denetimi";
+import { MenuDenetimi, PANEL_DUGMESI } from "./menu-denetimi";
 import { sekmedekiler } from "@/lib/domain/sorular";
 import type { SoruGrubu } from "@/lib/domain/types";
 import {
@@ -19,6 +19,8 @@ import {
   RotateCcw,
   Send,
   Settings,
+  UserRound,
+  X,
 } from "lucide-react";
 
 export type PanelRolu = "ogrenci" | "komisyon" | "danisman";
@@ -26,7 +28,7 @@ export type PanelRolu = "ogrenci" | "komisyon" | "danisman";
 /** Menü sayacı: `bekliyor` ise işlem bekleyen sayaç mavi gösterilir. */
 export type MenuSayaclari = Partial<Record<string, { n: number; bekliyor?: boolean }>>;
 
-/** `alt`: telefonda alttaki çubukta da durur (`kisa` oradaki etiket); ötekiler yalnızca menüde. */
+/** `alt`: telefonda alttaki çubuktadır (`kisa` oradaki etiket); ötekiler oradaki "Diğer" düğmesindedir. */
 type MenuOgesi = { href: string; etiket: string; ikon: typeof Inbox; alt?: true; kisa?: string };
 
 export const MENULER: Record<PanelRolu, MenuOgesi[]> = {
@@ -47,6 +49,9 @@ export const MENULER: Record<PanelRolu, MenuOgesi[]> = {
   ],
   danisman: [{ href: "/danisman", etiket: "Not bekleyenler", ikon: ClipboardList, alt: true, kisa: "Notlar" }],
 };
+
+/** Çubuğa sığmayan sayfası olan rolde son düğme "Diğer", ötekilerde yalnızca "Hesabım"dır. */
+const digerSayfaVar = (rol: PanelRolu) => MENULER[rol].some((o) => !o.alt);
 
 /** Rolün kök sayfası yalnızca kendisi ve başvuru ayrıntısıyla seçili olur; ötekiler alt adresleriyle. */
 function aktifMi(rol: PanelRolu, href: string, yol: string) {
@@ -70,7 +75,7 @@ export function YanMenuStatik({ rol, sayaclar }: { rol: PanelRolu; sayaclar: Men
 function MenuListesi({ rol, sayaclar, yol }: { rol: PanelRolu; sayaclar: MenuSayaclari; yol: string }) {
   return (
     <nav className="flex flex-col gap-1">
-      {MENULER[rol].map(({ href, etiket, ikon: Ikon }) => {
+      {MENULER[rol].map(({ href, etiket, ikon: Ikon, alt }) => {
         const aktif = aktifMi(rol, href, yol);
         const sayac = sayaclar[href];
         return (
@@ -79,6 +84,8 @@ function MenuListesi({ rol, sayaclar, yol }: { rol: PanelRolu; sayaclar: MenuSay
             href={href}
             aria-current={aktif ? "page" : undefined}
             className={clsx(
+              // Çubukta duran sayfa telefondaki pencerede ikinci kez gösterilmez.
+              alt && "max-lg:hidden",
               "group flex items-center gap-2.5 rounded-[14px] p-1.5 pr-2.5 text-[14px] font-medium transition",
               aktif ? "bg-signal-bg text-signal" : "text-ink-3 hover:bg-surface hover:text-ink",
             )}
@@ -107,7 +114,7 @@ function MenuListesi({ rol, sayaclar, yol }: { rol: PanelRolu; sayaclar: MenuSay
   );
 }
 
-/** Telefondaki alt çubuk: sık kullanılan sayfalar ve bütün menüyü açan "Menü" düğmesi. */
+/** Telefondaki alt çubuk: sayfalar, asistan penceresi ve "Diğer"/"Hesabım" penceresi. */
 export function AltCubuk({ rol, sayaclar, ilkSorular }: { rol: PanelRolu; sayaclar: MenuSayaclari; ilkSorular: SoruGrubu[] }) {
   const canli = rol === "komisyon"
     ? { ...sayaclar, "/komisyon/sorular": { n: sekmedekiler(ilkSorular, "aktarilan").length, bekliyor: true } }
@@ -123,15 +130,29 @@ export function AltCubukStatik({ rol, sayaclar }: { rol: PanelRolu; sayaclar: Me
 function AltSekmeler({ rol, sayaclar, yol }: { rol: PanelRolu; sayaclar: MenuSayaclari; yol: string }) {
   const menu = useContext(MenuDenetimi);
   const sekmeler = MENULER[rol].filter((o) => o.alt);
-  // Alt çubukta olmayan bir sayfadaysa (Sigorta, Firmalar...) "Menü" seçili görünür.
-  const menudeki = yol !== "" && !sekmeler.some((o) => aktifMi(rol, o.href, yol));
+  const diger = digerSayfaVar(rol);
+  // Alt çubukta olmayan bir sayfadaysa (Sigorta, Firmalar...) "Diğer" seçili görünür.
+  const menudeki = menu.panel === "menu" || diger && yol !== "" && !sekmeler.some((o) => aktifMi(rol, o.href, yol));
   return (
     <nav aria-label="Alt menü" className="flex items-stretch gap-1">
       {sekmeler.map(({ href, etiket, kisa, ikon: Ikon }) => {
-        const aktif = aktifMi(rol, href, yol);
+        const buSayfa = aktifMi(rol, href, yol);
+        // Pencere açıkken yalnızca onun düğmesi seçili görünür.
+        const aktif = buSayfa && !menu.panel;
         const sayac = sayaclar[href];
+        // Asistan ayrı sayfaya gitmez, bulunulan sayfanın üstünde açılıp kapanır.
+        if (href === "/ogrenci/asistan" && !buSayfa) {
+          const acik = menu.panel === "asistan";
+          return (
+            <button key={href} id={PANEL_DUGMESI.asistan} type="button" onClick={() => menu.degistir("asistan")}
+              aria-label={acik ? "Asistanı kapat" : "Asistanı aç"} aria-expanded={acik} className={clsx(SEKME, acik ? "text-signal" : "text-ink-3")}>
+              <SekmeIkonu aktif={acik}>{acik ? <X className="size-[19px]" strokeWidth={2.2} /> : <Ikon className="size-[19px]" strokeWidth={1.9} />}</SekmeIkonu>
+              <span aria-hidden="true">{etiket}</span>
+            </button>
+          );
+        }
         return (
-          <Link key={href} href={href} aria-current={aktif ? "page" : undefined} aria-label={etiket}
+          <Link key={href} href={href} aria-current={buSayfa ? "page" : undefined} aria-label={etiket}
             className={clsx(SEKME, aktif ? "text-signal" : "text-ink-3")}>
             <SekmeIkonu aktif={aktif}><Ikon className="size-[19px]" strokeWidth={aktif ? 2.2 : 1.9} /></SekmeIkonu>
             {sayac && sayac.n > 0 && (
@@ -144,10 +165,14 @@ function AltSekmeler({ rol, sayaclar, yol }: { rol: PanelRolu; sayaclar: MenuSay
           </Link>
         );
       })}
-      <button id={MENU_DUGMESI} type="button" onClick={menu.ac} aria-label="Menüyü aç" aria-expanded={menu.acik}
+      <button id={PANEL_DUGMESI.menu} type="button" onClick={() => menu.degistir("menu")} aria-expanded={menu.panel === "menu"}
         aria-controls="kenar-menusu" className={clsx(SEKME, menudeki ? "text-signal" : "text-ink-3")}>
-        <SekmeIkonu aktif={menudeki}><LayoutGrid className="size-[19px]" strokeWidth={menudeki ? 2.2 : 1.9} /></SekmeIkonu>
-        <span aria-hidden="true">Menü</span>
+        <SekmeIkonu aktif={menudeki}>
+          {menu.panel === "menu" ? <X className="size-[19px]" strokeWidth={2.2} />
+            : diger ? <LayoutGrid className="size-[19px]" strokeWidth={menudeki ? 2.2 : 1.9} />
+              : <UserRound className="size-[19px]" strokeWidth={1.9} />}
+        </SekmeIkonu>
+        <span>{diger ? "Diğer" : "Hesabım"}</span>
       </button>
     </nav>
   );

@@ -58,7 +58,7 @@ async function AnaSayfaIcerigi() {
     return (
       <>
         <SayfaBasligi baslik={`Merhaba ${kullanici.ad}`} aciklama={uzunTarih(bugun)} />
-        <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_380px]">
+        <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_380px]">
         <section className="k-hero p-6 sm:px-7 sm:py-[26px]">
           <h2 className="text-[30px] font-[650] leading-tight tracking-[-0.03em] sm:text-[34px]">İlk staj başvurunu başlat</h2>
           <p className="mt-2 max-w-[56ch] text-[15px] text-white/85">
@@ -75,7 +75,7 @@ async function AnaSayfaIcerigi() {
             </Link>
           </div>
         </section>
-        {asistan}
+        <div className="max-lg:hidden">{asistan}</div>
         </div>
       </>
     );
@@ -96,8 +96,8 @@ async function AnaSayfaIcerigi() {
     <>
       <SayfaBasligi baslik={`Merhaba ${b.ogrenci.ad}`} aciklama={uzunTarih(bugun)} />
 
-      {/* Geniş ekranda solda durum ve süreç, sağda boydan boya asistan; dar ekranda asistan durum kutusunun hemen altında. */}
-      <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_380px] xl:grid-rows-[auto_1fr]">
+      {/* Geniş ekranda solda durum ve süreç, sağda boydan boya asistan; telefonda asistan alt çubuktaki düğmeyle açılır. */}
+      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_320px] lg:grid-rows-[auto_1fr] xl:grid-cols-[minmax(0,1fr)_380px]">
         <section className="k-hero px-6 py-5">
           <div className="relative z-[1] flex flex-wrap items-start gap-x-6 gap-y-3">
             <div className="mr-auto min-w-0">
@@ -140,8 +140,8 @@ async function AnaSayfaIcerigi() {
             })}
           </ol>
         </section>
-        <div className="xl:col-start-2 xl:row-span-2 xl:row-start-1 xl:self-stretch">{asistan}</div>
-        <div className="flex min-w-0 flex-col gap-4 xl:col-start-1">
+        <div className="max-lg:hidden lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-stretch">{asistan}</div>
+        <div className="flex min-w-0 flex-col gap-4 lg:col-start-1">
           <SurecListesi basvuru={b} ek1={ek1} />
           <BasvuruGecmisi olaylar={ogrenciGecmisi(b.gecmis)} />
         </div>
