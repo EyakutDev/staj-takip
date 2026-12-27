@@ -108,7 +108,7 @@ export function Ek1DenetimEkrani({ ornekler }: { ornekler: typeof denetimOrnekle
             <PanelBaslik baslik="Okunan EK-1" sag={<Chip>{yontem === "openai" ? "OpenAI" : "Sahte okuma"}</Chip>} />
             {sonuc.kararlar[0].sonuc === "DOGRU" ? (
               <div className="overflow-x-auto px-4 pb-5">
-                <div className="min-w-[420px]">
+                <div className="kagit min-w-[420px] rounded-[22px] bg-card px-4 py-6">
                   <Ek1Belgesi okuma={sonuc.okuma} belge={belge} secim={{ aktif, sec: setAktif, sorunlu: gorunum === "sorunlu" }} />
                 </div>
               </div>

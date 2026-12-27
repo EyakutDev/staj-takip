@@ -5,7 +5,9 @@
  * Renk adları bencho tokens.css adlandırmasını izler; bencho'dan kod kopyalanmadı.
  * Gölge yok: ayrım 1px "edge" çerçevesiyle yapılır (`shadow-edge`).
  */
-:root {
+/* `.kagit`: koyu temada da beyaz kâğıt gibi kalan belge (EK-1). Açık renkleri kendi içinde geri verir. */
+:root,
+.kagit {
   --board: #f1f1f0;
   --card: #ffffff;
   --surface: #f7f7f6;
@@ -177,6 +179,5 @@ html {
 [data-tema="grafit"] .hover\:bg-ink-2:hover { background-color: #5a5f67; }
 [data-tema="grafit"] .bg-ink\/80 { background-color: rgba(0, 0, 0, 0.8); }
 [data-tema="grafit"] .bg-white.text-ink, [data-tema="grafit"] .text-ink[style*="background"] { color: #17181a; }
-[data-tema="grafit"] [class*="#5b6bd6"] { color: #a9c8ff; border-color: rgba(169, 200, 255, 0.6); }
-[data-tema="grafit"] .text-\[\#1f3a93\] { color: #a9c8ff; }
-[data-tema="grafit"] .text-\[\#1f2a5a\] { color: #a9c8ff; }
+[data-tema="grafit"] .text-\[\#1f3a93\]:not(.kagit *) { color: #a9c8ff; }
+.kagit { color-scheme: light; color: var(--ink); }

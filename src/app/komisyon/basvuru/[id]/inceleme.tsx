@@ -246,7 +246,7 @@ export function Inceleme({
             <Gecmis basvuru={basvuru} />
           ) : (
             belge && (yuklenenDosya ? <BelgeGoruntuleyici key={belge.id} belge={belge} /> : (
-              <div className="rounded-[22px] bg-card px-6 py-7 shadow-edge" style={{ zoom: olcek }}>
+              <div className={clsx("rounded-[22px] bg-card px-6 py-7 shadow-edge", belge.tur === "BASVURU_FORMU" && "kagit")} style={{ zoom: olcek }}>
                 {belge.tur === "BASVURU_FORMU" && basvuru.ek1 ? (
                   <Ek1Belgesi okuma={basvuru.ek1} belge={belge} secim={secim} />
                 ) : (

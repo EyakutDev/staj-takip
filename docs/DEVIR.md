@@ -387,6 +387,7 @@ Uygulama henüz yayında değil. Aşağıdaki ekran notlarının bir kısmı esk
    istedi; Claude).
 44. [x] **Kırmızı marka çizgisi, grafit koyu tema (deneme), asistan renkleri** (27.12.2026, kullanıcı
    istedi; Claude).
+45. [x] **EK-1 formu koyu temada beyaz kâğıt gibi** (28.12.2026, kullanıcı istedi; Claude).
 
 ## Açık sorular
 
@@ -400,6 +401,13 @@ Uygulama henüz yayında değil. Aşağıdaki ekran notlarının bir kısmı esk
 
 ## Devir günlüğü (en yeni en üstte)
 
+### 28.12.2026 · Claude (iş 45: EK-1 formu koyu temada beyaz kâğıt)
+
+- Kullanıcı istedi: komisyonun gördüğü EK-1 formu grafit temada beyaz kalır (inceleme ve EK-1 denetimi ekranı).
+- `globals.css`'teki `.kagit` sınıfı açık tema renklerini kendi içinde geri verir; başka bir belge de kâğıt gibi
+  kalacaksa sarmalayıcısına `kagit bg-card` yazmak yeter. EK-3 ve Ek 2 görünümü şimdilik koyu.
+- Denetimler: eslint, vitest (bilinen iki `prisma-depo.db.test.ts` hatası dışında), build; tarayıcıda iki ekran.
+
 ### 27.12.2026 · Claude (iş 44: marka çizgisi, grafit tema, asistan renkleri)
 
 - **Kırmızı marka çizgisi** (kullanıcının verdiği şekil, renk ve hız; değiştirme): `layout.tsx` içinde
@@ -410,7 +418,7 @@ Uygulama henüz yayında değil. Aşağıdaki ekran notlarının bir kısmı esk
   bölünür: yazıda açık mavi, beyaz yazılı dolguda (`bg-signal`) koyu mavi.
 - **Asistan:** gönder düğmesi marka mavisi, öğrencinin mesaj balonu çelik mavisi (`--mesaj`, kullanıcı seçti).
 - **Bilinen:** masaüstünde defter sayfasındaki "Staj sürecine dön" yazısının üstünden çizgi geçiyor.
-  Komisyondaki EK-1 formu da koyu; beyaz kalması kullanıcıya soruldu, yanıt bekliyor.
+  Komisyondaki EK-1 formu iş 45 ile beyaz kâğıda döndü.
 - Tarayıcıda üç rolün ana sayfaları ve menü sayfaları denendi, yazı karşıtlığı ölçüldü. Açılır pencereler
   ve form doldurma adımları grafitte tek tek denenmedi.
 - Denetimler: eslint, vitest (bilinen iki `prisma-depo.db.test.ts` hatası dışında), build.
