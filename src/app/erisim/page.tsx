@@ -19,7 +19,7 @@ async function Hata({ arama }: { arama: PageProps<"/erisim">["searchParams"] }) 
 /** Yayındaki demo sürümün erişim şifresi ekranı (bkz. src/proxy.ts). */
 export default function Erisim({ searchParams }: PageProps<"/erisim">) {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-board px-6">
+    <main className="flex min-h-screen items-center justify-center px-6">
       <div className="w-full max-w-sm">
         <div className="mb-6 flex items-center gap-3">
           <Logo className="size-10" />

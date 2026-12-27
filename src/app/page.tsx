@@ -33,7 +33,7 @@ async function OturumUyarisi({ arama }: { arama: PageProps<"/">["searchParams"] 
  */
 export default function Giris({ searchParams }: PageProps<"/">) {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-board px-6">
+    <div className="flex min-h-screen items-center justify-center px-6">
       <div className="w-full max-w-3xl">
         <div className="mb-8 flex items-center gap-3">
           <Logo className="size-10" />

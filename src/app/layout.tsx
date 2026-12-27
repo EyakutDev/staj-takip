@@ -16,8 +16,13 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="tr" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
-      <body className="min-h-full font-sans">{children}</body>
+    <html lang="tr" data-tema="grafit" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
+      <body className="min-h-full font-sans">
+        <svg className="brand-line" aria-hidden="true" focusable="false" viewBox="0 0 1000 1000" preserveAspectRatio="none">
+          <path d="M -20 1020 C 250 840, 340 640, 520 520 S 800 200, 1020 -20" />
+        </svg>
+        {children}
+      </body>
     </html>
   );
 }

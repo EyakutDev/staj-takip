@@ -142,7 +142,7 @@ export function MesajListesi({
           <div
             key={i}
             className={clsx(
-              "max-w-[88%] self-end rounded-[20px] rounded-br-md bg-ink text-white",
+              "max-w-[88%] self-end rounded-[20px] rounded-br-md bg-mesaj text-white",
               genis ? "max-w-[78%] px-4 py-3 text-[14.5px]" : "px-3.5 py-2.5 text-[13.5px]",
             )}
           >
@@ -378,7 +378,7 @@ export function Oneriler({ sorular, sor, dikey = false }: { sorular: string[]; s
   );
 }
 
-/** Yazma kutusu: yuvarlak, sağda siyah gönder düğmesi. */
+/** Yazma kutusu: yuvarlak, sağda mavi gönder düğmesi. */
 export function SoruKutusu({ sor, bekliyor, ipucu = "Bir şey sor…" }: { sor: (s: string) => void; bekliyor: boolean; ipucu?: string }) {
   const [girdi, setGirdi] = useState("");
   return (
@@ -400,7 +400,7 @@ export function SoruKutusu({ sor, bekliyor, ipucu = "Bir şey sor…" }: { sor: 
       />
       <button
         disabled={!girdi.trim() || bekliyor}
-        className="grid size-[38px] place-items-center rounded-full bg-ink text-white disabled:opacity-40"
+        className="grid size-[38px] place-items-center rounded-full bg-signal text-white transition hover:brightness-110 disabled:opacity-40"
         aria-label="Gönder"
       >
         <ArrowUp className="size-4" />

@@ -63,7 +63,7 @@ export function MobilKabuk({ rol, kenar, alt, children }: { rol: PanelRolu; kena
 
   return (
     <MenuDenetimi.Provider value={denetim}>
-    <div className="grid min-h-screen grid-cols-1 bg-board max-lg:grid-rows-[auto_1fr] lg:grid-cols-[240px_minmax(0,1fr)]">
+    <div className="grid min-h-screen grid-cols-1 max-lg:grid-rows-[auto_1fr] lg:grid-cols-[240px_minmax(0,1fr)]">
       <aside
         id="kenar-menusu"
         aria-label={rol === "komisyon" ? "Diğer sayfalar ve hesap" : "Menü ve hesap"}
