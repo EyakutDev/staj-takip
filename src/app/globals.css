@@ -5,7 +5,7 @@
  * Renk adları bencho tokens.css adlandırmasını izler; bencho'dan kod kopyalanmadı.
  * Gölge yok: ayrım 1px "edge" çerçevesiyle yapılır (`shadow-edge`).
  */
-/* `.kagit`: koyu temada da beyaz kâğıt gibi kalan belge (EK-1). Açık renkleri kendi içinde geri verir. */
+/* `.kagit`: koyu temada da beyaz kâğıt gibi kalan belge (EK-1, EK-3, Ek 2). Açık renkleri kendi içinde geri verir. */
 :root,
 .kagit {
   --board: #f1f1f0;

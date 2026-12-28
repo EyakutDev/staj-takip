@@ -387,7 +387,7 @@ Uygulama henüz yayında değil. Aşağıdaki ekran notlarının bir kısmı esk
    istedi; Claude).
 44. [x] **Kırmızı marka çizgisi, grafit koyu tema (deneme), asistan renkleri** (27.12.2026, kullanıcı
    istedi; Claude).
-45. [x] **EK-1 formu koyu temada beyaz kâğıt gibi** (28.12.2026, kullanıcı istedi; Claude).
+45. [x] **EK-1, EK-3 ve Ek 2 koyu temada beyaz kâğıt gibi** (28.12.2026, kullanıcı istedi; Claude).
 
 ## Açık sorular
 
@@ -405,7 +405,7 @@ Uygulama henüz yayında değil. Aşağıdaki ekran notlarının bir kısmı esk
 
 - Kullanıcı istedi: komisyonun gördüğü EK-1 formu grafit temada beyaz kalır (inceleme ve EK-1 denetimi ekranı).
 - `globals.css`'teki `.kagit` sınıfı açık tema renklerini kendi içinde geri verir; başka bir belge de kâğıt gibi
-  kalacaksa sarmalayıcısına `kagit bg-card` yazmak yeter. EK-3 ve Ek 2 görünümü şimdilik koyu.
+  kalacaksa sarmalayıcısına `kagit bg-card` yazmak yeter. EK-3 ve Ek 2 görünümü de kullanıcı onayıyla beyaz (aynı gün).
 - Denetimler: eslint, vitest (bilinen iki `prisma-depo.db.test.ts` hatası dışında), build; tarayıcıda iki ekran.
 
 ### 27.12.2026 · Claude (iş 44: marka çizgisi, grafit tema, asistan renkleri)
