@@ -388,6 +388,7 @@ Uygulama henüz yayında değil. Aşağıdaki ekran notlarının bir kısmı esk
 44. [x] **Kırmızı marka çizgisi, grafit koyu tema (deneme), asistan renkleri** (27.12.2026, kullanıcı
    istedi; Claude).
 45. [x] **EK-1, EK-3 ve Ek 2 koyu temada beyaz kâğıt gibi** (28.12.2026, kullanıcı istedi; Claude).
+46. [x] **"Hepsini onayla" gerçekten kaydediyor** (29.12.2026, kullanıcı onayladı; Claude).
 
 ## Açık sorular
 
@@ -400,6 +401,17 @@ Uygulama henüz yayında değil. Aşağıdaki ekran notlarının bir kısmı esk
 ---
 
 ## Devir günlüğü (en yeni en üstte)
+
+### 29.12.2026 · Claude (iş 46: "Hepsini onayla" gerçekten kaydediyor)
+
+- **Sorun:** kuyruktaki "Hepsini onayla" yalnızca ekranda "Onaylandı" yazıyordu, veritabanına bir şey gitmiyordu.
+- **Çözüm:** `src/lib/komisyon/toplu-onay.ts` hazır başvuruları tek tek onayın kapısından
+  (`/api/basvurular/[id]/karar`) sırayla geçirir; kural denetimi, işlem kaydı ve bildirim aynıdır. Biri
+  kaydedilemezse kalanlar sürer, nedeni öğrencinin adıyla kuyrukta yazar.
+- Öğrencide düzeltmede bekleyen başvurular toplu onaya girmez. İnceleme ekranı, açıkken toplu onaylanan
+  başvuru için yeniden karar vermeye izin vermez.
+- Tarayıcıda üç geçici başvuruyla denendi (ikisi onaylandı, bilerek bozulan üçüncüsü reddedildi); kayıtlar silindi.
+- Denetimler: tsc, eslint, vitest (bilinen iki `prisma-depo.db.test.ts` hatası dışında), build.
 
 ### 28.12.2026 · Claude (iş 45: EK-1 formu koyu temada beyaz kâğıt)
 

@@ -103,7 +103,8 @@ export function Inceleme({
   const acikSoru = incelemeSorulari.find((s) => s.anahtar === aktif) ?? incelemeSorulari.find((s) => !kararlar[s.anahtar]) ?? null;
   const kararBekleyen = incelemeSorulari.filter((s) => !kararlar[s.anahtar]).length;
   const geriDonenler = incelemeSorulari.filter((s) => kararlar[s.anahtar] && kararlar[s.anahtar] !== "SAYILIR");
-  const kararVerilebilir = KARAR_DURUMLARI.includes(durum) && !sonuc && !kaydediliyor;
+  // Başvuru bu ekran açıkken kuyruktan toplu onaylanmış olabilir: güncel kayda da bakılır.
+  const kararVerilebilir = KARAR_DURUMLARI.includes(durum) && KARAR_DURUMLARI.includes(basvuru.durum) && !sonuc && !kaydediliyor;
   const onaylanabilir = kararVerilebilir && kararBekleyen === 0 && geriDonenler.length === 0;
 
   function karar(anahtar: string, k: Karar) {
