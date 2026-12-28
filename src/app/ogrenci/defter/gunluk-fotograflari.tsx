@@ -110,7 +110,7 @@ export function GunlukFotograflari({ basvuruId, gun, fotolar, yazilir, degisti }
         <div role="dialog" aria-label="Fotoğraf" onClick={() => setBuyuk(null)}
           className="fixed inset-0 z-50 grid place-items-center bg-ink/80 p-4">
           {/* eslint-disable-next-line @next/next/no-img-element -- oturumlu kişisel dosya */}
-          <img src={`${adres}/${buyuk.id}`} alt="" className="max-h-full max-w-full rounded-xl object-contain" />
+          <img src={`${adres}/${buyuk.id}`} alt="" className="max-h-[calc(100dvh-2rem)] max-w-full rounded-xl object-contain" />
           <button type="button" aria-label="Kapat" className="absolute right-4 top-4 grid size-10 place-items-center rounded-full bg-card text-ink">
             <X className="size-5" aria-hidden="true" />
           </button>

@@ -171,7 +171,7 @@ html {
   --ember: #ff9672;
   --ember-bg: #40281f;
 }
-[data-tema="grafit"] :is(.bg-signal, .group:hover .group-hover\:bg-signal) { background-color: #2c4be0; }
+[data-tema="grafit"] .bg-signal, [data-tema="grafit"] .group:hover .group-hover\:bg-signal { background-color: #2c4be0; }
 /* İçi boş mavi dolgular (nokta, ilerleme çubuğu) yazı taşımaz: koyuda seçilsin diye açık mavi. */
 [data-tema="grafit"] .bg-signal:empty { background-color: var(--signal); }
 [data-tema="grafit"] .bg-ok { background-color: #1f8a4c; }

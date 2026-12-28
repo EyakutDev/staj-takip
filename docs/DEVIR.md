@@ -390,6 +390,7 @@ Uygulama henüz yayında değil. Aşağıdaki ekran notlarının bir kısmı esk
 45. [x] **EK-1, EK-3 ve Ek 2 koyu temada beyaz kâğıt gibi** (28.12.2026, kullanıcı istedi; Claude).
 46. [x] **"Hepsini onayla" gerçekten kaydediyor** (29.12.2026, kullanıcı onayladı; Claude).
 47. [x] **Pencereler ve form adımları koyu temada gözden geçirildi** (29.12.2026, kullanıcı onayladı; Claude).
+48. [x] **Koyu temada kalan dört ekran kontrol edildi, taşan fotoğraf düzeltildi** (29.12.2026, kullanıcı istedi; Claude).
 
 ## Açık sorular
 
@@ -402,6 +403,16 @@ Uygulama henüz yayında değil. Aşağıdaki ekran notlarının bir kısmı esk
 ---
 
 ## Devir günlüğü (en yeni en üstte)
+
+### 29.12.2026 · Claude (iş 48: koyu temada kalan dört ekran)
+
+- İş 47'de açılmayan ekranlara 1280 ve 390 pikselde bakıldı: hazırlanan belgelerin sonucu, günlükte büyütülen
+  fotoğraf, dosya görüntüleyici (EK-1 karşılaştırması, sürüm seçimi, PDF, Excel), danışmanın dolu listesi (dan-2).
+- Büyütülen fotoğraf ekrandan taşıyordu (yükseklik sınırı grid içinde işlemiyordu); `100dvh` ile sınırlandı.
+- Düzeltme: iş 47'deki açık mavi nokta/çubuk kuralı aslında işlemiyordu, `:is(...)` içindeki daha güçlü seçici
+  eziyordu. Kural ayrıldı, renk tarayıcıda ölçüldü.
+- Görüntüleyici için eklenen geçici başvuru (`b-gecici-dosya`) ve dosyası silindi. Belge hazırlama ve not işareti
+  yanıtları yalnızca tarayıcıda taklit edildi, kayıt açılmadı.
 
 ### 29.12.2026 · Claude (iş 47: pencereler ve form adımları koyu temada)
 
