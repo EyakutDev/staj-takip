@@ -391,6 +391,7 @@ Uygulama henüz yayında değil. Aşağıdaki ekran notlarının bir kısmı esk
 46. [x] **"Hepsini onayla" gerçekten kaydediyor** (29.12.2026, kullanıcı onayladı; Claude).
 47. [x] **Pencereler ve form adımları koyu temada gözden geçirildi** (29.12.2026, kullanıcı onayladı; Claude).
 48. [x] **Koyu temada kalan dört ekran kontrol edildi, taşan fotoğraf düzeltildi** (29.12.2026, kullanıcı istedi; Claude).
+49. [x] **Komisyon belge paneli dar bilgisayar ekranına sığıyor** (29.12.2026, kullanıcı onayladı; Claude).
 
 ## Açık sorular
 
@@ -403,6 +404,13 @@ Uygulama henüz yayında değil. Aşağıdaki ekran notlarının bir kısmı esk
 ---
 
 ## Devir günlüğü (en yeni en üstte)
+
+### 29.12.2026 · Claude (iş 49: komisyon belge paneli dar bilgisayar ekranında)
+
+- Belge düğmeleri (EK-1, EK-3, Geçmiş, sürüm) artık bölünmüyor; çok belge varsa yalnızca sürüm etiketi alta iner.
+- İş 47'deki telefon düzeltmesi 1280 pikselde EK-1'in değer sütununu çok daraltmıştı. `Ek1Belgesi` artık ekrana
+  değil kâğıdın genişliğine uyuyor (`@container`): 250 pikselin altında etiket değerin üstüne geçiyor.
+- 1280, 1536, 1920 ve 390 pikselde bakıldı; taşma yok.
 
 ### 29.12.2026 · Claude (iş 48: koyu temada kalan dört ekran)
 

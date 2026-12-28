@@ -134,7 +134,10 @@ function Isaret({ kontrol, madde, degisti, aktif, sec }: { kontrol?: KontrolMadd
   );
 }
 
-/** EK-1'in sadeleştirilmiş görünümü: satırlar okunan değerlerden, işaretler kontrollerden. */
+/**
+ * EK-1'in sadeleştirilmiş görünümü: satırlar okunan değerlerden, işaretler kontrollerden.
+ * Yerleşim ekrana değil kâğıdın genişliğine uyar: dar bilgisayar panelinde etiket değerin üstüne geçer.
+ */
 export function Ek1Belgesi({ okuma, belge, secim }: { okuma: Ek1Okuma; belge: Belge; secim: BelgeSecimi }) {
   const kontroller = new Map<number, KontrolMaddesi>();
   for (const k of belge.kontroller) {
@@ -162,14 +165,14 @@ export function Ek1Belgesi({ okuma, belge, secim }: { okuma: Ek1Okuma; belge: Be
 
   const baslikK = enKotu(kontroller, [0, 25]);
   return (
-    <div className="mx-auto flex w-full max-w-[560px] flex-col gap-3">
+    <div className="@container mx-auto flex w-full max-w-[560px] flex-col gap-3">
       <div className={clsx("flex items-stretch gap-3", satirSoluk(baslikK) && "opacity-40")}>
         <div className="flex w-[22px] items-center">
           {isaretVe([0, 25])}
         </div>
-        <div className="grid flex-1 grid-cols-[1fr_170px] border border-ink text-[11px]">
+        <div className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_136px] border @max-[250px]:grid-cols-1 @md:grid-cols-[1fr_170px] border-ink text-[11px]">
           <div className="flex items-center px-2.5 py-2 font-semibold uppercase">Zorunlu staj kabul formu (yaz stajı)</div>
-          <div className={clsx("border-l border-ink px-2 py-1.5 font-mono text-[9.5px] leading-[1.5] text-ink-3", baslikK && baslikK.sonuc !== "TAMAM" && KUTU_RENK[baslikK.sonuc])}>
+          <div className={clsx("border-l border-ink @max-[250px]:border-l-0 @max-[250px]:border-t px-2 py-1.5 font-mono text-[9.5px] leading-[1.5] text-ink-3", baslikK && baslikK.sonuc !== "TAMAM" && KUTU_RENK[baslikK.sonuc])}>
             {bk ? (
               <>
                 {bk.dokumanNo}
@@ -198,17 +201,19 @@ export function Ek1Belgesi({ okuma, belge, secim }: { okuma: Ek1Okuma; belge: Be
             return (
               <div key={s.etiket} className={clsx("flex items-center gap-3 transition-opacity", satirSoluk(k, degisti) && "opacity-40")}>
                 {isaretVe(s.maddeler)}
-                <span className="w-[92px] shrink-0 border-b sm:w-[150px] border-dotted border-[#cfcfca] pb-0.5 text-[10.5px] text-ink-5">{s.etiket}</span>
-                <span
-                  className={clsx(
-                    "min-h-[22px] min-w-0 flex-1 border-b wrap-anywhere border-dotted border-[#cfcfca] px-1.5 pb-0.5 pt-[3px]",
-                    sorunlu || degisti
-                      ? clsx("rounded-[3px] border-0 font-serif text-[14px] italic text-[#1f3a93]", KUTU_RENK[degisti && !sorunlu ? "TAMAM" : k!.sonuc])
-                      : "font-mono text-[11.5px]",
-                  )}
-                >
-                  {deger || <span className="text-ink-5 not-italic">(boş)</span>}
-                </span>
+                <div className="flex min-w-0 flex-1 items-center gap-3 @max-[250px]:flex-col @max-[250px]:items-stretch @max-[250px]:gap-0">
+                  <span className="w-[92px] shrink-0 border-b border-dotted border-[#cfcfca] pb-0.5 text-[10.5px] text-ink-5 @max-[250px]:w-auto @max-[250px]:border-0 @md:w-[150px]">{s.etiket}</span>
+                  <span
+                    className={clsx(
+                      "min-h-[22px] min-w-0 flex-1 border-b wrap-anywhere border-dotted border-[#cfcfca] px-1.5 pb-0.5 pt-[3px]",
+                      sorunlu || degisti
+                        ? clsx("rounded-[3px] border-0 font-serif text-[14px] italic text-[#1f3a93]", KUTU_RENK[degisti && !sorunlu ? "TAMAM" : k!.sonuc])
+                        : "font-mono text-[11.5px]",
+                    )}
+                  >
+                    {deger || <span className="text-ink-5 not-italic">(boş)</span>}
+                  </span>
+                </div>
               </div>
             );
           })}

@@ -200,7 +200,7 @@ export function Inceleme({
     <>
       {/* Orta: belge görüntüleyici */}
       <Panel className="relative flex min-h-[560px] flex-col overflow-hidden bg-surface/60">
-        <div className="flex items-center gap-1.5 px-[18px] pb-3 pt-[18px]">
+        <div className="flex flex-wrap items-center gap-1 px-[18px] pb-3 pt-[18px]">
           {basvuru.belgeler.map((d) => (
             <SekmeDugmesi key={d.id} secili={sekme === d.id} onClick={() => setSekme(d.id)} sorunlu={d.kontroller.some((k) => k.sonuc !== "TAMAM")}>
               {SEKME_ADI[d.tur]}
@@ -210,7 +210,7 @@ export function Inceleme({
             Geçmiş
           </SekmeDugmesi>
           {belge && son && (
-            <span className="ml-auto rounded-full bg-signal-bg px-3 py-1.5 text-[13px] font-semibold text-signal">
+            <span className="ml-auto shrink-0 whitespace-nowrap rounded-full bg-signal-bg px-2.5 py-1.5 text-[13px] font-semibold text-signal">
               v{son.surum} · {tarihYaz(son.yuklenmeTarihi.slice(0, 10)).replace(/ \d{4}$/, "")}
             </span>
           )}
@@ -477,7 +477,7 @@ function SekmeDugmesi({ secili, sorunlu, children, onClick }: { secili: boolean;
     <button
       onClick={onClick}
       className={clsx(
-        "relative rounded-full px-3.5 py-1.5 text-[13px] font-semibold",
+        "relative shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-[13px] font-semibold",
         secili ? "bg-card text-ink shadow-edge" : "text-ink-3 hover:text-ink",
       )}
     >
