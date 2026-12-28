@@ -394,7 +394,7 @@ function SecimKutusu({ soru, not, children }: { soru: string; not?: string; chil
 
 function SayfaIkonu() {
   return (
-    <span className="relative h-[46px] w-[38px] shrink-0 rounded-lg bg-card shadow-edge after:absolute after:inset-x-2 after:top-3 after:h-0.5 after:bg-[#dcdbd6] after:shadow-[0_7px_0_#e6e5e1,0_14px_0_#e6e5e1]" />
+    <span className="relative h-[46px] w-[38px] shrink-0 rounded-lg bg-card shadow-edge after:absolute after:inset-x-2 after:top-3 after:h-0.5 after:bg-surface-2 after:shadow-[0_7px_0_var(--surface-2),0_14px_0_var(--surface-2)]" />
   );
 }
 
@@ -423,18 +423,18 @@ function BelgeSatiri({ tur, belge, yukleyici }: { tur: BelgeTuru; belge?: Belge;
 }
 
 const SEVIYE: Record<Seviye, { renk: string; isaret: React.ReactNode }> = {
-  ok: { renk: "bg-ok", isaret: <Check className="size-3" strokeWidth={3} /> },
-  uyari: { renk: "bg-amber", isaret: "!" },
-  engel: { renk: "bg-ember", isaret: "×" },
-  bekliyor: { renk: "bg-[#c9c8c2]", isaret: "…" },
-  bilgi: { renk: "bg-signal", isaret: "i" },
+  ok: { renk: "bg-ok text-white", isaret: <Check className="size-3" strokeWidth={3} /> },
+  uyari: { renk: "bg-amber text-white", isaret: "!" },
+  engel: { renk: "bg-ember text-white", isaret: "×" },
+  bekliyor: { renk: "bg-surface-2 text-ink-3", isaret: "…" },
+  bilgi: { renk: "bg-signal text-white", isaret: "i" },
 };
 
 function KontrolSatiri({ kontrol }: { kontrol: OnKontrol }) {
   const s = SEVIYE[kontrol.seviye];
   return (
     <div className="flex items-start gap-3 border-t border-edge py-[11px] first:border-0">
-      <span className={clsx("mt-0.5 grid size-[22px] shrink-0 place-items-center rounded-full text-[11px] font-bold text-white", s.renk)}>
+      <span className={clsx("mt-0.5 grid size-[22px] shrink-0 place-items-center rounded-full text-[11px] font-bold", s.renk)}>
         {s.isaret}
       </span>
       <div>

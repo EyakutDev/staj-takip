@@ -389,6 +389,7 @@ Uygulama henüz yayında değil. Aşağıdaki ekran notlarının bir kısmı esk
    istedi; Claude).
 45. [x] **EK-1, EK-3 ve Ek 2 koyu temada beyaz kâğıt gibi** (28.12.2026, kullanıcı istedi; Claude).
 46. [x] **"Hepsini onayla" gerçekten kaydediyor** (29.12.2026, kullanıcı onayladı; Claude).
+47. [x] **Pencereler ve form adımları koyu temada gözden geçirildi** (29.12.2026, kullanıcı onayladı; Claude).
 
 ## Açık sorular
 
@@ -401,6 +402,17 @@ Uygulama henüz yayında değil. Aşağıdaki ekran notlarının bir kısmı esk
 ---
 
 ## Devir günlüğü (en yeni en üstte)
+
+### 29.12.2026 · Claude (iş 47: pencereler ve form adımları koyu temada)
+
+- Bakılanlar: arama, bildirim, asistan, telefondaki Hesabım/Diğer pencereleri; başvuru formu (yeni ve düzeltme),
+  günlük; komisyonda karar ve gerekçe kutusu, geçmiş, firma ve not, sorular, sigorta; danışman (listesi boştu).
+- Düzeltilenler: arama açıkken arka plan daha koyu; "bekliyor" işareti ve belge simgesi tema renginde; içi boş
+  mavi nokta ve çubuklar (`.bg-signal:empty`) açık mavi; telefondaki alt çubuk koyuda daha az saydam (beyaz kâğıdın
+  üstünde yazısı soluyordu); telefonda EK-1 satırları kâğıttan taşmıyor; kâğıttaki etiketler biraz daha koyu.
+- Bakılmayanlar: hazırlanan belgelerin sonuç ekranı, günlükte büyütülen fotoğraf, yüklenen dosyanın görüntüleyicisi
+  (veri yazmamak için açılmadı). Bunlarda sabit açık renk yok, kod üzerinden bakıldı.
+- Denetimler: eslint, vitest (bilinen iki `prisma-depo.db.test.ts` hatası dışında), build.
 
 ### 29.12.2026 · Claude (iş 46: "Hepsini onayla" gerçekten kaydediyor)
 

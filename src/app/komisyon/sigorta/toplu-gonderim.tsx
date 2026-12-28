@@ -142,7 +142,7 @@ export function TopluGonderim({
                         onClick={() => degistir(b.id)}
                         className={clsx(
                           "relative grid size-[22px] max-md:mx-auto max-md:after:absolute max-md:after:-inset-[11px] place-items-center rounded-[7px]",
-                          s ? "bg-ink text-white" : "bg-card shadow-[inset_0_0_0_1.5px_#d6d5d0]",
+                          s ? "bg-ink text-white" : "bg-card shadow-[inset_0_0_0_1.5px_var(--ink-5)]",
                         )}
                       >
                         {s && <Check className="size-3.5" strokeWidth={3} />}

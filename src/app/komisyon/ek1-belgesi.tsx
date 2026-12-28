@@ -198,10 +198,10 @@ export function Ek1Belgesi({ okuma, belge, secim }: { okuma: Ek1Okuma; belge: Be
             return (
               <div key={s.etiket} className={clsx("flex items-center gap-3 transition-opacity", satirSoluk(k, degisti) && "opacity-40")}>
                 {isaretVe(s.maddeler)}
-                <span className="w-[150px] shrink-0 border-b border-dotted border-[#cfcfca] pb-0.5 text-[10.5px] text-ink-5">{s.etiket}</span>
+                <span className="w-[92px] shrink-0 border-b sm:w-[150px] border-dotted border-[#cfcfca] pb-0.5 text-[10.5px] text-ink-5">{s.etiket}</span>
                 <span
                   className={clsx(
-                    "min-h-[22px] flex-1 border-b border-dotted border-[#cfcfca] px-1.5 pb-0.5 pt-[3px]",
+                    "min-h-[22px] min-w-0 flex-1 border-b wrap-anywhere border-dotted border-[#cfcfca] px-1.5 pb-0.5 pt-[3px]",
                     sorunlu || degisti
                       ? clsx("rounded-[3px] border-0 font-serif text-[14px] italic text-[#1f3a93]", KUTU_RENK[degisti && !sorunlu ? "TAMAM" : k!.sonuc])
                       : "font-mono text-[11.5px]",

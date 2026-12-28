@@ -122,7 +122,7 @@ export function Kbd({ children, koyu }: { children: ReactNode; koyu?: boolean })
     <kbd
       className={clsx(
         "rounded-md px-1.5 py-px font-mono text-[11px] font-medium",
-        koyu ? "bg-white/15 text-white/75" : "bg-surface text-ink-3",
+        koyu ? "bg-white/15 text-white/90" : "bg-surface text-ink-3",
       )}
     >
       {children}

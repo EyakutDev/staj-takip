@@ -172,6 +172,8 @@ html {
   --ember-bg: #40281f;
 }
 [data-tema="grafit"] :is(.bg-signal, .group:hover .group-hover\:bg-signal) { background-color: #2c4be0; }
+/* İçi boş mavi dolgular (nokta, ilerleme çubuğu) yazı taşımaz: koyuda seçilsin diye açık mavi. */
+[data-tema="grafit"] .bg-signal:empty { background-color: var(--signal); }
 [data-tema="grafit"] .bg-ok { background-color: #1f8a4c; }
 [data-tema="grafit"] .bg-amber { background-color: #b06a00; }
 [data-tema="grafit"] .bg-ember { background-color: #c24a20; }
@@ -180,4 +182,9 @@ html {
 [data-tema="grafit"] .bg-ink\/80 { background-color: rgba(0, 0, 0, 0.8); }
 [data-tema="grafit"] .bg-white.text-ink, [data-tema="grafit"] .text-ink[style*="background"] { color: #17181a; }
 [data-tema="grafit"] .text-\[\#1f3a93\]:not(.kagit *) { color: #a9c8ff; }
+/* Telefondaki alt çubuk beyaz kâğıdın üstünden geçerken de okunsun: cam daha az saydam. */
+[data-tema="grafit"] .bg-card\/75 { background-color: color-mix(in srgb, var(--card) 92%, transparent); }
+[data-tema="grafit"] dialog::backdrop { background-color: rgba(0, 0, 0, 0.62); }
+/* Kâğıttaki küçük etiketler beyazda biraz daha koyu. */
+[data-tema="grafit"] .kagit { --ink-5: #6b6a65; }
 .kagit { color-scheme: light; color: var(--ink); }
