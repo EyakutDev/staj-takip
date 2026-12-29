@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- Tarayıcı sekmesi: yalnızca kep, yüz ve belge. 16 pikselde okunur. -->
+  <clipPath id="k"><rect width="32" height="32" rx="7"/></clipPath>
+  <g clip-path="url(#k)">
+    <rect width="32" height="32" fill="#2c4be0"/>
+    <circle cx="16" cy="12" r="6" fill="#ffd3ae"/>
+    <path d="M10 6h12v4.5H10z" fill="#0d1753"/>
+    <path d="M16 1l14 5.5L16 12 2 6.5z" fill="#0d1753"/>
+    <rect x="6" y="17" width="20" height="17" rx="2" fill="#fff"/>
+    <path d="m11 24 3.6 3.5L21.5 20" fill="none" stroke="#e5202e" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

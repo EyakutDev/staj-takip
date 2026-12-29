@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Telefon simgesi: köşeyi telefon keser, figür güvenli alanda kalsın diye biraz küçük. -->
+  <rect width="64" height="64" fill="#2c4be0" />
+  <g transform="translate(3.2 6.6) scale(.9)">
+    <path d="M6 66V54c0-9 7-15 16-15h20c9 0 16 6 16 15v12z" fill="#14237a" />
+    <circle cx="32" cy="24.5" r="11" fill="#ffd3ae" />
+    <path d="M21.4 15.9V22c0 2 4.7 3.4 10.6 3.4S42.6 24 42.6 22v-6.1z" fill="#0d1753" />
+    <path d="M32 6.3l19 7.9-19 7.8-19-7.8z" fill="#0d1753" />
+    <path d="M46.6 15.9v9.5" stroke="#e5202e" stroke-width="2.9" stroke-linecap="round" />
+    <circle cx="46.6" cy="27" r="2.6" fill="#e5202e" />
+    <rect x="18" y="37" width="28" height="32" rx="3.5" fill="#fff" />
+    <path d="m25 50 5 5 9-10" fill="none" stroke="#e5202e" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round" />
+    <circle cx="17.5" cy="54" r="4.6" fill="#ffd3ae" />
+    <circle cx="46.5" cy="54" r="4.6" fill="#ffd3ae" />
+  </g>
+</svg>

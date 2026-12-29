@@ -411,6 +411,13 @@ Uygulama henüz yayında değil. Aşağıdaki ekran notlarının bir kısmı esk
 
 ## Devir günlüğü (en yeni en üstte)
 
+### 29.12.2026 · Claude (yeni logo)
+- Logo, belgesini göğsünde tutan kepli öğrenci oldu (karar 42). Sitedeki çizim `src/components/marka.tsx`
+  içindeki `Logo`; giriş, menüler, hata ve erişim sayfaları oradan alır.
+- Simgeler yenilendi: `favicon.ico` ve `icon.png` kaynağı `docs/logo/simge-kucuk.svg`; `apple-icon.png`,
+  `staj-192.png` ve `staj-512.png` kaynağı `docs/logo/simge-kare.svg`. Logo değişirse üçü birlikte değişmeli.
+- Asistanın konuşma balonu işareti ayrı bir işarettir, değişmedi.
+
 ### 29.12.2026 · Claude (girişte başvuru panosu)
 - Kullanıcı "İmzala, gir." yazısını beğenmedi; iki turda altı örnek gösterildi, "Pano" seçildi. Solda
   takvim yaprağı, başvuru tarihleri ve istenen belgeler var (`basvuru-panosu.tsx`). Sağdaki kâğıt, imza

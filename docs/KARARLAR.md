@@ -157,6 +157,8 @@ hocaya veya fakülteye sorulmalı; diğerleri teknik kararlar ve değiştirilebi
 41. **Girişin solunda başvuru panosu** (kullanıcı seçimi, 29.12.2026): "İmzala, gir." yazısı yerine takvim
     yaprağı, başvuru tarihleri ve istenen belgeler. Tarihler `YAZ_BASVURU_DONEMI` ayarından gelir ve
     kalan gün her açılışta hesaplanır; 15 Temmuz geçince pano gelecek yaza döner. Düğme "Giriş yap" oldu.
+42. **Logo: belgesini göğsünde tutan kepli öğrenci** (kullanıcı seçimi, 29.12.2026). Düz marka mavisi
+    zemin, belgede kırmızı onay işareti. Tarayıcı sekmesinde yalnızca kep, yüz ve belge kalır.
 
 ## Varsayımlar (doğrulanacak)
 
