@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { SayfaBasligi } from "@/components/ui";
 import { STAJ_KURALLARI } from "@/lib/config/staj-kurallari";
-import { aylikKararlar, donemOzeti, haftalikKararlar } from "@/lib/domain/istatistik";
+import { aylikKararlar, donemOzeti, guncelDonem, haftalikKararlar } from "@/lib/domain/istatistik";
 import { DEMO_DONEM } from "@/lib/mock-data";
 import { basvurulariOku, raporGunu, sigortaGecmisiOku } from "@/lib/veri/okuma";
 import { DonemPaneli } from "./donem-paneli";
@@ -14,8 +14,8 @@ export default function SigortaSayfasi() {
 async function Sigorta() {
   const [basvurular, sigortaGecmisi, bugun] = await Promise.all([basvurulariOku(), sigortaGecmisiOku(), raporGunu()]);
   const hazir = basvurular.filter((b) => b.durum === "ONAYLANDI");
-  // Depo oluşturma sırasıyla döner. Sol liste tüm bekleyenleri, sağ panel son başvurunun dönemini gösterir.
-  const donem = basvurular.at(-1)?.donem ?? DEMO_DONEM;
+  // Sol liste tüm bekleyenleri, sağ panel güncel dönemi gösterir.
+  const donem = guncelDonem(basvurular) ?? DEMO_DONEM;
   const kararlar = basvurular.filter((b) => b.donem === donem).flatMap((b) => b.gecmis);
 
   return (

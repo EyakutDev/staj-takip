@@ -86,3 +86,9 @@ export function aylikKararlar(kayitlar: KararKaydi[], bugun: string, haftaSayisi
 export function haftalikKararlar(kayitlar: Pick<IslemKaydi, "tarih" | "islem">[], bugun: string, haftaSayisi: number): KararDilimi[] {
   return dilimlereAyir(kayitlar, bugun, ilkHafta(bugun, haftaSayisi), false);
 }
+
+/** Gönderilmiş başvurular içinde en ileri tarihte başlayan stajın dönemi. */
+export function guncelDonem(basvurular: Pick<Basvuru, "durum" | "donem" | "baslangic">[]): string | undefined {
+  return basvurular.filter((b) => b.durum !== "TASLAK")
+    .reduce<(typeof basvurular)[number] | undefined>((son, b) => (!son || b.baslangic > son.baslangic ? b : son), undefined)?.donem;
+}

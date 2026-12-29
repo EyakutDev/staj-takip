@@ -420,11 +420,13 @@ Uygulama henüz yayında değil. Aşağıdaki ekran notlarının bir kısmı esk
   büroya kendi iletir ve işaretler (`elden`, `src/lib/sigorta/gonderim.ts`). Posta sunucusu yokken
   süreç artık bu adımda takılmaz.
 - **Asistan ücretli model olmadan da sık soruları yanıtlıyor** (`src/lib/asistan/sik-sorular.ts`):
-  kalıp eşleşirse kaynaktaki birebir cümleyi gösterir; emin değilse komisyona aktarır. 50 ölçüm
-  sorusunda yanlış yanıt yok. Defter teslim süresinde kaynaklar çeliştiği için ikisi birden aktarılır.
+  soru tanınırsa kaynaktaki birebir cümleyi gösterir. Tanınmayan tek bir kelime bile soruyu komisyona
+  gönderir; ilk gevşek kalıplar alakasız yanıt verdiği için böyle yapıldı (ters örnekler testte). Defter teslim süresinde kaynaklar çeliştiği için ikisi birden aktarılır.
 - Türkçe "bulunamadı" ve hata sayfaları (`src/components/durum-ekrani.tsx`, `hata-ekrani.tsx`), staj sonu
   incelemesinin defter sekmesiyle açılması, tamamlanan stajın ekranlarda doğru yazılması, soru
   kutusundaki çift odak çerçevesi, numara hatasının açık yazılması.
+- Sigorta sayfasının özeti artık en ileri tarihli stajın dönemini gösterir (son eklenen kayıt değil).
+  Firmalar sayfasında "bu dönem" hâlâ `DEMO_DONEM` (2027 Yaz) sabitine bağlı; 2028'den önce değişmeli.
 - `prisma-depo.db.test.ts` yalnızca demo kayıtlarını karşılaştırır; elle eklenen kayıtlar testi düşürmez.
 - **Denenmedi:** gerçek telefon, gerçek posta sunucusu, sunucuya kurulum. OpenAI isteği yapılmadı.
   Deneme kayıtları ve dosyaları silindi (kullanıcı 15, başvuru 11, işlem 73, bildirim 4, dosya 25).

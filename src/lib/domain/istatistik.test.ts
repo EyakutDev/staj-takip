@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { aylikKararlar, donemOzeti, haftalikKararlar } from "./istatistik";
+import { aylikKararlar, donemOzeti, haftalikKararlar, guncelDonem } from "./istatistik";
 import type { Basvuru, IslemKaydi, KontrolMaddesi } from "./types";
 
 function b(id: string, gecmis: [string, string][], kontroller: Partial<KontrolMaddesi>[] = [], donem = "2027 Yaz"): Basvuru {
@@ -72,5 +72,13 @@ describe("dönem istatistikleri", () => {
     const eksik = b("2", [["2026-12-04", "Onaylandı"]]);
     expect(donemOzeti([kayit, eksik, { ...kayit, durum: "TASLAK" }], "2027 Yaz"))
       .toMatchObject({ basvuru: 2, ortalamaKararGunu: 1 });
+  });
+});
+
+describe("güncel dönem", () => {
+  const b = (donem: string, baslangic: string, durum: "TASLAK" | "GONDERILDI" = "GONDERILDI") => ({ donem, baslangic, durum });
+  it("son eklenen kaydı ya da taslağı değil, en ileri tarihli stajı esas alır", () => {
+    expect(guncelDonem([b("2027 Yaz", "2027-07-05"), b("Deneme", "2026-12-14"), b("2028 Yaz", "2028-07-03", "TASLAK")])).toBe("2027 Yaz");
+    expect(guncelDonem([])).toBeUndefined();
   });
 });
