@@ -31,6 +31,7 @@ export function DonemPaneli({
   const enBuyuk = Math.max(1, ...dilimler.map((d) => d.onay + d.duzeltme));
   const vurgulu = secili ?? dilimler.reduce((en, d, i) => (d.onay + d.duzeltme > dilimler[en].onay + dilimler[en].duzeltme ? i : en), 0);
   const v = dilimler[vurgulu];
+  const kararVar = dilimler.some((d) => d.onay + d.duzeltme > 0);
 
   return (
     <div className="flex flex-col gap-4">
@@ -55,12 +56,12 @@ export function DonemPaneli({
         <div className="flex flex-wrap gap-3 px-4 pt-1 sm:gap-7 sm:px-[22px]">
           <Sayi deger={String(ozet.basvuru)} alt="başvuru" />
           <Sayi deger={ozet.kurallaGecenYuzde === null ? "—" : `%${ozet.kurallaGecenYuzde}`} alt="madde kuralla geçti" />
-          <Sayi deger={ozet.ortalamaKararGunu === null ? "—" : ondalik(ozet.ortalamaKararGunu)} birim="gün" alt="ortalama karar" />
+          <Sayi deger={ozet.ortalamaKararGunu === null ? "—" : ondalik(ozet.ortalamaKararGunu)} birim={ozet.ortalamaKararGunu === null ? undefined : "gün"} alt="ortalama karar" />
         </div>
 
-        <p className="mt-4 px-[22px] text-xs text-ink-5">Son 8 haftanın başvuru kararları</p>
+        <p className="mt-4 px-[22px] text-xs text-ink-5">{kararVar ? "Son 8 haftanın başvuru kararları" : "Son 8 haftada başvuru kararı yok"}</p>
         <div className="relative px-[22px] pb-4 pt-[62px]">
-          {v && (
+          {v && kararVar && (
             <div
               className="pointer-events-none absolute top-3 z-10 -translate-x-1/2 whitespace-nowrap rounded-xl bg-ink px-2.5 py-1.5 text-[11px] text-white/70"
               style={{ left: `clamp(80px, 22px + (100% - 44px) * ${(vurgulu + 0.5) / dilimler.length}, 100% - 80px)` }}
@@ -83,7 +84,7 @@ export function DonemPaneli({
                   aria-label={`${d.baslangic}: ${d.onay} onay, ${d.duzeltme} düzeltme`}
                   className={clsx(
                     "flex h-full flex-1 flex-col justify-end gap-[3px] rounded-[10px] p-[3px]",
-                    i === vurgulu && "shadow-[0_0_0_1.5px_var(--ink)]",
+                    kararVar && i === vurgulu && "shadow-[0_0_0_1.5px_var(--ink)]",
                   )}
                 >
                   {toplam === 0 ? (
@@ -124,7 +125,8 @@ export function DonemPaneli({
 
       <Panel>
         <PanelBaslik baslik="Son gönderimler" />
-        <ul className="flex flex-col gap-1 px-3 pb-3">
+        {!gecmis.length && <p className="px-[22px] pb-5 text-[13px] text-ink-5">Büroya henüz liste gönderilmedi.</p>}
+        <ul className="flex flex-col gap-1 px-3 pb-3 empty:hidden">
           {gecmis.map((g) => (
             <li key={g.id} className="flex items-center gap-3 rounded-2xl px-3 py-2 text-[13px] odd:bg-surface sm:rounded-full">
               <span className="w-12 font-mono text-ink-5">{kisaGun(g.tarih)}</span>

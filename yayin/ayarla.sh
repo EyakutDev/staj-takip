@@ -1,7 +1,8 @@
 #!/bin/sh
 # Yayının gizli değerlerini .env dosyasına yazar. Erişim şifresini sorar (ekranda görünmez),
 # diğerlerini rastgele üretir. Yeniden çalıştırınca yalnızca erişim şifresi değişir.
-#   sh yayin/ayarla.sh [site adresi] [Caddy ağının adı]
+#   sh yayin/ayarla.sh [site adresi] [Caddy ağının adı] [acik|kapali]
+# Sonuncusu deneme hesaplarıdır: acik = sunum (örnek öğrenciler), kapali = gerçek kullanım.
 set -eu
 umask 077
 cd "$(dirname "$0")/.."
@@ -19,14 +20,15 @@ case $sifre in *"'"* | *\\*) echo "Tek tirnak ve ters bolu kullanma." >&2; exit 
 
 adres=${1:-$(al UYGULAMA_ADRESI)}
 ag=${2:-$(al CADDY_AGI)}
-db=$(al DB_SIFRESI); sir=$(al OTURUM_SIRRI); port=$(al YEREL_PORT); demo=$(al DEMO_GIRIS)
+db=$(al DB_SIFRESI); sir=$(al OTURUM_SIRRI); port=$(al YEREL_PORT); demo=${3:-$(al DEMO_GIRIS)}
+case ${demo:=acik} in acik | kapali) ;; *) echo "Son deger acik ya da kapali olmali." >&2; exit 1 ;; esac
 {
   echo "DB_SIFRESI=${db:-$(uret)}"
   echo "OTURUM_SIRRI=${sir:-$(uret)}"
   echo "SITE_SIFRESI='$sifre'"
   echo "UYGULAMA_ADRESI=${adres:-http://localhost:3100}"
   echo "YEREL_PORT=${port:-3100}"
-  echo "DEMO_GIRIS=${demo:-acik}"
+  echo "DEMO_GIRIS=$demo"
   if [ -n "$ag" ]; then
     echo "CADDY_AGI=$ag"
     echo "COMPOSE_FILE=compose.yaml:yayin/compose.sunucu.yaml"

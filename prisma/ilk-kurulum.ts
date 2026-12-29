@@ -1,14 +1,19 @@
-// Yayın kurulumu: veritabanı boşsa sentetik demo veriyi yazar, doluysa hiçbir şeye dokunmaz.
+// Yayın kurulumu: yalnızca boş veritabanına yazar, doluysa hiçbir şeye dokunmaz. Deneme hesapları
+// açıksa sentetik demo veriyi, kapalıysa (gerçek kullanım) yalnızca bölümü ve tatilleri yazar.
 // (`npm run db:seed` ise mevcut kayıtları siler; yayında kullanılmaz.)
-import { demoVerisiniYaz } from "../src/lib/veri/demo-aktarimi";
+import { demoGirisAcik } from "../src/lib/oturum/jeton";
+import { bolumuYaz, demoVerisiniYaz } from "../src/lib/veri/demo-aktarimi";
 import { prismaIstemcisi } from "../src/lib/veri/prisma-istemcisi";
 
 async function main() {
   const db = prismaIstemcisi();
   try {
     const kayit = (await db.kullanici.count()) + (await db.bolum.count()) + (await db.basvuru.count());
-    if (kayit) console.log("Veritabanında kayıt var, demo verisi yazılmadı.");
-    else console.log("Demo verisi yazıldı:", await demoVerisiniYaz(db));
+    if (kayit) console.log("Veritabanında kayıt var, hiçbir şey yazılmadı.");
+    else if (!demoGirisAcik()) {
+      await db.$transaction(bolumuYaz);
+      console.log("Bölüm ve tatiller yazıldı; örnek öğrenci yok.");
+    } else console.log("Demo verisi yazıldı:", await demoVerisiniYaz(db));
   } finally {
     await db.$disconnect();
   }

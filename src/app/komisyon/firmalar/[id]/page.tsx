@@ -1,12 +1,7 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { firmaGruplariOku } from "@/lib/veri/okuma";
 import { FirmaDetayi } from "../firma-detayi";
 import { firmalariOku } from "../firma-verisi";
-
-export async function generateStaticParams() {
-  return (await firmaGruplariOku()).map(({ id }) => ({ id }));
-}
 
 export default function FirmaSayfasi({ params }: PageProps<"/komisyon/firmalar/[id]">) {
   return (

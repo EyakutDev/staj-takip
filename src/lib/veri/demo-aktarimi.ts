@@ -48,6 +48,16 @@ function basvuruKaydi(b: Basvuru, firmaId: string, olusturulma: Date): Prisma.Ba
   };
 }
 
+/** Bölüm kaydı, kuralları ve tatiller: kişi ve başvuru içermez. Gerçek kullanım yalnızca bununla başlar. */
+export async function bolumuYaz(tx: Prisma.TransactionClient) {
+  const { bolum, fakulte, ...kurallar } = STAJ_KURALLARI;
+  await tx.bolum.create({ data: { id: BOLUM_ID, ad: bolum, fakulte, kurallar } });
+  await tx.tatil.createMany({
+    data: [2023, 2024, 2025, 2026, 2027].filter(tatilTakvimiBiliniyorMu).flatMap((yil) =>
+      [...tatilTakvimi(yil)].map(([tarih, ad]) => ({ bolumId: BOLUM_ID, tarih: zamanaCevir(tarih), ad }))),
+  });
+}
+
 /**
  * Veritabanındaki demo verisini silip `mock-data.ts`'deki sentetik veriyle yeniden yazar.
  * Yalnızca bu uygulamanın kendi veritabanında (staj_takip) çalıştırılır; tek işlemdir,
@@ -74,12 +84,7 @@ export async function demoVerisiniYaz(db: PrismaClient) {
     await tx.tatil.deleteMany();
     await tx.bolum.deleteMany();
 
-    const { bolum, fakulte, ...kurallar } = STAJ_KURALLARI;
-    await tx.bolum.create({ data: { id: BOLUM_ID, ad: bolum, fakulte, kurallar } });
-    await tx.tatil.createMany({
-      data: [2023, 2024, 2025, 2026, 2027].filter(tatilTakvimiBiliniyorMu).flatMap((yil) =>
-        [...tatilTakvimi(yil)].map(([tarih, ad]) => ({ bolumId: BOLUM_ID, tarih: zamanaCevir(tarih), ad }))),
-    });
+    await bolumuYaz(tx);
 
     // Önce danışmanlar ve yetkililer: öğrenciler danışmanlarına bağlanır.
     for (const grup of [demoKullanicilar.filter((k) => k.rol !== "OGRENCI"), ogrenciler]) {

@@ -235,7 +235,7 @@ const AVATAR_RENK = ["#dfe3ff", "#fde2d4", "#d9f0e1", "#fbefc8", "#e6e5e1", "#d6
 export function Avatar({ ad, boyut = 34, className }: { ad: string; boyut?: number; className?: string }) {
   const harf = ad
     .split(" ")
-    .filter((p) => !p.endsWith("."))
+    .filter((p) => !p.endsWith(".") && p !== "Üyesi") // unvan parçaları
     .slice(0, 2)
     .map((p) => p[0])
     .join("")

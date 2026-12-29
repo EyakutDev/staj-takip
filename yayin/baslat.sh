@@ -1,5 +1,5 @@
 #!/bin/sh
-# Kapsayıcının açılışı: şema, boşsa demo verisi, (bu görüntüde ilk açılışsa) derleme, sunucu.
+# Kapsayıcının açılışı: şema, boşsa ilk veri (ilk-kurulum.ts), (bu görüntüde ilk açılışsa) derleme, sunucu.
 set -eu
 : "${DATABASE_URL:?}" "${OTURUM_SIRRI:?}" "${SITE_SIFRESI:?}"
 

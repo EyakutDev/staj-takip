@@ -382,6 +382,7 @@ Uygulama henüz yayında değil. Aşağıdaki ekran notlarının bir kısmı esk
     danışman hesaplarıyla bütün süreç denendi; çıkan eksikler kapatıldı.
 53. [x] **Gerçek gün ve dönem** (29.12.2026, kullanıcı "sıradaki işe geç" dedi; Claude seçti).
 54. [x] **Paket uyarıları** (29.12.2026, kullanıcı onayladı; Claude).
+55. [x] **Örnek veri olmadan kurulum** (29.12.2026, kullanıcı "sıradaki işe geç" dedi; Claude seçti).
 40. [ ] **Sıradaki iş:** kullanıcıyla seçilecek. Adaylar:
    - **Yayına alma:** uygulama yalnızca yerelde; telefondan açılması için sunucu ve veritabanı gerek (yer: kullanıcının Contabo sunucusu, hazırlık bitti, kurulum teslime yakın yapılacak: `docs/YAYIN.md`)
      (hesap ve ücret kullanıcının kararı).
@@ -411,6 +412,22 @@ Uygulama henüz yayında değil. Aşağıdaki ekran notlarının bir kısmı esk
 ---
 
 ## Devir günlüğü (en yeni en üstte)
+
+### 29.12.2026 · Claude (iş 55: örnek veri olmadan kurulum)
+
+- **Sorun:** yayın kurulumu boş veritabanına her zaman örnek öğrencileri yazıyordu; `DEMO_GIRIS=kapali`
+  onları silmiyordu. Hiç başvuru yokken `next build` de duruyordu: `generateStaticParams` boş liste
+  dönemez (Cache Components). Komisyonun dört ayrıntı sayfasından kaldırıldı, sayfalar istek anında çiziliyor.
+- **Şimdi:** `DEMO_GIRIS=kapali` ile kurulursa yalnızca bölüm, kurallar ve tatiller yazılır
+  (`bolumuYaz`); `acik` ise eskisi gibi örnek veri. `yayin/ayarla.sh` üçüncü değer olarak
+  `acik|kapali` alır. Sunumdan gerçek kullanıma geçiş `docs/YAYIN.md`'de (veriyi siler, onay ister).
+- Boş ekranlarda düzeltilenler: sigorta sayfasında verisiz grafiğin ipucu balonu ve "—gün", boş "Son
+  gönderimler"; "Dr. Öğr. Üyesi" unvanlı kişinin baş harfleri unvandan alınıyordu.
+- **Denendi:** geçici ayrı bir veritabanında (sonra silindi) kurulum, derleme, ilk komisyon hesabı,
+  şifre belirleme, öğrenci ve danışman ekleme, üç rolün menü sayfaları 1366 ve 390 genişlikte. Asıl
+  veritabanına yazılmadı.
+- **Denenmedi:** Docker görüntüsü ve sunucu; boş sistemde başvurudan nota kadar tam akış.
+- **Bilinen eksik:** veritabanı ve yüklenen dosyalar için yedekleme adımı yok; gerçek kayıt girilmeden önce gerekir.
 
 ### 29.12.2026 · Claude (iş 54: paket uyarıları)
 - `npm audit` 7 uyarıdan 0'a indi: `effect` 3.22.6, `mysql2` 3.27.0, `unzipper` 0.12.5, `uuid` 11.1.1
