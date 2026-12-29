@@ -78,7 +78,7 @@ Mevcut kodda olan yollar ve eklenecekler.
 
 | Yol | K ekranı | Durum |
 |---|---|---|
-| `/` | Giriş: "İmzala, gir." (numara ya da e-posta ve şifre; açıksa deneme hesapları) | Var |
+| `/` | Giriş: solda başvuru panosu (tarihler, belgeler), sağda giriş kâğıdı (numara ya da e-posta ve şifre; açıksa deneme hesapları) | Var |
 | `/sifre` | Tek kullanımlık bağlantıyla şifre belirleme | Var |
 | `/ogrenci/hesap`, `/komisyon/hesap`, `/danisman/hesap` | Hesabım: bilgiler ve şifre değiştirme | Var |
 | `/komisyon/kullanicilar` | Kişi ekleme, Excel'den ekleme, danışman atama, hesap kapatma | Var |

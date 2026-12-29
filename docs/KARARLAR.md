@@ -148,11 +148,15 @@ hocaya veya fakülteye sorulmalı; diğerleri teknik kararlar ve değiştirilebi
     geçerli ve bir kez kullanılır. Hesap silinmez, kapatılır; kapanınca açık oturumu da düşer.
     Yanlış şifrede hesabın var olup olmadığı söylenmez. Deneme hesapları sunum için kalır, `DEMO_GIRIS`
     ayarıyla kapanır. Okul LDAP ya da e-Devlet isterse yalnızca giriş adımı değişir.
-39. **Giriş ekranı "İmzala, gir."** (kullanıcı onayı, 29.12.2026): masadaki evraklar, imza ve kaşe.
+39. **Giriş ekranı** (kullanıcı onayı, 29.12.2026): masadaki evraklar, imza ve kaşe. Soldaki "İmzala, gir."
+    başlığı aynı gün kaldırıldı, bkz. karar 41.
     İmza yazılan addan çizilen bir görüntüdür, imza yerine geçmez ve saklanmaz.
 40. **Posta sunucusu yokken de süreç yürür** (29.12.2026). Komisyon sigorta listesini büroya kendi
     iletip işaretleyebilir; geçmişte "Komisyon kendisi iletti" yazar. Asistan ücretli model olmadan
     sık soruları kaynaktaki birebir cümleyle yanıtlar, emin olmadığını komisyona aktarır (karar 10, 19).
+41. **Girişin solunda başvuru panosu** (kullanıcı seçimi, 29.12.2026): "İmzala, gir." yazısı yerine takvim
+    yaprağı, başvuru tarihleri ve istenen belgeler. Tarihler `YAZ_BASVURU_DONEMI` ayarından gelir ve
+    kalan gün her açılışta hesaplanır; 15 Temmuz geçince pano gelecek yaza döner. Düğme "Giriş yap" oldu.
 
 ## Varsayımlar (doğrulanacak)
 

@@ -53,10 +53,12 @@ function Baslik({ satirlar, tur, hizli }: { satirlar: string[]; tur?: "uzun" | "
   );
 }
 
-export function Sahne({ kok, baslik, altsoz, selam, children }: {
+export function Sahne({ kok, baslik = [], altsoz, sol, selam, children }: {
   kok: React.RefObject<HTMLElement | null>;
-  baslik: string[];
-  altsoz: string;
+  baslik?: string[];
+  altsoz?: string;
+  /** Başlığın yerine gösterilen içerik; içeri girerken yerini karşılamaya bırakır. */
+  sol?: ReactNode;
   selam?: string;
   children: ReactNode;
 }) {
@@ -65,7 +67,7 @@ export function Sahne({ kok, baslik, altsoz, selam, children }: {
     <main ref={kok} className={clsx(s.sahne, newsreader.variable)}>
       <div className={s.marka}><Logo />Staj Takip</div>
       <section className={s.soz} data-p="soz">
-        <Baslik satirlar={satirlar} hizli={Boolean(selam)} tur={satirlar.some((x) => x.length > 8) ? "uzun" : satirlar[0] === "Merhaba" ? "iki" : undefined} />
+        {sol && !selam ? sol : <Baslik satirlar={satirlar} hizli={Boolean(selam)} tur={satirlar.some((x) => x.length > 8) ? "uzun" : satirlar[0] === "Merhaba" ? "iki" : undefined} />}
         <p className={s.altsoz} aria-live="polite">{selam ? "Sayfan açılıyor." : altsoz}</p>
       </section>
       <div className={s.masa}>

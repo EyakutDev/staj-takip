@@ -411,6 +411,16 @@ Uygulama henüz yayında değil. Aşağıdaki ekran notlarının bir kısmı esk
 
 ## Devir günlüğü (en yeni en üstte)
 
+### 29.12.2026 · Claude (girişte başvuru panosu)
+- Kullanıcı "İmzala, gir." yazısını beğenmedi; iki turda altı örnek gösterildi, "Pano" seçildi. Solda
+  takvim yaprağı, başvuru tarihleri ve istenen belgeler var (`basvuru-panosu.tsx`). Sağdaki kâğıt, imza
+  ve kaşe aynı; düğme "Giriş yap" oldu. Şifre ekranı ve "Merhaba" karşılaması değişmedi.
+- Tarih hesabı `src/lib/domain/basvuru-donemi.ts` (testli), günler `YAZ_BASVURU_DONEMI` içinde. Fakülte
+  tarihleri değiştirirse yalnızca orası güncellenir. Giriş sayfasında `new Date()` öncesi `await io()`
+  gerekir; yoksa Next.js ön-render hatası verir.
+- Denendi: 360, 390, 960, 1366 ve 1920 genişlik, deneme girişi, yanlış şifre, şifremi unuttum, süresi
+  dolmuş bağlantı. 591 test ve üretim derlemesi geçiyor.
+
 ### 29.12.2026 · Claude (menü sayaçlarının renkleri)
 - Kullanıcı menüdeki Düzeltmede sayısının neden gri olduğunu sordu. Sayı artık turuncu: düzeltme
   durumunun sitedeki rengi. Mavi komisyonun işini, turuncu öğrenciden beklenen düzeltmeyi gösterir
@@ -439,7 +449,7 @@ Uygulama henüz yayında değil. Aşağıdaki ekran notlarının bir kısmı esk
   Deneme kayıtları ve dosyaları silindi (kullanıcı 15, başvuru 11, işlem 73, bildirim 4, dosya 25).
 
 ### 29.12.2026 · Claude (iş 51: gerçek giriş, hesaplar ve Kullanıcılar sayfası)
-- **Giriş:** "İmzala, gir." ekranı (kullanıcı onayladı). E-posta ya da öğrenci numarası ve şifre;
+- **Giriş:** masadaki evraklar ekranı (kullanıcı onayladı; sol tarafı sonra değişti, karar 41). E-posta ya da öğrenci numarası ve şifre;
   8 yanlışta 10 dakika bekletir. Yanıt hesabın var olup olmadığını söylemez. Deneme hesapları üç
   sekmede, ötekiler "Öteki hesaplar"da; `DEMO_GIRIS` ile kapanır. Oturumu açık olan `/`'dan paneline
   geçer; girişe zorlanan kişi girince istediği sayfaya döner (`donus`).

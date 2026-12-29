@@ -18,6 +18,24 @@
 .baslik span { display: block; width: max-content; padding: .1em .4em .16em .1em; margin: -.1em 0 -.2em -.1em; animation: yazil var(--u) cubic-bezier(.35, .2, .5, .9) var(--g) both; }
 @keyframes yazil { from { clip-path: inset(-20% 100% -20% 0); } to { clip-path: inset(-20% 0 -20% 0); } }
 .altsoz { margin: 34px 0 0; max-width: 30ch; color: #c9ccd1; font: italic 400 24px/1.42 var(--el); text-wrap: balance; }
+.altsoz:empty { margin: 0; }
+
+/* Başvuru panosu: takvim yaprağı, tarihler ve istenen belgeler. */
+.panoBaslik { margin: 0; font-size: clamp(34px, 3.5vw, 46px); font-weight: 650; line-height: 1.06; letter-spacing: -.04em; }
+.pano { display: grid; grid-template-columns: 148px minmax(0, 1fr); gap: 26px; align-items: center; margin: 28px 0 30px; max-width: 540px; }
+.takvim { display: flex; flex-direction: column; align-items: center; overflow: hidden; border-radius: 14px; background: #fff; color: #17181a; box-shadow: 0 5px 0 -1px #c9ccd1, 0 10px 0 -3px #9ea2a8, 0 34px 40px -20px #000; }
+.takvim span { align-self: stretch; padding: 8px; background: #e5202e; color: #fff; text-align: center; font-size: 15px; font-weight: 650; }
+.takvim b { font-size: 84px; line-height: 1.05; letter-spacing: -.05em; animation: yaprak .42s cubic-bezier(.2, .8, .2, 1) .3s backwards; }
+.takvim small { padding-bottom: 12px; font-size: 14px; color: #6b6a65; }
+@keyframes yaprak { from { translate: 0 -40px; opacity: 0; } }
+.tarihler li { padding: 9px 0; border-top: 1px solid rgb(255 255 255 / .12); }
+.tarihler li:first-child { border: 0; }
+.tarihler b { display: block; font-size: 16.5px; font-weight: 600; letter-spacing: -.01em; }
+.tarihler span { font-size: 14px; color: #b6b9be; }
+.belgeler { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; max-width: 540px; }
+.belgeler li { display: flex; align-items: center; gap: 11px; font-size: 13px; line-height: 1.35; color: #b6b9be; }
+.belgeler svg { flex: none; width: 54px; filter: drop-shadow(0 10px 10px rgb(0 0 0 / .45)); }
+.belgeler b { display: block; font-size: 14px; font-weight: 600; color: #f0f1f2; }
 
 .masa { position: relative; align-self: center; justify-self: center; width: min(476px, 100%); margin-top: 56px; }
 .yaprak { position: absolute; inset: 0; border-radius: 5px; background: #e4e6e9; box-shadow: 0 18px 40px -22px #000; overflow: hidden; animation: konul .68s cubic-bezier(.16, .9, .25, 1) backwards; }
@@ -98,9 +116,26 @@
 .yolda b { color: #fff; font-weight: 600; overflow-wrap: anywhere; }
 .yolda button { height: 46px; margin-top: 22px; padding: 0 22px; border-radius: 99px; background: #34373b; font-weight: 600; }
 
+/* Dar bilgisayar ve yatık tablet: solda yer az, takvim yaprağı kalkar. */
+@media (min-width: 861px) and (max-width: 1160px) {
+  .pano { grid-template-columns: minmax(0, 1fr); margin: 16px 0; }
+  .takvim { display: none; }
+  .belgeler { gap: 8px; }
+  .belgeler li { flex-direction: column; align-items: flex-start; }
+}
 @media (max-width: 860px) {
   .sahne { grid-template: auto auto auto / minmax(0, 1fr); align-content: start; padding: max(16px, env(safe-area-inset-top)) 18px max(28px, env(safe-area-inset-bottom)); }
   .soz { padding: 22px 0 0; }
+  .panoBaslik { font-size: 23px; }
+  .pano { grid-template-columns: 58px minmax(0, 1fr); gap: 14px; margin: 12px 0 4px; max-width: none; }
+  .takvim { border-radius: 10px; }
+  .takvim span { padding: 3px; font-size: 11px; }
+  .takvim b { font-size: 32px; }
+  .takvim small { padding-bottom: 5px; font-size: 11px; }
+  .tarihler li { padding: 2px 0; border: 0; }
+  .tarihler b { font-size: 14.5px; }
+  .tarihler span { font-size: 12.5px; }
+  .tarihler li + li span, .tarihler li:nth-child(3), .belgeler { display: none; }
   .altsoz { font-size: 19px; line-height: 1.4; margin-top: 12px; }
   .baslik { font-size: 62px; }
   .baslik span { display: inline-block; }
@@ -116,6 +151,6 @@
   .y2 { rotate: -2.4deg; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .baslik span, .yaprak, .sekmeler, .oteki, .kagit, .yolda { animation: none; }
+  .baslik span, .takvim b, .yaprak, .sekmeler, .oteki, .kagit, .yolda { animation: none; }
   .kagit, .sekme { transition: none; }
 }

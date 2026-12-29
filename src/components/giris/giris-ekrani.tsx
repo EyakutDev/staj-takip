@@ -3,8 +3,10 @@
 import clsx from "clsx";
 import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
+import type { BasvuruPanosu as Pano } from "@/lib/domain/basvuru-donemi";
 import { epostaBicimiGecerli } from "@/lib/domain/bicim";
 import type { GirisHatasi } from "@/lib/oturum/giris-hatalari";
+import { BasvuruPanosu } from "./basvuru-panosu";
 import s from "./giris.module.css";
 import { bekle } from "./hareket";
 import { FormUstu, ImzaVeKase, istekGonder, Sahne, SifreSatiri, useSahne } from "./sahne";
@@ -23,7 +25,8 @@ const ARKA = {
 } as const;
 
 /** Giriş ekranı. JavaScript henüz yüklenmediyse formlar düz gönderilir ve aynı işi görür. */
-export function GirisEkrani({ sekmeler, otekiler, donus, uyari, bilgi }: {
+export function GirisEkrani({ pano, sekmeler, otekiler, donus, uyari, bilgi }: {
+  pano: Pano;
   sekmeler: DenemeHesabi[];
   otekiler: DenemeHesabi[];
   donus?: string;
@@ -135,7 +138,7 @@ export function GirisEkrani({ sekmeler, otekiler, donus, uyari, bilgi }: {
   const [arkaBaslik, arkaMetin] = ARKA[onde ? "ilk" : yuz];
 
   return (
-    <Sahne kok={kok} baslik={["İmzala,", "gir."]} altsoz="Bilgisayar Mühendisliği stajın, başvurudan nota kadar burada." selam={selam}>
+    <Sahne kok={kok} sol={<BasvuruPanosu pano={pano} />} selam={selam}>
       <div className={s.zarf} data-p="zarf" aria-hidden="true"><div className={s.zarfArka} /></div>
       <div data-p="esinti" className={giden ? s.gizli : undefined} inert={Boolean(giden)}>
         {sekmeler.length > 0 && (
@@ -160,7 +163,7 @@ export function GirisEkrani({ sekmeler, otekiler, donus, uyari, bilgi }: {
             <SifreSatiri etiket="Şifresi" ad="sifre" tamamla="current-password" aciklayan="giris-hata" girdi={sifre} degisti={temizle} />
             <p id="giris-hata" className={hata ? s.not : s.bilgi} aria-live="polite">{hata ?? not}</p>
             <ImzaVeKase />
-            <button className={s.dugme} disabled={mesgul}>İmzala ve gir</button>
+            <button className={s.dugme} disabled={mesgul}>Giriş yap</button>
             <div className={s.alt}>
               <button type="button" onClick={() => cevir("ilk")}>İlk kez giriyorum</button>
               <button type="button" onClick={() => cevir("unuttum")}>Şifremi unuttum</button>

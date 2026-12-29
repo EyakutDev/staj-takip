@@ -65,6 +65,12 @@ export function gerekliBasvuruBelgeleri(ucretli: boolean): BelgeTuru[] {
   return ucretli ? [...temel, "EK2_UCRET_FORMU"] : temel;
 }
 
+/**
+ * Yaz stajı başvurularının açıldığı ve kapandığı gün (AA-GG); giriş ekranında gösterilir.
+ * Kaynak: fakültenin başvuru sayfası, "Yaz dönemi başvuruları 1 Haziran – 15 Temmuz arasında yapılır."
+ */
+export const YAZ_BASVURU_DONEMI = { ilk: "06-01", acilisYazisi: "1 Haziran’da", son: "07-15" };
+
 /** Her yıl aynı güne denk gelen resmî tatiller (AA-GG → ad). */
 const SABIT_TATILLER: Record<string, string> = {
   "01-01": "Yılbaşı",
