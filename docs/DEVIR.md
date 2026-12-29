@@ -411,10 +411,12 @@ Uygulama henüz yayında değil. Aşağıdaki ekran notlarının bir kısmı esk
 
 ## Devir günlüğü (en yeni en üstte)
 
-### 29.12.2026 · Claude (Düzeltmede sayacı turuncu)
+### 29.12.2026 · Claude (menü sayaçlarının renkleri)
 - Kullanıcı menüdeki Düzeltmede sayısının neden gri olduğunu sordu. Sayı artık turuncu: düzeltme
   durumunun sitedeki rengi. Mavi komisyonun işini, turuncu öğrenciden beklenen düzeltmeyi gösterir
   (`yan-menu.tsx`, `uygulama-kabugu.tsx`). Hem alt çubukta hem kenar menüsünde geçerli.
+- Sigorta sayısı da griydi; kullanıcı kararıyla kırmızı (`#e5202e`): onaylanmış ama büroya iletilmemiş
+  başvurular. Renkler `yan-menu.tsx` içindeki `SAYAC_RENGI` listesinde.
 
 ### 29.12.2026 · Claude (iş 52: baştan sona deneme ve çıkan eksikler)
 - Üretim derlemesinde, sıfırdan açılan üç hesapla davetten "Notu girildi"ye kadar bütün süreç geçildi.

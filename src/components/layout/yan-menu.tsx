@@ -26,8 +26,11 @@ import {
 
 export type PanelRolu = "ogrenci" | "komisyon" | "danisman";
 
-/** Menü sayacı: `bekliyor` komisyonun işi (mavi), `duzeltme` öğrenciden beklenen düzeltme (turuncu), ötekiler gri. */
-export type MenuSayaclari = Partial<Record<string, { n: number; bekliyor?: boolean; duzeltme?: boolean }>>;
+/** Menü sayacının rengi: mavi komisyonun işi, turuncu öğrenciden beklenen düzeltme, kırmızı büroya iletilecek sigorta. */
+const SAYAC_RENGI = { mavi: "bg-signal text-white", turuncu: "bg-amber text-white", kirmizi: "bg-[#e5202e] text-white" };
+
+/** `renk` verilmeyen sayaç yalnızca bilgi verir, gri görünür. */
+export type MenuSayaclari = Partial<Record<string, { n: number; renk?: keyof typeof SAYAC_RENGI }>>;
 
 /** `alt`: telefonda alttaki çubuktadır (`kisa` oradaki etiket); ötekiler oradaki "Diğer" düğmesindedir. */
 type MenuOgesi = { href: string; etiket: string; ikon: typeof Inbox; alt?: true; kisa?: string };
@@ -63,8 +66,8 @@ function aktifMi(rol: PanelRolu, href: string, yol: string) {
 /** Aktif sayfayı vurgulayan menü (URL'ye bağlı olduğu için Suspense içinde render edilir). */
 export function YanMenu({ rol, sayaclar, ilkSorular }: { rol: PanelRolu; sayaclar: MenuSayaclari; ilkSorular: SoruGrubu[] }) {
   const gruplar = ilkSorular;
-  const canli = rol === "komisyon"
-    ? { ...sayaclar, "/komisyon/sorular": { n: sekmedekiler(gruplar, "aktarilan").length, bekliyor: true } }
+  const canli: MenuSayaclari = rol === "komisyon"
+    ? { ...sayaclar, "/komisyon/sorular": { n: sekmedekiler(gruplar, "aktarilan").length, renk: "mavi" } }
     : sayaclar;
   return <MenuListesi rol={rol} sayaclar={canli} yol={usePathname()} />;
 }
@@ -103,7 +106,7 @@ function MenuListesi({ rol, sayaclar, yol }: { rol: PanelRolu; sayaclar: MenuSay
               <b
                 className={clsx(
                   "ml-auto grid h-5 min-w-5 place-items-center rounded-full px-1.5 text-xs font-semibold",
-                  sayac.bekliyor ? "bg-signal text-white" : sayac.duzeltme ? "bg-amber text-white" : aktif ? "bg-card text-signal" : "bg-surface-2 text-ink-3",
+                  sayac.renk ? SAYAC_RENGI[sayac.renk] : aktif ? "bg-card text-signal" : "bg-surface-2 text-ink-3",
                 )}
               >
                 {sayac.n}
@@ -118,8 +121,8 @@ function MenuListesi({ rol, sayaclar, yol }: { rol: PanelRolu; sayaclar: MenuSay
 
 /** Telefondaki alt çubuk: sayfalar, asistan penceresi ve "Diğer"/"Hesabım" penceresi. */
 export function AltCubuk({ rol, sayaclar, ilkSorular }: { rol: PanelRolu; sayaclar: MenuSayaclari; ilkSorular: SoruGrubu[] }) {
-  const canli = rol === "komisyon"
-    ? { ...sayaclar, "/komisyon/sorular": { n: sekmedekiler(ilkSorular, "aktarilan").length, bekliyor: true } }
+  const canli: MenuSayaclari = rol === "komisyon"
+    ? { ...sayaclar, "/komisyon/sorular": { n: sekmedekiler(ilkSorular, "aktarilan").length, renk: "mavi" } }
     : sayaclar;
   return <AltSekmeler rol={rol} sayaclar={canli} yol={usePathname()} />;
 }
@@ -160,7 +163,7 @@ function AltSekmeler({ rol, sayaclar, yol }: { rol: PanelRolu; sayaclar: MenuSay
             {sayac && sayac.n > 0 && (
               <b className={clsx(
                 "absolute left-[calc(50%+6px)] top-1 grid h-4 min-w-4 place-items-center rounded-full px-1 text-[10px] font-semibold ring-2 ring-card",
-                sayac.bekliyor ? "bg-signal text-white" : sayac.duzeltme ? "bg-amber text-white" : "bg-surface-2 text-ink-3",
+                sayac.renk ? SAYAC_RENGI[sayac.renk] : "bg-surface-2 text-ink-3",
               )}>{sayac.n}</b>
             )}
             <span aria-hidden="true">{kisa ?? etiket}</span>
