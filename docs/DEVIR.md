@@ -379,8 +379,8 @@ Uygulama henüz yayında değil. Aşağıdaki ekran notlarının bir kısmı esk
    yalnızca danışmanı olduğu öğrencilerin tamamlanan stajlarını görür ve yalnızca onları işaretler.
    Geri almak kolay: `danisman/page.tsx` süzgeci ve `not-girisi.ts` denetimi.
 51. [x] **Gerçek giriş, hesaplar ve Kullanıcılar** (29.12.2026, kullanıcı istedi; kararlar 38 ve 39).
-52. [ ] **Baştan sona deneme** (29.12.2026, kullanıcı istedi): temiz kurulumda öğrenci, komisyon ve
-    danışman olarak bütün süreç; çıkan eksiklerin kapatılması.
+52. [x] **Baştan sona deneme** (29.12.2026, kullanıcı istedi; Claude): yeni açılan öğrenci, komisyon ve
+    danışman hesaplarıyla bütün süreç denendi; çıkan eksikler kapatıldı.
 40. [ ] **Sıradaki iş:** kullanıcıyla seçilecek. Adaylar:
    - **Yayına alma:** uygulama yalnızca yerelde; telefondan açılması için sunucu ve veritabanı gerek (yer: kullanıcının Contabo sunucusu, hazırlık bitti, kurulum teslime yakın yapılacak: `docs/YAYIN.md`)
      (hesap ve ücret kullanıcının kararı).
@@ -410,6 +410,24 @@ Uygulama henüz yayında değil. Aşağıdaki ekran notlarının bir kısmı esk
 ---
 
 ## Devir günlüğü (en yeni en üstte)
+
+### 29.12.2026 · Claude (iş 52: baştan sona deneme ve çıkan eksikler)
+- Üretim derlemesinde, sıfırdan açılan üç hesapla davetten "Notu girildi"ye kadar bütün süreç geçildi.
+  Ayrıca denendi: Excel'den kişi ekleme, şifre kilidi, kapalı hesap, staj günlüğü (not, fotoğraf, Word
+  defteri), asistan, komisyon yanıtı, bildirim, arama, yetkisiz erişim. 18 sayfa 390, 768 ve 1366
+  genişlikte tarandı: taşma, boş sayfa ya da konsol hatası yok. Veritabanısız kipte 15 sayfa açıldı.
+- **Sigorta e-postasız da ilerliyor:** "E-posta yerine kendim ileteceğim" ile komisyon Excel'i indirir,
+  büroya kendi iletir ve işaretler (`elden`, `src/lib/sigorta/gonderim.ts`). Posta sunucusu yokken
+  süreç artık bu adımda takılmaz.
+- **Asistan ücretli model olmadan da sık soruları yanıtlıyor** (`src/lib/asistan/sik-sorular.ts`):
+  kalıp eşleşirse kaynaktaki birebir cümleyi gösterir; emin değilse komisyona aktarır. 50 ölçüm
+  sorusunda yanlış yanıt yok. Defter teslim süresinde kaynaklar çeliştiği için ikisi birden aktarılır.
+- Türkçe "bulunamadı" ve hata sayfaları (`src/components/durum-ekrani.tsx`, `hata-ekrani.tsx`), staj sonu
+  incelemesinin defter sekmesiyle açılması, tamamlanan stajın ekranlarda doğru yazılması, soru
+  kutusundaki çift odak çerçevesi, numara hatasının açık yazılması.
+- `prisma-depo.db.test.ts` yalnızca demo kayıtlarını karşılaştırır; elle eklenen kayıtlar testi düşürmez.
+- **Denenmedi:** gerçek telefon, gerçek posta sunucusu, sunucuya kurulum. OpenAI isteği yapılmadı.
+  Deneme kayıtları ve dosyaları silindi (kullanıcı 15, başvuru 11, işlem 73, bildirim 4, dosya 25).
 
 ### 29.12.2026 · Claude (iş 51: gerçek giriş, hesaplar ve Kullanıcılar sayfası)
 - **Giriş:** "İmzala, gir." ekranı (kullanıcı onayladı). E-posta ya da öğrenci numarası ve şifre;

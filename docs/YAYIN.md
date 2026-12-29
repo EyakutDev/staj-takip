@@ -20,7 +20,8 @@ adresi, anahtar ve şifreler bu depoya yazılmaz.
   **Gerçek kişiler eklenmeden önce `DEMO_GIRIS=kapali` yapılmalı**: açıkken herkes komisyon olarak
   girip bağlantı üretebilir. `OTURUM_SIRRI` yoksa yayında giriş çalışmaz.
 - OpenAI anahtarı verilmez, ücretli istek gitmez. E-posta gönderilmez: bildirim e-postaları
-  günlüğe hata yazar, **"Büroya gönder" yayında hata verir** (öğrenciler listede kalır).
+  günlüğe hata yazar, "Büroya gönder" hata verir ve öğrenciler listede kalır. Komisyon bu
+  durumda Excel'i indirip büroya kendi iletir, "iletildi" olarak işaretler; süreç ilerler.
 
 ## Kurulum (sunucuda, kullanıcının onayıyla)
 

@@ -150,6 +150,9 @@ hocaya veya fakülteye sorulmalı; diğerleri teknik kararlar ve değiştirilebi
     ayarıyla kapanır. Okul LDAP ya da e-Devlet isterse yalnızca giriş adımı değişir.
 39. **Giriş ekranı "İmzala, gir."** (kullanıcı onayı, 29.12.2026): masadaki evraklar, imza ve kaşe.
     İmza yazılan addan çizilen bir görüntüdür, imza yerine geçmez ve saklanmaz.
+40. **Posta sunucusu yokken de süreç yürür** (29.12.2026). Komisyon sigorta listesini büroya kendi
+    iletip işaretleyebilir; geçmişte "Komisyon kendisi iletti" yazar. Asistan ücretli model olmadan
+    sık soruları kaynaktaki birebir cümleyle yanıtlar, emin olmadığını komisyona aktarır (karar 10, 19).
 
 ## Varsayımlar (doğrulanacak)
 
