@@ -55,6 +55,7 @@ adresi, anahtar ve şifreler bu depoya yazılmaz.
 Temiz başlamak için, sunumda girilen her şeyin silineceği bilinerek ve kullanıcının onayıyla:
 
 ```sh
+sh yayin/yedekle.sh      # vazgeçilirse geri dönebilmek için
 docker compose down -v   # veritabanını ve yüklenen dosyaları kalıcı olarak siler
 sh yayin/ayarla.sh https://ADRES CADDY_AGI kapali
 docker compose up -d --build
@@ -62,7 +63,37 @@ docker compose up -d --build
 
 Sonra 5. adımdaki gibi ilk komisyon hesabı açılır.
 
+### Yedekleme
+
+`sh yayin/yedekle.sh` veritabanını ve yüklenen dosyaları tek dosyada `yedekler/staj-TARIH.tar` olarak
+alır; site açık kalır, en yeni 14 yedek saklanır. Her gece için sunucuda `crontab -e` ile (KLASOR:
+projenin tam yolu; kullanıcının onayıyla):
+
+```
+15 3 * * * cd KLASOR && sh yayin/yedekle.sh >> yedekler/gunluk.txt 2>&1
+```
+
+(`yedekler` klasörü ilk elle alınan yedekte oluşur; cron'dan önce bir kez elle çalıştır.)
+
+- **Aynı sunucudaki yedek, sunucu giderse onunla birlikte gider.** Düzenli olarak başka bir yere de
+  kopyala (`scp` ile kendi bilgisayarına indirmek yeter).
+- Yedek öğrenci bilgisi ve belgeleri içerir, şifrelenmez: yalnızca yetkili kişide dursun, saklama
+  süresi okulun KVKK kararına uysun. Depoya ve Docker görüntüsüne girmez.
+- `.env` yedeğe girmez. Yeni sunucuda `ayarla.sh` ile yenisi üretilir; kişilerin şifreleri çalışmaya
+  devam eder, yalnızca açık oturumlar kapanır.
+
+### Geri yükleme
+
+```sh
+sh yayin/geri-yukle.sh yedekler/staj-TARIH.tar
+```
+
+O yedekten sonra girilen her şey gider, bu yüzden onay yazısı ister. Önce yedeği denetler, sonra şimdiki
+durumu `yedekler/onceki-TARIH.tar` olarak saklar (bunlar kendiliğinden silinmez), en son değiştirir.
+Site yeniden derlendiği için birkaç dakika kapalı kalır. Yarıda kesilirse aynı komut yeniden
+çalıştırılır. Başka bir sunucuya taşırken önce normal kurulum yapılır, sonra yedek geri yüklenir.
+
 ### Güncelleme ve durdurma
 
-Güncelleme: yeni kodu koy, `docker compose up -d --build`. Şifre değiştirme: `sh yayin/ayarla.sh`,
+Güncelleme: önce `sh yayin/yedekle.sh`, sonra yeni kodu koy, `docker compose up -d --build`. Şifre değiştirme: `sh yayin/ayarla.sh`,
 sonra `docker compose up -d`. Durdurma: `docker compose down` (`-v` ekleme, kayıtları siler).

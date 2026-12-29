@@ -7,3 +7,4 @@ node_modules
 src/generated
 *.tsbuildinfo
 next-env.d.ts
+yedekler

@@ -383,6 +383,7 @@ Uygulama henüz yayında değil. Aşağıdaki ekran notlarının bir kısmı esk
 53. [x] **Gerçek gün ve dönem** (29.12.2026, kullanıcı "sıradaki işe geç" dedi; Claude seçti).
 54. [x] **Paket uyarıları** (29.12.2026, kullanıcı onayladı; Claude).
 55. [x] **Örnek veri olmadan kurulum** (29.12.2026, kullanıcı "sıradaki işe geç" dedi; Claude seçti).
+56. [x] **Yedekleme ve geri yükleme** (29.12.2026, kullanıcı onayladı; Claude).
 40. [ ] **Sıradaki iş:** kullanıcıyla seçilecek. Adaylar:
    - **Yayına alma:** uygulama yalnızca yerelde; telefondan açılması için sunucu ve veritabanı gerek (yer: kullanıcının Contabo sunucusu, hazırlık bitti, kurulum teslime yakın yapılacak: `docs/YAYIN.md`)
      (hesap ve ücret kullanıcının kararı).
@@ -413,6 +414,21 @@ Uygulama henüz yayında değil. Aşağıdaki ekran notlarının bir kısmı esk
 
 ## Devir günlüğü (en yeni en üstte)
 
+### 29.12.2026 · Claude (iş 56: yedekleme ve geri yükleme)
+
+- `yayin/yedekle.sh`: `pg_dump` ve yüklenen dosyalar tek tar'da, özetleriyle; önce veritabanı sonra
+  dosyalar, site açıkken. En yeni 14 düzenli yedek kalır. `yedekler/` git'e ve görüntüye girmez.
+- `yayin/geri-yukle.sh`: yedek önce ayrı bir veritabanına açılır, şimdiki durum yedeklenir, sonra adlar
+  değiştirilir (`pg_restore --clean` değil: yeni sürümün tabloları ortada kalırdı). Hazır sayfalar eski
+  kalmasın diye kapsayıcı baştan kurulur. Kullanım ve cron satırı `docs/YAYIN.md`'de.
+- **Denendi (bu bilgisayarda, sonra silinen ayrı bir Compose projesinde, örnek veriyle):** kayıtları ve
+  dosyaları bozup geri yükleme (21 tablo ve dosyalar, izinleriyle birebir), geri yüklemeden vazgeçip
+  önceki duruma dönme, yanlış onay, bozuk ve yarım yedek, güvenlik yedeği alınamaması, değiştirme
+  sırasında kesilip yeniden çalıştırma, eski yedeklerin silinmesi, veritabanı kapalıyken yedek.
+- **Denenmedi:** uygulamanın kendi görüntüsüyle ve sunucuda. Denemede uygulama yerine boş bekleyen bir
+  kapsayıcı, `postgres:18-bookworm` yerine bilgisayardaki `postgres:18` vardı. Cron satırı da denenmedi.
+- Sunucuda gerçek kayıttan önce bir kez yedek alıp geri yükleyerek dene.
+
 ### 29.12.2026 · Claude (iş 55: örnek veri olmadan kurulum)
 
 - **Sorun:** yayın kurulumu boş veritabanına her zaman örnek öğrencileri yazıyordu; `DEMO_GIRIS=kapali`
@@ -427,7 +443,7 @@ Uygulama henüz yayında değil. Aşağıdaki ekran notlarının bir kısmı esk
   şifre belirleme, öğrenci ve danışman ekleme, üç rolün menü sayfaları 1366 ve 390 genişlikte. Asıl
   veritabanına yazılmadı.
 - **Denenmedi:** Docker görüntüsü ve sunucu; boş sistemde başvurudan nota kadar tam akış.
-- **Bilinen eksik:** veritabanı ve yüklenen dosyalar için yedekleme adımı yok; gerçek kayıt girilmeden önce gerekir.
+- Yedekleme eksiği iş 56'da kapatıldı.
 
 ### 29.12.2026 · Claude (iş 54: paket uyarıları)
 - `npm audit` 7 uyarıdan 0'a indi: `effect` 3.22.6, `mysql2` 3.27.0, `unzipper` 0.12.5, `uuid` 11.1.1
