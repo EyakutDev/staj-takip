@@ -1,11 +1,14 @@
 // Sunucuda ilk komisyon hesabını açmak ya da kilitlenen birine şifre bağlantısı vermek için.
 //   npm run hesap:baglanti -- ad.soyad@okul.edu.tr
 //   npm run hesap:baglanti -- ad.soyad@okul.edu.tr --komisyon "Doç. Dr. Ad Soyad"   (hesap yoksa açar)
+import { config } from "dotenv";
 import { uygulamaAdresi } from "../src/lib/eposta/bildirim-epostasi";
 import { kisiSorunlari } from "../src/lib/kullanici/girdi";
 import { baglantiUret } from "../src/lib/oturum/baglanti";
 import { kisiAdiniAyir, tamAd } from "../src/lib/veri/demo-kullanicilar";
 import { prismaIstemcisi } from "../src/lib/veri/prisma-istemcisi";
+
+config({ path: ".env.local", quiet: true });
 
 async function main() {
   const [adres, secenek, ad] = process.argv.slice(2);

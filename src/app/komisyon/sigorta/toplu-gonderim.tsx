@@ -4,7 +4,7 @@ import clsx from "clsx";
 import { useRouter } from "next/navigation";
 import { useCallback, useState, useSyncExternalStore } from "react";
 import { Check, CheckCircle2, Download } from "lucide-react";
-import { Chip, Panel } from "@/components/ui";
+import { Buton, Chip, Panel } from "@/components/ui";
 import { KaydirarakOnayla, Toast, type ToastIcerik } from "@/components/ui/etkilesim";
 import type { Basvuru, SigortaGonderimi } from "@/lib/domain/types";
 import { sigortaDosyaAdi } from "@/lib/sigorta/dosya-adi";
@@ -40,6 +40,8 @@ export function TopluGonderim({
   const [gonderilen, setGonderilen] = useState<Set<string>>(new Set());
   const [toast, setToast] = useState<ToastIcerik | null>(null);
   const [gonderimNo, setGonderimNo] = useState(0);
+  /** E-posta yerine listeyi büroya kendisi iletecek (e-posta sunucusu yokken de süreç yürür). */
+  const [kendim, setKendim] = useState(false);
   const kapat = useCallback(() => setToast(null), []);
 
   const bekleyen = hazir.filter((b) => !gonderilen.has(b.id));
@@ -60,7 +62,7 @@ export function TopluGonderim({
 
   const excelAdresi = `/api/sigorta/excel?${new URLSearchParams(secilenler.map((b) => ["basvuru", b.id]))}`;
 
-  async function gonder() {
+  async function gonder(elden = false) {
     const idler = secilenler.map((b) => b.id);
     if (!canli) {
       setGonderilen(new Set([...gonderilen, ...idler]));
@@ -71,14 +73,17 @@ export function TopluGonderim({
         const yanit = await fetch("/api/sigorta", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ basvurular: idler }),
+          body: JSON.stringify({ basvurular: idler, elden }),
         });
         const veri = (await yanit.json().catch(() => ({}))) as { hata?: string; dosyaAdi?: string; alici?: string };
         if (yanit.ok) {
           setGonderilen(new Set([...gonderilen, ...idler]));
-          setToast({ baslik: `${idler.length} öğrenci büroya gönderildi`, alt: `${veri.dosyaAdi ?? dosya} → ${veri.alici ?? alici}` });
+          setKendim(false);
+          setToast(elden ? { baslik: `${idler.length} öğrenci iletildi olarak işaretlendi`, alt: "Öğrencilere bildirim gitti" }
+            : { baslik: `${idler.length} öğrenci büroya gönderildi`, alt: `${veri.dosyaAdi ?? dosya} → ${veri.alici ?? alici}` });
         } else {
           setToast({ baslik: "Gönderilemedi", alt: veri.hata ?? "Tekrar dene.", hata: true });
+          if (yanit.status === 502) setKendim(true);
         }
         router.refresh();
       } catch {
@@ -169,7 +174,7 @@ export function TopluGonderim({
       )}
 
       <p className="mb-3 mt-4 wrap-anywhere text-[13px] text-ink-3">
-        Liste staj bürosuna ({alici}) e-postayla gider{canli ? " (geliştirmede yalnızca yerel Mailpit'e)" : ""}. Gönderdikten sonra öğrencilere bildirim düşer ve bu
+        Liste staj bürosuna ({alici}) e-postayla gider{canli ? " (deneme sürümünde gerçek büroya ulaşmaz)" : ""}. Gönderdikten sonra öğrencilere bildirim düşer ve bu
         işlem geri alınamaz.
       </p>
       <KaydirarakOnayla
@@ -179,8 +184,27 @@ export function TopluGonderim({
           gonderiliyor ? "Gönderiliyor…"
             : secilenler.length ? `Kaydırarak ${secilenler.length} öğrenciyi büroya gönder →` : "Gönderilecek öğrenci seçilmedi"
         }
-        onayla={gonder}
+        onayla={() => gonder()}
       />
+      {canli && secilenler.length > 0 && (kendim ? (
+        <div className="mt-3 rounded-[20px] bg-surface p-4">
+          <p className="text-[13px] text-ink-3">
+            Excel’i indir, büroya kendin ilet, sonra burada işaretle. Öğrencilere yine bildirim düşer; bu işlem geri alınamaz.
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <a href={excelAdresi} download={dosya}
+              className="inline-flex h-10 items-center gap-1.5 rounded-full bg-card px-4 text-sm font-semibold shadow-edge hover:bg-surface-2">
+              <Download className="size-4" aria-hidden="true" /> Excel’i indir
+            </a>
+            <Buton varyant="sig" disabled={gonderiliyor} onClick={() => gonder(true)}>{secilenler.length} öğrenciyi iletildi işaretle</Buton>
+            <Buton disabled={gonderiliyor} onClick={() => setKendim(false)}>Vazgeç</Buton>
+          </div>
+        </div>
+      ) : (
+        <button type="button" onClick={() => setKendim(true)} className="mt-2 min-h-10 self-center px-3 text-[13px] font-semibold text-signal">
+          E-posta yerine kendim ileteceğim
+        </button>
+      ))}
       <Toast icerik={toast} kapat={kapat} />
     </Panel>
   );

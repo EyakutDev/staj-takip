@@ -53,7 +53,7 @@ export function kisiSorunlari(k: KisiGirdisi, buYil: number): string[] {
   if (k.unvan.length > 40) s.push("Unvan çok uzun.");
   if (k.rol === "OGRENCI") {
     if (!k.numara) s.push("Öğrenci numarası gerekli.");
-    else if (!ogrenciNoGecerli(k.numara, buYil)) s.push("Öğrenci numarası 12 haneli olmalı, ör. 202313709012.");
+    else if (!ogrenciNoGecerli(k.numara, buYil)) s.push("Öğrenci numarası bölümün düzenine uymuyor: giriş yılı, 13709 ve 3 hane; ör. 202313709012.");
   }
   return s;
 }

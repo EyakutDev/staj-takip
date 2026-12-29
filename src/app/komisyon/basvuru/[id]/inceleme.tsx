@@ -71,7 +71,10 @@ export function Inceleme({
   sonraki?: string;
 }) {
   const router = useRouter();
-  const [sekme, setSekme] = useState<string>(basvuru.belgeler[0]?.id ?? "gecmis");
+  // Staj sonunda incelenecek belge defterdir; başvuruda EK-1 ile başlanır.
+  const [sekme, setSekme] = useState<string>(
+    ((basvuru.durum.startsWith("STAJ_SONU") && basvuru.belgeler.find((d) => d.tur === "STAJ_DEFTERI")) || basvuru.belgeler[0])?.id ?? "gecmis",
+  );
   const [sorunluGorunum, setSorunluGorunum] = useState(true);
   const [olcek, setOlcek] = useState(1);
   const [aktif, setAktif] = useState<string | null>(null);
@@ -331,6 +334,13 @@ export function Inceleme({
             </div>
           )}
 
+          {durum === "TAMAMLANDI" && !sonuc && (
+            <div role="status" className="mt-4 flex items-start gap-3 rounded-[20px] bg-ok-bg px-4 py-3.5 text-[13px] text-ok">
+              <CheckCircle2 className="mt-0.5 size-4 shrink-0" />
+              <p><span className="font-semibold">Staj onaylandı</span><br />
+                <span className="text-ink-3">{basvuru.notGirildi ? "Danışman notu girdiğini işaretledi." : "Danışmanın not girişi bekleniyor."}</span></p>
+            </div>
+          )}
           {sonuc && (
             <div className="mt-4 flex items-start gap-3 rounded-[20px] bg-ok-bg px-4 py-3.5 text-[13px] text-ok">
               <CheckCircle2 className="mt-0.5 size-4 shrink-0" />

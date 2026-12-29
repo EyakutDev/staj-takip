@@ -22,11 +22,11 @@ async function KullaniciKarti({ rol }: { rol: PanelRolu }) {
       <Link href={`/${rol}/hesap`} title="Hesabım" className="-m-1 flex min-w-0 flex-1 items-center gap-2.5 rounded-[14px] p-1 hover:bg-surface-2">
         <Avatar ad={kullanici.ad} />
         <span className="min-w-0 flex-1 leading-tight">
-          <span className="block truncate font-semibold">{kullanici.ad}</span>
+          <span className="line-clamp-2 font-semibold">{kullanici.ad}</span>
           <span className={kullanici.rol === "OGRENCI" ? "block font-mono text-xs text-ink-5" : "block text-xs text-ink-5"}>{kullanici.alt}</span>
         </span>
         <span className="sr-only">Hesabım</span>
-        <ChevronRight className="size-4 shrink-0 text-ink-5" aria-hidden="true" />
+        <ChevronRight className="size-4 shrink-0 text-ink-5 lg:hidden" aria-hidden="true" />
       </Link>
       {/* Düz form: çıkışta sayfa baştan yüklenir, önceki kullanıcının ekranı bellekte kalmaz. */}
       <form action="/cikis" method="post">

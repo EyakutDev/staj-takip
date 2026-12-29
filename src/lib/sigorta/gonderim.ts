@@ -18,6 +18,8 @@ export class GonderimHatasi extends Error {
 /** Yolda kalmış (sunucu çökmüş) bir gönderim bu süreden sonra yeniden denenebilir. */
 export const YARIM_GONDERIM_SURESI_MS = 10 * 60 * 1000;
 const EN_FAZLA = 500;
+/** E-postasız gönderimde alıcı yerine yazılır. */
+const ELDEN = "Komisyon kendisi iletti";
 const KIMLIK = /^[a-z0-9-]{1,64}$/iu;
 
 /** Komisyonun bölümü ve büro adresi (bölüm ayarlarından; yoksa varsayılan). */
@@ -86,10 +88,14 @@ export async function sigortaOnizlemesi(kullanici: OturumKullanicisi, idler: str
  * 2. Excel üretilip saklanır, e-posta gider (geliştirmede yalnızca Mailpit).
  * 3. Başarılıysa başvurular "Büroya iletildi" olur, öğrencilere bildirim düşer. E-posta
  *    gidemezse gönderim "Hata" olarak kalır ve öğrenciler yeniden gönderilebilir.
+ * `elden`: komisyon Excel'i indirip büroya kendisi iletti; e-posta adımı atlanır, kalanı aynıdır.
  */
-export async function sigortaListesiniGonder(kullanici: OturumKullanicisi, idler: string[], tasiyici?: EpostaTasiyici) {
+export async function sigortaListesiniGonder(
+  kullanici: OturumKullanicisi, idler: string[], { elden = false, tasiyici }: { elden?: boolean; tasiyici?: EpostaTasiyici } = {},
+) {
   const db = prismaIstemcisi();
-  const { bolumId, alici } = await komisyonBolumu(kullanici);
+  const { bolumId, alici: buro } = await komisyonBolumu(kullanici);
+  const alici = elden ? ELDEN : buro;
   const simdi = simdiYerel();
   const gun = gunYaz(simdi);
   const dosyaAdi = sigortaDosyaAdi(gun);
@@ -113,7 +119,7 @@ export async function sigortaListesiniGonder(kullanici: OturumKullanicisi, idler
     const excel = await sigortaListesiExcel(satirlar.map(satiraCevir), kullanici.ad, gun);
     const dosyaYolu = await dosyayiSakla(excel);
     await db.sigortaGonderimi.update({ where: { id: gonderimId }, data: { dosyaYolu } });
-    await epostaGonder({
+    if (!elden) await epostaGonder({
       alici,
       konu: `Staj sigorta listesi · ${satirlar.length} öğrenci · ${gun.split("-").reverse().join(".")}`,
       metin: [
@@ -128,8 +134,9 @@ export async function sigortaListesiniGonder(kullanici: OturumKullanicisi, idler
     }, tasiyici);
   } catch (e) {
     await db.sigortaGonderimi.update({ where: { id: gonderimId }, data: { durum: "HATA" } }).catch(() => undefined);
-    console.error("Sigorta e-postası gönderilemedi:", e);
-    throw new GonderimHatasi("E-posta gönderilemedi. Mailpit çalışıyor mu? Öğrenciler listede kaldı, yeniden gönderebilirsin.", 502);
+    console.error("Sigorta listesi gönderilemedi:", e);
+    throw new GonderimHatasi(elden ? "Liste kaydedilemedi. Tekrar dene."
+      : "Öğrenciler listede kaldı. Yeniden dene ya da listeyi büroya kendin ilet.", 502);
   }
 
   const bildirimler = satirlar.map((b) => ({

@@ -6,7 +6,7 @@ import { VERI_ETIKETLERI } from "@/lib/veri/okuma";
 
 const hata = (mesaj: string, status: number) => Response.json({ hata: mesaj }, { status });
 
-/** Sigorta listesini büroya gönderir. Gövde: { basvurular: string[] } */
+/** Sigorta listesini büroya gönderir. Gövde: { basvurular: string[], elden?: true } */
 export async function POST(request: Request) {
   if (!demoIstegi(request).ayniKoken) return hata("Bu sayfadan gönderim yapılamaz.", 403);
   const kullanici = await gecerliKullanici();
@@ -16,8 +16,8 @@ export async function POST(request: Request) {
   if (!govdeVar(request)) return hata("Gönderilecek öğrenci listesi yok.", 400);
 
   try {
-    const govde = (await request.json().catch(() => null)) as { basvurular?: unknown } | null;
-    const sonuc = await sigortaListesiniGonder(kullanici, kimlikleriAyikla(govde?.basvurular));
+    const govde = (await request.json().catch(() => null)) as { basvurular?: unknown; elden?: unknown } | null;
+    const sonuc = await sigortaListesiniGonder(kullanici, kimlikleriAyikla(govde?.basvurular), { elden: govde?.elden === true });
     revalidateTag(VERI_ETIKETLERI.basvurular, { expire: 0 });
     revalidateTag(VERI_ETIKETLERI.sigorta, { expire: 0 });
     return Response.json(sonuc, { status: 201 });

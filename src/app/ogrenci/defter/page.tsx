@@ -11,7 +11,6 @@ import { BelgeYukle } from "@/components/belgeler/belge-yukle";
 import { BelgeSurumleri } from "@/components/belgeler/belge-surumleri";
 import { belgeYuklenebilirMi } from "@/lib/belgeler/dosya";
 import { defterTeslimEngeli } from "@/lib/basvuru/staj-asamasi-plani";
-import { DEMO_BUGUN } from "@/lib/mock-data";
 import { fotograflariOku, gunluguOku } from "@/lib/gunluk/kayit";
 import { gunlukGunleri, gunlukOkunur, gunlukYazilir } from "@/lib/gunluk/plan";
 import { StajAdimDugmesi } from "./staj-adimi";
@@ -55,12 +54,13 @@ async function DefterIcerigi() {
       </>
     );
   }
-  const { id, durum, belgeler, firma, baslangic, bitis, donem } = basvuru;
+  const { id, durum, belgeler, firma, baslangic, bitis, donem, notGirildi } = basvuru;
   const defterAsamasi = durum === "STAJDA" || durum === "STAJ_SONU_INCELEME" ||
     durum === "STAJ_SONU_DUZELTME" || durum === "TAMAMLANDI";
   const baslik = durum === "STAJDA" ? "Staj defterini hazırla"
     : defterAsamasi ? OGRENCI_HERO[durum].baslik : "Defter teslimi staj sonunda";
   const aciklama = durum === "STAJDA" ? "Çalışmalarını her iş günü kaydet. Staj sonunda defterini ve sicil fişini teslim için hazırla."
+    : durum === "TAMAMLANDI" && notGirildi ? "Danışmanın not girişini işaretledi. Yapman gereken bir şey kalmadı."
     : defterAsamasi ? DURUM_BILGISI[durum].ogrenciMesaji
     : "Teslim aşaması açıldığında defterinin ve sicil fişinin durumunu buradan takip edebilirsin.";
   const canli = Boolean(process.env.DATABASE_URL);
@@ -132,7 +132,7 @@ async function DefterIcerigi() {
             </p>
           </div>
           <StajAdimDugmesi basvuruId={id} adim="staj-baslat"
-            uyari={DEMO_BUGUN < baslangic ? `Başlangıç tarihin ${tarihYaz(baslangic)}. Staja gerçekten başladıysan işaretle.` : null} />
+            uyari={(await raporGunu()) < baslangic ? `Başlangıç tarihin ${tarihYaz(baslangic)}. Staja gerçekten başladıysan işaretle.` : null} />
         </Panel>
       )}
 

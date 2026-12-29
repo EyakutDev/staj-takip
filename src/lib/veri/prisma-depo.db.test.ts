@@ -6,9 +6,15 @@ import { demoKullanicilar } from "./demo-kullanicilar";
 import { sahteDepo } from "./sahte-depo";
 
 // Yalnızca .env.local'de DATABASE_URL varsa ve `npm run db:seed` çalıştırılmışsa koşar.
+// Yalnızca demo kayıtlarına bakar: elle eklenmiş deneme kayıtları karşılaştırmaya girmez.
 // Salt okunurdur: veritabanına yazmaz. Adres yoksa (yeni klon, CI) atlanır.
 config({ path: ".env.local", quiet: true });
 const adres = process.env.DATABASE_URL;
+
+const ayniKimlikler = <T extends { id: string }>(gelen: T[], beklenen: T[]) =>
+  gelen.filter((g) => beklenen.some((b) => b.id === g.id));
+/** Uygulama kullanıldıkça değişen alanlar: son güncelleme anı ve bildirimin okunması. */
+const kalici = <T extends object>(kayitlar: T[]) => kayitlar.map((k) => ({ ...k, guncellenme: null, okundu: null }));
 
 describe.skipIf(!adres)("PostgreSQL deposu (seed sonrası)", () => {
   let db: PrismaClient;
@@ -22,7 +28,8 @@ describe.skipIf(!adres)("PostgreSQL deposu (seed sonrası)", () => {
   afterAll(() => db?.$disconnect());
 
   it("başvuruları demo veriyle birebir aynı verir", async () => {
-    expect(await depo.basvurular()).toEqual(await sahteDepo.basvurular());
+    const beklenen = await sahteDepo.basvurular();
+    expect(kalici(ayniKimlikler(await depo.basvurular(), beklenen))).toEqual(kalici(beklenen));
   });
 
   it("tek başvuruyu kimliğiyle bulur", async () => {
@@ -31,10 +38,13 @@ describe.skipIf(!adres)("PostgreSQL deposu (seed sonrası)", () => {
   });
 
   it("soru gruplarını, sigorta geçmişini, eski kararları ve bildirimleri aynı verir", async () => {
-    expect(await depo.soruGruplari()).toEqual(await sahteDepo.soruGruplari());
-    expect(await depo.sigortaGecmisi()).toEqual(await sahteDepo.sigortaGecmisi());
+    const gruplar = await sahteDepo.soruGruplari();
+    expect(ayniKimlikler(await depo.soruGruplari(), gruplar)).toEqual(gruplar);
+    const gonderimler = await sahteDepo.sigortaGecmisi();
+    expect(ayniKimlikler(await depo.sigortaGecmisi(), gonderimler)).toEqual(gonderimler);
     expect(await depo.eskiKararlar()).toEqual(await sahteDepo.eskiKararlar());
-    expect(await depo.bildirimler("o1")).toEqual(await sahteDepo.bildirimler("o1"));
+    const bildirimler = await sahteDepo.bildirimler("o1");
+    expect(kalici(ayniKimlikler(await depo.bildirimler("o1"), bildirimler))).toEqual(kalici(bildirimler));
   });
 
   it("demo kullanıcılarını aynı verir", async () => {

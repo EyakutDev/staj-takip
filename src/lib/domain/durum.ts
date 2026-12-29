@@ -59,7 +59,7 @@ export const DURUM_BILGISI: Record<
     etiket: "Tamamlandı",
     ton: "yesil",
     ogrenciMesaji:
-      "Staj süreciniz staj komisyonu tarafından tamamlanmıştır. Danışmanınızın not girişi beklenmektedir.",
+      "Komisyon stajını onayladı. Sırada danışmanının not girişi var.",
   },
 };
 

@@ -133,8 +133,8 @@ function AltSekmeler({ rol, sayaclar, yol }: { rol: PanelRolu; sayaclar: MenuSay
   const menu = useContext(MenuDenetimi);
   const sekmeler = MENULER[rol].filter((o) => o.alt);
   const diger = digerSayfaVar(rol);
-  // Alt çubukta olmayan bir sayfadaysa (Sigorta, Firmalar...) "Diğer" seçili görünür.
-  const menudeki = menu.panel === "menu" || diger && yol !== "" && !sekmeler.some((o) => aktifMi(rol, o.href, yol));
+  // Alt çubukta olmayan bir sayfadaysa (Sigorta, Firmalar, Hesabım...) son düğme seçili görünür.
+  const menudeki = menu.panel === "menu" || yol !== "" && !sekmeler.some((o) => aktifMi(rol, o.href, yol));
   return (
     <nav aria-label="Alt menü" className="flex items-stretch gap-1">
       {sekmeler.map(({ href, etiket, kisa, ikon: Ikon }) => {
