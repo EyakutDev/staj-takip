@@ -82,9 +82,11 @@ body {
 }
 
 /* Odak halkası: klavye ile gezinme görünür olsun */
-:focus-visible {
-  outline: 2px solid var(--signal);
-  outline-offset: 2px;
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--signal);
+    outline-offset: 2px;
+  }
 }
 
 /* Hero: mavi gradyan ve sağ üstte halkalar */

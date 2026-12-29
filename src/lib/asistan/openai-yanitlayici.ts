@@ -1,6 +1,7 @@
 import OpenAI from "openai";
 import { alintilariDogrula, ilgiliKaynaklar, kaynaklariAl, type AlintiSecimi, type KaynakParcasi } from "./kaynaklar";
 import { ASISTAN_HATASI, yerelYanitUret, type AsistanYaniti, type Kaynak, type Yanitlayici } from "./yanitlayici";
+import { sikSoruBul } from "./sik-sorular";
 import { aramaMetni } from "../domain/metin";
 import type { AktarmaNedeni } from "../domain/types";
 import { VARSAYILAN_OPENAI_MODELI } from "../sunucu/openai-modeli";
@@ -80,13 +81,6 @@ const BASVURU_CELISKISI = [
   ["el-kitabi", "Buraya kadarki işlemlerin staja başlama tarihinden en geç 15 gün önce, en erken 30 gün önce yapılması gerektiği unutulmamalıdır."],
 ] as const;
 
-const DEMO_ALINTILARI = [
-  { soru: /^sigorta girisini ne zaman kontrol etmeliyim\??$/u, belge: "basvuru",
-    alinti: "Staj başlangıcından yaklaşık 3 gün önce e-Devlet üzerinden 4A İşe Giriş/Çıkış Bildirimi kontrol edilir. SGK girişi yapılmadan staja başlanamaz." },
-  { soru: /^(?:staj )?defterin?e kac sayfa yazmaliyim\??$/u, belge: "el-kitabi",
-    alinti: "Staj defterinizde her staj günü için en az 1 sayfa doldurulmalıdır." },
-];
-
 function kaynakSecimleri(hedefler: ReadonlyArray<readonly [string, string]>, kaynaklar: KaynakParcasi[]) {
   return hedefler.flatMap(([belge, alinti]) => {
     const kaynak = kaynaklar.find((k) => k.belge === belge && k.metin.includes(alinti));
@@ -110,10 +104,10 @@ export function kaynakliYanitlayici(sec?: KaynakSecici): Yanitlayici {
           return dogrulanmisYanit({ sonuc: "CELISKI", alintilar }, kaynaklar);
         }
         if (!sec) {
-          const demo = DEMO_ALINTILARI.find((x) => x.soru.test(s));
-          if (!demo) return aktar("KAYNAK_YETERSIZ");
-          const alintilar = kaynakSecimleri([[demo.belge, demo.alinti]], kaynaklar);
-          return dogrulanmisYanit({ sonuc: "YANIT", alintilar }, kaynaklar);
+          const sik = sikSoruBul(s);
+          if (!sik) return aktar("KAYNAK_YETERSIZ");
+          const alintilar = kaynakSecimleri(sik.alintilar, kaynaklar);
+          return dogrulanmisYanit({ sonuc: sik.celiski ? "CELISKI" : "YANIT", alintilar }, kaynaklar);
         }
         const parcalar = ilgiliKaynaklar(soru, kaynaklar);
         if (!parcalar.length) return aktar("KAYNAK_YOK");
