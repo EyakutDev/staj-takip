@@ -1,100 +1,124 @@
 /**
  * Ücretli model olmadan da yanıtlanan sık sorular. Yanıt yazılmaz; her soru, fakülte kaynaklarındaki
  * birebir cümlelere bağlanır (KARARLAR 19). Kaynaklar çelişiyorsa ikisi birden komisyona aktarılır.
- * Kalıplar `aramaMetni` ile sadeleştirilmiş metinde aranır. `degil` başka bir konuyu dışarıda bırakır;
- * emin olunmayan soru eşleşmez ve komisyona gider.
+ *
+ * Asistan tahmin yürütmez (KARARLAR 10): sorunun `sart` köklerinin hepsini içermesi ve bunların,
+ * `ek` kelimelerinin ve dolgu kelimelerinin DIŞINDA hiçbir kelime içermemesi gerekir. Tanınmayan tek
+ * kelime ("kaybettim", "dönem içi", "arkadaşım") soruyu komisyona gönderir.
+ * Kökler `aramaMetni` ile sadeleştirilmiş kelimelerin başında aranır.
  */
 export interface SikSoru {
-  soru: RegExp;
-  degil?: RegExp;
+  sart: string[];
+  ek?: string;
   celiski?: true;
   alintilar: ReadonlyArray<readonly [belge: string, alinti: string]>;
 }
 
-/** Uzun sorular genellikle kişisel bir durum anlatır; kalıp yanıtı yanıltır. */
-const EN_COK_KELIME = 12;
-/** Kişiye özel durumlar: kalıp yanıt verilmez. */
-const OZEL_DURUM = /rapor|hasta|yurt ?disi|mezun|muaf|iki firma|iki sirket|bol(?:erek|ebil|sem)|yarida|birak|iptal|online|uzaktan|yatay|dikey|erasmus/u;
+/** Anlamı değiştirmeyen kelimeler (tam kelime). */
+const DOLGU = /^(?:staj(?:i|a|in|da|im|imi|imda|yeri|lar)?|yaz|yazin|icin|bir|her|en|az|mi|mu|miyim|muyum|acaba|hocam|merhaba|peki|ben|benim|bana|ve|veya|ya|da|de|gerek|gerekir|gerekli|gerekiyor|lazim|olur|olmali|zorunlu|sart|zorunda)$/u;
+
+const SURE = [
+  ["denetim", "Yaz stajı her zaman 20 iş günüdür."],
+  ["el-kitabi", "Balıkesir Üniversitesi Bilgisayar Mühendisliği öğrencileri 20 şer günlük 2 staj yapmak zorundadır."],
+] as const;
+const TOPLAM = [
+  ["el-kitabi", "Bilgisayar Mühendisliği Bölümünde toplam zorunlu staj süresi 40 iş günüdür, gönüllü staj olanağı bölümümüzde bulunmamaktadır."],
+  SURE[1],
+] as const;
+const FIRMA = "firma|sirket|isyer|isletme";
 
 export const SIK_SORULAR: SikSoru[] = [
-  { soru: /sigorta giris\S* ne zaman|(?:sigorta|sgk)\S* (?:\S+ )?(?:nereden|nasil|ne zaman) (?:kontrol|bak|gor)|(?:sigorta|sgk)\S* .*kac gun once/u,
+  { sart: ["sigorta(?!siz)|sgk", "kontrol", "ne$|nasil|nereden|kac$"], ek: "giris|zaman|gun|once|stajdan|et|edil|edevlet",
     alintilar: [["basvuru", "Staj başlangıcından yaklaşık 3 gün önce e-Devlet üzerinden 4A İşe Giriş/Çıkış Bildirimi kontrol edilir. SGK girişi yapılmadan staja başlanamaz."]] },
-  { soru: /(?:sigorta|sgk|prim)\S* .*\bkim\b/u,
+  { sart: ["sigorta(?!siz)|sgk|prim", "kim$", "yatir|ode"], ek: "prim|tarafindan",
     alintilar: [["zorunluluk", "öğrencimizin staj yapacağı gün sayısı kadar SGK primleri Fakültemizce yatırılacaktır."]] },
-  { soru: /defter\S* (?:\S+ ){0,6}kac sayfa|kac sayfa (?:\S+ ){0,2}defter/u,
+  { sart: ["defter", "kac$", "sayfa"], ek: "gun|is$|yazmali|yazil|yazac|doldur|tutmali",
     alintilar: [["el-kitabi", "Staj defterinizde her staj günü için en az 1 sayfa doldurulmalıdır."]] },
-  { soru: /defter\S* (?:\S+ ){0,3}(?:ne zaman|kac gun|son gun|ne zamana kadar)|defter teslim (?:tarih|sure)/u, degil: /imza|kase|doldur|yaz/u, celiski: true,
+  { sart: ["defter", "teslim", "ne$|son$|kac$|sure|tarih"], ek: "zaman|kadar|gun|sicil|fis|et|edil|edec|sonra|bittikten|bitince|icinde", celiski: true,
     alintilar: [
       ["el-kitabi", "Stajı tamamladıktan sonra en geç iki ay içerisinde Staj Sicil Fişi zarfınız ve Staj Defterini Bölüm Sekreterliğine teslim ediniz."],
       ["basvuru", "Yaz dönemi stajıysa okul başladıktan sonra 1 ay içinde teslim edilir."],
     ] },
-  { soru: /defter\S* .*(?:foto|resim|ekran goruntu|kod)/u,
+  { sart: ["defter", "foto|resim|goruntu|kod$", "koy|ekle|kullan"], ek: "ekran|yazilim|kod",
     alintilar: [["el-kitabi", "Staj defteri doldurulurken fotoğraf ve ekran görüntüleri, yazılım kodları vb. kullanılabilir."]] },
-  { soru: /defter\S* .*(?:yazi tipi|punto|font)/u,
+  { sart: ["defter", "punto|font|tipi", "hangi$|kac$|ne$"], ek: "yazi|yazil|yazmali|kullan|ile$|olmal",
     alintilar: [["el-kitabi", "Staj defteri doldurulurken 12 punto Arial/Calibri/Tahoma/Timew New Roman yazıtiplerinden biri kullanılmalıdır."]] },
-  { soru: /defter\S* .*(?:imza|kase)/u,
+  { sart: ["defter", "imzal|kasel", "kim$"], ek: "sayfa",
     alintilar: [["el-kitabi", "Staj defterinin her bir sayfasının işyeri sorumlusu tarafından imzalanması ve kaşelenmesi gerekmektedir."]] },
-  { soru: /(?:kargo|arkadas)\S* .*(?:teslim|gonder|yolla|ver)/u,
+  { sart: ["defter|evrak|sicil", "kargo|arkadas", "teslim|gonder|yolla|ver"], ek: "fis|elden|yerime|komisyona|et|edebil",
     alintilar: [["basvuru", "Elden teslim edilmek kaydıyla bir arkadaş da teslim edebilir; kargo kabul edilmez."]] },
-  { soru: /sicil fis\S* .*(?:kim|nasil|nedir|doldur|zarf)/u,
+  { sart: ["sicil", "kim$|zarf", "doldur|imzal|teslim"], ek: "fis|acik|kapali|icinde|et|edil",
     alintilar: [["basvuru", "Staj sonunda işyeri tarafından doldurulur, yetkili kişi tarafından imzalanır ve kapalı zarf içinde hazırlanır."]] },
-  { soru: /(?:hangi|ne) (?:belge|evrak|form)\S*|(?:belge|evrak)\S* (?:neler|nelerdir)/u, degil: /defter|sicil|bitince|sonunda|sonra|teslim|ucret/u,
+  { sart: ["belge|evrak", "hangi$|ne$|neler|kac$", "basvur|gerek|hazirla|lazim|yukle|isten"], ek: "ucret",
     alintilar: [
       ["basvuru", "EK-1 Zorunlu Yaz Stajı Kabul Formu hazırlanır."],
       ["el-kitabi", "EK-3 MF_Staj ve Staj Ücretlerine İşsizlik Fonu Katkı Listesi"],
       ["basvuru", "Ücret alınacaksa EK-2 formu hazırlanır."],
     ] },
-  { soru: /ucret\S* .*(?:hangi|ek) (?:\S+ )?(?:form|belge|evrak)|ek[- ]?2\S* .*(?:ne zaman|gerek|kim|zorunlu|sart)/u, degil: /yukl/u,
+  { sart: ["ek2$", "gerek|lazim|zorunlu|sart|doldur"], ek: "ne$|zaman|hangi$|durumda|form|ucretsiz",
     alintilar: [["basvuru", "EK-2: Staj Ücretlerine İşsizlik Fonu Katkısı Bilgi Formu, ücret alınacaksa işletmeye onaylatılmalıdır."]] },
-  { soru: /(?:imza|kase)\S* .*(?:islak|taran|foto|resim|dijital|elektronik|e-imza)|(?:islak|taranmis|dijital|elektronik) (?:imza|kase)/u,
+  { sart: ["ucret(?!siz)", "hangi$", "form"], ek: "al|ek$|hazirla|doldur|isletmeden|firmadan",
+    alintilar: [["basvuru", "EK-2: Staj Ücretlerine İşsizlik Fonu Katkısı Bilgi Formu, ücret alınacaksa işletmeye onaylatılmalıdır."]] },
+  { sart: ["imza|kase", "islak|dijital|elektronik|taran"], ek: "kabul|edil",
     alintilar: [
       ["basvuru", "Tüm imzalar ıslak imza olmalıdır."],
       ["basvuru", "Taranmış ya da fotoğraf olarak yapıştırılmış imza/kaşe kabul edilmez."],
     ] },
-  { soru: /muhendis\S* (?:olma(?:yan|z|sa|dan)|yok|bulunma|sart|zorunlu|gerek)|sorumlu muhendis/u,
+  { sart: ["muhendis(?!lig)", "yok|olmaya|olmaz|olmadan|bulunmaya|sart$|zorunlu|gerek|olmasi"], ek: `sorumlu|bilgisayar|yazilim|yapabil|yapil|kabul|edil|${FIRMA}`,
     alintilar: [["basvuru", "Sorumlu mühendis bulunmayan işyerlerinde staj yapılamaz."]] },
-  { soru: /(?:yazilim|donanim)\S* (?:\S+ ){0,3}(?:gerek|sart|zorunlu)/u,
+  { sart: [FIRMA, "yazilim|donanim", "gerek|sart$|zorunlu|olmali"], ek: "faaliyet|alan|olma",
     alintilar: [["el-kitabi", "Staj yapılacak işyerinde mutlaka yazılım veya donanım alanında Bilgisayar Mühendisliği faaliyeti yürütülmelidir."]] },
-  { soru: /(?:firma|sirket|is ?yeri)\S* .*(?:uygun|kim onay|kim karar)|nerede staj yap|hangi (?:firma|sirket|is ?yer)/u,
+  { sart: [FIRMA, "uygun", "kim$"], ek: "karar|ver|olup|olmadig",
+    alintilar: [["el-kitabi", "İşyerinizin staj yapmaya uygun olup olmadığına karar verme yetkisi staj komisyonuna aittir."]] },
+  { sart: ["hangi$", FIRMA, "yapabil|yapil"],
     alintilar: [
       ["el-kitabi", "Staj yapılacak işyerinde mutlaka yazılım veya donanım alanında Bilgisayar Mühendisliği faaliyeti yürütülmelidir."],
-      ["el-kitabi", "İşyerinizin staj yapmaya uygun olup olmadığına karar verme yetkisi staj komisyonuna aittir."],
+      ["basvuru", "Sorumlu mühendis bulunmayan işyerlerinde staj yapılamaz."],
     ] },
-  { soru: /onay\S* .*(?:nereden|nasil|hangi kanal\S*) (?:gel|ulas)/u,
-    alintilar: [["basvuru", "Staj Komisyonu tarafından onaylanan belge öğrencinin başvuru sırasında belirttiği e-posta adresine gönderilir."]] },
-  { soru: /onay\S* .*(?:gelmedi|gelmezse|cikmadi)/u,
+  { sart: ["onay", "gelme(?!den)|cikmad"], ek: "eposta|komisyon|hala|ne$|yapma|10$|gun$|kala$",
     alintilar: [["el-kitabi", "Eğer stajınızın başlamasına 10 gün kala hala size onay epostası gelmediyse staj komisyonu ile acilen iletişime geçiniz."]] },
-  { soru: /(?:onay|sigorta|sgk)\S* (?:\S+ ){0,3}(?:almadan|olmadan|gelmeden|yapilmadan|cikmadan).*basla/u,
+  { sart: ["onay(?!siz)", "hangi$|nereden|nasil", "gelecek|gelir|ulas"], ek: "ek1|belge|kanal",
+    alintilar: [["basvuru", "Staj Komisyonu tarafından onaylanan belge öğrencinin başvuru sırasında belirttiği e-posta adresine gönderilir."]] },
+  { sart: ["onay|sigorta|sgk", "almadan|alinmadan|olmadan|gelmeden|yapilmadan|cikmadan", "basla"], ek: "komisyon|giris",
     alintilar: [
       ["basvuru", "Komisyon onayı alınmadan staja başlanmamalıdır."],
       ["basvuru", "SGK girişi yapılmadan staja başlanamaz."],
     ] },
-  { soru: /(?:pazartesi|hangi gun)\S* .*basla/u,
+  { sart: ["pazartesi|hangi$", "basla"], ek: "gun|ozel|durum|yoksa",
     alintilar: [["el-kitabi", "Stajlar olağanüstü bir durum yoksa Pazartesi başlamak zorundadır."]] },
-  { soru: /(?:bayram|resmi tatil)\S* .*(?:say|dahil|calis)/u,
+  { sart: ["bayram|resmi", "sayil|dahil"], ek: "tatil|gun|is$|sure|calisir",
     alintilar: [["denetim", "Resmî ve dinî bayramlar iş günü sayılmaz."]] },
-  { soru: /basvuru\S* (?:ne zaman (?:basl|acil)|hangi tarih)/u, degil: /donem ici|\d/u,
+  { sart: ["basvuru", "ne$|hangi$", "baslar|basliyor|baslay|acil|alin|yapil"], ek: "zaman|tarih|arasinda|donem|gun",
     alintilar: [["basvuru", "Yaz dönemi başvuruları 1 Haziran – 15 Temmuz arasında yapılır."]] },
-  { soru: /donem ici\S* .*(?:haftada|kac gun|yapabil)/u,
+  { sart: ["donem", "ici$", "haftada$", "kac$"], ek: "gun|yapabil|yapil|yapma",
     alintilar: [["el-kitabi", "Güz ve Bahar dönemi içerisinde haftada en az üç gün staj yapma imkanı bulunmaktadır (Cumartesi dahil olabilir.)"]] },
-  { soru: /(?:kacinci|hangi) sinif/u,
+  { sart: ["sinif", "hangi$|kacinci", "yapil|yapma|yapabil"], ek: "sonra",
     alintilar: [["el-kitabi", "Öğrencilerin 1. stajlarını 2. sınıftan 2. stajlarını ise 3. sınıftan sonra yaz döneminde yapmaları en uygun olan zamandır."]] },
-  { soru: /gonullu staj/u,
-    alintilar: [["el-kitabi", "Bilgisayar Mühendisliği Bölümünde toplam zorunlu staj süresi 40 iş günüdür, gönüllü staj olanağı bölümümüzde bulunmamaktadır."]] },
-  { soru: /\bobs\S* .*(?:ne zaman|gir|yaz|doldur)/u,
+  { sart: ["gonullu$", "yapabil|yapil|var$"], alintilar: [TOPLAM[0]] },
+  { sart: ["obs", "gir(?!emi)|yazil|yazma|doldur", "ne$|hangi$"], ek: "zaman|asama|bilgi|kayd",
     alintilar: [["el-kitabi", "Sigorta belgeniz oluştuktan sonra OBS’de staj kısmına yapılacak stajın bilgileri girilmelidir."]] },
-  { soru: /cumartesi\S* .*(?:is gunu|sayil)/u, degil: /\d|belge/u,
+  { sart: ["cumartesi", "sayil"], ek: `is$|gun|calis|olarak|${FIRMA}`,
     alintilar: [["el-kitabi", "Eğer işletme Cumartesi günleri çalışıyorsa bu gün de iş günü olarak kabul edilir."]] },
-  { soru: /toplam kac (?:is )?gun|staj\S* (?:suresi |toplam |en az ){0,2}kac (?:is )?gun|kac (?:is )?gun(?:luk)? staj|staj suresi (?:ne|kac)|kac (?:tane |kez |defa |kere )?staj\b/u,
-    degil: /once|sonra|kala|arasi|kisal|uza|hafta|donem ici|cumartesi|defter|\d/u,
-    alintilar: [
-      ["denetim", "Yaz stajı her zaman 20 iş günüdür."],
-      ["el-kitabi", "Balıkesir Üniversitesi Bilgisayar Mühendisliği öğrencileri 20 şer günlük 2 staj yapmak zorundadır."],
-    ] },
+  { sart: ["toplam", "kac$", "gun|staj$"], ek: "is$|var$|yapma|bilgisayar|muhendisligi|sure", alintilar: TOPLAM },
+  { sart: ["kac$", "staj$", "yapma|yapac|yapil"], ek: "tane|kez|kere|defa|bilgisayar|muhendisligi", alintilar: TOPLAM },
+  { sart: ["staj", "kac$", "gun(?:u|luk|dur)?$"], ek: "is$|sure(?:si|m)?$|yapma|yapac|yapil|surer|suruyor|bilgisayar|muhendisligi", alintilar: SURE },
+  { sart: ["suresi$", "kadar|nedir"], ek: "ne$", alintilar: SURE },
 ];
 
-/** Sadeleştirilmiş soruya karşılık gelen ilk kayıt; emin olunmuyorsa `undefined`. */
+/** Bitişik ve kesme işaretli yazımları birleştirir: "EK-2'yi" → "ek2", "iş yeri" → "isyeri". */
+function kelimeler(sade: string): string[] {
+  return sade.replace(/['’]\p{L}+/gu, "").replace(/\bek[- ]?(\d)\b/gu, "ek$1").replace(/\bis yer/gu, "isyer")
+    .replace(/\be[- ](?=posta|devlet)/gu, "e").match(/[\p{L}\p{N}]+/gu) ?? [];
+}
+
+const DERLENMIS = SIK_SORULAR.map((s) => ({
+  s, sart: s.sart.map((k) => new RegExp(`^(?:${k})`, "u")),
+  izinli: new RegExp(`^(?:${[...s.sart, ...(s.ek ? [s.ek] : [])].join("|")})`, "u"),
+}));
+
+/** Sadeleştirilmiş soruya karşılık gelen kayıt; tanınmayan tek kelime varsa `undefined`. */
 export function sikSoruBul(sade: string): SikSoru | undefined {
-  if (sade.trim().split(/\s+/u).length > EN_COK_KELIME || OZEL_DURUM.test(sade)) return;
-  return SIK_SORULAR.find((s) => s.soru.test(sade) && !s.degil?.test(sade));
+  const k = kelimeler(sade);
+  return DERLENMIS.find(({ sart, izinli }) =>
+    sart.every((d) => k.some((x) => d.test(x))) && k.every((x) => DOLGU.test(x) || izinli.test(x)))?.s;
 }
