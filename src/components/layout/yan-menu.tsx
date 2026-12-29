@@ -26,8 +26,8 @@ import {
 
 export type PanelRolu = "ogrenci" | "komisyon" | "danisman";
 
-/** Menü sayacı: `bekliyor` ise işlem bekleyen sayaç mavi gösterilir. */
-export type MenuSayaclari = Partial<Record<string, { n: number; bekliyor?: boolean }>>;
+/** Menü sayacı: `bekliyor` komisyonun işi (mavi), `duzeltme` öğrenciden beklenen düzeltme (turuncu), ötekiler gri. */
+export type MenuSayaclari = Partial<Record<string, { n: number; bekliyor?: boolean; duzeltme?: boolean }>>;
 
 /** `alt`: telefonda alttaki çubuktadır (`kisa` oradaki etiket); ötekiler oradaki "Diğer" düğmesindedir. */
 type MenuOgesi = { href: string; etiket: string; ikon: typeof Inbox; alt?: true; kisa?: string };
@@ -103,7 +103,7 @@ function MenuListesi({ rol, sayaclar, yol }: { rol: PanelRolu; sayaclar: MenuSay
               <b
                 className={clsx(
                   "ml-auto grid h-5 min-w-5 place-items-center rounded-full px-1.5 text-xs font-semibold",
-                  sayac.bekliyor ? "bg-signal text-white" : aktif ? "bg-card text-signal" : "bg-surface-2 text-ink-3",
+                  sayac.bekliyor ? "bg-signal text-white" : sayac.duzeltme ? "bg-amber text-white" : aktif ? "bg-card text-signal" : "bg-surface-2 text-ink-3",
                 )}
               >
                 {sayac.n}
@@ -160,7 +160,7 @@ function AltSekmeler({ rol, sayaclar, yol }: { rol: PanelRolu; sayaclar: MenuSay
             {sayac && sayac.n > 0 && (
               <b className={clsx(
                 "absolute left-[calc(50%+6px)] top-1 grid h-4 min-w-4 place-items-center rounded-full px-1 text-[10px] font-semibold ring-2 ring-card",
-                sayac.bekliyor ? "bg-signal text-white" : "bg-surface-2 text-ink-3",
+                sayac.bekliyor ? "bg-signal text-white" : sayac.duzeltme ? "bg-amber text-white" : "bg-surface-2 text-ink-3",
               )}>{sayac.n}</b>
             )}
             <span aria-hidden="true">{kisa ?? etiket}</span>

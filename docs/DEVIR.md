@@ -411,6 +411,11 @@ Uygulama henüz yayında değil. Aşağıdaki ekran notlarının bir kısmı esk
 
 ## Devir günlüğü (en yeni en üstte)
 
+### 29.12.2026 · Claude (Düzeltmede sayacı turuncu)
+- Kullanıcı menüdeki Düzeltmede sayısının neden gri olduğunu sordu. Sayı artık turuncu: düzeltme
+  durumunun sitedeki rengi. Mavi komisyonun işini, turuncu öğrenciden beklenen düzeltmeyi gösterir
+  (`yan-menu.tsx`, `uygulama-kabugu.tsx`). Hem alt çubukta hem kenar menüsünde geçerli.
+
 ### 29.12.2026 · Claude (iş 52: baştan sona deneme ve çıkan eksikler)
 - Üretim derlemesinde, sıfırdan açılan üç hesapla davetten "Notu girildi"ye kadar bütün süreç geçildi.
   Ayrıca denendi: Excel'den kişi ekleme, şifre kilidi, kapalı hesap, staj günlüğü (not, fotoğraf, Word

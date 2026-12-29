@@ -47,7 +47,7 @@ async function komisyonSayaclari(): Promise<MenuSayaclari> {
   const [basvurular, soruGruplari, firmalar] = await Promise.all([basvurulariOku(), soruGruplariOku(), firmaGruplariOku()]);
   return {
     "/komisyon": { n: listedekiler(basvurular, "inceleme").length, bekliyor: true },
-    "/komisyon/duzeltme": { n: listedekiler(basvurular, "duzeltme").length },
+    "/komisyon/duzeltme": { n: listedekiler(basvurular, "duzeltme").length, duzeltme: true },
     "/komisyon/staj-sonu": { n: listedekiler(basvurular, "stajsonu").length, bekliyor: true },
     "/komisyon/sigorta": { n: basvurular.filter((b) => b.durum === "ONAYLANDI").length },
     "/komisyon/sorular": { n: sekmedekiler(soruGruplari, "aktarilan").length, bekliyor: true },

@@ -96,7 +96,7 @@ Mevcut kodda olan yollar ve eklenecekler.
 | `/danisman` | Çizilmedi | Var |
 
 **Komisyon kenar menüsü:** İncelenecek, Düzeltmede, Sigorta, Sorular, Firmalar, Staj sonu. Her
-birinde sayaç var; işlem bekleyen sayaç mavi.
+birinde sayaç var; işlem bekleyen sayaç mavi, öğrenciden düzeltme bekleyen (Düzeltmede) turuncu.
 
 **Öğrenci kenar menüsü:** Ana sayfa, Başvurum, Staj defteri, Asistan.
 
