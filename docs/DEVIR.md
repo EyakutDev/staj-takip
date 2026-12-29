@@ -385,10 +385,10 @@ Uygulama henüz yayında değil. Aşağıdaki ekran notlarının bir kısmı esk
 55. [x] **Örnek veri olmadan kurulum** (29.12.2026, kullanıcı "sıradaki işe geç" dedi; Claude seçti).
 56. [x] **Yedekleme ve geri yükleme** (29.12.2026, kullanıcı onayladı; Claude).
 57. [x] **Taslaktan nota tam akış denemesi ve iki düzeltme** (29.12.2026, kullanıcı onayladı; Claude).
-58. [ ] **Contabo kurulumu, sunum hali** (30.12.2026, kullanıcı onayladı; Claude): uygulama sunucuda çalışıyor;
-    kalan: Caddy'ye adres eklemek (kullanıcının onayıyla), sunum hesaplarının şifre bağlantıları.
+58. [x] **Contabo kurulumu, sunum hali** (30.12.2026, kullanıcı onayladı; Claude): site internette açık.
+    Kalan: gerçek telefonda deneme (kullanıcı), her gece yedek (cron, onayla), e-posta sunucusu.
 40. [ ] **Sıradaki iş:** kullanıcıyla seçilecek. Adaylar:
-   - **Yayına alma:** uygulama yalnızca yerelde; telefondan açılması için sunucu ve veritabanı gerek (yer: kullanıcının Contabo sunucusu, hazırlık bitti, kurulum teslime yakın yapılacak: `docs/YAYIN.md`)
+   - **Yayına alma:** uygulama yalnızca yerelde; telefondan açılması için sunucu ve veritabanı gerek (yer: kullanıcının Contabo sunucusu, hazırlık bitti, 30.12.2026'da kuruldu: `docs/YAYIN.md`)
      (hesap ve ücret kullanıcının kararı).
    - **Mobil devamı:** gerçek bir telefonda (ana ekrana eklenmiş halde) deneme; yayına almayı bekler.
 41. [x] **Üst çubuk araması** (27.12.2026, kullanıcı onayladı; Claude): komisyon öğrenci, firma ve
@@ -421,7 +421,10 @@ Uygulama henüz yayında değil. Aşağıdaki ekran notlarının bir kısmı esk
 
 - **Kullanıcı kararı (44):** kapı şifresi yok, şifresiz deneme girişi kapalı; örnek veriler duruyor.
   `ayarla.sh`, `baslat.sh` ve `compose.yaml` buna göre; deneme girişi açıkken kapı şifresi zorunlu.
-- **Sunucuda:** `/opt/staj-takip`, örnek verilerle kuruldu, iki kapsayıcı da `healthy`. Henüz dışarıya kapalı.
+- **Sunucuda:** `/opt/staj-takip`, örnek verilerle kuruldu, iki kapsayıcı da `healthy`. Kullanıcının
+  onayıyla Caddy'ye eklendi (ayar yenilendi, yeniden başlatılmadı); öteki siteler öncekiyle aynı yanıtı verdi.
+- **Sunum hesapları:** H. Güneş (komisyon), Ece Aydın (öğrenci), B. Şahin (danışman) için şifre bağlantısı
+  üretildi, şifreleri kullanıcı belirliyor. Bağlantı biterse: `npm run hesap:baglanti` (`docs/YAYIN.md`).
 - **Sunucuda denendi:** şifre bağlantısı ve giriş, şifresiz girişin reddi, karardan sonra yeniden başlatmada
   listenin güncel kalması, yedek ve geri yükleme (kayıtlar birebir döndü, 66 saniye).
 - **Dikkat:** kodu Windows'tan kopyalarken `git -c core.autocrlf=false archive` kullan; yoksa dosyalar CRLF gider.
