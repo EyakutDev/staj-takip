@@ -39,8 +39,9 @@ adresi, anahtar ve şifreler bu depoya yazılmaz.
    ```
 
    Sonra `docker compose up -d` ve `docker compose ps` ile `healthy` olmasını bekle.
-4. Caddyfile'ı yedekle, siteyi ekle, `caddy validate` ile doğrula, Caddy'yi yeniden başlat
-   (**sunucudaki bütün siteler birkaç saniye kesilir**, ayrıca onay al):
+4. Caddyfile'ı yedekle, siteyi dosyanın sonuna ekle (`>>`; dosya bağlı olduğu için yerine yenisi
+   konmaz), `caddy validate` ile doğrula, `docker kill -s USR1 CADDY` ile ayarı yenile. Yeniden
+   başlatma gerekmez, öteki siteler kesilmez; yine de ortak ayar olduğu için önce onay al:
 
    ```caddyfile
    ADRES {
@@ -59,7 +60,7 @@ adresi, anahtar ve şifreler bu depoya yazılmaz.
    komisyon üyesine de aynı komutla (`--komisyon` olmadan) yeni bağlantı verilir.
 6. Yeniden başlatma denetimi: bir başvuruya karar ver, hiçbir sayfa açmadan
    `docker compose restart uygulama` çalıştır, sonra komisyon listesini aç. Başvuru listede
-   **görünmemeli** (`src/lib/veri/acilis.ts`; yalnızca yerelde denendi, kapsayıcıda denenmedi).
+   **görünmemeli** (`src/lib/veri/acilis.ts`; 30.12.2026'da sunucuda denendi, doğru çalıştı).
 
 ### Sunumdan gerçek kullanıma geçiş
 
