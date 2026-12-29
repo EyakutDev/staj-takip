@@ -6,6 +6,8 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   // src/proxy.ts varken gövde bu sınırda kesilir; en büyük yükleme 15 MB (belgeler/dosya.ts).
   experimental: { proxyClientMaxBodySize: "16mb" },
+  // exceljs'in unzipper'ı isteğe bağlı (kurulu olmayan) @aws-sdk/client-s3'ü anıyor; paketlenince derleme durur.
+  serverExternalPackages: ["exceljs"],
   outputFileTracingIncludes: {
     "/api/asistan": ["./docs/kaynaklar/metin/*.txt", "./docs/denetim_kurallari.html"],
     "/api/ek1-denetim": ["./public/sentetik-ek1/*.pdf"],

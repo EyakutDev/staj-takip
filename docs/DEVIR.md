@@ -85,8 +85,8 @@ npm run db:migrate  # şema değişince yeni geçiş üretir (prisma migrate dev
   kullanıcının kararı.
 - Prisma istemcisi `src/generated/prisma`'ya üretilir (depoda değil; `postinstall` üretir).
 - `prisma migrate reset` ve `db push --accept-data-loss` kullanıcıya sorulmadan çalıştırılmaz.
-- `npm audit`, Prisma CLI'ın bağımlılığı `effect`'te 3 yüksek uyarı gösteriyor (geliştirme aracı,
-  çalışma anında yok). Önerilen "düzeltme" Prisma 6'ya düşürüyor; uygulanmadı.
+- Prisma'nın alt parçaları `effect` ve `mysql2`, `package.json` → `overrides` ile düzeltilmiş sürümde
+  (29.12.2026). `npm audit fix --force` kullanmayın: Prisma'yı 6'ya, exceljs'i 1.7'ye düşürür.
 
 ### E-posta (iş 8d)
 
@@ -104,11 +104,10 @@ bağlı başlatın (varsayılanı tüm ağ arayüzlerini dinler):
 & "$env:LOCALAPPDATA\Programs\mailpit\mailpit.exe" --listen 127.0.0.1:8025 --smtp 127.0.0.1:1025
 ```
 
-- `exceljs` 4.4.0'ın alt bağımlılıklarında `npm audit` uyarıları var (unzipper "Zip Slip",
-  glob, uuid). Zip Slip yalnızca güvenilmeyen zip/xlsx dosyası diske açılırken işler; exceljs
-  burada yalnızca Excel **yazmak** için kullanılıyor, yüklenen Excel'leri `yauzl` okuyor. Önerilen
-  "düzeltme" exceljs 1.7'ye düşürüyor; uygulanmadı. Kullanıcıdan gelen bir Excel'i exceljs ile
-  okumayın.
+- `exceljs` 4.4.0'ın alt parçaları `unzipper` ve `uuid`, `overrides` ile düzeltilmiş sürümde. Yeni
+  unzipper kurulu olmayan `@aws-sdk/client-s3`'ü andığı için `next.config.ts` →
+  `serverExternalPackages: ["exceljs"]` şart; kaldırılırsa derleme durur. exceljs Excel **yazar** ve
+  yalnızca kendi EK-3 şablonumuzu okur. Kullanıcıdan gelen Excel'i exceljs ile okumayın (`yauzl`).
 
 ## Nerede ne var
 
@@ -382,6 +381,7 @@ Uygulama henüz yayında değil. Aşağıdaki ekran notlarının bir kısmı esk
 52. [x] **Baştan sona deneme** (29.12.2026, kullanıcı istedi; Claude): yeni açılan öğrenci, komisyon ve
     danışman hesaplarıyla bütün süreç denendi; çıkan eksikler kapatıldı.
 53. [x] **Gerçek gün ve dönem** (29.12.2026, kullanıcı "sıradaki işe geç" dedi; Claude seçti).
+54. [x] **Paket uyarıları** (29.12.2026, kullanıcı onayladı; Claude).
 40. [ ] **Sıradaki iş:** kullanıcıyla seçilecek. Adaylar:
    - **Yayına alma:** uygulama yalnızca yerelde; telefondan açılması için sunucu ve veritabanı gerek (yer: kullanıcının Contabo sunucusu, hazırlık bitti, kurulum teslime yakın yapılacak: `docs/YAYIN.md`)
      (hesap ve ücret kullanıcının kararı).
@@ -411,6 +411,13 @@ Uygulama henüz yayında değil. Aşağıdaki ekran notlarının bir kısmı esk
 ---
 
 ## Devir günlüğü (en yeni en üstte)
+
+### 29.12.2026 · Claude (iş 54: paket uyarıları)
+- `npm audit` 7 uyarıdan 0'a indi: `effect` 3.22.6, `mysql2` 3.27.0, `unzipper` 0.12.5, `uuid` 11.1.1
+  (`overrides`). exceljs ve Prisma sürümleri aynı. Açıkların hiçbiri kullandığımız yolda değildi.
+- Testler geçtiği halde yeni unzipper derlemeyi bozdu; `serverExternalPackages` ile çözüldü. Paket
+  güncellemesinden sonra `next build` de çalıştırılmalı.
+- `sifre.test.ts` bilgisayar yoğunken 5 saniyeyi aşıp düşüyordu (scrypt bilerek yavaş); süresi 30 saniye.
 
 ### 29.12.2026 · Claude (iş 53: gerçek gün ve dönem)
 - **Hata:** gönderim ve staj adımı API'leri bugünü sabit `DEMO_BUGUN` (19.12.2026) sayıyordu, form ise

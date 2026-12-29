@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import { sifreOzetle, sifreUyuyor } from "./sifre";
 import { sifreHatasi } from "./sifre-kurali";
 
-describe("şifre özeti", () => {
+// scrypt bilerek yavaştır; bilgisayar yoğunken varsayılan 5 saniye yetmeyebiliyor.
+describe("şifre özeti", { timeout: 30_000 }, () => {
   it("doğru şifreyi tanır, yanlışı ve boş özeti reddeder", async () => {
     const ozet = await sifreOzetle("uzun bir çay molası");
     expect(ozet).toMatch(/^scrypt\$32768\$8\$3\$/);
