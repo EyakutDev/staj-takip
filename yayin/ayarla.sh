@@ -19,13 +19,14 @@ case $sifre in *"'"* | *\\*) echo "Tek tirnak ve ters bolu kullanma." >&2; exit 
 
 adres=${1:-$(al UYGULAMA_ADRESI)}
 ag=${2:-$(al CADDY_AGI)}
-db=$(al DB_SIFRESI); sir=$(al OTURUM_SIRRI); port=$(al YEREL_PORT)
+db=$(al DB_SIFRESI); sir=$(al OTURUM_SIRRI); port=$(al YEREL_PORT); demo=$(al DEMO_GIRIS)
 {
   echo "DB_SIFRESI=${db:-$(uret)}"
   echo "OTURUM_SIRRI=${sir:-$(uret)}"
   echo "SITE_SIFRESI='$sifre'"
   echo "UYGULAMA_ADRESI=${adres:-http://localhost:3100}"
   echo "YEREL_PORT=${port:-3100}"
+  echo "DEMO_GIRIS=${demo:-acik}"
   if [ -n "$ag" ]; then
     echo "CADDY_AGI=$ag"
     echo "COMPOSE_FILE=compose.yaml:yayin/compose.sunucu.yaml"

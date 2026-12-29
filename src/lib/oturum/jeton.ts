@@ -10,6 +10,10 @@ export interface Oturum {
   rol: Rol;
   /** Son geçerlilik, ms. */
   bitis: number;
+  /** Hesabın oturum sürümü; şifre değişince eski jetonlar düşer. Hiç değişmediyse yazılmaz. */
+  surum?: number;
+  /** Deneme hesabı düğmesiyle açıldı: deneme girişi kapatılınca geçersiz olur. */
+  demo?: true;
 }
 
 export const OTURUM_CEREZI = "staj_oturum";
@@ -27,7 +31,7 @@ async function anahtar(sir: string) {
 }
 
 export async function jetonImzala(oturum: Oturum, sir: string): Promise<string> {
-  const govde = base64url(kodla.encode(JSON.stringify({ k: oturum.kullaniciId, r: oturum.rol, b: oturum.bitis })));
+  const govde = base64url(kodla.encode(JSON.stringify({ k: oturum.kullaniciId, r: oturum.rol, b: oturum.bitis, s: oturum.surum || undefined, d: oturum.demo ? 1 : undefined })));
   const imza = new Uint8Array(await crypto.subtle.sign("HMAC", await anahtar(sir), kodla.encode(govde)));
   return `${govde}.${base64url(imza)}`;
 }
@@ -40,20 +44,40 @@ export async function jetonDogrula(jeton: string | undefined, sir: string, simdi
   try {
     const gecerli = await crypto.subtle.verify("HMAC", await anahtar(sir), base64urlCoz(imza), kodla.encode(govde));
     if (!gecerli) return null;
-    const { k, r, b } = JSON.parse(new TextDecoder().decode(base64urlCoz(govde)));
+    const { k, r, b, s, d } = JSON.parse(new TextDecoder().decode(base64urlCoz(govde)));
     if (typeof k !== "string" || !ROLLER.includes(r) || typeof b !== "number" || b <= (simdi ?? Date.now())) return null;
-    return { kullaniciId: k, rol: r, bitis: b };
+    if (s !== undefined && !Number.isInteger(s)) return null;
+    return { kullaniciId: k, rol: r, bitis: b, ...(s ? { surum: s } : {}), ...(d === 1 ? { demo: true as const } : {}) };
   } catch {
     return null;
   }
 }
 
 /**
- * İmza sırrı. Demo girişte herkes her hesaba girebildiği için geliştirmede sabit bir yedek
- * kabul edilir; gerçek giriş yöntemi eklenince OTURUM_SIRRI zorunlu olmalı (bkz. .env.example).
+ * İmza sırrı. Yedek sır depoda durduğu için yalnızca geliştirmede ve veritabanısız demoda
+ * kullanılır: gerçek hesapların olduğu yayında onunla herkes komisyon çerezi üretebilirdi.
  */
-export function oturumSirri(): string {
-  return process.env.OTURUM_SIRRI || "staj-takip-yerel-demo-sirri-uretimde-kullanmayin";
+export function oturumSirri(env: Record<string, string | undefined> = process.env): string {
+  if (env.OTURUM_SIRRI) return env.OTURUM_SIRRI;
+  if (env.NODE_ENV === "production" && env.DATABASE_URL) throw new Error("OTURUM_SIRRI tanımlı değil (bkz. .env.example).");
+  return "staj-takip-yerel-demo-sirri-uretimde-kullanmayin";
+}
+
+/**
+ * Deneme hesapları (şifresiz, tek tıkla giriş) açık mı? `DEMO_GIRIS=acik|kapali` ile seçilir.
+ * Seçilmemişse geliştirmede açık, yayında kapalıdır. Veritabanı yoksa şifre de olamayacağı için açık kalır.
+ */
+export function demoGirisAcik(env: Record<string, string | undefined> = process.env): boolean {
+  if (!env.DATABASE_URL) return true;
+  if (env.DEMO_GIRIS) return env.DEMO_GIRIS === "acik";
+  return env.NODE_ENV !== "production";
+}
+
+/** Girişten sonra dönülecek sayfa: yalnızca kişinin kendi panelindeki bir adres kabul edilir. */
+export function donusYolu(rol: Rol, istenen: string | null | undefined): string {
+  const ev = ROL_YOLU[rol] ?? "/";
+  if (!istenen || !/^\/[a-z0-9\-/]{1,200}$/iu.test(istenen) || istenen.includes("//")) return ev;
+  return yolunRolu(istenen) === rol ? istenen : ev;
 }
 
 /** Rolün ana sayfası ve yalnızca o rolün girebildiği yol öneki. */

@@ -24,6 +24,21 @@ describe("rol kapısı", () => {
   });
 });
 
+describe("giriş ekranı", () => {
+  beforeEach(() => vi.stubEnv("SITE_SIFRESI", ""));
+  it("oturumu açık olanı paneline geçirir, uyarı varken geçirmez", async () => {
+    const staj_oturum = await oturum("OGRENCI");
+    expect((await istek("/", { staj_oturum })).headers.get("location")).toBe("https://staj.test/ogrenci");
+    // Kapatılmış hesap: panel girişe gönderir, giriş panele geri göndermez.
+    expect(gecti(await istek("/?oturum=gerekli", { staj_oturum }))).toBe(true);
+    expect(gecti(await istek("/", { staj_oturum }, "POST"))).toBe(true);
+    expect(gecti(await istek("/sifre?k=x", { staj_oturum }))).toBe(true);
+  });
+  it("girişten sonra dönülecek sayfayı taşır", async () => {
+    expect((await istek("/ogrenci/defter")).headers.get("location")).toBe("https://staj.test/?oturum=gerekli&donus=%2Fogrenci%2Fdefter");
+  });
+});
+
 describe("site erişim kapısı", () => {
   beforeEach(() => vi.stubEnv("SITE_SIFRESI", "deneme-sifresi"));
   it("erişim çerezi yokken geçerli oturumu bile durdurur", async () => {

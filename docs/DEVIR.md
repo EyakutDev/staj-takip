@@ -133,7 +133,9 @@ bağlı başlatın (varsayılanı tüm ağ arayüzlerini dinler):
 | `src/app/api/bildirimler/`, `src/components/bildirim/` | **Bildirim zili:** liste ve okundu API'si, istemci zil bileşeni |
 | `src/lib/basvuru/staj-asamasi*.ts` | **Staja başlama ve defter teslimi:** saf plan ve kilitli yazma; API `src/app/api/basvurular/[id]/staj/` |
 | `src/lib/danisman/` | **Danışman not işareti:** saf plan (`not-plani.ts`) ve yazma; API `src/app/api/basvurular/[id]/not/` |
-| `src/lib/oturum/` | **Oturum:** imzalı çerez jetonu (`jeton.ts`, proxy ile ortak), `gecerliKullanici`/`rolGerekli` (`sunucu.ts`); giriş `src/app/giris-islemleri.ts`, çıkış `src/app/cikis/route.ts`, kapı `src/proxy.ts` |
+| `src/lib/oturum/` | **Oturum:** imzalı çerez jetonu (`jeton.ts`, proxy ile ortak), `gecerliKullanici`/`rolGerekli` (`sunucu.ts`); şifre özeti (`sifre.ts`, scrypt), tek kullanımlık bağlantı (`baglanti.ts`), giriş ve deneme sınırı (`giris.ts`); yollar `src/app/giris/`, `src/app/sifre/`, çıkış `src/app/cikis/route.ts`, kapı `src/proxy.ts` |
+| `src/components/giris/` | **Giriş ekranı:** sahne ve form (`giris-ekrani.tsx`), şifre belirleme (`sifre-ekrani.tsx`), hareketler (`hareket.ts`), addan imza çizimi (`imza.ts`) |
+| `src/lib/kullanici/` | **Hesap yönetimi:** kişi kuralları (`girdi.ts`), Excel/CSV okuma (`tablo.ts`, yauzl), ekleme, düzenleme, kapatma, davet (`yonetim.ts`); API `src/app/api/kullanicilar/`; ekran `src/app/komisyon/kullanicilar/`; kişinin kendi sayfası `src/components/hesap/` |
 | `src/lib/veri/` | **Veri deposu:** `VeriDeposu` arayüzü, sahte (mock-data) ve Prisma uygulaması, `veriDeposu()` seçici, demo aktarımı (seed), zaman dönüşümü; ekranların okuduğu önbellekli işlevler `okuma.ts` |
 | `src/lib/asistan/` | Asistan arayüzü, yerel tarih hesabı, kaynak seçimi ve doğrulaması; soru gruplama (`soru-plani.ts`) ve veritabanına yazma (`soru-yazici.ts`); komisyon yanıtı API `src/app/api/sorular/[id]/` |
 | `src/lib/mock-data.ts` | Sentetik başvurular (Bilgisayar Müh.). EK-1 kontrolleri kural denetiminden hesaplanır |
@@ -376,6 +378,9 @@ Uygulama henüz yayında değil. Aşağıdaki ekran notlarının bir kısmı esk
 39. [x] **Danışman kapsamı** (22.12.2026, kullanıcı "önerini yapalım" dedi; Claude önerdi): danışman
    yalnızca danışmanı olduğu öğrencilerin tamamlanan stajlarını görür ve yalnızca onları işaretler.
    Geri almak kolay: `danisman/page.tsx` süzgeci ve `not-girisi.ts` denetimi.
+51. [x] **Gerçek giriş, hesaplar ve Kullanıcılar** (29.12.2026, kullanıcı istedi; kararlar 38 ve 39).
+52. [ ] **Baştan sona deneme** (29.12.2026, kullanıcı istedi): temiz kurulumda öğrenci, komisyon ve
+    danışman olarak bütün süreç; çıkan eksiklerin kapatılması.
 40. [ ] **Sıradaki iş:** kullanıcıyla seçilecek. Adaylar:
    - **Yayına alma:** uygulama yalnızca yerelde; telefondan açılması için sunucu ve veritabanı gerek (yer: kullanıcının Contabo sunucusu, hazırlık bitti, kurulum teslime yakın yapılacak: `docs/YAYIN.md`)
      (hesap ve ücret kullanıcının kararı).
@@ -405,6 +410,21 @@ Uygulama henüz yayında değil. Aşağıdaki ekran notlarının bir kısmı esk
 ---
 
 ## Devir günlüğü (en yeni en üstte)
+
+### 29.12.2026 · Claude (iş 51: gerçek giriş, hesaplar ve Kullanıcılar sayfası)
+- **Giriş:** "İmzala, gir." ekranı (kullanıcı onayladı). E-posta ya da öğrenci numarası ve şifre;
+  8 yanlışta 10 dakika bekletir. Yanıt hesabın var olup olmadığını söylemez. Deneme hesapları üç
+  sekmede, ötekiler "Öteki hesaplar"da; `DEMO_GIRIS` ile kapanır. Oturumu açık olan `/`'dan paneline
+  geçer; girişe zorlanan kişi girince istediği sayfaya döner (`donus`).
+- **Şifre bağlantısı:** `SifreBaglantisi` (yalnızca SHA-256 özeti, kişi başına tek, bir kez). Kişinin
+  isteği 30 dakika, komisyon daveti 7 gün. Şifre `scrypt`. Şifre değişince ya da hesap kapanınca
+  `oturumSurumu` artar, eski oturumlar düşer.
+- **Komisyon → Kullanıcılar:** kişi ekleme, Excel/CSV'den toplu ekleme (önce liste, sonra onay),
+  danışman atama, düzenleme, bağlantı üretme/kopyalama/e-postalama, hesabı kapatma ve açma.
+- **Hesabım** (üç rolde): bilgiler, şifre değiştirme, öğrencide cep telefonu (belgelere basılır).
+- **İlk komisyon:** `npm run hesap:baglanti -- e-posta --komisyon "Ad Soyad"`.
+- **Güvenlik:** Yayında `OTURUM_SIRRI` yoksa oturum açılmaz (yedek sır depoda duruyordu).
+- Geçiş `20261229040000_sifreli_giris` yalnızca alan ve tablo ekler. Kararlar 38 ve 39.
 
 ### 29.12.2026 · Claude (iş 50: asistan kartı dönüp sorulmuş soruları gösteriyor)
 

@@ -123,7 +123,7 @@ export function prismaDeposu(db: PrismaClient): VeriDeposu {
     },
     async kullanici(id) {
       const k = await db.kullanici.findUnique({ where: { id } });
-      return k ? oturumKullanicisi(k) : undefined;
+      return k?.etkin ? { ...oturumKullanicisi(k), ...varsa("surum", k.oturumSurumu || undefined) } : undefined;
     },
     async ogrenci(id) {
       const k = await db.kullanici.findUnique({ where: { id, rol: "OGRENCI" }, include: { danisman: true } });

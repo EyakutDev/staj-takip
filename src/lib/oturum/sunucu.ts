@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import type { Rol } from "../domain/types";
 import type { OturumKullanicisi } from "../veri/demo-kullanicilar";
 import { veriDeposu } from "../veri";
-import { jetonDogrula, OTURUM_CEREZI, oturumSirri, type Oturum } from "./jeton";
+import { demoGirisAcik, jetonDogrula, jetonImzala, OTURUM_CEREZI, OTURUM_SURESI_MS, oturumSirri, type Oturum } from "./jeton";
 
 /** Çerezdeki oturum; yoksa ya da geçersizse `null`. Çalışma anı verisidir: `<Suspense>` içinde çağrılır. */
 export async function oturumuOku(): Promise<Oturum | null> {
@@ -16,14 +16,32 @@ export async function oturumuOku(): Promise<Oturum | null> {
 }
 
 /**
- * Oturumdaki kullanıcı. Hesap artık yoksa ya da rolü değiştiyse oturum geçersiz sayılır.
+ * Oturumdaki kullanıcı. Hesap artık yoksa, kapatıldıysa, rolü ya da şifresi değiştiyse, ya da
+ * deneme girişi kapatıldıysa oturum geçersiz sayılır.
  * Veri erişim katmanının tek kapısı: ekranlar ve API'ler kimliği buradan alır.
  */
 export async function gecerliKullanici(): Promise<OturumKullanicisi | null> {
   const oturum = await oturumuOku();
   if (!oturum) return null;
   const kullanici = await veriDeposu().kullanici(oturum.kullaniciId);
-  return kullanici && kullanici.rol === oturum.rol ? kullanici : null;
+  if (!kullanici || kullanici.rol !== oturum.rol || (kullanici.surum ?? 0) !== (oturum.surum ?? 0)) return null;
+  if (!oturum.demo) return kullanici;
+  return demoGirisAcik() ? { ...kullanici, demo: true } : null;
+}
+
+/** Oturum çerezini yazar (giriş, şifre belirleme ve şifre değiştirme). */
+export async function oturumAc(k: { id: string; rol: Rol; surum?: number }, demo = false) {
+  const jeton = await jetonImzala(
+    { kullaniciId: k.id, rol: k.rol, surum: k.surum, bitis: Date.now() + OTURUM_SURESI_MS, ...(demo ? { demo: true as const } : {}) },
+    oturumSirri(),
+  );
+  (await cookies()).set(OTURUM_CEREZI, jeton, {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    maxAge: OTURUM_SURESI_MS / 1000,
+  });
 }
 
 /** Sayfalar için: oturum yoksa ya da rol tutmuyorsa giriş ekranına gönderir. */

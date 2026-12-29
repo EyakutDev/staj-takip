@@ -21,9 +21,13 @@ export interface OturumKullanicisi {
   rol: Rol;
   ad: string;
   alt: string;
+  /** Hesabın oturum sürümü (0 ise yazılmaz). */
+  surum?: number;
+  /** Deneme hesabı düğmesiyle girildi. */
+  demo?: true;
 }
 
-const UNVANLAR = ["Prof. Dr.", "Doç. Dr.", "Dr. Öğr. Üyesi", "Öğr. Gör."];
+export const UNVANLAR = ["Prof. Dr.", "Doç. Dr.", "Dr. Öğr. Üyesi", "Öğr. Gör."];
 
 /** "Doç. Dr. B. Şahin" → { unvan: "Doç. Dr.", ad: "B.", soyad: "Şahin" } */
 export function kisiAdiniAyir(tamAd: string) {
@@ -74,9 +78,23 @@ export const demoKullanicilar: DemoKullanici[] = [
 ];
 
 /**
- * Giriş ekranında gösterilen demo hesaplar. Zeynep'in başvurusu düzeltmede olduğu için
+ * Giriş ekranındaki deneme hesapları. Üç sekme en sık kullanılanları açar, ötekiler listededir. Zeynep'in başvurusu düzeltmede olduğu için
  * belge yükleme ve sürüm yenileme akışı bu hesapla denenebilir. Selin'in tek stajı (2026)
  * tamamlandığı için yeni başvuru açma ve taslak akışı onunla denenir. Ece ilk başvurusunu açar.
  * İki danışman var: her biri yalnızca kendi öğrencilerini görür (Selin'in danışmanı B. Şahin).
  */
 export const GIRIS_HESAPLARI = ["o1", "o3", "o8", "o11", "kom-1", "dan-1", "dan-2"] as const;
+
+export const DENEME_SEKMELERI = [
+  { id: "o1", etiket: "Öğrenci" },
+  { id: "kom-1", etiket: "Komisyon" },
+  { id: "dan-2", etiket: "Danışman" },
+] as const;
+
+/** Sekmelerde olmayan deneme hesapları ve neyi gösterdikleri. */
+export const DIGER_DENEMELER = [
+  { id: "o3", aciklama: "belgesi düzeltmede" },
+  { id: "o8", aciklama: "stajı bitmiş, yeni başvuru açabilir" },
+  { id: "o11", aciklama: "öteki öğrenci hesabı" },
+  { id: "dan-1", aciklama: "öteki danışman hesabı" },
+] as const;

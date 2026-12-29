@@ -188,7 +188,7 @@ export function EtiketliGirdi({
       )}
     >
       <span className="absolute left-4 top-2 text-xs font-medium text-ink-5 group-focus-within:text-ink">{etiket}</span>
-      <input className="w-full bg-transparent text-[15px] outline-none" {...p} />
+      <input className="w-full bg-transparent text-[15px] outline-none!" {...p} />
       {dogru && (
         <span className="absolute right-3.5 top-[18px] grid size-5 place-items-center rounded-full bg-ok text-white">
           <svg viewBox="0 0 24 24" className="size-[11px]" fill="none" stroke="currentColor" strokeWidth={3}>

@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { ERISIM_CEREZI, erisimAyari, erisimGecerli } from "@/lib/oturum/erisim";
-import { jetonDogrula, OTURUM_CEREZI, oturumSirri, ROL_YOLU, yolunRolu } from "@/lib/oturum/jeton";
+import { donusYolu, jetonDogrula, OTURUM_CEREZI, oturumSirri, ROL_YOLU, yolunRolu } from "@/lib/oturum/jeton";
 
 /**
  * Site erişim kapısı (yalnızca SITE_SIFRESI tanımlıysa). Erişim çerezi olmayan istek şifre
@@ -30,13 +30,22 @@ export async function proxy(istek: NextRequest) {
   const kapali = erisimKapisi(istek);
   if (kapali) return kapali;
 
-  const gereken = yolunRolu(istek.nextUrl.pathname);
-  if (!gereken) return NextResponse.next();
+  const { pathname, search } = istek.nextUrl;
+  const gereken = yolunRolu(pathname);
+  // Giriş ekranı: oturumu açık olan kendi paneline geçer. Adreste bir uyarı varsa (`?oturum=`) geçmez;
+  // yoksa kapatılmış bir hesap panel ile giriş arasında dönüp dururdu.
+  const girisEkrani = pathname === "/" && !search && (istek.method === "GET" || istek.method === "HEAD");
+  if (!gereken && !girisEkrani) return NextResponse.next();
 
   const oturum = await jetonDogrula(istek.cookies.get(OTURUM_CEREZI)?.value, oturumSirri());
+  if (!gereken) {
+    const ev = oturum && ROL_YOLU[oturum.rol];
+    return ev ? NextResponse.redirect(new URL(ev, istek.url)) : NextResponse.next();
+  }
   if (!oturum) {
     const giris = new URL("/", istek.url);
     giris.searchParams.set("oturum", "gerekli");
+    if (pathname !== ROL_YOLU[gereken] && donusYolu(gereken, pathname) === pathname) giris.searchParams.set("donus", pathname);
     return NextResponse.redirect(giris);
   }
   if (oturum.rol !== gereken) return NextResponse.redirect(new URL(ROL_YOLU[oturum.rol] ?? "/", istek.url));

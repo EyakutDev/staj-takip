@@ -20,6 +20,7 @@ import {
   Send,
   Settings,
   UserRound,
+  UsersRound,
   X,
 } from "lucide-react";
 
@@ -45,6 +46,7 @@ export const MENULER: Record<PanelRolu, MenuOgesi[]> = {
     { href: "/komisyon/sorular", etiket: "Sorular", ikon: MessageCircle, alt: true },
     { href: "/komisyon/firmalar", etiket: "Firmalar", ikon: Building2 },
     { href: "/komisyon/staj-sonu", etiket: "Staj sonu", ikon: BookOpen, alt: true },
+    { href: "/komisyon/kullanicilar", etiket: "Kullanıcılar", ikon: UsersRound },
     { href: "/komisyon/ayarlar", etiket: "Ayarlar", ikon: Settings },
   ],
   danisman: [{ href: "/danisman", etiket: "Not bekleyenler", ikon: ClipboardList, alt: true, kisa: "Notlar" }],

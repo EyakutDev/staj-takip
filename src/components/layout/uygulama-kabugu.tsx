@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
-import { CalendarPlus, LogOut } from "lucide-react";
+import { CalendarPlus, ChevronRight, LogOut } from "lucide-react";
 import { Avatar } from "@/components/ui";
 import { gecerliKullanici } from "@/lib/oturum/sunucu";
 import { belgeSonGunu, gunFarki } from "@/lib/domain/kurallar";
@@ -14,16 +14,20 @@ import { AltCubuk, AltCubukStatik, YanMenu, YanMenuStatik, type MenuSayaclari, t
 import { Logo } from "@/components/marka";
 
 /** Kenar menüsünün altındaki kullanıcı kartı: oturumdaki kullanıcı ve çıkış düğmesi. */
-async function KullaniciKarti() {
+async function KullaniciKarti({ rol }: { rol: PanelRolu }) {
   const kullanici = await gecerliKullanici();
   if (!kullanici) return <KartIskeleti />;
   return (
     <div className="mt-auto flex items-center gap-2.5 rounded-[18px] bg-surface p-2.5 max-lg:mt-3">
-      <Avatar ad={kullanici.ad} />
-      <div className="min-w-0 flex-1 leading-tight">
-        <p className="truncate font-semibold">{kullanici.ad}</p>
-        <p className={kullanici.rol === "OGRENCI" ? "font-mono text-xs text-ink-5" : "text-xs text-ink-5"}>{kullanici.alt}</p>
-      </div>
+      <Link href={`/${rol}/hesap`} title="Hesabım" className="-m-1 flex min-w-0 flex-1 items-center gap-2.5 rounded-[14px] p-1 hover:bg-surface-2">
+        <Avatar ad={kullanici.ad} />
+        <span className="min-w-0 flex-1 leading-tight">
+          <span className="block truncate font-semibold">{kullanici.ad}</span>
+          <span className={kullanici.rol === "OGRENCI" ? "block font-mono text-xs text-ink-5" : "block text-xs text-ink-5"}>{kullanici.alt}</span>
+        </span>
+        <span className="sr-only">Hesabım</span>
+        <ChevronRight className="size-4 shrink-0 text-ink-5" aria-hidden="true" />
+      </Link>
       {/* Düz form: çıkışta sayfa baştan yüklenir, önceki kullanıcının ekranı bellekte kalmaz. */}
       <form action="/cikis" method="post">
         <button type="submit" title="Çıkış yap" aria-label="Çıkış yap" className="grid place-items-center p-1 text-ink-5 hover:text-ink max-lg:size-10">
@@ -150,7 +154,7 @@ export async function UygulamaKabugu({ rol, children }: { rol: PanelRolu; childr
       )}
 
       <Suspense fallback={<KartIskeleti />}>
-        <KullaniciKarti />
+        <KullaniciKarti rol={rol} />
       </Suspense>
     </div>
   );

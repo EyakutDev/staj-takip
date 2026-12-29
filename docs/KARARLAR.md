@@ -142,6 +142,15 @@ hocaya veya fakülteye sorulmalı; diğerleri teknik kararlar ve değiştirilebi
     bakarak hazırlanır. Notlar komisyona, danışmana ve asistana gitmez; gelecek güne yazılmaz,
     staj onaylanınca yalnızca okunur. Düzen Notion'dan uyarlandı, renkler mevcut tasarımın.
 
+38. **Giriş e-posta ya da öğrenci numarası ve şifreyle** (kullanıcı kararı, 29.12.2026). Hesapları
+    komisyon açar (tek tek ya da Excel'den); kişi şifresini kendisi belirler, komisyon hiçbir şifreyi
+    görmez. "İlk kez giriyorum" ve "Şifremi unuttum" bağlantısı 30 dakika, komisyonun daveti 7 gün
+    geçerli ve bir kez kullanılır. Hesap silinmez, kapatılır; kapanınca açık oturumu da düşer.
+    Yanlış şifrede hesabın var olup olmadığı söylenmez. Deneme hesapları sunum için kalır, `DEMO_GIRIS`
+    ayarıyla kapanır. Okul LDAP ya da e-Devlet isterse yalnızca giriş adımı değişir.
+39. **Giriş ekranı "İmzala, gir."** (kullanıcı onayı, 29.12.2026): masadaki evraklar, imza ve kaşe.
+    İmza yazılan addan çizilen bir görüntüdür, imza yerine geçmez ve saklanmaz.
+
 ## Varsayımlar (doğrulanacak)
 
 - Md. 21'deki 20 gün takvim günü olarak sayılır.
@@ -160,7 +169,7 @@ hocaya veya fakülteye sorulmalı; diğerleri teknik kararlar ve değiştirilebi
 - [x] Yönerge, el kitabı, formlar ve akademik takvim bulundu: `docs/kaynaklar/KAYNAKLAR.md`
 - [ ] Hocanın soru-cevap arşivi (hoca paylaşacaktı)
 - [ ] Kaynaklar arası çelişkiler: tam 20 / “1 gün fazla olabilir”, teslim 20 gün / 15–30 gün, EK-2 başvuruda mı staj sonunda mı, ıslak imza şartı (`docs/kaynaklar/KAYNAKLAR.md`)
-- [ ] Giriş yöntemi: üniversite e-postası, LDAP veya e-Devlet?
+- [ ] Giriş şimdilik e-posta ve şifreyle (karar 38). Okul kendi girişini (LDAP, e-Devlet) istiyor mu?
 
 ## Sıradaki adımlar
 

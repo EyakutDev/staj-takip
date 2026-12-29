@@ -98,29 +98,48 @@ model Bolum {
 }
 
 model Kullanici {
-  id            String          @id @default(cuid())
-  eposta        String          @unique
+  id              String           @id @default(cuid())
+  eposta          String           @unique
   /// "Doç. Dr." gibi; öğrencilerde yok.
-  unvan         String?
-  ad            String
-  soyad         String
-  rol           Rol
+  unvan           String?
+  ad              String
+  soyad           String
+  rol             Rol
   /// Öğrenci numarası.
-  numara        String?         @unique
-  telefon       String?
-  bolumId       String
-  bolum         Bolum           @relation(fields: [bolumId], references: [id])
-  danismanId    String?
-  danisman      Kullanici?      @relation("Danismanlik", fields: [danismanId], references: [id])
-  ogrencileri   Kullanici[]     @relation("Danismanlik")
-  basvurular    Basvuru[]
-  islemler      IslemKaydi[]
-  bildirimler   Bildirim[]
-  sohbet        SohbetKaydi[]
-  sorular       OgrenciSorusu[]
-  firmaNotlari  FirmaNotu[]
-  firmaOnaylari FirmaOnayi[]
-  ek1Ciktilari  Ek1Cikti[]
+  numara          String?          @unique
+  telefon         String?
+  bolumId         String
+  bolum           Bolum            @relation(fields: [bolumId], references: [id])
+  danismanId      String?
+  danisman        Kullanici?       @relation("Danismanlik", fields: [danismanId], references: [id])
+  ogrencileri     Kullanici[]      @relation("Danismanlik")
+  /// scrypt özeti (src/lib/oturum/sifre.ts). Boşsa kişi henüz şifresini belirlememiştir.
+  sifreOzeti      String?
+  /// Şifre değişince ya da hesap kapanınca artar; daha eski oturumlar geçersiz olur.
+  oturumSurumu    Int              @default(0)
+  /// Kapalı hesap giriş yapamaz; kayıtları silinmez.
+  etkin           Boolean          @default(true)
+  sonGiris        DateTime?
+  sifreBaglantisi SifreBaglantisi?
+  basvurular      Basvuru[]
+  islemler        IslemKaydi[]
+  bildirimler     Bildirim[]
+  sohbet          SohbetKaydi[]
+  sorular         OgrenciSorusu[]
+  firmaNotlari    FirmaNotu[]
+  firmaOnaylari   FirmaOnayi[]
+  ek1Ciktilari    Ek1Cikti[]
+}
+
+/// Şifre belirleme bağlantısı (davet ya da "Şifremi unuttum"). Bağlantıdaki gizli değer saklanmaz,
+/// yalnızca SHA-256 özeti tutulur. Kişi başına tek kayıt: yenisi istenince eskisi geçersiz olur.
+model SifreBaglantisi {
+  id          String    @id @default(uuid()) @db.Uuid
+  kullaniciId String    @unique
+  kullanici   Kullanici @relation(fields: [kullaniciId], references: [id], onDelete: Cascade)
+  ozet        String    @unique
+  bitis       DateTime
+  olusturulma DateTime  @default(now())
 }
 
 /// Staj yapılan işyeri. Aynı firmaya giden başvurular tek kayıtta toplanır (firma sayfaları).
@@ -165,35 +184,35 @@ model FirmaOnayi {
 }
 
 model Basvuru {
-  id                String            @id @default(cuid())
-  ogrenciId         String
-  ogrenci           Kullanici         @relation(fields: [ogrenciId], references: [id])
-  bolumId           String
-  bolum             Bolum             @relation(fields: [bolumId], references: [id])
-  firmaId           String
-  firma             Firma             @relation(fields: [firmaId], references: [id])
-  donem             String
-  baslangic         DateTime          @db.Date
-  bitis             DateTime          @db.Date
-  ucretli           Boolean
+  id                 String            @id @default(cuid())
+  ogrenciId          String
+  ogrenci            Kullanici         @relation(fields: [ogrenciId], references: [id])
+  bolumId            String
+  bolum              Bolum             @relation(fields: [bolumId], references: [id])
+  firmaId            String
+  firma              Firma             @relation(fields: [firmaId], references: [id])
+  donem              String
+  baslangic          DateTime          @db.Date
+  bitis              DateTime          @db.Date
+  ucretli            Boolean
   /// Öğrencinin gönderirken seçtiği cumartesi çalışma durumu; boşsa EK-1'deki değer geçerli.
-  cumartesi         Boolean?
-  durum             BasvuruDurumu     @default(TASLAK)
+  cumartesi          Boolean?
+  durum              BasvuruDurumu     @default(TASLAK)
   /// EK-1'den okunan alan değerleri (Ek1Okuma).
-  ek1               Json?
+  ek1                Json?
   /// "Sistem göremedi, yine de gönder" açıklaması.
-  ogrenciAciklamasi String?
+  ogrenciAciklamasi  String?
   /// Danışmanın OBS'ye notu girdiğini işaretlediği an; boşsa not bekleniyor.
-  notGirildi        DateTime?
-  belgeler          Belge[]
-  gecmis            IslemKaydi[]
-  sigortaGonderimId String?
-  sigortaGonderimi  SigortaGonderimi? @relation(fields: [sigortaGonderimId], references: [id])
-  ek1Ciktilari      Ek1Cikti[]
-  gunluk            GunlukKaydi[]
+  notGirildi         DateTime?
+  belgeler           Belge[]
+  gecmis             IslemKaydi[]
+  sigortaGonderimId  String?
+  sigortaGonderimi   SigortaGonderimi? @relation(fields: [sigortaGonderimId], references: [id])
+  ek1Ciktilari       Ek1Cikti[]
+  gunluk             GunlukKaydi[]
   gunlukFotograflari GunlukFotografi[]
-  olusturulma       DateTime          @default(now())
-  guncellenme       DateTime          @updatedAt
+  olusturulma        DateTime          @default(now())
+  guncellenme        DateTime          @updatedAt
 
   @@index([durum])
   @@index([donem, firmaId])

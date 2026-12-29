@@ -207,7 +207,7 @@ export function BasvuruFormu({
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_380px]">
         <Panel className="px-4 py-[22px] sm:px-6">
           <ol className="flex flex-col">
-            <FormAdimi no={1} baslik="Bilgilerin" alt="Profilinden alındı; belgelere bu bilgiler yazılır." tamam>
+            <FormAdimi no={1} baslik="Bilgilerin" alt="Profilinden alındı; belgelere bu bilgiler yazılır." tamam={Boolean(ogrenci.telefon)}>
               <div className="flex items-center gap-3 rounded-[20px] bg-surface px-3.5 py-3">
                 <Avatar ad={`${ogrenci.ad} ${ogrenci.soyad}`} boyut={36} />
                 <dl className="grid min-w-0 flex-1 gap-x-6 gap-y-1 text-[13px] sm:grid-cols-2">
@@ -215,9 +215,14 @@ export function BasvuruFormu({
                   <Bilgi etiket="Numara" deger={ogrenci.numara} mono />
                   <Bilgi etiket="Bölüm" deger={STAJ_KURALLARI.bolum} />
                   <Bilgi etiket="E-posta" deger={ogrenci.eposta} />
-                  <Bilgi etiket="Telefon" deger={ogrenci.telefon} mono />
+                  <Bilgi etiket="Telefon" deger={ogrenci.telefon || "Yok"} mono />
                 </dl>
               </div>
+              {!ogrenci.telefon && (
+                <p className="mt-2 rounded-[18px] bg-amber-bg px-4 py-2.5 text-[13px] text-amber">
+                  Belgelere cep telefonun da yazılıyor. <Link href="/ogrenci/hesap" className="font-semibold underline underline-offset-2">Telefonunu ekle</Link>, sonra buradan devam et.
+                </p>
+              )}
             </FormAdimi>
 
             <FormAdimi no={2} baslik="Staj bilgileri" alt="Firma ve tarih; bitiş tarihini sistem hesaplar."

@@ -34,6 +34,17 @@ export function mailpitTasiyicisi(): EpostaTasiyici {
   return nodemailer.createTransport({ host, port, secure: false, ignoreTLS: true, connectionTimeout: 5000, socketTimeout: 10000 });
 }
 
+/** E-posta sunucusu şu an yanıt veriyor mu? Vermiyorsa ekranda "gönderdik" denmez. */
+export async function epostaHazir() {
+  try {
+    const { host, port } = smtpAyari();
+    await nodemailer.createTransport({ host, port, secure: false, ignoreTLS: true, connectionTimeout: 2000, greetingTimeout: 2000, socketTimeout: 3000 }).verify();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export async function epostaGonder(eposta: Eposta, tasiyici: EpostaTasiyici = mailpitTasiyicisi()) {
   const sonuc = await tasiyici.sendMail({
     from: GONDEREN,

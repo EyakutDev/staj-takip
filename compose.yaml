@@ -14,6 +14,8 @@ services:
       OTURUM_SIRRI: ${OTURUM_SIRRI:?sh yayin/ayarla.sh calistir}
       SITE_SIFRESI: ${SITE_SIFRESI:?sh yayin/ayarla.sh calistir}
       UYGULAMA_ADRESI: ${UYGULAMA_ADRESI:-http://localhost:3100}
+      # Deneme hesapları (şifresiz giriş): sunumda acik, gerçek kişiler eklenmeden önce kapali.
+      DEMO_GIRIS: ${DEMO_GIRIS:-acik}
     ports: ["127.0.0.1:${YEREL_PORT:-3100}:3000"]
     volumes: ["dosyalar:/app/.staj-dosyalari"]
     # Aynı sunucudaki diğer siteleri etkilemesin.

@@ -16,7 +16,7 @@ export interface VeriDeposu {
   /** Sigorta listesi gönderimleri, en yenisi önce. */
   sigortaGecmisi(): Promise<SigortaGonderimi[]>;
   soruGruplari(): Promise<SoruGrubu[]>;
-  /** Oturumdaki kullanıcının görünen bilgileri; hesap yoksa `undefined`. */
+  /** Oturumdaki kullanıcının görünen bilgileri; hesap yoksa ya da kapalıysa `undefined`. */
   kullanici(id: string): Promise<OturumKullanicisi | undefined>;
   /** Başvuru geçmişinden bağımsız öğrenci profili. */
   ogrenci(id: string): Promise<Ogrenci | undefined>;

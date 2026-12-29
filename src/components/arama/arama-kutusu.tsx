@@ -71,7 +71,8 @@ export function AramaKutusu() {
 
   if (!etkin) return null;
 
-  const sayfalar = MENULER[rol].map((m): AramaKaydi => ({ tur: "Sayfa", baslik: m.etiket, adres: m.href }));
+  const sayfalar = [...MENULER[rol].map((m): AramaKaydi => ({ tur: "Sayfa", baslik: m.etiket, adres: m.href })),
+    { tur: "Sayfa", baslik: "Hesabım", alt: "Şifre ve bilgilerin", adres: `/${rol}/hesap` } satisfies AramaKaydi];
   const soru = arama.trim();
   const satirlar: Satir[] = !soru
     ? sayfalar

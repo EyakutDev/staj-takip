@@ -15,6 +15,10 @@ adresi, anahtar ve şifreler bu depoya yazılmaz.
 - **Erişim şifresi** (`SITE_SIFRESI`): tanımlıysa bütün site `/erisim` ekranının arkasındadır
   (`src/proxy.ts`, `src/lib/oturum/erisim.ts`). Çerez 30 gün geçerli; şifre değişince hepsi düşer.
   Aynı adresten 10 yanlış denemede 10 dakika bekletir. Yerelde boş bırakılır, kapı yoktur.
+- **Kişisel giriş:** herkes e-posta ya da öğrenci numarası ve kendi şifresiyle girer. Şifresiz
+  deneme hesapları `DEMO_GIRIS` ile açılıp kapanır (`.env`; `compose.yaml` varsayılanı `acik`).
+  **Gerçek kişiler eklenmeden önce `DEMO_GIRIS=kapali` yapılmalı**: açıkken herkes komisyon olarak
+  girip bağlantı üretebilir. `OTURUM_SIRRI` yoksa yayında giriş çalışmaz.
 - OpenAI anahtarı verilmez, ücretli istek gitmez. E-posta gönderilmez: bildirim e-postaları
   günlüğe hata yazar, **"Büroya gönder" yayında hata verir** (öğrenciler listede kalır).
 
@@ -31,6 +35,16 @@ adresi, anahtar ve şifreler bu depoya yazılmaz.
        reverse_proxy staj-takip-web:3000
    }
    ```
+
+5. İlk komisyon hesabı (şifre bağlantısını ekrana yazar, 7 gün geçerli):
+
+   ```sh
+   docker compose exec uygulama npm run hesap:baglanti -- E-POSTA --komisyon "Doç. Dr. Ad Soyad"
+   ```
+
+   Bağlantıyı açıp şifreni belirle; ötekileri Komisyon → Kullanıcılar sayfasından ekle. E-posta
+   sunucusu olmadığı sürece davet bağlantıları o sayfadan kopyalanıp kişilere verilir. Kilitlenen bir
+   komisyon üyesine de aynı komutla (`--komisyon` olmadan) yeni bağlantı verilir.
 
 Güncelleme: yeni kodu koy, `docker compose up -d --build`. Şifre değiştirme: `sh yayin/ayarla.sh`,
 sonra `docker compose up -d`. Durdurma: `docker compose down` (`-v` ekleme, kayıtları siler).
