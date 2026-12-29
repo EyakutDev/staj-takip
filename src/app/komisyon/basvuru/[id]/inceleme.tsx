@@ -12,6 +12,7 @@ import { firmaOnayiylaEslesir, type FirmaOnaylari } from "@/lib/domain/firmalar"
 import type { Basvuru, BasvuruDurumu, Belge, KontrolMaddesi, KontrolSonucu } from "@/lib/domain/types";
 import { BelgeGoruntuleyici } from "@/components/belgeler/belge-goruntuleyici";
 import { useFirmaKaydi } from "../../firmalar/firma-kaydi";
+import { karariBildir } from "../../karar-bildirimi";
 import { Ek1Belgesi, GenelBelge, maddeDegeri, maddeNo } from "../../ek1-belgesi";
 
 const SEKME_ADI: Record<Belge["tur"], string> = {
@@ -156,6 +157,8 @@ export function Inceleme({
       setDurum(veri.durum);
       setSonuc(tur);
       setGerekceAcik(false);
+      const ad = `${basvuru.ogrenci.ad} ${basvuru.ogrenci.soyad}`;
+      karariBildir({ baslik: tur === "onay" ? `${ad} onaylandı` : `${ad} için düzeltme istendi`, alt: "Öğrenciye bildirim gitti" });
       router.refresh();
     } catch {
       setKayitHatasi("Sunucuya ulaşılamadı. Tekrar dene.");

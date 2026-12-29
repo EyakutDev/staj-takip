@@ -384,6 +384,7 @@ Uygulama henüz yayında değil. Aşağıdaki ekran notlarının bir kısmı esk
 54. [x] **Paket uyarıları** (29.12.2026, kullanıcı onayladı; Claude).
 55. [x] **Örnek veri olmadan kurulum** (29.12.2026, kullanıcı "sıradaki işe geç" dedi; Claude seçti).
 56. [x] **Yedekleme ve geri yükleme** (29.12.2026, kullanıcı onayladı; Claude).
+57. [x] **Taslaktan nota tam akış denemesi ve iki düzeltme** (29.12.2026, kullanıcı onayladı; Claude).
 40. [ ] **Sıradaki iş:** kullanıcıyla seçilecek. Adaylar:
    - **Yayına alma:** uygulama yalnızca yerelde; telefondan açılması için sunucu ve veritabanı gerek (yer: kullanıcının Contabo sunucusu, hazırlık bitti, kurulum teslime yakın yapılacak: `docs/YAYIN.md`)
      (hesap ve ücret kullanıcının kararı).
@@ -413,6 +414,22 @@ Uygulama henüz yayında değil. Aşağıdaki ekran notlarının bir kısmı esk
 ---
 
 ## Devir günlüğü (en yeni en üstte)
+
+### 29.12.2026 · Claude (iş 57: taslaktan nota tam akış denemesi)
+
+- **Deneme:** örnek verisiz kurulan ayrı bir veritabanında (sonra silindi), yayın derlemesiyle ve gerçek
+  şifreli girişle, tarayıcıdan. Sunucunun saati Haziran–Ağustos 2027'ye kaydırıldı. İki öğrenci:
+  - Ali (bilgisayar): taslak, hazır belgeler, yükleme ve EK-1 okuması (9 alan eşleşti), gönderim, düzeltme,
+    v2, onay, büroya e-posta (Mailpit), zamanında başlama, günlük ve fotoğraf, defter, defter düzeltmesi, onay.
+  - Şule (telefon boyutu): süresi geçmiş başvuru (açıklama zorunlu), elden iletim, erken başlama,
+    üç fotoğraftan PDF ile defter teslimi, onay.
+  - Danışman notları işaretledi, geri aldı, yeniden işaretledi; öğrenci "Not girildi"yi gördü.
+- **Düzeltilen 1:** sunucu yeniden başlayınca karar verilmiş başvuru listede yeniden bekliyor görünüyordu.
+  Next hazır sayfaları diske yazar, "eskidi" bilgisini bellekte tutar. `src/lib/veri/acilis.ts` açılışta
+  veri etiketlerini eskitir. Next'in iç modülünü kullanır; yükseltmede `acilis.test.ts` denetler.
+- **Düzeltilen 2:** listeden karar verilince onay yazısı başvuruyla birlikte kayboluyordu. Karar artık
+  sağ altta kısa bildirimle de gösteriliyor (`komisyon/karar-bildirimi.tsx`).
+- **Denenmedi:** gerçek telefon, gerçek e-posta sunucusu, sunucu kurulumu. Kişiler arayüzden değil istekle eklendi.
 
 ### 29.12.2026 · Claude (iş 56: yedekleme ve geri yükleme)
 
