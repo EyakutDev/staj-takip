@@ -1,9 +1,9 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 
 /**
- * Site erişim şifresi: yayındaki demo sürüm herkese açık demo hesaplar içerdiği için bütün
- * site tek bir şifrenin arkasındadır (bkz. src/proxy.ts). SITE_SIFRESI boşsa kapı yoktur
- * (yerel geliştirme). Kullanıcı girişinin yerine geçmez; ondan önce gelir.
+ * Site erişim şifresi: şifresiz deneme hesapları açık bir yayında bütün site tek bir
+ * şifrenin arkasındadır (bkz. src/proxy.ts). SITE_SIFRESI boşsa kapı yoktur (yerel geliştirme ve
+ * deneme hesapları kapalı yayın). Kullanıcı girişinin yerine geçmez; ondan önce gelir.
  */
 export const ERISIM_CEREZI = "staj_erisim";
 export const ERISIM_SURESI_MS = 30 * 24 * 60 * 60 * 1000;

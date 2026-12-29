@@ -12,7 +12,8 @@ services:
     environment:
       DATABASE_URL: postgresql://staj_takip:${DB_SIFRESI:?sh yayin/ayarla.sh calistir}@staj-db:5432/staj_takip
       OTURUM_SIRRI: ${OTURUM_SIRRI:?sh yayin/ayarla.sh calistir}
-      SITE_SIFRESI: ${SITE_SIFRESI:?sh yayin/ayarla.sh calistir}
+      # Boşsa kapı şifresi yoktur; o zaman DEMO_GIRIS kapali olmalı (yayin/baslat.sh denetler).
+      SITE_SIFRESI: ${SITE_SIFRESI:-}
       UYGULAMA_ADRESI: ${UYGULAMA_ADRESI:-http://localhost:3100}
       # Deneme hesapları (şifresiz giriş): sunumda acik, gerçek kişiler eklenmeden önce kapali.
       DEMO_GIRIS: ${DEMO_GIRIS:-acik}

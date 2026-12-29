@@ -13,7 +13,9 @@ adresi, anahtar ve şifreler bu depoya yazılmaz.
   Derleme görüntüde değil ilk açılışta yapılır: önbellekli sayfalar derlemede veritabanından okur,
   veritabanısız derlense ilk ziyaretlerde örnek veri görünürdü. Bu yüzden ilk açılış birkaç dakika
   sürebilir ve her güncellemede site o süre kapalı kalır.
-- **Erişim şifresi** (`SITE_SIFRESI`): tanımlıysa bütün site `/erisim` ekranının arkasındadır
+- **Kapı şifresi** (`SITE_SIFRESI`, isteğe bağlı; sunum yayınında **yok**, kullanıcı kararı 30.12.2026):
+  boşsa ziyaretçi doğrudan giriş ekranını görür. `DEMO_GIRIS=acik` iken zorunludur, yoksa adresi
+  bulan herkes komisyon olabilirdi; `baslat.sh` bu durumda açılmaz. Tanımlıysa bütün site `/erisim` ekranının arkasındadır
   (`src/proxy.ts`, `src/lib/oturum/erisim.ts`). Çerez 30 gün geçerli; şifre değişince hepsi düşer.
   Aynı adresten 10 yanlış denemede 10 dakika bekletir. Yerelde boş bırakılır, kapı yoktur.
 - **Kişisel giriş:** herkes e-posta ya da öğrenci numarası ve kendi şifresiyle girer. Şifresiz
@@ -27,9 +29,16 @@ adresi, anahtar ve şifreler bu depoya yazılmaz.
 ## Kurulum (sunucuda, kullanıcının onayıyla)
 
 1. Depoyu ayrı bir klasöre koy.
-2. `sh yayin/ayarla.sh https://ADRES CADDY_AGI acik` (şifreyi kullanıcı kendisi girer; `.env` yazılır).
-   Sonuncu değer: `acik` sunum için, `kapali` gerçek kullanım için (örnek öğrenci hiç yazılmaz).
-3. `docker compose up -d --build`, sonra `docker compose ps` ile `healthy` olmasını bekle.
+2. `sh yayin/ayarla.sh https://ADRES CADDY_AGI kapali` (kapı şifresini iki kez boş geç; `.env` yazılır).
+   Sonuncu değer: `kapali` yalnızca kişisel giriş, `acik` şifresiz deneme hesapları (kapı şifresi ister).
+3. `docker compose build`. **Yalnızca sunumda**, örnek öğrenci ve başvurular da dursun istenirse, ilk
+   açılıştan önce bir kez (boş veritabanına yazar; atlanırsa yalnızca bölüm ve tatiller yazılır):
+
+   ```sh
+   docker compose run --rm -e DEMO_GIRIS=acik uygulama sh -c "npx prisma migrate deploy && npx tsx prisma/ilk-kurulum.ts"
+   ```
+
+   Sonra `docker compose up -d` ve `docker compose ps` ile `healthy` olmasını bekle.
 4. Caddyfile'ı yedekle, siteyi ekle, `caddy validate` ile doğrula, Caddy'yi yeniden başlat
    (**sunucudaki bütün siteler birkaç saniye kesilir**, ayrıca onay al):
 
@@ -54,7 +63,7 @@ adresi, anahtar ve şifreler bu depoya yazılmaz.
 
 ### Sunumdan gerçek kullanıma geçiş
 
-`DEMO_GIRIS=kapali` yapmak deneme girişini kapatır ama veritabanındaki örnek öğrencileri **silmez**.
+Deneme girişinin kapalı olması veritabanındaki örnek öğrencileri **silmez**.
 Temiz başlamak için, sunumda girilen her şeyin silineceği bilinerek ve kullanıcının onayıyla:
 
 ```sh

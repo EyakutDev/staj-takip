@@ -162,6 +162,8 @@ hocaya veya fakülteye sorulmalı; diğerleri teknik kararlar ve değiştirilebi
 43. **Dönem stajın başladığı yılın yazıdır** (29.12.2026). Taslak kaydı ve gönderim dönemi başlangıç
     tarihinden yazar. Komisyonun "bu dönem"i, gönderilmiş başvuruların en ileri tarihlisinin dönemidir;
     bir yıldan uzak tarihler yazım hatası sayılıp atlanır (VARSAYIM).
+44. **Yayında kapı şifresi yok, şifresiz deneme girişi kapalı** (kullanıcı kararı, 30.12.2026): herkes kendi
+    hesabıyla girer. Örnek öğrenci ve başvurular sunum için veritabanında durur.
 
 ## Varsayımlar (doğrulanacak)
 
