@@ -48,6 +48,9 @@ adresi, anahtar ve şifreler bu depoya yazılmaz.
    Bağlantıyı açıp şifreni belirle; ötekileri Komisyon → Kullanıcılar sayfasından ekle. E-posta
    sunucusu olmadığı sürece davet bağlantıları o sayfadan kopyalanıp kişilere verilir. Kilitlenen bir
    komisyon üyesine de aynı komutla (`--komisyon` olmadan) yeni bağlantı verilir.
+6. Yeniden başlatma denetimi: bir başvuruya karar ver, hiçbir sayfa açmadan
+   `docker compose restart uygulama` çalıştır, sonra komisyon listesini aç. Başvuru listede
+   **görünmemeli** (`src/lib/veri/acilis.ts`; yalnızca yerelde denendi, kapsayıcıda denenmedi).
 
 ### Sunumdan gerçek kullanıma geçiş
 

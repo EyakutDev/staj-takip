@@ -429,7 +429,8 @@ Uygulama henüz yayında değil. Aşağıdaki ekran notlarının bir kısmı esk
   veri etiketlerini eskitir. Next'in iç modülünü kullanır; yükseltmede `acilis.test.ts` denetler.
 - **Düzeltilen 2:** listeden karar verilince onay yazısı başvuruyla birlikte kayboluyordu. Karar artık
   sağ altta kısa bildirimle de gösteriliyor (`komisyon/karar-bildirimi.tsx`).
-- **Denenmedi:** gerçek telefon, gerçek e-posta sunucusu, sunucu kurulumu. Kişiler arayüzden değil istekle eklendi.
+- **Denenmedi:** gerçek telefon, gerçek e-posta sunucusu, sunucu kurulumu (yeniden başlatma düzeltmesi
+  kapsayıcıda da denenmeli: `docs/YAYIN.md` kurulum adım 6). Kişiler arayüzden değil istekle eklendi.
 
 ### 29.12.2026 · Claude (iş 56: yedekleme ve geri yükleme)
 
