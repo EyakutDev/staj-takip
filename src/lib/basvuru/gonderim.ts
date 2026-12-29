@@ -1,4 +1,5 @@
 import "server-only";
+import { stajDonemi } from "../domain/basvuru-donemi";
 import { komisyonaBildir } from "../komisyon/bildirim";
 import type { OturumKullanicisi } from "../veri/demo-kullanicilar";
 import { prismaIstemcisi } from "../veri/prisma-istemcisi";
@@ -26,7 +27,7 @@ export async function basvuruyuGonder(kullanici: OturumKullanicisi, basvuruId: s
     await tx.basvuru.update({
       where: { id: basvuruId },
       data: {
-        durum: plan.hedef, baslangic: zamanaCevir(plan.baslangic), bitis: zamanaCevir(plan.bitis),
+        durum: plan.hedef, donem: stajDonemi(plan.baslangic), baslangic: zamanaCevir(plan.baslangic), bitis: zamanaCevir(plan.bitis),
         cumartesi: plan.cumartesi, ucretli: plan.ucretli, ogrenciAciklamasi: plan.ogrenciAciklamasi,
       },
     });

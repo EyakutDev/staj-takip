@@ -87,8 +87,12 @@ export function haftalikKararlar(kayitlar: Pick<IslemKaydi, "tarih" | "islem">[]
   return dilimlereAyir(kayitlar, bugun, ilkHafta(bugun, haftaSayisi), false);
 }
 
-/** Gönderilmiş başvurular içinde en ileri tarihte başlayan stajın dönemi. */
-export function guncelDonem(basvurular: Pick<Basvuru, "durum" | "donem" | "baslangic">[]): string | undefined {
-  return basvurular.filter((b) => b.durum !== "TASLAK")
+/**
+ * Gönderilmiş başvurular içinde en ileri tarihte başlayan stajın dönemi. Bir yıldan uzak tarihler
+ * yazım hatası sayılır: tek yanlış yıl bütün komisyonun ekranını başka döneme çevirmesin.
+ */
+export function guncelDonem(basvurular: Pick<Basvuru, "durum" | "donem" | "baslangic">[], bugun: string): string | undefined {
+  const sinir = `${Number(bugun.slice(0, 4)) + 1}${bugun.slice(4)}`;
+  return basvurular.filter((b) => b.durum !== "TASLAK" && b.baslangic <= sinir)
     .reduce<(typeof basvurular)[number] | undefined>((son, b) => (!son || b.baslangic > son.baslangic ? b : son), undefined)?.donem;
 }

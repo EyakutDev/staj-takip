@@ -159,6 +159,9 @@ hocaya veya fakülteye sorulmalı; diğerleri teknik kararlar ve değiştirilebi
     kalan gün her açılışta hesaplanır; 15 Temmuz geçince pano gelecek yaza döner. Düğme "Giriş yap" oldu.
 42. **Logo: belgesini göğsünde tutan kepli öğrenci** (kullanıcı seçimi, 29.12.2026). Düz marka mavisi
     zemin, belgede kırmızı onay işareti. Tarayıcı sekmesinde yalnızca kep, yüz ve belge kalır.
+43. **Dönem stajın başladığı yılın yazıdır** (29.12.2026). Taslak kaydı ve gönderim dönemi başlangıç
+    tarihinden yazar. Komisyonun "bu dönem"i, gönderilmiş başvuruların en ileri tarihlisinin dönemidir;
+    bir yıldan uzak tarihler yazım hatası sayılıp atlanır (VARSAYIM).
 
 ## Varsayımlar (doğrulanacak)
 

@@ -28,8 +28,13 @@ describe.skipIf(!adres)("PostgreSQL deposu (seed sonrası)", () => {
   afterAll(() => db?.$disconnect());
 
   it("başvuruları demo veriyle birebir aynı verir", async () => {
-    const beklenen = await sahteDepo.basvurular();
-    expect(kalici(ayniKimlikler(await depo.basvurular(), beklenen))).toEqual(kalici(beklenen));
+    const demo = await sahteDepo.basvurular();
+    const gelen = ayniKimlikler(await depo.basvurular(), demo);
+    expect(gelen.map((b) => b.id)).toEqual(demo.map((b) => b.id));
+    // Uygulamada üzerinde işlem yapılan başvurunun geçmişi uzar; içeriği artık demo verisi değildir.
+    const dokunulmamis = demo.filter((d) => gelen.find((g) => g.id === d.id)?.gecmis.length === d.gecmis.length);
+    expect(dokunulmamis.length).toBeGreaterThan(0);
+    expect(kalici(ayniKimlikler(gelen, dokunulmamis))).toEqual(kalici(dokunulmamis));
   });
 
   it("tek başvuruyu kimliğiyle bulur", async () => {

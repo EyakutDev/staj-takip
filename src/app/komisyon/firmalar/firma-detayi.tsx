@@ -8,7 +8,7 @@ import { kuyrukYolu } from "@/lib/domain/kuyruk";
 import { gunFarki } from "@/lib/domain/kurallar";
 import { listedekiler } from "@/lib/domain/kuyruk";
 import type { Basvuru } from "@/lib/domain/types";
-import { DEMO_DONEM, demoFirmaSorunBildirimleri } from "@/lib/mock-data";
+import { demoFirmaSorunBildirimleri } from "@/lib/mock-data";
 import { firmaKaydiOku } from "@/lib/veri/okuma";
 import { FirmaBilgileri, FirmaNotlari } from "./firma-islemleri";
 
@@ -16,11 +16,11 @@ const kisaTarih = new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "sho
 const zamanEtiketi = (iso: string) => kisaTarih.format(new Date(iso));
 const ogrenciAdi = (b: Basvuru) => `${b.ogrenci.ad} ${b.ogrenci.soyad}`;
 
-export async function FirmaDetayi({ firma }: { firma: FirmaGrubu }) {
+export async function FirmaDetayi({ firma, donem }: { firma: FirmaGrubu; donem: string }) {
   // Veritabanı varsa notlar ve onaylar sunucudan; yoksa bileşenler tarayıcı kaydını kullanır.
   const kayit = process.env.DATABASE_URL ? await firmaKaydiOku(firma) : undefined;
-  const buDonem = firma.basvurular.filter((b) => b.donem === DEMO_DONEM).sort((a, b) => a.baslangic.localeCompare(b.baslangic));
-  const onceki = firma.basvurular.filter((b) => b.donem !== DEMO_DONEM).sort((a, b) => b.baslangic.localeCompare(a.baslangic));
+  const buDonem = firma.basvurular.filter((b) => b.donem === donem).sort((a, b) => a.baslangic.localeCompare(b.baslangic));
+  const onceki = firma.basvurular.filter((b) => b.donem !== donem).sort((a, b) => b.baslangic.localeCompare(a.baslangic));
   const yillar = [...new Set(onceki.map((b) => b.baslangic.slice(0, 4)))].sort();
   const formlar = [...buDonem, ...onceki].filter((b) => b.ek1);
   const incelemeSirasi = listedekiler(buDonem, "inceleme");
@@ -52,7 +52,7 @@ export async function FirmaDetayi({ firma }: { firma: FirmaGrubu }) {
 
       <div className="grid min-h-0 flex-1 gap-4 min-[900px]:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
         <Panel className="flex min-w-0 flex-col">
-          <PanelBaslik baslik="Bu dönemki öğrenciler" sag={DEMO_DONEM} />
+          <PanelBaslik baslik="Bu dönemki öğrenciler" sag={donem} />
           <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-5 pb-5">
             {buDonem.length > 0 ? <><ZamanCizelgesi basvurular={buDonem} /><OgrenciTablosu basvurular={buDonem} /></> :
               <p className="py-4 text-ink-5">Bu dönem için öğrenci kaydı yok.</p>}

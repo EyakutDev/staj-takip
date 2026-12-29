@@ -1,10 +1,9 @@
 import { revalidateTag } from "next/cache";
 import { basvuruyuGonder } from "@/lib/basvuru/gonderim";
 import { GonderimHatasi, gonderimGirdisiniAyikla } from "@/lib/basvuru/gonderim-plani";
-import { DEMO_BUGUN } from "@/lib/mock-data";
 import { gecerliKullanici } from "@/lib/oturum/sunucu";
 import { demoIstegi, govdeVar } from "@/lib/sunucu/demo-istegi";
-import { VERI_ETIKETLERI } from "@/lib/veri/okuma";
+import { raporGunu, VERI_ETIKETLERI } from "@/lib/veri/okuma";
 
 const hata = (mesaj: string, status: number) => Response.json({ hata: mesaj }, { status });
 
@@ -21,8 +20,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
 
   try {
     const girdi = gonderimGirdisiniAyikla(await request.json().catch(() => null));
-    // Ön kontroldeki "bugün" sayfanınkiyle aynı olmalı (demo takvimi).
-    const sonuc = await basvuruyuGonder(kullanici, id, girdi, DEMO_BUGUN);
+    // Ön kontroldeki "bugün" sayfanınkiyle aynı olmalı.
+    const sonuc = await basvuruyuGonder(kullanici, id, girdi, await raporGunu());
     revalidateTag(VERI_ETIKETLERI.basvurular, { expire: 0 });
     return Response.json(sonuc);
   } catch (e) {

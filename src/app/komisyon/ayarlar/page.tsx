@@ -1,8 +1,14 @@
+import { Suspense } from "react";
 import { Building2 } from "lucide-react";
 import { Chip, Panel, PanelBaslik, SayfaBasligi } from "@/components/ui";
 import { STAJ_KURALLARI } from "@/lib/config/staj-kurallari";
-import { DEMO_DONEM } from "@/lib/mock-data";
+import { basvuruYili } from "@/lib/domain/basvuru-donemi";
+import { raporGunu } from "@/lib/veri/okuma";
 import { TakvimPaneli } from "./takvim-paneli";
+
+async function BuYilinTakvimi() {
+  return <TakvimPaneli ilkYil={basvuruYili(await raporGunu())} />;
+}
 
 export default function AyarlarSayfasi() {
   const kurallar = STAJ_KURALLARI;
@@ -76,7 +82,7 @@ export default function AyarlarSayfasi() {
           </Panel>
         </div>
 
-        <TakvimPaneli ilkYil={Number(DEMO_DONEM.slice(0, 4))} />
+        <Suspense fallback={<div className="h-96 animate-pulse rounded-pane bg-card" />}><BuYilinTakvimi /></Suspense>
       </div>
     </>
   );

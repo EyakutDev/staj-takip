@@ -1,8 +1,8 @@
 import { Suspense } from "react";
 import { SayfaBasligi } from "@/components/ui";
 import { STAJ_KURALLARI } from "@/lib/config/staj-kurallari";
+import { siradakiDonem } from "@/lib/domain/basvuru-donemi";
 import { aylikKararlar, donemOzeti, guncelDonem, haftalikKararlar } from "@/lib/domain/istatistik";
-import { DEMO_DONEM } from "@/lib/mock-data";
 import { basvurulariOku, raporGunu, sigortaGecmisiOku } from "@/lib/veri/okuma";
 import { DonemPaneli } from "./donem-paneli";
 import { TopluGonderim } from "./toplu-gonderim";
@@ -15,7 +15,7 @@ async function Sigorta() {
   const [basvurular, sigortaGecmisi, bugun] = await Promise.all([basvurulariOku(), sigortaGecmisiOku(), raporGunu()]);
   const hazir = basvurular.filter((b) => b.durum === "ONAYLANDI");
   // Sol liste tüm bekleyenleri, sağ panel güncel dönemi gösterir.
-  const donem = guncelDonem(basvurular) ?? DEMO_DONEM;
+  const donem = guncelDonem(basvurular, bugun) ?? siradakiDonem(bugun);
   const kararlar = basvurular.filter((b) => b.donem === donem).flatMap((b) => b.gecmis);
 
   return (

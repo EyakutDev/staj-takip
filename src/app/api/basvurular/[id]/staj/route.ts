@@ -1,10 +1,9 @@
 import { revalidateTag } from "next/cache";
 import { stajAdiminiUygula } from "@/lib/basvuru/staj-asamasi";
 import { StajAsamasiHatasi, stajAdiminiAyikla } from "@/lib/basvuru/staj-asamasi-plani";
-import { DEMO_BUGUN } from "@/lib/mock-data";
 import { gecerliKullanici } from "@/lib/oturum/sunucu";
 import { demoIstegi, govdeVar } from "@/lib/sunucu/demo-istegi";
-import { VERI_ETIKETLERI } from "@/lib/veri/okuma";
+import { raporGunu, VERI_ETIKETLERI } from "@/lib/veri/okuma";
 
 const hata = (mesaj: string, status: number) => Response.json({ hata: mesaj }, { status });
 
@@ -21,7 +20,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
 
   try {
     const adim = stajAdiminiAyikla(await request.json().catch(() => null));
-    const sonuc = await stajAdiminiUygula(kullanici, id, adim, DEMO_BUGUN);
+    const sonuc = await stajAdiminiUygula(kullanici, id, adim, await raporGunu());
     revalidateTag(VERI_ETIKETLERI.basvurular, { expire: 0 });
     return Response.json(sonuc);
   } catch (e) {

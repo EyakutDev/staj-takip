@@ -3,7 +3,6 @@ import { Panel, SayfaBasligi } from "@/components/ui";
 import Link from "next/link";
 import { firmaYolu } from "@/lib/domain/firmalar";
 import { KUYRUK_LISTELERI, kuyrukListesiBul, kuyrukYolu, listedekiler, type KuyrukListesi } from "@/lib/domain/kuyruk";
-import { DEMO_DONEM } from "@/lib/mock-data";
 import { basvurulariOku, firmaGruplariOku, firmaKaydiOku } from "@/lib/veri/okuma";
 import { Inceleme } from "./basvuru/[id]/inceleme";
 import { Kuyruk } from "./kuyruk";
@@ -21,9 +20,9 @@ export async function IncelemeEkrani({ liste, seciliId, firmaSirasi }: { liste?:
   const tumSira = listedekiler(basvurular, listeAdi);
   const basvuru = secili ?? tumSira[0];
   const firma = demoFirmaGruplari.find((g) => g.basvurular.some((b) => b.id === basvuru?.id));
-  const firmaId = secili && listeAdi === "inceleme" && secili.donem === DEMO_DONEM && firma?.id === firmaSirasi ? firma?.id : undefined;
+  const firmaId = secili && listeAdi === "inceleme" && firma?.id === firmaSirasi ? firma?.id : undefined;
   const firmaBasvurulari = new Set(firma?.basvurular.map((b) => b.id));
-  const sira = firmaId ? tumSira.filter((b) => b.donem === DEMO_DONEM && firmaBasvurulari.has(b.id)) : tumSira;
+  const sira = firmaId ? tumSira.filter((b) => b.donem === secili?.donem && firmaBasvurulari.has(b.id)) : tumSira;
   const i = basvuru ? sira.findIndex((b) => b.id === basvuru.id) : -1;
   const firmaFormlari = firma?.basvurular.flatMap((b) => b.id !== basvuru?.id && b.ek1 ? [b.ek1] : []) ?? [];
 

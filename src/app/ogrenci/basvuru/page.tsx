@@ -1,16 +1,16 @@
 import { Suspense } from "react";
 import { yeniBasvuruAcilabilir } from "@/lib/basvuru/taslak-plani";
+import { siradakiDonem } from "@/lib/domain/basvuru-donemi";
 import type { Basvuru, Ogrenci } from "@/lib/domain/types";
-import { DEMO_BUGUN, DEMO_DONEM } from "@/lib/mock-data";
 import { veriDeposu } from "@/lib/veri";
 import { ogrenciPaneliniOku, raporGunu } from "@/lib/veri/okuma";
 import { notFound } from "next/navigation";
 import { BasvuruFormu } from "./basvuru-formu";
 
 /** Henüz kaydedilmemiş yeni başvurunun formu: profil dolu, staj bilgileri boş. */
-const yeniBasvuru = (ogrenci: Ogrenci): Basvuru => ({
-  id: "", ogrenci, firma: "", firmaSehir: "", donem: DEMO_DONEM,
-  baslangic: "", bitis: "", ucretli: false, durum: "TASLAK", belgeler: [], gecmis: [], guncellenme: DEMO_BUGUN,
+const yeniBasvuru = (ogrenci: Ogrenci, bugun: string): Basvuru => ({
+  id: "", ogrenci, firma: "", firmaSehir: "", donem: siradakiDonem(bugun),
+  baslangic: "", bitis: "", ucretli: false, durum: "TASLAK", belgeler: [], gecmis: [], guncellenme: bugun,
 });
 
 /** Asistanın tarih ayarlayıcısı tarihleri adres satırıyla aktarır: ?baslangic=2027-08-09&cumartesi=H */
@@ -22,7 +22,7 @@ async function AktarilanTarihlerle({ searchParams }: { searchParams: PageProps<"
   const yeni = !son || (canli && yeniBasvuruAcilabilir(basvurular.map((b) => b.durum)));
   const ogrenci = son?.ogrenci ?? await veriDeposu().ogrenci(kullanici.id);
   if (!ogrenci) notFound();
-  const b = son && !yeni ? son : yeniBasvuru(ogrenci);
+  const b = son && !yeni ? son : yeniBasvuru(ogrenci, bugun);
   const baslangic = typeof p.baslangic === "string" && /^\d{4}-\d{2}-\d{2}$/.test(p.baslangic) ? p.baslangic : undefined;
   const cumartesi = p.cumartesi === "E" ? "E" : p.cumartesi === "H" ? "H" : undefined;
   return <BasvuruFormu basvuru={b} yeni={yeni} bugun={bugun} ilkBaslangic={baslangic ?? b.baslangic}

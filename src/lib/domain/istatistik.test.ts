@@ -78,7 +78,13 @@ describe("dönem istatistikleri", () => {
 describe("güncel dönem", () => {
   const b = (donem: string, baslangic: string, durum: "TASLAK" | "GONDERILDI" = "GONDERILDI") => ({ donem, baslangic, durum });
   it("son eklenen kaydı ya da taslağı değil, en ileri tarihli stajı esas alır", () => {
-    expect(guncelDonem([b("2027 Yaz", "2027-07-05"), b("Deneme", "2026-12-14"), b("2028 Yaz", "2028-07-03", "TASLAK")])).toBe("2027 Yaz");
-    expect(guncelDonem([])).toBeUndefined();
+    expect(guncelDonem([b("2027 Yaz", "2027-07-05"), b("Deneme", "2026-12-14"), b("2028 Yaz", "2028-07-03", "TASLAK")], "2027-07-20")).toBe("2027 Yaz");
+    expect(guncelDonem([], "2027-07-20")).toBeUndefined();
+  });
+  it("yeni yazın ilk başvurusu gelince yeni döneme geçer", () => {
+    expect(guncelDonem([b("2027 Yaz", "2027-07-05"), b("2028 Yaz", "2028-07-03")], "2028-06-02")).toBe("2028 Yaz");
+  });
+  it("yanlış yazılmış uzak yıl bütün ekranı değiştirmez", () => {
+    expect(guncelDonem([b("2027 Yaz", "2027-07-05"), b("2037 Yaz", "2037-07-06")], "2027-06-10")).toBe("2027 Yaz");
   });
 });

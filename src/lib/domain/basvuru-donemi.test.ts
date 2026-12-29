@@ -1,10 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { basvuruPanosu } from "./basvuru-donemi";
+import { basvuruPanosu, siradakiDonem, stajDonemi } from "./basvuru-donemi";
 
 const ozet = (bugun: string) => {
   const p = basvuruPanosu(bugun);
   return [p.baslik, `${p.yaprak.gun} ${p.yaprak.ay} ${p.yaprak.haftaGunu}`, p.satirlar[0].baslik, p.satirlar[0].aciklama];
 };
+
+describe("staj dönemi", () => {
+  it("başlangıç yılının yazıdır; tarih yokken panodaki yaz gösterilir", () => {
+    expect(stajDonemi("2028-07-03")).toBe("2028 Yaz");
+    expect(["2026-12-29", "2027-07-15", "2027-07-16"].map(siradakiDonem)).toEqual(["2027 Yaz", "2027 Yaz", "2028 Yaz"]);
+  });
+});
 
 describe("başvuru panosu", () => {
   it("başvurular açılmadan önce açılışa kalan günü gösterir", () => {

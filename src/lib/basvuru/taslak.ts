@@ -1,6 +1,6 @@
 import "server-only";
 import type { Prisma } from "@/generated/prisma/client";
-import { DEMO_DONEM } from "../mock-data";
+import { stajDonemi } from "../domain/basvuru-donemi";
 import type { OturumKullanicisi } from "../veri/demo-kullanicilar";
 import { prismaIstemcisi } from "../veri/prisma-istemcisi";
 import { simdiYerel, zamanaCevir } from "../veri/zaman";
@@ -20,7 +20,7 @@ async function firmaKimligi(tx: Islem, girdi: TaslakGirdisi): Promise<string> {
 }
 
 const basvuruAlanlari = (girdi: TaslakGirdisi, firmaId: string) => ({
-  firmaId, baslangic: zamanaCevir(girdi.baslangic), bitis: zamanaCevir(girdi.bitis),
+  firmaId, donem: stajDonemi(girdi.baslangic), baslangic: zamanaCevir(girdi.baslangic), bitis: zamanaCevir(girdi.bitis),
   cumartesi: girdi.cumartesi, ucretli: girdi.ucretli,
 });
 
@@ -35,7 +35,7 @@ export async function taslakOlustur(kullanici: OturumKullanicisi, girdi: TaslakG
     if (!yeniBasvuruAcilabilir(onceki.map((b) => b.durum))) throw new TaslakHatasi("Sürmekte olan bir başvurun var. Sayfayı yenile.", 409);
     const basvuru = await tx.basvuru.create({
       data: {
-        ogrenciId: kullanici.id, bolumId: ogrenci[0].bolumId, donem: DEMO_DONEM, durum: "TASLAK",
+        ogrenciId: kullanici.id, bolumId: ogrenci[0].bolumId, durum: "TASLAK",
         ...basvuruAlanlari(girdi, await firmaKimligi(tx, girdi)),
       },
       select: { id: true },

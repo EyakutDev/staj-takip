@@ -7,6 +7,7 @@ import { ek1AlanlariniKarsilastir } from "../ek1-pdf/karsilastirma";
 import { ek1TaramasiniOku, type Ek1Tarama } from "../ek1-pdf/tarama";
 import type { OturumKullanicisi } from "../veri/demo-kullanicilar";
 import { prismaIstemcisi } from "../veri/prisma-istemcisi";
+import { simdiYerel } from "../veri/zaman";
 import { belgeYuklenebilirMi, type YuklenebilenBelgeTuru } from "./dosya";
 import { BelgeHatasi } from "./dogrulama";
 import { dosyayiSakla, dosyayiSil } from "./dosya-deposu";
@@ -18,7 +19,7 @@ async function taramayiKarsilastir(
   const id = EK1_KOD_DESENI.exec(tarama.kod)?.[1];
   if (!id) return { durum: "KOD_YOK" };
   const asil = await tx.ek1Cikti.findFirst({
-    where: { id, ogrenciId, donem, OR: [{ basvuruId: null }, { basvuruId }] },
+    where: { id, ogrenciId, OR: [{ basvuruId: null, donem }, { basvuruId }] },
     select: { alanlar: true, basvuruId: true },
   });
   if (!asil) return { durum: "KAYIT_YOK" };
@@ -57,7 +58,7 @@ export async function belgeyiKaydet(
         data: { basvuruId, tur, sira: (basvuru.belgeler.at(-1)?.sira ?? -1) + 1 },
       });
       const surum = (onceki?.surumler[0]?.surum ?? 0) + 1;
-      const tarih = new Date();
+      const tarih = simdiYerel();
       const karsilastirma = tarama
         ? await taramayiKarsilastir(tx, tarama, kullanici.id, basvuruId, basvuru.donem)
         : undefined;

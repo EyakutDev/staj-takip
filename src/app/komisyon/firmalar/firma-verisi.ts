@@ -1,10 +1,18 @@
 import { firmaKarsilastirmasi, type FirmaGrubu } from "@/lib/domain/firmalar";
-import { DEMO_DONEM } from "@/lib/mock-data";
+import { siradakiDonem } from "@/lib/domain/basvuru-donemi";
+import { guncelDonem } from "@/lib/domain/istatistik";
+import { firmaGruplariOku, raporGunu } from "@/lib/veri/okuma";
+
+/** Firma sayfalarının ortak verisi: gruplar ve "bu dönem" (Sigorta ekranıyla aynı dönem). */
+export async function firmalariOku() {
+  const [gruplar, bugun] = await Promise.all([firmaGruplariOku(), raporGunu()]);
+  return { gruplar, donem: guncelDonem(gruplar.flatMap((g) => g.basvurular), bugun) ?? siradakiDonem(bugun) };
+}
 
 /** Firma listesi satırları: bu dönemki öğrenci sayısına, sonra ada göre sıralı. */
-export function firmaListesi(gruplar: FirmaGrubu[]) {
+export function firmaListesi(gruplar: FirmaGrubu[], donem: string) {
   return gruplar.map(({ id, ad, sehir, basvurular }) => {
-    const buDonem = basvurular.filter((b) => b.donem === DEMO_DONEM);
+    const buDonem = basvurular.filter((b) => b.donem === donem);
     const formlar = basvurular.filter((b) => b.ek1);
     return {
       id,

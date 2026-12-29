@@ -8,10 +8,10 @@ import { ORNEK_SORULAR } from "@/lib/asistan/yanitlayici";
 import { belgeCapasi, belgeDosyaYolu } from "@/lib/belgeler/dosya";
 import { BELGE_ETIKETLERI } from "@/lib/config/staj-kurallari";
 import { ANA_ASAMALAR, DURUM_BILGISI, OGRENCI_HERO, asamaIndeksi } from "@/lib/domain/durum";
+import { siradakiDonem } from "@/lib/domain/basvuru-donemi";
 import { ogrenciGecmisi, type GecmisOlayi } from "@/lib/domain/ogrenci-gecmisi";
 import type { Basvuru, BasvuruDurumu, Belge } from "@/lib/domain/types";
 import { Suspense } from "react";
-import { DEMO_DONEM } from "@/lib/mock-data";
 import { ogrenciPaneliniOku, raporGunu } from "@/lib/veri/okuma";
 import { yeniBasvuruAcilabilir } from "@/lib/basvuru/taslak-plani";
 
@@ -60,7 +60,7 @@ async function AnaSayfaIcerigi() {
         <section className="k-hero p-6 sm:px-7 sm:py-[26px]">
           <h2 className="text-[30px] font-[650] leading-tight tracking-[-0.03em] sm:text-[34px]">İlk staj başvurunu başlat</h2>
           <p className="mt-2 max-w-[56ch] text-[15px] text-white/85">
-            {DEMO_DONEM} dönemi için firma ve staj bilgilerini gir. Taslağı kaydettikten sonra belgelerini yükleyebilirsin.
+            {siradakiDonem(bugun)} dönemi için firma ve staj bilgilerini gir. Taslağı kaydettikten sonra belgelerini yükleyebilirsin.
           </p>
           <div className="mt-5 flex flex-wrap gap-2">
             <Link href="/ogrenci/basvuru"
@@ -85,7 +85,7 @@ async function AnaSayfaIcerigi() {
   const ek1 = b.belgeler.find((d) => d.tur === "BASVURU_FORMU");
   const surum = Math.max(0, ...b.belgeler.map((d) => d.surumler.length));
   const eylem = yeniAcilabilir
-    ? { href: "/ogrenci/basvuru", metin: `${DEMO_DONEM} stajı için yeni başvuru` }
+    ? { href: "/ogrenci/basvuru", metin: `${siradakiDonem(bugun)} stajı için yeni başvuru` }
     : DEFTER_EYLEMI[b.durum] && process.env.DATABASE_URL
       ? { href: "/ogrenci/defter", metin: b.durum === "STAJDA" && bugun <= b.bitis ? "Günlüğünü yaz" : DEFTER_EYLEMI[b.durum]! }
       : basvuruEylemi(b);

@@ -276,7 +276,7 @@ Uygulama henüz yayında değil. Aşağıdaki ekran notlarının bir kısmı esk
 - Canlı OpenAI çağrısı için yerel çalıştırmada `OPENAI_API_KEY` gerekir. Anahtarsız demo,
   deterministik hesaplar ve sınırlı kaynak alıntılarıyla çalışır. Tarayıcılar arası komisyon kuyruğu
   ve kurum erişimi veritabanı ve yetki aşamasında ele alınacak.
-- Ekranlar sahte "bugün" olarak `DEMO_BUGUN` (19.12.2026) kullanır; sayfalar statik kalsın diye.
+- `DEMO_BUGUN` (19.12.2026) yalnızca veritabanı yokken kullanılır; veritabanıyla gerçek gün (`raporGunu`).
 
 **Kalan uyumsuzluklar:**
 
@@ -381,6 +381,7 @@ Uygulama henüz yayında değil. Aşağıdaki ekran notlarının bir kısmı esk
 51. [x] **Gerçek giriş, hesaplar ve Kullanıcılar** (29.12.2026, kullanıcı istedi; kararlar 38 ve 39).
 52. [x] **Baştan sona deneme** (29.12.2026, kullanıcı istedi; Claude): yeni açılan öğrenci, komisyon ve
     danışman hesaplarıyla bütün süreç denendi; çıkan eksikler kapatıldı.
+53. [x] **Gerçek gün ve dönem** (29.12.2026, kullanıcı "sıradaki işe geç" dedi; Claude seçti).
 40. [ ] **Sıradaki iş:** kullanıcıyla seçilecek. Adaylar:
    - **Yayına alma:** uygulama yalnızca yerelde; telefondan açılması için sunucu ve veritabanı gerek (yer: kullanıcının Contabo sunucusu, hazırlık bitti, kurulum teslime yakın yapılacak: `docs/YAYIN.md`)
      (hesap ve ücret kullanıcının kararı).
@@ -410,6 +411,19 @@ Uygulama henüz yayında değil. Aşağıdaki ekran notlarının bir kısmı esk
 ---
 
 ## Devir günlüğü (en yeni en üstte)
+
+### 29.12.2026 · Claude (iş 53: gerçek gün ve dönem)
+- **Hata:** gönderim ve staj adımı API'leri bugünü sabit `DEMO_BUGUN` (19.12.2026) sayıyordu, form ise
+  gerçek günü. Yazın geç gönderimde öğrencinin zorunlu açıklaması kaydedilmez, "Staja başladım" hep
+  "erken işaretlendi" diye geçerdi. İkisi de `raporGunu()` kullanıyor; `gonder/route.test.ts` eklendi.
+- Sabit `DEMO_DONEM` kalktı: `stajDonemi`, `siradakiDonem` (`basvuru-donemi.ts`), komisyonda
+  `guncelDonem` (karar 43). Firmalar, Sigorta, Ayarlar, öğrenci ana sayfası ve form buna bağlı.
+- Belge yükleme saati UTC yazılıyordu, geçmişte 3 saat geri görünüyordu; `simdiYerel()` oldu. Eski
+  kayıtlar düzeltilmedi.
+- `prisma-depo.db.test.ts` artık uygulamada üzerinde işlem yapılmış demo başvurularını atlar.
+- **Her yıl elle güncellenecekler:** `akademik-takvim.ts` (güz başlangıcı; 2028 yazı yok),
+  `staj-kurallari.ts` içindeki dinî bayramlar (2028 yok), asistanın kaynak takvimi, örnek sorusu ve
+  `tarihleriBul` varsayılan yılı (2027).
 
 ### 29.12.2026 · Claude (telefonda çıkış satırı)
 - Telefondaki "Hesabım" / "Diğer" penceresinde çıkış, ad kartının altında yazılı ayrı bir satır oldu; ad

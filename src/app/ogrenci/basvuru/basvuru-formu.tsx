@@ -152,10 +152,11 @@ export function BasvuruFormu({
     }
   }
 
+  const donemYazisi = `${basvuru.donem.toLocaleLowerCase("tr-TR")} stajı`;
   if (gonderildi) {
     return (
       <>
-        <SayfaBasligi baslik="Başvurun gönderildi" aciklama="2027 yaz stajı" />
+        <SayfaBasligi baslik="Başvurun gönderildi" aciklama={donemYazisi} />
         <Panel className="mx-auto mt-6 w-full max-w-lg px-8 py-12 text-center">
           <CheckCircle2 className="mx-auto size-10 text-ok" />
           {canli ? (
@@ -190,7 +191,7 @@ export function BasvuruFormu({
     <>
       <SayfaBasligi
         baslik={basvuru.durum === "DUZELTME_BEKLIYOR" ? "Düzeltme istendi" : "Yeni başvuru"}
-        aciklama="2027 yaz stajı"
+        aciklama={donemYazisi}
         sag={
           <div className="grid w-full gap-2 sm:flex sm:w-auto">
             <Buton onClick={taslagiKaydet} disabled={canli ? basvuru.durum !== "TASLAK" || kaydediliyor || gonderiliyor : yeni}

@@ -360,7 +360,6 @@ export const basvurular: Basvuru[] = [
  * çizilir ve sayaçlar veriyle tutarlı kalır. Veritabanı gelince kaldırılacak.
  */
 export const DEMO_BUGUN = "2026-12-19";
-export const DEMO_DONEM = "2027 Yaz";
 export const demoFirmaGruplari = firmaGruplari(basvurular);
 export const demoFirmaSorunBildirimleri = [
   { basvuruId: "b-1044", konu: "Firma iletişim bilgisinin güncellenmesi istendi." },

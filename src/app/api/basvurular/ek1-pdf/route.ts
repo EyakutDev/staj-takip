@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
+import { stajDonemi } from "@/lib/domain/basvuru-donemi";
 import { TaslakHatasi, yeniBasvuruAcilabilir, taslakGirdisiniAyikla } from "@/lib/basvuru/taslak-plani";
 import { doldurulmusEk1, ek1Degerleri } from "@/lib/ek1-pdf/form";
-import { DEMO_DONEM } from "@/lib/mock-data";
 import { gecerliKullanici } from "@/lib/oturum/sunucu";
 import { demoIstegi } from "@/lib/sunucu/demo-istegi";
 import { veriDeposu } from "@/lib/veri";
@@ -37,7 +37,7 @@ export async function POST(request: Request) {
     if (ciktiId) {
       await prismaIstemcisi().ek1Cikti.create({ data: {
         id: ciktiId, ogrenciId: kullanici.id, basvuruId: mevcut?.id ?? null,
-        donem: mevcut?.donem ?? DEMO_DONEM, alanlar,
+        donem: stajDonemi(girdi.baslangic), alanlar,
       } });
     }
     return new Response(new Uint8Array(pdf), {
