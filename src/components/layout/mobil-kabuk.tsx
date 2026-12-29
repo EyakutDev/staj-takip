@@ -7,7 +7,7 @@ import { flushSync } from "react-dom";
 import { X } from "lucide-react";
 import { AramaRolu } from "@/components/arama/arama-baglami";
 import { Logo } from "@/components/marka";
-import { ALT_PENCERE, MenuDenetimi, PANEL_DUGMESI, type AltPanel } from "./menu-denetimi";
+import { ALT_PENCERE, ALT_PENCERE_GOLGESI, MenuDenetimi, PANEL_DUGMESI, type AltPanel } from "./menu-denetimi";
 import type { PanelRolu } from "./yan-menu";
 
 /**
@@ -70,7 +70,7 @@ export function MobilKabuk({ rol, kenar, alt, children }: { rol: PanelRolu; kena
         onClick={baglantiTik}
         className={clsx(
           "sticky top-0 h-screen flex-col p-3 lg:flex lg:pr-0",
-          menuAcik ? clsx("flex max-lg:h-auto max-lg:max-h-[calc(100dvh-150px)] max-lg:overflow-y-auto max-lg:bg-card max-lg:p-0", ALT_PENCERE) : "hidden",
+          menuAcik ? clsx("flex max-lg:h-auto max-lg:max-h-[calc(100dvh-150px)] max-lg:overflow-y-auto max-lg:bg-card max-lg:p-0", ALT_PENCERE, ALT_PENCERE_GOLGESI) : "hidden",
         )}
       >
         {menuAcik && (

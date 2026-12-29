@@ -7,14 +7,15 @@ import { AsistanaSor } from "@/components/arama/arama-baglami";
 import { ASISTAN_HATASI, SORU_UZUNLUGU, type AsistanYaniti, type Kaynak, type TarihHesabi } from "@/lib/asistan/yanitlayici";
 import { useRouter } from "next/navigation";
 import { komisyonListesineGirer, type Mesaj, type SohbetSayfasi } from "@/lib/asistan/sohbet";
+import type { OgrencininSorusu } from "@/lib/domain/sorular";
 import { AsistanIsareti } from "@/components/marka";
 
-const Sohbet = createContext<ReturnType<typeof useSohbetDurumu> | null>(null);
+const Sohbet = createContext<(ReturnType<typeof useSohbetDurumu> & { sorular: OgrencininSorusu[] }) | null>(null);
 
-export function SohbetSaglayici({ ilk, kalici, hesap, children }: {
-  ilk: SohbetSayfasi; kalici: boolean; hesap: string; children: ReactNode;
+export function SohbetSaglayici({ ilk, sorular, kalici, hesap, children }: {
+  ilk: SohbetSayfasi; sorular: OgrencininSorusu[]; kalici: boolean; hesap: string; children: ReactNode;
 }) {
-  const durum = useSohbetDurumu(ilk, kalici, hesap);
+  const durum = { ...useSohbetDurumu(ilk, kalici, hesap), sorular };
   return (
     <Sohbet.Provider value={durum}>
       <AsistanaSor.Provider value={durum}>{children}</AsistanaSor.Provider>

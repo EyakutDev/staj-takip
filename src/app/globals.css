@@ -140,6 +140,23 @@ html {
   -webkit-tap-highlight-color: transparent;
 }
 
+/* Dönen asistan kartı: iki yüz birlikte döner, bitince dönüşüm kalmaz (yazı bulanıklaşmasın). */
+.kart-yuzu { --don: -180deg; }
+.kart-arka { --don: 180deg; }
+.kart-gelen { animation: kart-gelen 0.5s ease-in-out; }
+.kart-giden { animation: kart-giden 0.5s ease-in-out; }
+@keyframes kart-gelen {
+  from { transform: perspective(1600px) rotateY(var(--don)); backface-visibility: hidden; }
+  to { transform: perspective(1600px) rotateY(0deg); backface-visibility: hidden; }
+}
+@keyframes kart-giden {
+  from { transform: perspective(1600px) rotateY(0deg); backface-visibility: hidden; visibility: visible; }
+  to { transform: perspective(1600px) rotateY(var(--don)); backface-visibility: hidden; visibility: visible; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kart-gelen, .kart-giden { animation: none; }
+}
+
 /* Marka çizgisi: sayfanın arkasında sabit durur. Görünmesi için tam genişlikteki sarmalayıcılara zemin verilmez. */
 .brand-line{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;animation:brand-line-draw 1.9s cubic-bezier(.45,.1,.3,1) both}
 .brand-line path{fill:none;stroke:#e5202e;stroke-width:3px;stroke-linecap:round;vector-effect:non-scaling-stroke;opacity:.7;animation:brand-line-pulse 3.2s ease-in-out infinite}

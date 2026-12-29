@@ -14,7 +14,6 @@ import { Suspense } from "react";
 import { DEMO_DONEM } from "@/lib/mock-data";
 import { ogrenciPaneliniOku, raporGunu } from "@/lib/veri/okuma";
 import { yeniBasvuruAcilabilir } from "@/lib/basvuru/taslak-plani";
-import { sorularimiOku } from "@/lib/asistan/sohbet-okuma";
 
 /** Öğrencinin defter sayfasında yapacağı adım (staj başlatma, defter teslimi). */
 const DEFTER_EYLEMI: Partial<Record<BasvuruDurumu, string>> = {
@@ -52,8 +51,7 @@ export default function OgrenciAnaSayfa() {
 async function AnaSayfaIcerigi() {
   const { kullanici, basvurular, son: b } = await ogrenciPaneliniOku();
   const bugun = await raporGunu();
-  const soruSayisi = (await sorularimiOku(kullanici.id)).length;
-  const asistan = <AsistanKarti oneriler={ORNEK_SORULAR.slice(0, 3)} soruSayisi={soruSayisi} />;
+  const asistan = <AsistanKarti oneriler={ORNEK_SORULAR.slice(0, 3)} />;
   if (!b) {
     return (
       <>

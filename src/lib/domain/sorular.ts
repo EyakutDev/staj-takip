@@ -125,7 +125,7 @@ export function iyelikEki(n: number): string {
   return `${n}'${ek}`;
 }
 
-/** Öğrencinin "Sorularım" listesindeki bir soru: kendi yazdığı metin ve grubun durumu. */
+/** Öğrencinin "Sorulmuş Sorular" listesindeki bir soru: kendi yazdığı metin ve grubun durumu. */
 export interface OgrencininSorusu {
   soru: OgrenciSorusu;
   /** "Komisyonda" ya da yanıt durumu. */

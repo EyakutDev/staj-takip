@@ -392,6 +392,7 @@ Uygulama henüz yayında değil. Aşağıdaki ekran notlarının bir kısmı esk
 47. [x] **Pencereler ve form adımları koyu temada gözden geçirildi** (29.12.2026, kullanıcı onayladı; Claude).
 48. [x] **Koyu temada kalan dört ekran kontrol edildi, taşan fotoğraf düzeltildi** (29.12.2026, kullanıcı istedi; Claude).
 49. [x] **Komisyon belge paneli dar bilgisayar ekranına sığıyor** (29.12.2026, kullanıcı onayladı; Claude).
+50. [x] **Asistan kartı dönüp sorulmuş soruları gösteriyor** (29.12.2026, kullanıcı istedi; Claude).
 
 ## Açık sorular
 
@@ -404,6 +405,16 @@ Uygulama henüz yayında değil. Aşağıdaki ekran notlarının bir kısmı esk
 ---
 
 ## Devir günlüğü (en yeni en üstte)
+
+### 29.12.2026 · Claude (iş 50: asistan kartı dönüp sorulmuş soruları gösteriyor)
+
+- "Sorularım" düğmesinin adı "Sorulmuş Sorular" oldu. Basınca asistan sayfasına gitmiyor; kart yerinde dönüyor,
+  arkasında sorular, durumları ve yanıtları var. Geri okuyla sohbet kaldığı yerden sürüyor.
+- Ana sayfadaki kartta, diğer sayfalardaki pencerede ve telefondaki asistan penceresinde aynı davranış
+  (`components/asistan/sorulmus-sorular.tsx`). Asistan sayfasındaki liste aynı parçayı ve aynı adı kullanıyor.
+- Sorular artık öğrenci yerleşiminde okunup `useSohbet().sorular` ile dağıtılıyor.
+- Dönüş yalnızca çevirme anında çalışan CSS animasyonu; sürekli 3B dönüşüm yazıyı bulanıklaştırıyordu.
+  Hareketi azalt ayarında animasyon yok.
 
 ### 29.12.2026 · Claude (iş 49: komisyon belge paneli dar bilgisayar ekranında)
 

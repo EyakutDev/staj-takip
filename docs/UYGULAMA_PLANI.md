@@ -223,8 +223,9 @@ birinde sayaç var; işlem bekleyen sayaç mavi.
   - Mavi kartta bitiş tarihi, örneğin "6 Eylül 2027 · Pazartesi · tam 20 iş günü".
   - O yaz hafta içine denk gelen tatiller, her biri "düşüldü" ya da "aralık dışı".
   - "Bu tarihleri başvuruma aktar" butonu.
-- **Sağ, Sorularım:** Öğrencinin sorduğu sorular ve durumları: Komisyon onaylı, Komisyonda,
-  Yetkili düzeltti.
+- **Sağ, Sorulmuş Sorular:** Öğrencinin sorduğu sorular ve durumları: Komisyon onaylı, Komisyonda,
+  Yetkili düzeltti. Aynı liste asistan kartında ve pencerelerinde de var: "Sorulmuş Sorular" düğmesi
+  kartı yerinde döndürür, sayfa değişmez.
 
 ### 3.7 Komisyon soruları (`k-canli-sorular.png`)
 

@@ -1,6 +1,5 @@
 import { FileText } from "lucide-react";
 import { SayfaBasligi } from "@/components/ui";
-import { sorularimiOku } from "@/lib/asistan/sohbet-okuma";
 import { KAYNAK_OZETI } from "@/lib/asistan/yanitlayici";
 import { KAYNAK_SAYISI } from "@/lib/asistan/kaynaklar";
 import { Suspense } from "react";
@@ -12,9 +11,8 @@ const ILK_BASVURU_ONERILERI = ["Staj başvurusu için hangi belgeler gerekli?", 
 
 /** Oturumdaki öğrencinin sohbeti ve soruları istek anında okunur. */
 async function AsistanIcerigi() {
-  const { kullanici, son } = await ogrenciPaneliniOku();
-  return <AsistanEkrani baglam={son ? asistanBaglami(son) : {}} oneriler={son ? ONERILER : ILK_BASVURU_ONERILERI}
-    sorularim={await sorularimiOku(kullanici.id)} />;
+  const { son } = await ogrenciPaneliniOku();
+  return <AsistanEkrani baglam={son ? asistanBaglami(son) : {}} oneriler={son ? ONERILER : ILK_BASVURU_ONERILERI} />;
 }
 
 export default function AsistanSayfasi() {
