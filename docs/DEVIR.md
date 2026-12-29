@@ -386,10 +386,9 @@ Uygulama henüz yayında değil. Aşağıdaki ekran notlarının bir kısmı esk
 56. [x] **Yedekleme ve geri yükleme** (29.12.2026, kullanıcı onayladı; Claude).
 57. [x] **Taslaktan nota tam akış denemesi ve iki düzeltme** (29.12.2026, kullanıcı onayladı; Claude).
 58. [x] **Contabo kurulumu, sunum hali** (30.12.2026, kullanıcı onayladı; Claude): site internette açık.
-    Kalan: gerçek telefonda deneme (kullanıcı), her gece yedek (cron, onayla), e-posta sunucusu.
+    Kalan: gerçek telefonda deneme (kullanıcı), e-posta sunucusu. Otomatik yedek kurulmadı: kullanıcı istemedi.
 40. [ ] **Sıradaki iş:** kullanıcıyla seçilecek. Adaylar:
    - **Mobil devamı:** site yayında (iş 58); gerçek bir telefonda, ana ekrana eklenmiş halde deneme.
-   - **Gece yedeği:** sunucuda cron ile (`docs/YAYIN.md`), kullanıcının onayıyla.
    - **E-posta sunucusu:** gerçek gönderim için hesap ve küçük kod değişikliği (hesap kullanıcının kararı).
 41. [x] **Üst çubuk araması** (27.12.2026, kullanıcı onayladı; Claude): komisyon öğrenci, firma ve
    sayfa arar; öğrenci sayfa arar ya da asistana sorar.
