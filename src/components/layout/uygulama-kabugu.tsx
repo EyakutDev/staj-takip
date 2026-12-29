@@ -13,25 +13,31 @@ import { MobilKabuk } from "./mobil-kabuk";
 import { AltCubuk, AltCubukStatik, YanMenu, YanMenuStatik, type MenuSayaclari, type PanelRolu } from "./yan-menu";
 import { Logo } from "@/components/marka";
 
-/** Kenar menüsünün altındaki kullanıcı kartı: oturumdaki kullanıcı ve çıkış düğmesi. */
+/**
+ * Kenar menüsünün altındaki kullanıcı kartı: oturumdaki kullanıcı ve çıkış düğmesi. Telefondaki
+ * pencerede çıkış, kartın altında yazılı ayrı bir satırdır; profile giderken yanlışlıkla basılmasın.
+ */
 async function KullaniciKarti({ rol }: { rol: PanelRolu }) {
   const kullanici = await gecerliKullanici();
   if (!kullanici) return <KartIskeleti />;
   return (
-    <div className="mt-auto flex items-center gap-2.5 rounded-[18px] bg-surface p-2.5 max-lg:mt-3">
-      <Link href={`/${rol}/hesap`} title="Hesabım" className="-m-1 flex min-w-0 flex-1 items-center gap-2.5 rounded-[14px] p-1 hover:bg-surface-2">
+    <div className="mt-auto flex items-center gap-2.5 rounded-[18px] bg-surface p-2.5 max-lg:mt-3 max-lg:flex-col max-lg:items-stretch max-lg:gap-2 max-lg:bg-transparent max-lg:p-0">
+      <Link href={`/${rol}/hesap`} title="Hesabım" className="-m-1 flex min-w-0 flex-1 items-center gap-2.5 rounded-[14px] p-1 hover:bg-surface-2 max-lg:m-0 max-lg:rounded-[18px] max-lg:bg-surface max-lg:p-2.5">
         <Avatar ad={kullanici.ad} />
         <span className="min-w-0 flex-1 leading-tight">
           <span className="line-clamp-2 font-semibold">{kullanici.ad}</span>
           <span className={kullanici.rol === "OGRENCI" ? "block font-mono text-xs text-ink-5" : "block text-xs text-ink-5"}>{kullanici.alt}</span>
         </span>
-        <span className="sr-only">Hesabım</span>
-        <ChevronRight className="size-4 shrink-0 text-ink-5 lg:hidden" aria-hidden="true" />
+        <span className="sr-only max-lg:hidden">Hesabım</span>
+        <span className="flex shrink-0 items-center gap-1 text-[13px] text-ink-5 lg:hidden">
+          Profili gör <ChevronRight className="size-4" aria-hidden="true" />
+        </span>
       </Link>
       {/* Düz form: çıkışta sayfa baştan yüklenir, önceki kullanıcının ekranı bellekte kalmaz. */}
       <form action="/cikis" method="post">
-        <button type="submit" title="Çıkış yap" aria-label="Çıkış yap" className="grid place-items-center p-1 text-ink-5 hover:text-ink max-lg:size-10">
-          <LogOut className="size-4" />
+        <button type="submit" title="Çıkış yap" aria-label="Çıkış yap" className="flex items-center justify-center gap-2 p-1 text-ink-5 hover:text-ink max-lg:min-h-12 max-lg:w-full max-lg:rounded-[18px] max-lg:bg-surface max-lg:font-semibold max-lg:text-ink max-lg:hover:bg-surface-2">
+          <LogOut className="size-4" aria-hidden="true" />
+          <span className="lg:hidden">Çıkış yap</span>
         </button>
       </form>
     </div>

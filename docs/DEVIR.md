@@ -411,6 +411,11 @@ Uygulama henüz yayında değil. Aşağıdaki ekran notlarının bir kısmı esk
 
 ## Devir günlüğü (en yeni en üstte)
 
+### 29.12.2026 · Claude (telefonda çıkış satırı)
+- Telefondaki "Hesabım" / "Diğer" penceresinde çıkış, ad kartının altında yazılı ayrı bir satır oldu; ad
+  kartında "Profili gör" yazıyor (`KullaniciKarti`, `uygulama-kabugu.tsx`). Eski simge profil okunun
+  hemen yanındaydı ve yazısızdı. Üç rolde aynı; bilgisayardaki menü değişmedi.
+
 ### 29.12.2026 · Claude (yeni logo)
 - Logo, belgesini göğsünde tutan kepli öğrenci oldu (karar 42). Sitedeki çizim `src/components/marka.tsx`
   içindeki `Logo`; giriş, menüler, hata ve erişim sayfaları oradan alır.
