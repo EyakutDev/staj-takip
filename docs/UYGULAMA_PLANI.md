@@ -151,7 +151,7 @@ iletilecek (Sigorta) kırmızı.
 Üç panelden oluşur.
 
 - **Sol, kuyruk:**
-  - Üstte Tümü / Firmaya / Sorunlu seçici. "Firmaya" seçilince başvurular firma başlıkları altında
+  - Üstte Tümü / Firmaya göre / Sorunlu seçici. "Firmaya göre" seçilince başvurular firma başlıkları altında
     gruplanır, örneğin "Ege Yazılım A.Ş. · 2 · Firma →".
   - Daha önce hiç öğrenci almamış firmaya "ilk kez" rozeti düşer.
   - Her satırda avatar, ad, tarih, sürüm rozeti (v2) ve 25 maddelik meter.

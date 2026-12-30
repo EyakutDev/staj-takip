@@ -13,7 +13,7 @@ import { topluOnayla, topluOnaylanabilir } from "@/lib/komisyon/toplu-onay";
 
 const GORUNUMLER = [
   { deger: "tumu", etiket: "Tümü" },
-  { deger: "firmaya", etiket: "Firmaya" },
+  { deger: "firmaya", etiket: "Firmaya göre" },
   { deger: "sorunlu", etiket: "Sorunlu" },
 ] as const;
 
@@ -57,7 +57,7 @@ export function Kuyruk({ liste, canli, firmalar, seciliId, firmaId }: {
 
   return (
     <div className="flex min-h-0 flex-col gap-3 p-3">
-      <Segment koyu={false} secenekler={GORUNUMLER} deger={gorunum} degistir={setGorunum} />
+      <Segment koyu={false} secenekler={GORUNUMLER} deger={gorunum} degistir={setGorunum} className="[&>button]:flex-auto [&>button]:whitespace-nowrap [&>button]:px-2" />
       <div role="status" className="empty:hidden">
         {mesaj?.onay && <p className="rounded-xl bg-ok-bg px-3 py-2 text-[13px] text-ok">{mesaj.onay}</p>}
       </div>

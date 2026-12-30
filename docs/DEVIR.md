@@ -177,7 +177,7 @@ gider (yalnızca Mailpit). Asistan soruları, komisyon yanıtları ve danışman
 veritabanında. Bölüm komisyonu başvuru, defter ve aktarılan soru bildirimlerini zilde görüyor.
 Öğrenci sohbet geçmişi PostgreSQL’de hesap bazında saklanıyor.
 390 test, tür kontrolü, lint ve iki derleme geçti. PWA manifesti ve ikonlar hazır.
-Uygulama henüz yayında değil. Aşağıdaki ekran notlarının bir kısmı eski tarihli; çelişkide devir günlüğü geçerli.
+Uygulama 30.12.2026'dan beri yayında (iş 58). Aşağıdaki ekran notlarının bir kısmı eski tarihli; çelişkide devir günlüğü geçerli.
 
 **Kural motoru (iş 2 bitti):**
 
@@ -202,7 +202,7 @@ Uygulama henüz yayında değil. Aşağıdaki ekran notlarının bir kısmı esk
 - Başvuru ekranı bitti: "formu sistem doldursun" akışı (bitiş tarihini `bitisTarihiBul` hesaplar,
   cumartesi ve ücret segmentleri), "kendi formumu yükleyeceğim" yolu, halka gösterge ve canlı ön
   kontrol. Öğrenci önceden doldurulmuş EK-1 PDF'ini taslağı kaydetmeden indirebilir (iş 13).
-- Komisyon inceleme ekranı bitti (3 panel): kuyruk (Tümü / Firmaya / Sorunlu, "ilk kez", v2,
+- Komisyon inceleme ekranı bitti (3 panel): kuyruk (Tümü / Firmaya göre / Sorunlu, "ilk kez", v2,
   madde çubuğu), EK-1 görünümü (okunan değerlerden; kenarda madde işaretleri, değişen alanlar
   kartı, Sorunlu/Tümü ve yakınlaştırma), karar paneli (soru kartı, aynı firma karşılaştırması,
   Sayılır / Sayılmaz / Öğrenciye sor, hazır gerekçe, J/K, 1/2/3, Ctrl/⌘+Enter). Listeler:
@@ -415,6 +415,12 @@ Uygulama henüz yayında değil. Aşağıdaki ekran notlarının bir kısmı esk
 ---
 
 ## Devir günlüğü (en yeni en üstte)
+
+### 30.12.2026 · Claude (kuyrukta "Firmaya göre")
+
+- Komisyon kuyruğundaki "Firmaya" düğmesi "Firmaya göre" oldu (kullanıcı onayı); işlevi aynı, başvuruları firmaya göre gruplar.
+- Ad iki satıra kaydığı için bu seçicide düğme genişliği yazıya göre (`komisyon/kuyruk.tsx`); ortak `Segment` değişmedi.
+- 1702, 1280, 1024 ve 320 piksel genişlikte tek satır, taşma yok. Sunucudaki sürüm henüz güncellenmedi.
 
 ### 30.12.2026 · Claude (iş 58: Contabo kurulumu)
 
