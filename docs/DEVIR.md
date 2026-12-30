@@ -390,7 +390,6 @@ Uygulama 30.12.2026'dan beri yayında (iş 58). Aşağıdaki ekran notlarının 
 59. [x] **Hocanın soru-cevapları ve daha anlayan asistan** (30.12.2026, kullanıcı onayladı; Claude; kararlar 45 ve 46).
 40. [ ] **Sıradaki iş:** kullanıcıyla seçilecek. Adaylar:
    - **Mobil devamı:** site yayında (iş 58); gerçek bir telefonda, ana ekrana eklenmiş halde deneme.
-   - **Sunucuyu güncelleme** (kullanıcı onayıyla): "Firmaya göre" ve iş 59 sunucuda yok.
    - **E-posta sunucusu:** gerçek gönderim için hesap ve küçük kod değişikliği (hesap kullanıcının kararı).
 41. [x] **Üst çubuk araması** (27.12.2026, kullanıcı onayladı; Claude): komisyon öğrenci, firma ve
    sayfa arar; öğrenci sayfa arar ya da asistana sorar.
@@ -418,6 +417,13 @@ Uygulama 30.12.2026'dan beri yayında (iş 58). Aşağıdaki ekran notlarının 
 
 ## Devir günlüğü (en yeni en üstte)
 
+### 30.12.2026 · Claude (sunucu güncellendi)
+
+- Kullanıcının onayıyla site `2c18d1b` sürümüne geçti ("Firmaya göre" ve iş 59 dahil). Yedek alınmadı (kullanıcı kararı).
+  Şema ve paketler aynıydı. Site geçişte yaklaşık iki dakika kapalı kaldı: uygulama açılışta derleniyor.
+- Denendi: giriş sayfası yeni tarihleri gösteriyor, asistan sunucudaki kodla dört soruyu doğru karşılıyor, Caddy'deki
+  öteki siteler yanıt veriyor. Öğrenci hesabıyla tarayıcıdan denenmedi (şifreler kullanıcıda).
+
 ### 30.12.2026 · Claude (iş 59: hocanın soru-cevapları, daha anlayan asistan)
 
 - **Yeni kaynak:** `docs/kaynaklar/metin/staj-bilgi-sayfasi.txt` (staj.civa.gen.tr/bilgi, birebir alıntı). Öteki
@@ -435,8 +441,8 @@ Uygulama 30.12.2026'dan beri yayında (iş 58). Aşağıdaki ekran notlarının 
 - **Yakın soru önerisi:** yanıt türü `ONERI` (karar 46). "Hiçbiri, komisyona sor" `/api/asistan`a `komisyona: true` yollar.
 - **Denendi:** 667 test, eslint, tsc, üretim derlemesi (olumsuz soru düzeltmesi derlemeden sonra, testle). Tarayıcıda soru, öneri, komisyona gönderme, yenileme ve 375 piksel.
   Deneme öğrencisinin (Elif Kaya) yerel sohbetinde ve komisyon listesinde bu deneme soruları duruyor.
-- **Veritabanı:** örnek `sg-teslim` taslağı eski 20 günü söylüyordu; yerelde yalnızca o satır düzeltildi. Sunucudaki
-  örnek kayıtta eski metin duruyor, sunucu güncellenirken düzeltilmeli.
+- **Veritabanı:** örnek `sg-teslim` taslağı eski 20 günü söylüyordu; yerelde yalnızca o satır düzeltildi. Sunucuda da
+  güncelleme sırasında düzeltildi.
 - **İpucu:** geliştirme sunucusu 127.0.0.1 adresinde düğmeleri çalıştırmıyor; ikinci hesapla denemek için
   derleyip `next start -p 3211 -H 127.0.0.1` kullanıldı.
 
@@ -444,7 +450,7 @@ Uygulama 30.12.2026'dan beri yayında (iş 58). Aşağıdaki ekran notlarının 
 
 - Komisyon kuyruğundaki "Firmaya" düğmesi "Firmaya göre" oldu (kullanıcı onayı); işlevi aynı, başvuruları firmaya göre gruplar.
 - Ad iki satıra kaydığı için bu seçicide düğme genişliği yazıya göre (`komisyon/kuyruk.tsx`); ortak `Segment` değişmedi.
-- 1702, 1280, 1024 ve 320 piksel genişlikte tek satır, taşma yok. Sunucudaki sürüm henüz güncellenmedi.
+- 1702, 1280, 1024 ve 320 piksel genişlikte tek satır, taşma yok. Sunucuya iş 59 ile birlikte gitti.
 
 ### 30.12.2026 · Claude (iş 58: Contabo kurulumu)
 
