@@ -424,7 +424,7 @@ Uygulama 30.12.2026'dan beri yayında (iş 58). Aşağıdaki ekran notlarının 
   belgelerle çelişince bu geçerli (karar 45). O sitenin kendi düğmelerini anlatan cümleler alınmadı.
 - **Değişen kurallar:** başvuru 10 gün önce, 2027 son günü 16 Temmuz, arife ve 28 Ekim iş günü, teslim 30 gün.
   EK-2 kuralı aynı; hocaya sorulacak.
-- **Asistan (ücretsiz, model yok):** `sik-sorular.ts` yaklaşık 65 konu tanıyor. Her kaydın `soru`su kendi kalıbına
+- **Asistan (ücretsiz, model yok):** `sik-sorular.ts` 76 konu tanıyor. Her kaydın `soru`su kendi kalıbına
   uymalı (testli). Yeni kalıbın yanına, benzeyen ama yanıtlanmaması gereken bir soru da teste eklenir.
   `kesin: true` kayıtlar anahtar olsa da modele sorulmaz.
 - **En erken başlama:** `yanitlayici.ts` akademik takvim tablosundan hesaplar (2027: 5 Temmuz, son başvuru 25 Haziran).
