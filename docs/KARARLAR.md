@@ -78,7 +78,7 @@ hocaya veya fakülteye sorulmalı; diğerleri teknik kararlar ve değiştirilebi
     düşülür. Cumartesi “E” ise cumartesiye denk gelen tatil de düşülür. Hafta sonuna denk gelen
     tatil, cumartesi sayılmıyorsa sonucu değiştirmez. Güz başlangıcı yayımlanmadıysa asistan bunu söyler.
 
-21. **Arife ve 28 Ekim bütün gün tatil sayılır (varsayım).** Kural belgesinin bayram tablosu arifeyi
+21. **Arife ve 28 Ekim bütün gün tatil sayılır (varsayım; karar 45 ile değişti, artık iş günü).** Kural belgesinin bayram tablosu arifeyi
     bayram aralığına katıyor ve yarım gün hükmü yok. Hocaya sorulacak; değişirse yalnızca
     `staj-kurallari.ts` güncellenir.
 
@@ -156,7 +156,7 @@ hocaya veya fakülteye sorulmalı; diğerleri teknik kararlar ve değiştirilebi
     sık soruları kaynaktaki birebir cümleyle yanıtlar, emin olmadığını komisyona aktarır (karar 10, 19).
 41. **Girişin solunda başvuru panosu** (kullanıcı seçimi, 29.12.2026): "İmzala, gir." yazısı yerine takvim
     yaprağı, başvuru tarihleri ve istenen belgeler. Tarihler `YAZ_BASVURU_DONEMI` ayarından gelir ve
-    kalan gün her açılışta hesaplanır; 15 Temmuz geçince pano gelecek yaza döner. Düğme "Giriş yap" oldu.
+    kalan gün her açılışta hesaplanır; son gün geçince pano gelecek yaza döner. Düğme "Giriş yap" oldu.
 42. **Logo: belgesini göğsünde tutan kepli öğrenci** (kullanıcı seçimi, 29.12.2026). Düz marka mavisi
     zemin, belgede kırmızı onay işareti. Tarayıcı sekmesinde yalnızca kep, yüz ve belge kalır.
 43. **Dönem stajın başladığı yılın yazıdır** (29.12.2026). Taslak kaydı ve gönderim dönemi başlangıç
@@ -164,16 +164,26 @@ hocaya veya fakülteye sorulmalı; diğerleri teknik kararlar ve değiştirilebi
     bir yıldan uzak tarihler yazım hatası sayılıp atlanır (VARSAYIM).
 44. **Yayında kapı şifresi yok, şifresiz deneme girişi kapalı** (kullanıcı kararı, 30.12.2026): herkes kendi
     hesabıyla girer. Örnek öğrenci ve başvurular sunum için veritabanında durur.
+45. **Bölümün staj bilgi sayfası esas alınır** (kullanıcı onayı, 30.12.2026). Hüseyin Hoca'nın ilettiği
+    staj.civa.gen.tr/bilgi, eski belgelerle çeliştiğinde geçerlidir. Değişen dört kural: başvuru stajdan
+    en az **10 gün** önce (önceden 20; `denetim_kurallari.html` md. 21 de güncellendi), 2027 yaz başvurusunun
+    son günü **16 Temmuz** ve her yıl ayrıca girilir, **arife ve 28 Ekim tam iş günü** sayılır (karar 21
+    değişti), defter ve sicil fişi **30 gün** içinde teslim edilir. EK-2 kuralı değişmedi: bilgi sayfası onu
+    yalnızca devlet katkısı istenince şart koşuyor, uygulama ücretli her stajda istiyor; hocaya sorulacak.
+46. **Asistan emin olmadığında önce sorar** (kullanıcı onayı, 30.12.2026). Soruyu tam tanımıyorsa en yakın
+    en fazla üç soruyu "Bunlardan birini mi soruyorsun?" diye gösterir. "Hiçbiri, komisyona sor" düğmesi
+    sorunun kendisini komisyona iletir; yakın soru yoksa soru eskisi gibi doğrudan aktarılır (karar 10).
+    En erken başlama günü takvim tablosundan hesaplanır, metne sabit tarih yazılmaz.
 
 ## Varsayımlar (doğrulanacak)
 
-- Md. 21'deki 20 gün takvim günü olarak sayılır.
+- Md. 21'deki 10 gün takvim günü olarak sayılır.
 - Ramazan Bayramı 2027 tarihleri (8–11 Mart, arife dahil) doğrulanmadı.
 - Ücretli stajda 3, ücretsiz stajda 2 belge (görüşmeden).
 
 ## Kuruma sorulacaklar
 
-- [ ] Yarım gün tatiller (bayram arifesi, 28 Ekim) iş günü hesabında nasıl sayılır?
+- [x] Yarım gün tatiller (bayram arifesi, 28 Ekim) tam iş günü sayılır (karar 45).
 
 - [ ] 23–24 maddelik kontrol listesinin tamamı (şu an 9 örnek madde var)
 - [ ] Güncel boş form şablonları ve Excel şablonları (büro ve danışman)
@@ -181,8 +191,9 @@ hocaya veya fakülteye sorulmalı; diğerleri teknik kararlar ve değiştirilebi
 - [ ] Bildirim kanalı: e-posta yeterli mi, Telegram/WhatsApp gerekli mi?
 - [ ] Belgelerin saklama süresi (belge türüne göre)
 - [x] Yönerge, el kitabı, formlar ve akademik takvim bulundu: `docs/kaynaklar/KAYNAKLAR.md`
-- [ ] Hocanın soru-cevap arşivi (hoca paylaşacaktı)
-- [ ] Kaynaklar arası çelişkiler: tam 20 / “1 gün fazla olabilir”, teslim 20 gün / 15–30 gün, EK-2 başvuruda mı staj sonunda mı, ıslak imza şartı (`docs/kaynaklar/KAYNAKLAR.md`)
+- [x] Hocanın soru-cevapları geldi: staj.civa.gen.tr/bilgi (karar 45)
+- [ ] EK-2 ücretli her stajda mı, yalnızca işyeri devlet katkısı isteyecekse mi gerekir?
+- [ ] Kaynaklar arası çelişkiler: EK-2 başvuruda mı staj sonunda mı, ıslak imza şartı (`docs/kaynaklar/KAYNAKLAR.md`)
 - [ ] Giriş şimdilik e-posta ve şifreyle (karar 38). Okul kendi girişini (LDAP, e-Devlet) istiyor mu?
 
 ## Sıradaki adımlar

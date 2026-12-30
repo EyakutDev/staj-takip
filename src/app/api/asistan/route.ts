@@ -1,4 +1,4 @@
-import { openAIYanitlayici, kaynakliYanitlayici } from "@/lib/asistan/openai-yanitlayici";
+import { komisyonaAktar, openAIYanitlayici, kaynakliYanitlayici } from "@/lib/asistan/openai-yanitlayici";
 import { arsivYaniti } from "@/lib/asistan/soru-plani";
 import { sohbetOku } from "@/lib/asistan/sohbet-okuma";
 import { revalidateTag } from "next/cache";
@@ -16,9 +16,11 @@ function hata(metin: string, status: number) {
   return Response.json({ tur: "HATA", metin }, { status });
 }
 
-async function soruOku(request: Request): Promise<string> {
+/** `komisyona`: öğrenci önerilen soruların hiçbirini seçmedi, soru doğrudan komisyona gider (KARARLAR 46). */
+async function soruOku(request: Request): Promise<{ soru: string; komisyona: boolean }> {
+  const bos = { soru: "", komisyona: false };
   const okuyucu = request.body?.getReader();
-  if (!okuyucu) return "";
+  if (!okuyucu) return bos;
   let metin = "";
   let boyut = 0;
   const decoder = new TextDecoder();
@@ -29,14 +31,15 @@ async function soruOku(request: Request): Promise<string> {
       boyut += value.byteLength;
       if (boyut > 8192) {
         await okuyucu.cancel();
-        return "";
+        return bos;
       }
       metin += decoder.decode(value, { stream: true });
     }
     const body: unknown = JSON.parse(metin + decoder.decode());
-    return body && typeof body === "object" && "soru" in body && typeof body.soru === "string" ? body.soru.trim() : "";
+    if (!body || typeof body !== "object" || !("soru" in body) || typeof body.soru !== "string") return bos;
+    return { soru: body.soru.trim(), komisyona: "komisyona" in body && body.komisyona === true };
   } catch {
-    return "";
+    return bos;
   } finally {
     okuyucu.releaseLock();
   }
@@ -70,7 +73,7 @@ export async function POST(request: Request) {
   if (hesapDegisti(request, kullanici)) return hata("Hesap değişti. Sayfayı yenile.", 409);
   if (!request.headers.get("content-type")?.startsWith("application/json")) return hata("Soru biçimi geçersiz.", 415);
 
-  const soru = await soruOku(request);
+  const { soru, komisyona } = await soruOku(request);
   if (!soru || soru.length > SORU_UZUNLUGU) return hata(`En fazla ${SORU_UZUNLUGU} karakterlik bir soru yaz.`, 400);
 
   // Kişisel tarih hesapları oturumdaki öğrencinin son başvurusuna göre yapılır.
@@ -79,6 +82,8 @@ export async function POST(request: Request) {
   if (/[\p{L}\d._%+-]+@[\p{L}\d.-]+\.[\p{L}]{2,}/iu.test(soru) || /(?:\d[ ().-]*){10,}/u.test(soru)) {
     return hata("E-posta, telefon ve kimlik numarası gibi bilgileri çıkarıp tekrar sor.", 400);
   }
+
+  if (komisyona) return Response.json(await listeyeYaz(kullanici, soru, komisyonaAktar()));
 
   const yerel = yerelYanitUret(soru, baglam) ?? arsivYaniti(soru, await yanitArsiviOku());
   if (yerel) return Response.json(await listeyeYaz(kullanici, soru, yerel));

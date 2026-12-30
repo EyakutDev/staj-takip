@@ -26,7 +26,7 @@ const HAZIRLIK_LISTESI = [
   "Her sayfayı yazdır, işyeri sorumlusuna imzalat ve kaşelet.",
   "İmzalı sayfaları tara ya da fotoğrafını çek; fotoğrafları uygulama tek PDF yapar. Sonra komisyona teslim et.",
   "Son sayfaya staj videosunun bağlantısını ve karekodunu ekle.",
-  "Teslim tarihini ve yöntemini bölümün dönem duyurusundan kontrol et.",
+  "Defterini ve sicil fişini güz yarıyılı başladıktan sonraki 30 gün içinde teslim et.",
 ];
 
 export default function DefterSayfasi() {

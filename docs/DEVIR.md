@@ -183,7 +183,7 @@ Uygulama 30.12.2026'dan beri yayında (iş 58). Aşağıdaki ekran notlarının 
 
 - EK-1'in kuralla karar verilen 18 maddesi (1–8, 11–18, 21, 26) ve okunduysa md. 25 kodlandı.
   Model maddeleri (0, 9, 10, 19, 20, 22) denetçi arayüzünü bekliyor (iş 7).
-- Tam 20 iş günü, cumartesi, tatiller, takvim penceresi, md. 21 teslim süresi (20 gün) ve
+- Tam 20 iş günü, cumartesi, tatiller, takvim penceresi, md. 21 teslim süresi (10 gün, KARARLAR 45) ve
   pazartesi başlangıcı (yalnızca ön kontrolde uyarı) var.
 - Tarih ayarlayıcı (iş 3 bitti) `bitisTarihiBul` başvuru formu ve asistanda kullanılıyor.
 - Arayüz henüz `ek1KuralDenetimi`'ni kullanmıyor; başvuru formu yalnızca `basvuruOnKontrol` çağırıyor.
@@ -247,7 +247,7 @@ Uygulama 30.12.2026'dan beri yayında (iş 58). Aşağıdaki ekran notlarının 
     (başvuru sayfası artık kısmi ön işleme, ◐).
   - Sorularım ve komisyon kuyruğu veritabanındaki gruplardan beslenir (iş 20b). Komisyon yanıtı
     öğrenciye yansır. Arşive alınan yanıt aynı soru tekrar sorulduğunda kullanılır.
-  - Son yükleme yanıtı 20 günü esas alır ve el kitabının 15 gününü notta söyler (çelişki açık).
+  - Son yükleme yanıtı 10 günü esas alır (KARARLAR 45); formda 20 gün yazdığı notta söylenir.
 - Firma sayfaları bitti (`/komisyon/firmalar`, `/komisyon/firmalar/[id]`): dönem, şehir, tutarsızlık,
   sıralama ve arama filtreleri; firma özeti, staj zaman çizelgesi, durum tablosu, önceki yıllar ve
   EK-1 md. 5–10, 15–19 karşılaştırması. Aynı alanlar birlikte, farklı değerler form bazında gösterilir.
@@ -387,8 +387,10 @@ Uygulama 30.12.2026'dan beri yayında (iş 58). Aşağıdaki ekran notlarının 
 57. [x] **Taslaktan nota tam akış denemesi ve iki düzeltme** (29.12.2026, kullanıcı onayladı; Claude).
 58. [x] **Contabo kurulumu, sunum hali** (30.12.2026, kullanıcı onayladı; Claude): site internette açık.
     Kalan: gerçek telefonda deneme (kullanıcı), e-posta sunucusu. Otomatik yedek kurulmadı: kullanıcı istemedi.
+59. [x] **Hocanın soru-cevapları ve daha anlayan asistan** (30.12.2026, kullanıcı onayladı; Claude; kararlar 45 ve 46).
 40. [ ] **Sıradaki iş:** kullanıcıyla seçilecek. Adaylar:
    - **Mobil devamı:** site yayında (iş 58); gerçek bir telefonda, ana ekrana eklenmiş halde deneme.
+   - **Sunucuyu güncelleme** (kullanıcı onayıyla): "Firmaya göre" ve iş 59 sunucuda yok.
    - **E-posta sunucusu:** gerçek gönderim için hesap ve küçük kod değişikliği (hesap kullanıcının kararı).
 41. [x] **Üst çubuk araması** (27.12.2026, kullanıcı onayladı; Claude): komisyon öğrenci, firma ve
    sayfa arar; öğrenci sayfa arar ya da asistana sorar.
@@ -415,6 +417,25 @@ Uygulama 30.12.2026'dan beri yayında (iş 58). Aşağıdaki ekran notlarının 
 ---
 
 ## Devir günlüğü (en yeni en üstte)
+
+### 30.12.2026 · Claude (iş 59: hocanın soru-cevapları, daha anlayan asistan)
+
+- **Yeni kaynak:** `docs/kaynaklar/metin/staj-bilgi-sayfasi.txt` (staj.civa.gen.tr/bilgi, birebir alıntı). Öteki
+  belgelerle çelişince bu geçerli (karar 45). O sitenin kendi düğmelerini anlatan cümleler alınmadı.
+- **Değişen kurallar:** başvuru 10 gün önce, 2027 son günü 16 Temmuz, arife ve 28 Ekim iş günü, teslim 30 gün.
+  EK-2 kuralı aynı; hocaya sorulacak.
+- **Asistan (ücretsiz, model yok):** `sik-sorular.ts` yaklaşık 65 konu tanıyor. Her kaydın `soru`su kendi kalıbına
+  uymalı (testli). Yeni kalıbın yanına, benzeyen ama yanıtlanmaması gereken bir soru da teste eklenir.
+  `kesin: true` kayıtlar anahtar olsa da modele sorulmaz.
+- **En erken başlama:** `yanitlayici.ts` akademik takvim tablosundan hesaplar (2027: 5 Temmuz, son başvuru 25 Haziran).
+  2027-28 takvimi çıkınca `YAZ_STAJ_PENCERELERI`ne yeni yıl eklenmeli; eklenene kadar "henüz belli değil" der.
+- **Yakın soru önerisi:** yanıt türü `ONERI` (karar 46). "Hiçbiri, komisyona sor" `/api/asistan`a `komisyona: true` yollar.
+- **Denendi:** 656 test, eslint, tsc, üretim derlemesi. Tarayıcıda soru, öneri, komisyona gönderme, yenileme ve 375 piksel.
+  Deneme öğrencisinin (Elif Kaya) yerel sohbetinde ve komisyon listesinde bu deneme soruları duruyor.
+- **Veritabanı:** örnek `sg-teslim` taslağı eski 20 günü söylüyordu; yerelde yalnızca o satır düzeltildi. Sunucudaki
+  örnek kayıtta eski metin duruyor, sunucu güncellenirken düzeltilmeli.
+- **İpucu:** geliştirme sunucusu 127.0.0.1 adresinde düğmeleri çalıştırmıyor; ikinci hesapla denemek için
+  derleyip `next start -p 3211 -H 127.0.0.1` kullanıldı.
 
 ### 30.12.2026 · Claude (kuyrukta "Firmaya göre")
 
@@ -519,7 +540,7 @@ Uygulama 30.12.2026'dan beri yayında (iş 58). Aşağıdaki ekran notlarının 
   takvim yaprağı, başvuru tarihleri ve istenen belgeler var (`basvuru-panosu.tsx`). Sağdaki kâğıt, imza
   ve kaşe aynı; düğme "Giriş yap" oldu. Şifre ekranı ve "Merhaba" karşılaması değişmedi.
 - Tarih hesabı `src/lib/domain/basvuru-donemi.ts` (testli), günler `YAZ_BASVURU_DONEMI` içinde. Fakülte
-  tarihleri değiştirirse yalnızca orası güncellenir. Giriş sayfasında `new Date()` öncesi `await io()`
+  tarihleri değiştirirse yalnızca orası güncellenir; her yılın son günü `sonGunler`e eklenir. Giriş sayfasında `new Date()` öncesi `await io()`
   gerekir; yoksa Next.js ön-render hatası verir.
 - Denendi: 360, 390, 960, 1366 ve 1920 genişlik, deneme girişi, yanlış şifre, şifremi unuttum, süresi
   dolmuş bağlantı. 591 test ve üretim derlemesi geçiyor.
@@ -541,7 +562,7 @@ Uygulama 30.12.2026'dan beri yayında (iş 58). Aşağıdaki ekran notlarının 
   süreç artık bu adımda takılmaz.
 - **Asistan ücretli model olmadan da sık soruları yanıtlıyor** (`src/lib/asistan/sik-sorular.ts`):
   soru tanınırsa kaynaktaki birebir cümleyi gösterir. Tanınmayan tek bir kelime bile soruyu komisyona
-  gönderir; ilk gevşek kalıplar alakasız yanıt verdiği için böyle yapıldı (ters örnekler testte). Defter teslim süresinde kaynaklar çeliştiği için ikisi birden aktarılır.
+  gönderir; ilk gevşek kalıplar alakasız yanıt verdiği için böyle yapıldı (ters örnekler testte). (İş 59 ile değişti: yakın sorular önerilir, teslim süresi 30 gün.)
 - Türkçe "bulunamadı" ve hata sayfaları (`src/components/durum-ekrani.tsx`, `hata-ekrani.tsx`), staj sonu
   incelemesinin defter sekmesiyle açılması, tamamlanan stajın ekranlarda doğru yazılması, soru
   kutusundaki çift odak çerçevesi, numara hatasının açık yazılması.

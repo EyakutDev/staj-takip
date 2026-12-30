@@ -66,7 +66,7 @@ export function TakvimPaneli({ ilkYil }: { ilkYil: number }) {
           ))}
         </ul>
         <p className="mt-3 text-[13px] text-ink-3">
-          Hesaplamada bayram arifeleri ve 28 Ekim tam gün tatil sayılıyor.
+          Bayram arifeleri ve 28 Ekim yarım gündür, tam iş günü sayılır.
           {yil === 2027 && " 2027 Ramazan Bayramı tarihleri doğrulama bekliyor."}
         </p>
       </div>

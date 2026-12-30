@@ -7,7 +7,7 @@ const gunler = (durum: BasvuruDurumu, bugun = "2026-12-22") => takvimOlaylari(b(
 
 describe("takvime eklenen tarihler", () => {
   it("son günü yalnızca belge beklenirken ekler", () => {
-    expect(gunler("TASLAK")).toEqual(["2027-06-15", "2027-07-05", "2027-08-02"]);
+    expect(gunler("TASLAK")).toEqual(["2027-06-25", "2027-07-05", "2027-08-02"]);
     expect(gunler("DUZELTME_BEKLIYOR")).toHaveLength(3);
     expect(gunler("ONAYLANDI")).toEqual(["2027-07-05", "2027-08-02"]);
   });

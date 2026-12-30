@@ -474,7 +474,7 @@ export const soruGruplari: SoruGrubu[] = [
       ],
       aciklama: "Kaynaklar farklı süre veriyor; ikisini de gösterip komisyona aktardı.",
       taslak:
-        "Belgelerini staj başlangıcından en az 20 gün önce yükle. Sistem başvuruları bu süreyle denetliyor (Denetim kuralları md. 21).",
+        "Belgelerini staj başlangıcından en az 10 gün önce yükle. Formun altında 20 gün yazsa da 10 gün uygulanır (bölümün staj bilgi sayfası).",
     },
     kapsam: KAPSAM,
   },

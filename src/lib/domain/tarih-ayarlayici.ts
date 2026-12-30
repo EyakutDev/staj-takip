@@ -46,6 +46,16 @@ function gecerliIso(iso: string): boolean {
   return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === iso;
 }
 
+/** Verilen gün ya da sonrasındaki, tatile denk gelmeyen ilk pazartesi: stajın başlayabileceği ilk gün. */
+export function ilkStajPazartesi(iso: string): string {
+  const d = new Date(`${iso}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + ((8 - d.getUTCDay()) % 7));
+  const gun = d.toISOString().slice(0, 10);
+  if (!tatilTakvimi(Number(gun.slice(0, 4))).has(gun)) return gun;
+  d.setUTCDate(d.getUTCDate() + 1);
+  return ilkStajPazartesi(d.toISOString().slice(0, 10));
+}
+
 /**
  * Başlangıç tarihinden itibaren `isGunu` kadar iş günü sayar ve son günü döndürür.
  * Pazarlar hiçbir zaman, cumartesiler seçilmediyse sayılmaz; tatiller düşülür.

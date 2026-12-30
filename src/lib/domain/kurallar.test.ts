@@ -24,9 +24,9 @@ describe("T.C. kimlik biçimi", () => {
 });
 
 describe("belgeler için son gün (md. 21)", () => {
-  it("başlangıçtan 20 takvim günü öncedir", () => {
-    expect(belgeSonGunu("2027-07-05")).toBe("2027-06-15");
-    expect(belgeSonGunu("2027-01-10")).toBe("2026-12-21");
+  it("başlangıçtan 10 takvim günü öncedir", () => {
+    expect(belgeSonGunu("2027-07-05")).toBe("2027-06-25");
+    expect(belgeSonGunu("2027-01-10")).toBe("2026-12-31");
   });
 });
 
@@ -53,9 +53,10 @@ describe("iş günü sayımı", () => {
   it("2027 tatil takvimiyle: 05.07–02.08.2027 tam 20 iş günü (15 Temmuz düşülür)", () => {
     expect(isGunuSay("2027-07-05", "2027-08-02", resmiTatiller(2027))).toBe(20);
   });
-  it("Kurban Bayramı 2027 kural belgesindeki gibi 15–19 Mayıs", () => {
+  it("Kurban Bayramı 2027 16–19 Mayıs; arife ve 28 Ekim iş günüdür", () => {
     const t = resmiTatiller(2027);
-    expect(["2027-05-15", "2027-05-16", "2027-05-17", "2027-05-18", "2027-05-19"].every((g) => t.includes(g))).toBe(true);
+    expect(["2027-05-15", "2027-03-08", "2027-10-28"].filter((g) => t.includes(g))).toEqual([]);
+    expect(["2027-05-16", "2027-05-17", "2027-05-18", "2027-05-19"].every((g) => t.includes(g))).toBe(true);
   });
 });
 
@@ -116,7 +117,7 @@ describe("başvuru ön kontrolü", () => {
       ...temel,
       baslangic: "2027-07-01",
       bitis: "2027-07-29",
-      bugun: "2027-06-20",
+      bugun: "2027-06-25",
       yuklenenBelgeler: [...temel.yuklenenBelgeler],
     });
     expect(b.map((x) => x.kod)).toEqual(["TARIH_TAKVIM", "TARIH_PAZARTESI", "TESLIM_SURESI"]);

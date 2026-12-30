@@ -11,9 +11,9 @@ export const STAJ_KURALLARI = {
   fakulte: "Mühendislik Fakültesi",
   /** Md. 26: Yaz stajı her zaman tam 20 iş günüdür (ne eksik ne fazla). */
   isGunuSayisi: 20,
-  /** Md. 21: Belge staj başlangıcından en az 20 gün önce yüklenir.
+  /** Md. 21: Belge staj başlangıcından en az 10 gün önce yüklenir (KARARLAR 45; formda 20 yazar).
    *  VARSAYIM: takvim günü olarak sayılır (hocaya sorulacak). */
-  basvuruEnGecGunOnce: 20,
+  basvuruEnGecGunOnce: 10,
   /** Md. 1: Bölüm 2015'te öğrenci almaya başladı. */
   ilkGirisYili: 2015,
   /** Md. 1: Öğrenci numarasının 5–9. haneleri (birinci öğretim, Mühendislik, Bilgisayar). */
@@ -66,12 +66,15 @@ export function gerekliBasvuruBelgeleri(ucretli: boolean): BelgeTuru[] {
 }
 
 /**
- * Yaz stajı başvurularının açıldığı ve kapandığı gün (AA-GG); giriş ekranında gösterilir.
- * Kaynak: fakültenin başvuru sayfası, "Yaz dönemi başvuruları 1 Haziran – 15 Temmuz arasında yapılır."
+ * Yaz stajı başvurularının açıldığı ve kapandığı gün (AA-GG); giriş ekranında gösterilir. Son günü
+ * komisyon her yıl ayrıca belirler: yeni yılın günü açıklanınca `sonGunler`e eklenir (KARARLAR 45).
+ * Kaynak: bölümün staj bilgi sayfası (2027) ve başvuru süreci sayfası (2026).
  */
-export const YAZ_BASVURU_DONEMI = { ilk: "06-01", acilisYazisi: "1 Haziran’da", son: "07-15" };
+export const YAZ_BASVURU_DONEMI: { ilk: string; acilisYazisi: string; sonGunler: Record<number, string> } = {
+  ilk: "06-01", acilisYazisi: "1 Haziran’da", sonGunler: { 2026: "07-15", 2027: "07-16" },
+};
 
-/** Her yıl aynı güne denk gelen resmî tatiller (AA-GG → ad). */
+/** Her yıl aynı güne denk gelen resmî tatiller (AA-GG → ad). 28 Ekim yarım gündür, iş günü sayılır. */
 const SABIT_TATILLER: Record<string, string> = {
   "01-01": "Yılbaşı",
   "04-23": "Ulusal Egemenlik ve Çocuk Bayramı",
@@ -79,17 +82,12 @@ const SABIT_TATILLER: Record<string, string> = {
   "05-19": "Atatürk'ü Anma, Gençlik ve Spor Bayramı",
   "07-15": "Demokrasi ve Millî Birlik Günü",
   "08-30": "Zafer Bayramı",
-  // VARSAYIM: 28 Ekim yarım gün; bütün gün sayılır (aşağıya bak).
-  "10-28": "Cumhuriyet Bayramı arifesi",
   "10-29": "Cumhuriyet Bayramı",
 };
 
 /**
- * Dinî bayramlar: arife günü (AA-GG) ve bayram gün sayısı. Denetim kurallarındaki "Yaz dönemine
- * düşen bayramlar" tablosu arifeyi de bayram aralığına katıyor.
- *
- * VARSAYIM: Arife ve 28 Ekim yarım gündür; kural belgesinde yarım gün hükmü yok, bu yüzden
- * bütün gün tatil sayılır (KARARLAR 21). Ramazan Bayramı 2027 Diyanet takviminden
+ * Dinî bayramların arife günü (AA-GG); bayram ertesi gün başlar. Arife yarım gündür ve tam iş günü
+ * sayılır, bu yüzden tatil takvimine girmez (KARARLAR 45). Ramazan Bayramı 2027 Diyanet takviminden
  * doğrulanmalı; yaz stajını etkilemez.
  */
 const DINI_BAYRAMLAR: Record<number, { ramazanArife: string; kurbanArife: string }> = {
@@ -116,9 +114,7 @@ export function tatilTakvimi(yil: number): Map<string, string> {
 
   const dini = DINI_BAYRAMLAR[yil];
   if (dini) {
-    ekle(gunEkle(yil, dini.ramazanArife, 0), "Ramazan Bayramı arifesi");
     for (let i = 1; i <= 3; i++) ekle(gunEkle(yil, dini.ramazanArife, i), `Ramazan Bayramı ${i}. gün`);
-    ekle(gunEkle(yil, dini.kurbanArife, 0), "Kurban Bayramı arifesi");
     for (let i = 1; i <= 4; i++) ekle(gunEkle(yil, dini.kurbanArife, i), `Kurban Bayramı ${i}. gün`);
   }
   return new Map([...takvim].sort(([a], [b]) => a.localeCompare(b)));

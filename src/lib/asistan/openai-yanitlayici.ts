@@ -1,7 +1,7 @@
 import OpenAI from "openai";
 import { alintilariDogrula, ilgiliKaynaklar, kaynaklariAl, type AlintiSecimi, type KaynakParcasi } from "./kaynaklar";
 import { ASISTAN_HATASI, yerelYanitUret, type AsistanYaniti, type Kaynak, type Yanitlayici } from "./yanitlayici";
-import { sikSoruBul } from "./sik-sorular";
+import { sikSoruBul, yakinSorular } from "./sik-sorular";
 import { aramaMetni } from "../domain/metin";
 import type { AktarmaNedeni } from "../domain/types";
 import { VARSAYILAN_OPENAI_MODELI } from "../sunucu/openai-modeli";
@@ -33,6 +33,8 @@ Rakamları, noktalama işaretlerini ve koşulları değiştirme. Alıntılar tek
 Farklı belgeler aynı kapsam için çelişiyorsa CELISKI seç ve iki farklı belgeden ilgili alıntıları döndür.
 İlgili kaynak yoksa KAYNAK_YOK, ilgili kaynak eksikse KAYNAK_YETERSIZ seç.
 Stajla ilgisiz soru için KAPSAM_DISI seç. Tarih veya kişisel durum uydurma.`;
+
+const ONERI_METNI = "Sorunu tam anlayamadım. Bunlardan birini mi soruyorsun?";
 
 const AKTARMA_METNI: Record<AktarmaNedeni, string> = {
   KAYNAK_YOK: "Bu soru için uygun kaynak bulunamadı.",
@@ -76,10 +78,8 @@ export function dogrulanmisYanit(cikti: unknown, parcalar: KaynakParcasi[]): Asi
   };
 }
 
-const BASVURU_CELISKISI = [
-  ["denetim", "Belgenin yükleme tarihi, staj başlangıcından en az 20 gün öncedir."],
-  ["el-kitabi", "Buraya kadarki işlemlerin staja başlama tarihinden en geç 15 gün önce, en erken 30 gün önce yapılması gerektiği unutulmamalıdır."],
-] as const;
+/** Öğrencinin "Hiçbiri, komisyona sor" dediği soru (KARARLAR 46). */
+export const komisyonaAktar = () => aktar("KAYNAK_YETERSIZ");
 
 function kaynakSecimleri(hedefler: ReadonlyArray<readonly [string, string]>, kaynaklar: KaynakParcasi[]) {
   return hedefler.flatMap(([belge, alinti]) => {
@@ -96,18 +96,14 @@ export function kaynakliYanitlayici(sec?: KaynakSecici): Yanitlayici {
       try {
         const kaynaklar = await kaynaklariAl();
         const s = aramaMetni(soru);
-        // Bilinen 15/20 gün çelişkisi, hesap sorularından ayrı olarak iki kaynakla gösterilir.
-        if (/(?:basvuru|ek[- ]?1|form|belge)/u.test(s) &&
-          /(?:kac gun once|teslim.*(?:ne zaman|sure)|ne zamana kadar.*(?:yukle|teslim))|son yukleme/u.test(s) &&
-          !/defter|sicil|ek[- ]?2|ek[- ]?3/u.test(s)) {
-          const alintilar = kaynakSecimleri(BASVURU_CELISKISI, kaynaklar);
-          return dogrulanmisYanit({ sonuc: "CELISKI", alintilar }, kaynaklar);
+        const sik = sikSoruBul(s);
+        // Eski belgelerin farklı yazdığı ama geçerlisi belli konular modele sorulmaz (KARARLAR 45).
+        if (sik && (!sec || sik.kesin)) {
+          return dogrulanmisYanit({ sonuc: "YANIT", alintilar: kaynakSecimleri(sik.alintilar, kaynaklar) }, kaynaklar);
         }
         if (!sec) {
-          const sik = sikSoruBul(s);
-          if (!sik) return aktar("KAYNAK_YETERSIZ");
-          const alintilar = kaynakSecimleri(sik.alintilar, kaynaklar);
-          return dogrulanmisYanit({ sonuc: sik.celiski ? "CELISKI" : "YANIT", alintilar }, kaynaklar);
+          const sorular = yakinSorular(s);
+          return sorular.length ? { tur: "ONERI", metin: ONERI_METNI, sorular } : aktar("KAYNAK_YETERSIZ");
         }
         const parcalar = ilgiliKaynaklar(soru, kaynaklar);
         if (!parcalar.length) return aktar("KAYNAK_YOK");

@@ -1,18 +1,19 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { aramaMetni } from "../domain/metin";
-import { KAYNAK_OZETI, KAYNAKLAR, type Kaynak } from "./yanitlayici";
+import { INDIRME, KAYNAKLAR, type Kaynak } from "./yanitlayici";
 
 const BELGELER = [
+  ["bilgi", "staj-bilgi-sayfasi.txt", KAYNAKLAR.bilgi],
   ["el-kitabi", "bilgisayar-staj-el-kitabi-2025.txt", KAYNAKLAR.elKitabi],
   ["basvuru", "bolum-staj-basvuru-sureci.txt", KAYNAKLAR.basvuruSureci],
   ["bolum", "bolum-staj-sayfasi.txt", KAYNAKLAR.bolumSayfasi],
   ["yonerge", "fakulte-staj-yonergesi.txt", KAYNAKLAR.yonerge],
   ["takvim", "akademik-takvim-2026-2027.txt", KAYNAKLAR.takvim],
   ["ek1", "EK-1-yaz-staji-kabul-formu.txt", KAYNAKLAR.ek1],
-  ["ek1a", "EK-1A-donem-ici-staj-kabul-formu.txt", { baslik: "EK-1A dönem içi staj formu", guncelleme: KAYNAK_OZETI.guncelleme }],
-  ["ek2", "EK-2-issizlik-fonu-bilgi-formu.txt", { baslik: "EK-2 ücret formu", guncelleme: KAYNAK_OZETI.guncelleme }],
-  ["zorunluluk", "staj-zorunluluk-belgesi-2026.txt", { baslik: "Staj zorunluluk belgesi 2026", guncelleme: KAYNAK_OZETI.guncelleme }],
+  ["ek1a", "EK-1A-donem-ici-staj-kabul-formu.txt", { baslik: "EK-1A dönem içi staj formu", guncelleme: INDIRME }],
+  ["ek2", "EK-2-issizlik-fonu-bilgi-formu.txt", { baslik: "EK-2 ücret formu", guncelleme: INDIRME }],
+  ["zorunluluk", "staj-zorunluluk-belgesi-2026.txt", { baslik: "Staj zorunluluk belgesi 2026", guncelleme: INDIRME }],
 ] as const;
 
 export const KAYNAK_SAYISI = BELGELER.length + 1;

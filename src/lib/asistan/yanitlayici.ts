@@ -1,8 +1,11 @@
+import { YAZ_STAJ_PENCERELERI } from "../config/akademik-takvim";
 import { resmiTatiller, STAJ_KURALLARI } from "../config/staj-kurallari";
-import { isGunuSay } from "../domain/kurallar";
+import { basvuruYili } from "../domain/basvuru-donemi";
+import { belgeSonGunu, isGunuSay } from "../domain/kurallar";
 import { aramaMetni } from "../domain/metin";
-import { bitisTarihiBul, type AtlananTatil } from "../domain/tarih-ayarlayici";
+import { bitisTarihiBul, ilkStajPazartesi, type AtlananTatil } from "../domain/tarih-ayarlayici";
 import type { AktarmaNedeni } from "../domain/types";
+import { dolguMu, kelimeler } from "./sik-sorular";
 
 /**
  * Staj asistanının yanıt türleri ve deterministik hesapları.
@@ -23,7 +26,7 @@ export interface TarihHesabi {
   isGunu: number;
   cumartesi: boolean;
   atlananTatiller: AtlananTatil[];
-  /** Belgenin en geç yükleneceği gün (md. 21, başlangıçtan 20 takvim günü önce). */
+  /** Belgenin en geç yükleneceği gün (md. 21, başlangıçtan 10 takvim günü önce). */
   sonYukleme: string;
 }
 
@@ -41,6 +44,8 @@ export type AsistanYaniti =
       not?: string;
     }
   | { tur: "KAPSAM_DISI" | "HATA"; metin: string }
+  /** Soru tam tanınmadı; öğrenci yakın sorulardan birini seçer ya da soruyu komisyona yollar (KARARLAR 46). */
+  | { tur: "ONERI"; metin: string; sorular: string[] }
   | { tur: "YETKILIYE_AKTARILDI"; metin: string; neden?: AktarmaNedeni; kaynaklar?: Kaynak[] };
 
 export const SORU_UZUNLUGU = 600;
@@ -50,6 +55,8 @@ export const ASISTAN_HATASI = "Asistana şu anda ulaşılamıyor. Biraz sonra te
 export interface SoruBaglami {
   baslangic?: string;
   cumartesi?: boolean;
+  /** ISO gün; verilmezse gerçek gün. */
+  bugun?: string;
 }
 
 export interface Yanitlayici {
@@ -63,10 +70,11 @@ export const ORNEK_SORULAR = [
   "2027-07-05 ile 2027-08-02 arası kaç iş günü?",
 ];
 
-/** Asistanın kaynaklarının indirildiği gün (KAYNAKLAR.md). */
-export const KAYNAK_OZETI = { guncelleme: "2026-12-18" };
+/** Asistanın kaynaklarının en son güncellendiği gün (KAYNAKLAR.md). */
+export const KAYNAK_OZETI = { guncelleme: "2026-12-30" };
 
-const INDIRME = KAYNAK_OZETI.guncelleme;
+/** İlk belgelerin indirildiği gün; sonradan eklenen kaynak kendi gününü taşır. */
+export const INDIRME = "2026-12-18";
 export const KAYNAKLAR = {
   denetim: { baslik: "Denetim kuralları", guncelleme: "2026-10-17" },
   elKitabi: { baslik: "Staj el kitabı 2025", guncelleme: INDIRME },
@@ -75,6 +83,7 @@ export const KAYNAKLAR = {
   bolumSayfasi: { baslik: "Bölüm staj sayfası", guncelleme: INDIRME },
   basvuruSureci: { baslik: "Staj başvuru süreci", guncelleme: INDIRME },
   ek1: { baslik: "EK-1 formu", guncelleme: INDIRME },
+  bilgi: { baslik: "Bölümün staj bilgi sayfası", guncelleme: "2026-12-30" },
 } satisfies Record<string, Kaynak>;
 
 /*
@@ -149,7 +158,7 @@ export function tarihHesabi(baslangic: string, cumartesi: boolean) {
     isGunu: sonuc.isGunu,
     cumartesi,
     atlananTatiller: sonuc.atlananTatiller,
-    sonYukleme: gunEkle(baslangic, -STAJ_KURALLARI.basvuruEnGecGunOnce),
+    sonYukleme: belgeSonGunu(baslangic),
   };
   return { sonuc, hesap };
 }
@@ -197,6 +206,41 @@ function bitisYaniti(baslangic: string, cumartesi: boolean): AsistanYaniti {
   };
 }
 
+/** "Staja en erken ne zaman başlayabilirim?": ne zaman ve başlama dışında konu kelimesi olmamalı. */
+const BASLAMA_KELIMESI = /^(?:erken|ne|zaman|hangi|tarih(?:te|ten|i)?|ay(?:da)?|kacinda|itibaren|ilk|basl(?:a(?!mis|di|mad|mam)|iyor)\p{L}*|yapabil\p{L}*|yapil(?:ir|iyor|abilir)|20\d\d|yil(?:i|inda)?)$/u;
+
+function baslamaSorusuMu(s: string): boolean {
+  const k = kelimeler(s);
+  return /en erken|ne zaman|hangi (?:tarih|ay)|kacinda/u.test(s) && k.some((x) => /^(?:basl|yap)/u.test(x)) &&
+    k.some((x) => /^(?:staj|basl)/u.test(x)) && k.every((x) => dolguMu(x) || BASLAMA_KELIMESI.test(x));
+}
+
+/** En erken başlama günü sabit yazılmaz; akademik takvim tablosundan hesaplanır (KARARLAR 46). */
+function enErkenBaslamaYaniti(bugun: string, soruYili?: number): AsistanYaniti {
+  const yil = soruYili ?? basvuruYili(bugun);
+  const kaynaklar = [KAYNAKLAR.takvim, KAYNAKLAR.bilgi];
+  const istisna = "Dönem içi stajda ve yalnızca stajı kalmış öğrencilerde bu tarih geçerli değildir.";
+  const pencere = YAZ_STAJ_PENCERELERI[yil];
+  if (!pencere) {
+    return {
+      tur: "YANIT", dogrulandi: false, kaynaklar, ek: istisna,
+      metin: `${yil} yaz stajının en erken başlama günü henüz belli değil. Yaz stajı, bahar bütünleme sınavları bittikten sonra başlar; akademik takvim yayımlanınca kesinleşir.`,
+    };
+  }
+  const ilk = ilkStajPazartesi(pencere.enErkenBaslangic);
+  const metin = `${yil} yaz stajı, bugünkü akademik takvime göre en erken **${uzunTarih(ilk)}** başlar. Bahar bütünleme sınavlarının son günü ${gunAy(gunEkle(pencere.enErkenBaslangic, -1))}; staj bundan sonraki ilk pazartesi başlayabilir.`;
+  const son = belgeSonGunu(ilk);
+  // O günün başvuru süresi geçtiyse bugün başvuran için ilk uygun pazartesi.
+  const kapandi = yil < basvuruYili(bugun);
+  const simdi = !kapandi && son < bugun ? ilkStajPazartesi(gunEkle(bugun, STAJ_KURALLARI.basvuruEnGecGunOnce)) : undefined;
+  return {
+    tur: "YANIT", metin, dogrulandi: false, kaynaklar,
+    ek: `${kapandi ? "Bu yazın başvuru dönemi kapandı." : simdi
+      ? `Başvuru stajdan en az ${STAJ_KURALLARI.basvuruEnGecGunOnce} gün önce yapıldığı için bugün başvurursan en erken **${uzunTarih(simdi)}** başlayabilirsin.`
+      : `O gün başlamak için başvurunu en geç **${uzunTarih(son)}** göndermelisin.`} ${istisna}`,
+  };
+}
+
 /** Tarih ve kişisel başvuru hesapları model kullanılmadan çözülür. */
 export function yerelYanitUret(soru: string, baglam: SoruBaglami = {}): AsistanYaniti | undefined {
   const s = aramaMetni(soru);
@@ -238,14 +282,28 @@ export function yerelYanitUret(soru: string, baglam: SoruBaglami = {}): AsistanY
     return bitisYaniti(tarihler[0], niyet ?? baglam.cumartesi ?? false);
   }
 
+  // Kişisel: "Stajım ne zaman başlıyor / bitiyor?" kendi başvurusundan.
+  if (tarihler.length === 0 && baglam.baslangic && /\bstajim ne zaman (?:basl(?:iyor|ar|ayacak)|bit(?:iyor|er|ecek))\p{P}*$/u.test(s)) {
+    if (/ bit\p{L}*\p{P}*$/u.test(s)) return bitisYaniti(baglam.baslangic, baglam.cumartesi ?? false);
+    return {
+      tur: "YANIT", dogrulandi: false, kaynaklar: [],
+      metin: `Başvurundaki staj başlangıcı **${uzunTarih(baglam.baslangic)}**. Komisyon onayı ve sigorta girişi olmadan staja başlama.`,
+    };
+  }
+
+  if (tarihler.length === 0 && baslamaSorusuMu(s)) {
+    const yil = s.match(/\b20\d\d\b/u)?.[0];
+    return enErkenBaslamaYaniti(baglam.bugun ?? new Date().toISOString().slice(0, 10), yil ? Number(yil) : undefined);
+  }
+
   // Kişisel: kendi başvurusundaki tarihten.
   if (baglam.baslangic && /yukleme gunum|yukleme tarihim|basvurumun son|belgelerimi.*(?:ne zaman|en gec)|formu ne zamana kadar yuklemeliyim/u.test(s)) {
-    const son = gunEkle(baglam.baslangic, -STAJ_KURALLARI.basvuruEnGecGunOnce);
+    const son = belgeSonGunu(baglam.baslangic);
     return {
       tur: "YANIT",
       metin: `Başvurundaki başlangıç tarihi ${uzunTarih(baglam.baslangic)}. Belgelerini en geç **${uzunTarih(son)}** yüklemelisin; başlangıçtan ${STAJ_KURALLARI.basvuruEnGecGunOnce} gün önce.`,
-      not: "Staj el kitabı en geç 15 gün önce diyor. Bu hesap denetim kurallarındaki 20 günü kullanıyor. Teslim için komisyona danışabilirsin.",
-      kaynaklar: [{ ...KAYNAKLAR.denetim, madde: "md. 21" }, KAYNAKLAR.ek1],
+      not: "EK-1 formunun altında 20 gün yazar; bölüm 10 gün uyguluyor.",
+      kaynaklar: [KAYNAKLAR.bilgi, { ...KAYNAKLAR.denetim, madde: "md. 21" }],
       dogrulandi: false,
     };
   }

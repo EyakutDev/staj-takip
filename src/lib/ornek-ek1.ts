@@ -137,10 +137,10 @@ export const EK1_ORNEKLERI: Ek1Ornegi[] = [
   ornek(
     "S09",
     "Geç teslim",
-    "Belge staj başlangıcından 10 gün önce yüklendi; en az 20 gün olmalı (md. 21).",
+    "Belge staj başlangıcından 7 gün önce yüklendi; en az 10 gün olmalı (md. 21).",
     { onayTarihi: "20.07.2026" },
     [21],
-    { yuklemeTarihi: "2026-07-24" },
+    { yuklemeTarihi: "2026-07-27" },
   ),
   ornek(
     "S10",

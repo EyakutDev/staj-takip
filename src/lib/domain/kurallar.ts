@@ -29,7 +29,7 @@ export function gunFarki(baslangic: string, bitis: string): number {
   return Math.round((utc(bitis).getTime() - utc(baslangic).getTime()) / 86_400_000);
 }
 
-/** Md. 21: belgelerin yüklenebileceği son gün (başlangıçtan 20 takvim günü önce). */
+/** Md. 21: belgelerin yüklenebileceği son gün (başlangıçtan 10 takvim günü önce). */
 export function belgeSonGunu(baslangic: string): string {
   const d = utc(baslangic);
   d.setUTCDate(d.getUTCDate() - STAJ_KURALLARI.basvuruEnGecGunOnce);

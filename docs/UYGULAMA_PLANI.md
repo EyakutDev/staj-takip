@@ -268,7 +268,7 @@ iletilecek (Sigorta) kırmızı.
   - Staj bahar bütünlemesinden sonra başlar, güz yarıyılından önce biter. 2027 için pencere
     03.07.2027'de açılıyor.
   - Özel bir durum yoksa staj pazartesi başlar (el kitabı).
-- **Teslim:** Md. 21'e göre belge başlangıçtan en az 20 gün önce yüklenir. Takvim günü varsayıldı,
+- **Teslim:** Md. 21'e göre belge başlangıçtan en az 10 gün önce yüklenir (KARARLAR 45). Takvim günü varsayıldı,
   hocaya sorulacak.
 - **Mimari:**
   - Denetçi tek bir arayüzün arkasında durur, sahte ve OpenAI uygulamaları vardır.
@@ -285,9 +285,8 @@ iletilecek (Sigorta) kırmızı.
   - 9 Ağu 2027, cumartesi yok → 6 Eyl (30 Ağustos düşülür).
   - Kural belgesindeki örnekler: 03.08–28.08.2026 doğru; 20.07–21.08.2026 yanlış (25 iş günü).
 - **Tatil listesi** `staj-kurallari.ts` içinde tutulur, komisyon ayarlarından güncellenebilir.
-  Kurban Bayramı 2027 için tarihler 15–19 Mayıs.
-- **Yarım gün tatiller** (arife, 28 Ekim) için kural belgesinde bir hüküm yok. El kitabı bunların
-  dikkate alınmasını söylüyor. Şimdilik varsayım olarak işaretlenir, hocaya sorulacak.
+  Kurban Bayramı 2027 için tarihler 16–19 Mayıs (15 Mayıs arife, iş günü).
+- **Yarım gün tatiller** (arife, 28 Ekim) tam iş günü sayılır (KARARLAR 45).
 
 ### 4.3 Asistan
 
@@ -298,10 +297,11 @@ iletilecek (Sigorta) kırmızı.
   2. **Kişisel:** Öğrencinin kendi kaydından cevaplanır. Modele TC kimlik gibi bilgiler gitmez.
   3. **Kural ya da süreç:** Önce komisyonun onayladığı yanıtlara, sonra yönerge ve el kitabına
      bakılır. Yanıt madde ve birebir alıntıyla verilir.
-  4. **Bulunamayan:** Asistan tahmin yürütmez, soru komisyona aktarılır.
+  4. **Bulunamayan:** Asistan tahmin yürütmez. Yakın sorular varsa önce onları önerir (KARARLAR 46),
+     yoksa ya da öğrenci isterse soru komisyona aktarılır.
 - **Alıntı doğrulaması:** Alıntı kaynak metinde geçmiyorsa yanıt gösterilmez, soru komisyona aktarılır.
-- **Kaynaklar çelişiyorsa:** Örneğin teslim süresi için 15 ve 20 gün. Asistan iki kaynağı birden
-  gösterip komisyona aktarır.
+- **Kaynaklar çelişiyorsa:** Bölümün staj bilgi sayfası bu konuda açıksa o geçerlidir (KARARLAR 45).
+  Değilse asistan iki kaynağı birden gösterip komisyona aktarır.
 - **Yanıt durumları:** Otomatik yanıt, Yetkili inceledi, Yetkili düzeltti, Komisyon onaylı.
 - **Ölçüm:** Kaynaklı yaklaşık 50 soruluk bir değerlendirme seti hazırlanır. Doğru cevap, doğru
   kaynak ve haklı aktarma oranları ölçülür.

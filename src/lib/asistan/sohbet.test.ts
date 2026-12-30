@@ -23,6 +23,10 @@ describe("öğrenci sohbeti", () => {
     expect(komisyonListesineGirer(hesap)).toBe(false);
   });
 
+  it("yakın soru önerisi komisyon listesine girmez", () => {
+    expect(komisyonListesineGirer({ tur: "ONERI", metin: "Bunlardan biri mi?", sorular: ["Yaz stajı kaç iş günü sürer?"] })).toBe(false);
+  });
+
   it("eski sayfayı ilk gösterilen kaydın önünden başlatır", () => {
     const kayitlar = Array.from({ length: SAYFA_BOYU + 1 }, (_, i) => ({ id: 101 - 2 * i, soru: String(i), yanit }));
     const sayfa = sohbetSayfasi(kayitlar);

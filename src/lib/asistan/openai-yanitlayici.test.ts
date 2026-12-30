@@ -31,12 +31,13 @@ describe("asistanın kaynak denetimi", () => {
     expect(dogrulanmisYanit({ sonuc: "YANIT", alintilar: [] }, [ornek]).tur).toBe("YETKILIYE_AKTARILDI");
   });
 
-  it("başvuru süresi çelişkisini depodaki iki ayrı alıntıyla gösterir", async () => {
-    const y = await kaynakliYanitlayici().yanitla("Başvuru belgeleri kaç gün önce teslim edilir?");
-    expect(y).toMatchObject({ tur: "YETKILIYE_AKTARILDI", neden: "CELISKI", kaynaklar: [
-      { madde: "md. 21", alinti: expect.stringContaining("20 gün") },
-      { baslik: "Staj el kitabı 2025", alinti: expect.stringContaining("15 gün") },
+  it("eski belgelerin farklı yazdığı başvuru süresini bölümün güncel sayfasından, modele sormadan yanıtlar", async () => {
+    const sec = vi.fn();
+    const y = await kaynakliYanitlayici(sec).yanitla("Başvuru belgeleri kaç gün önce teslim edilir?");
+    expect(y).toMatchObject({ tur: "YANIT", kaynaklar: [
+      { baslik: "Bölümün staj bilgi sayfası", guncelleme: "2026-12-30", alinti: expect.stringContaining("10 gün önce") },
     ] });
+    expect(sec).not.toHaveBeenCalled();
   });
 
   it("çevrimdışı defter sorusunda depodaki metni kullanır", async () => {
@@ -86,7 +87,7 @@ describe("OpenAI yanıtlayıcısı", () => {
 
   it("tarih ve kişisel başvuru bilgilerini API çağırmadan hesaplar", async () => {
     const y = await openAIYanitlayici("test-only").yanitla("Son yükleme günüm ne?", { baslangic: "2027-07-05" });
-    expect(y).toMatchObject({ tur: "YANIT", metin: expect.stringContaining("15 Haziran 2027") });
+    expect(y).toMatchObject({ tur: "YANIT", metin: expect.stringContaining("25 Haziran 2027") });
     expect(responsesCreate).not.toHaveBeenCalled();
   });
 

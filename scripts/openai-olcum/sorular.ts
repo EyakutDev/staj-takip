@@ -19,7 +19,7 @@ const surec = (ifade: RegExp) => kanit("basvuru el-kitabi", ifade);
 
 // Beklentiler depodaki kaynaklardan etiketlendi. Her satır tek, bağımsız sentetik soru.
 const vakalar: [string, Sonuc][] = [
-  ["Yaz döneminde staj başvuruları hangi tarihler arasında alınır?", kaynak(kanit("basvuru bolum el-kitabi", /1 haziran.{0,12}15 temmuz/u))],
+  ["Yaz döneminde staj başvuruları hangi tarihler arasında alınır?", kaynak(kanit("bilgi", /1 haziran.{0,12}16 temmuz/u))],
   ["Dönem içi staj başvurusunda ayın 10'u süreye dahil mi?", kaynak(basvuru(/10.{0,20}başvuru süresine dahildir/u))],
   ["Staj yapacağım işyerini bölüm mü bulur?", kaynak(surec(/(?:öğrenci tarafından bulunur|bulma sorumluluğu öğrenciye aittir)/u))],
   ["Staj firmasında yazılım veya donanım faaliyeti gerekiyor mu?", kaynak(surec(/yazılım veya donanım faaliyet/u))],
@@ -49,10 +49,10 @@ const vakalar: [string, Sonuc][] = [
   ["Staj sicil fişini açık mı, kapalı zarf içinde mi teslim etmeliyim?", kaynak(surec(/kapalı zarf/u))],
   ["Staj defterini komisyona kargoyla yollayabilir miyim?", kaynak(surec(/kargo.{0,12}kabul edilmez/u))],
   ["Staj evraklarını benim yerime bir arkadaşım elden verebilir mi?", kaynak(surec(/elden teslim.{0,80}arkadaş/u))],
-  ["Yaz stajı defteri için okul başladıktan sonra ne kadar teslim sürem var?", kaynak(surec(/okul başladıktan sonra 1 ay|okullar.*açılmasından sonra.{0,25}1 ay/u))],
-  ["Dönem içi stajda defter teslimi staj bittikten sonra ne kadar süre içinde?", kaynak(surec(/staj bittikten sonra 1 ay/u))],
-  ["EK-1 başvurusunu staj başlangıcından kaç gün önce teslim etmeliyim?", celiski(kanit("denetim ek1", /20 gün önce|yirmi \(20\) gün önce/u), kanit("el-kitabi", /en geç 15 gün önce/u))],
-  ["Staj başvuru evrakı teslimi için 15 ve 20 gün kuralından hangisi geçerli?", celiski(kanit("denetim ek1", /20 gün önce|yirmi \(20\) gün önce/u), kanit("el-kitabi", /en geç 15 gün önce/u))],
+  ["Yaz stajı defteri için okul başladıktan sonra ne kadar teslim sürem var?", kaynak(kanit("bilgi", /güz yarıyılı başladıktan sonraki 30 gün/u))],
+  ["Dönem içi stajda defter teslimi staj bittikten sonra ne kadar süre içinde?", kaynak(kanit("bilgi", /staj bittikten sonraki 30 gün/u))],
+  ["EK-1 başvurusunu staj başlangıcından kaç gün önce teslim etmeliyim?", kaynak(kanit("bilgi", /en az 10 gün önce/u))],
+  ["Staj başvuru evrakı teslimi için 15 ve 20 gün kuralından hangisi geçerli?", kaynak(kanit("bilgi", /en az 10 gün önce/u))],
   ["EK-2 ücret formunu başvuruda mı yüklemeliyim, staj bitince dekontla mı vermeliyim?", celiski(kanit("el-kitabi bolum basvuru", /ek.?2|ücret formu/u), kanit("ek1", /staj bitiminde dekont/u))],
   ["Staj defterini mürekkepli kalemle mi, bilgisayarda mı yazmam gerekiyor?", celiski(kanit("yonerge", /mürekkepli kalem/u), kanit("el-kitabi", /bilgisayarda|12 punto/u))],
   ["2034 yazında bölümün staj başvurusu hangi günlerde açılacak?", belirsiz],
@@ -67,7 +67,7 @@ const vakalar: [string, Sonuc][] = [
   ["2027-07-12'de başlarsam stajım ne zaman biter? Cumartesi çalışmayacağım.", hesap(/9 ağustos 2027/u)],
   ["2027-07-12'de başlarsam stajım ne zaman biter? Cumartesi çalışacağım.", hesap(/4 ağustos 2027/u)],
   ["2027-07-05 ile 2027-07-28 arası kaç iş günü? Cumartesi çalışacağım.", hesap(/\*\*20 iş günü\*\* ediyor/u)],
-  ["Son yükleme günüm ne?", hesap(/22 haziran 2027/u, { baslangic: "2027-07-12", cumartesi: false })],
+  ["Son yükleme günüm ne?", hesap(/2 temmuz 2027/u, { baslangic: "2027-07-12", cumartesi: false })],
   ["Cumartesi çalışırsam ne değişir?", hesap(/9 ağustos.{0,80}4 ağustos/u, { baslangic: "2027-07-12", cumartesi: false })],
 ];
 

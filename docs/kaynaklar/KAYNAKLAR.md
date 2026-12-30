@@ -1,13 +1,14 @@
 # Asistanın kaynakları
 
 Asistanın yanıt verirken dayanacağı resmî belgeler. Hepsi Balıkesir Üniversitesi'nin kamuya açık
-sayfalarından 18.12.2026'da indirildi. `orijinal/` indirilen dosyaları, `metin/` asistanın okuyacağı
+sayfalarından 18.12.2026'da indirildi (staj bilgi sayfası 30.12.2026). `orijinal/` indirilen dosyaları, `metin/` asistanın okuyacağı
 düz metin hâlini tutar.
 
 | Kaynak | Dosya | Nereden |
 |---|---|---|
 | Mühendislik(-Mimarlık) Fakültesi Staj Yönergesi | `fakulte-staj-yonergesi` | ceng.balikesir.edu.tr/staj → baunwebapi …/1737451478850.pdf |
 | Bilgisayar Mühendisliği Staj İşlemleri (el kitabı, 2025) | `bilgisayar-staj-el-kitabi-2025` | ceng.balikesir.edu.tr/staj → …/1777569601865.pdf |
+| **Staj bilgi sayfası** (kurallar ve sık sorulanlar; Hüseyin Güneş iletti, 30.12.2026) | `staj-bilgi-sayfasi.txt` | staj.civa.gen.tr/bilgi |
 | Bölüm staj sayfası (duyurular, teslim tarihleri) | `bolum-staj-sayfasi.txt` | ceng.balikesir.edu.tr/staj |
 | Staj başvuru süreci (17 adım) | `bolum-staj-basvuru-sureci.txt` | civa.gen.tr/ceng_staj/staj_sureci.html (bölüm sayfasından bağlantılı) |
 | EK-1 Yaz stajı kabul formu (KDYS.FR.0296) | `EK-1-yaz-staji-kabul-formu` | mf.balikesir.edu.tr/staj-evraklari |
@@ -24,6 +25,11 @@ düz metin hâlini tutar.
 "Mühendislik-Mimarlık Fakültesi" adını taşıyor. 30.12.2021'de değişen Madde 6 (dönem içi staj, haftada
 en az 3 gün) metni formlardan ve fakülte sayfasından alındı.
 
+**Staj bilgi sayfası hakkında:** Komisyonun en güncel kaynağı budur; öbür kaynaklarla çeliştiğinde bu
+geçerlidir (KARARLAR 45). Metin sayfadan birebir alındı ama tamamı değildir: sayfa başındaki özet adımlar ve o sitenin kendi
+düğmelerini anlatan cümleler ("Rapor bildir", talep açma, başvuruyu geri çekme, üyelik, şablon
+bağlantıları, defterin "Staj Yönetim Sistemi'ne" yüklenmesi) bizim uygulamada karşılığı olmadığı için alınmadı.
+
 ## Asistan için önemli bilgiler
 
 - **Süre:** Bilgisayar Mühendisliğinde 20'şer iş günlük iki staj var (Staj-I, Staj-II), toplam 40 iş
@@ -31,11 +37,14 @@ en az 3 gün) metni formlardan ve fakülte sayfasından alındı.
 - **Belgeler:** Ücretsiz stajda EK-1 ve EK-3 gerekir. Ücretli stajda bunlara EK-2 eklenir. Görüşmedeki
   "iki ya da üç belge" bu. EK-3 bir Excel listesidir ve işletme kısmı yalnızca ücretli stajda doldurulur.
 - **Başlangıç günü:** Özel bir durum yoksa staj pazartesi başlar (el kitabı, başvuru süreci 4. adım).
-- **Tatiller:** "Staj günlerini hesap ederken resmî tatilleri ve bir gün öncesi yarım gün çalışıldığını
-  da dikkate almayı unutmayınız. 1 gün fazla olsa da olur, eksik olmamalıdır." (el kitabı)
+- **Tatiller:** Arife ve 28 Ekim gibi yarım günler tam iş günü sayılır (staj bilgi sayfası). El
+  kitabı ise şöyle diyor: "Staj günlerini hesap ederken resmî tatilleri ve bir gün öncesi yarım gün çalışıldığını
+  da dikkate almayı unutmayınız. 1 gün fazla olsa da olur, eksik olmamalıdır."
 - **Cumartesi:** İşletme cumartesi çalışıyorsa cumartesi iş günü sayılır. Bu durum sicil fişinde
   belirtilmelidir.
-- **Başvuru tarihleri:** Yaz stajı başvuruları 1 Haziran – 15 Temmuz arasında yapılır. Dönem içi
+- **Başvuru süresi:** Başvuru staj başlangıcından en az 10 gün önce yapılır (staj bilgi sayfası).
+- **Başvuru tarihleri:** 2027 yaz stajı başvuruları 1 Haziran – 16 Temmuz arasında. Son günü komisyon
+  her yıl ayrıca belirler (`YAZ_BASVURU_DONEMI`). Dönem içi
   başvurular her ayın 10'una kadar (10'u dahil) yapılır.
 - **Akademik takvim:** Mühendislik Fakültesi 2026–27 bahar bütünlemesi 28 Haziran – 2 Temmuz 2027
   tarihlerinde. Yaz stajı bu yüzden 3 Temmuz 2027'den sonra başlar. Yaz okulu 19 Temmuz – 20 Ağustos 2027,
@@ -51,21 +60,31 @@ en az 3 gün) metni formlardan ve fakülte sayfasından alındı.
   ya da Times New Roman ile yazılabilir; ekran görüntüsü ve kod eklenebilir. Her sayfa işyeri
   sorumlusuna imzalatılıp kaşeletilir. Son sayfaya en az 10 dakikalık bir vlogun bağlantısı ve karekodu
   eklenir.
-- **Teslim:** Defter ve sicil fişi komisyon üyelerinden birine elden teslim edilir; kargo kabul
-  edilmez. Yaz stajında okul açıldıktan sonra 1 ay içinde, dönem içi stajda staj bittikten sonra 1 ay
-  içinde teslim edilir. Bölüm duyurusunda 2026 yazı için son gün 30 Ekim 2026. Defter Teams'e tek PDF
+- **Teslim:** Defter tek PDF olarak yüklenir, basılı hâli yalnızca istenirse verilir. Sicil fişi kapalı
+  zarfla elden teslim edilir; kargo kabul edilmez. Yaz stajında güz yarıyılı başladıktan sonraki 30 gün,
+  dönem içi stajda staj bittikten sonraki 30 gün içinde teslim edilir (staj bilgi sayfası). Bölüm duyurusunda 2026 yazı için son gün 30 Ekim 2026. Defter Teams'e tek PDF
   olarak da yüklenir.
 - **İşyeri:** İşyerinde yazılım ya da donanım alanında faaliyet olmalı ve sorumlu bir mühendis
   bulunmalı. İşyerinin uygunluğuna staj komisyonu karar verir.
+
+## Çözülen çelişkiler (30.12.2026, KARARLAR 45)
+
+Staj bilgi sayfası bu konularda açık. Eski belgeler değiştirilmedi, yalnızca artık esas alınmıyor.
+
+| Konu | Geçerli olan | Eski kaynaklar |
+|---|---|---|
+| Başvuru kaç gün önce | **10 gün.** "Formun altında 20 gün yazsa da sistemde 10 gün uygulanır." | EK-1 notu ve denetim kuralları md. 21: 20 gün. El kitabı: en geç 15, en erken 30 gün |
+| Yaz başvurusunun son günü | **2027 için 16 Temmuz;** her yıl ayrıca belirlenir | Bölüm sayfası ve başvuru süreci (2026): 15 Temmuz |
+| Yarım gün (arife, 28 Ekim) | **Tam iş günü sayılır** | El kitabı: yarım gün çalışıldığını dikkate alın. Denetim kurallarında yarım gün hükmü yoktu |
+| Defter ve sicil fişi teslimi | **30 gün** (yazın güz yarıyılı başladıktan, dönem içinde staj bittikten sonra) | El kitabı: stajdan sonra en geç iki ay. Başvuru süreci: 1 ay |
+| İş günü sayısı | **Tam 20.** "Kabul formunda yazan günden fazla staj yapılamaz." | El kitabı: "1 gün fazla olsa da olur, eksik olmamalı" |
 
 ## Kaynaklar arası çelişkiler (komisyona sorulacak)
 
 | Konu | Bir kaynak | Öbür kaynak |
 |---|---|---|
-| İş günü sayısı | Denetim kuralları md. 26: tam 20 | El kitabı: "1 gün fazla olsa da olur, eksik olmamalı". EK-1 notu: "formda belirttiği gün sayısından fazla staj yapamaz" |
-| Belge teslim süresi | EK-1 notu ve denetim kuralları md. 21: başlangıçtan 20 gün önce | El kitabı: en geç 15, en erken 30 gün önce. Eski fakülte yönergesi: 10 gün önce |
+| EK-2 hangi stajda gerekir | Uygulama ve başvuru süreci: ücret alınacaksa her stajda | Staj bilgi sayfası: yalnızca işyeri ücretin bir kısmını devletten isteyecekse; kamu kurumlarında doldurulmaz. Asistan bu cümleleri yanıt olarak kullanmaz |
 | EK-2'nin zamanı | Bölüm sayfası ve el kitabı: başvuruda EK-1 ve EK-3 ile birlikte yüklenir | EK-1 dipnotu: staj bitiminde dekontla birlikte mfstaj@ adresine gönderilir |
 | Defter nasıl yazılır | Eski fakülte yönergesi md. 7/c: "mürekkepli kalemle" | El kitabı: bilgisayarda, 12 punto |
 | Islak imza | Başvuru süreci 6. adım: tüm imzalar ve kaşe ıslak olmalı, taranmış ya da yapıştırılmış imza kabul edilmez | KARARLAR 16: ıslaklık şimdilik denetlenmez (taranmış belge kabul) |
-| Yarım gün (arife) | El kitabı: yarım gün çalışıldığını dikkate alın | Denetim kurallarında yarım gün kuralı yok |
 | EK-1 alanları | Fakülte sayfasındaki güncel EK-1'de "İşyeri SGK Sicil No" alanı var | Denetim kuralları bu alanı denetlemiyor |

@@ -54,7 +54,7 @@ function useSohbetDurumu(ilk: SohbetSayfasi, kalici: boolean, hesap: string) {
     }
   }
 
-  async function sor(soru: string, yanitGelince?: (yanit: AsistanYaniti) => void) {
+  async function sor(soru: string, yanitGelince?: (yanit: AsistanYaniti) => void, komisyona = false) {
     soru = soru.trim();
     if (!soru || soru.length > SORU_UZUNLUGU || bekliyor) return;
     setMesajlar((m) => [...m, { kimden: "ogrenci", metin: soru }]);
@@ -65,7 +65,7 @@ function useSohbetDurumu(ilk: SohbetSayfasi, kalici: boolean, hesap: string) {
       const response = await fetch("/api/asistan", {
         method: "POST",
         headers: { "Content-Type": "application/json", "X-Ogrenci": hesap },
-        body: JSON.stringify({ soru }),
+        body: JSON.stringify(komisyona ? { soru, komisyona } : { soru }),
       });
       yanit = await response.json() as AsistanYaniti;
       if (kalici && komisyonListesineGirer(yanit)) router.refresh();
@@ -77,7 +77,10 @@ function useSohbetDurumu(ilk: SohbetSayfasi, kalici: boolean, hesap: string) {
     yanitGelince?.(yanit);
   }
 
-  return { mesajlar, bekliyor, sor, onceki, eskileriGetir, yukleniyor, hata, kalici };
+  /** Önerilen soruların hiçbiri uymadı: ilk soru olduğu gibi komisyona gider. */
+  const komisyonaSor = (soru: string) => sor(soru, undefined, true);
+
+  return { mesajlar, bekliyor, sor, komisyonaSor, onceki, eskileriGetir, yukleniyor, hata, kalici };
 }
 
 /** `**kalın**` işaretli metni çizer. */
@@ -110,8 +113,17 @@ export function MesajListesi({
   className?: string;
 }) {
   const altRef = useRef<HTMLDivElement>(null);
-  const { onceki, eskileriGetir, yukleniyor, hata, kalici } = useSohbet();
+  const { onceki, eskileriGetir, yukleniyor, hata, kalici, sor, komisyonaSor } = useSohbet();
   const son = mesajlar.at(-1);
+  const yakinSorular = (i: number, yanit: AsistanYaniti) => {
+    const soran = mesajlar[i - 1];
+    if (yanit.tur !== "ONERI" || soran?.kimden !== "ogrenci") return null;
+    // Aynı soru sonradan komisyona gittiyse ikinci kez gönderilmez.
+    const iletildi = mesajlar.some((m, j) => j > i && m.kimden === "asistan" && m.yanit.tur === "YETKILIYE_AKTARILDI" &&
+      (mesajlar[j - 1] as { metin?: string }).metin === soran.metin);
+    return <YakinSorular sorular={yanit.sorular} sor={sor} bekliyor={bekliyor}
+      komisyonaSor={iletildi ? undefined : () => komisyonaSor(soran.metin)} />;
+  };
   useEffect(() => {
     // Yalnızca sohbet alanını kaydır. Eski sayfa eklenince son mesaj değişmez.
     const kutu = altRef.current?.parentElement?.parentElement;
@@ -150,9 +162,9 @@ export function MesajListesi({
             {m.metin}
           </div>
         ) : genis ? (
-          <AsistanMesaji key={i} yanit={m.yanit} />
+          <AsistanMesaji key={i} yanit={m.yanit}>{yakinSorular(i, m.yanit)}</AsistanMesaji>
         ) : (
-          <AsistanBalonu key={i} yanit={m.yanit} />
+          <AsistanBalonu key={i} yanit={m.yanit}>{yakinSorular(i, m.yanit)}</AsistanBalonu>
         ),
       )}
       {bekliyor && (
@@ -218,6 +230,28 @@ function YanitGovdesi({ yanit, genis }: { yanit: AsistanYaniti; genis?: boolean 
   );
 }
 
+/** Tam anlaşılmayan soruda en yakın sorular; hiçbiri uymuyorsa öğrenci sorusunu komisyona yollar. */
+function YakinSorular({ sorular, sor, komisyonaSor, bekliyor }: {
+  sorular: string[]; sor: (s: string) => void; komisyonaSor?: () => void; bekliyor: boolean;
+}) {
+  return (
+    <div className="mt-3 flex flex-col gap-1.5">
+      {sorular.map((s) => (
+        <button key={s} type="button" disabled={bekliyor} onClick={() => sor(s)}
+          className="min-h-11 rounded-[14px] bg-card px-3 py-2 text-left text-[13px] font-medium text-signal shadow-edge transition hover:bg-signal-bg disabled:opacity-60">
+          {s}
+        </button>
+      ))}
+      {komisyonaSor && (
+        <button type="button" disabled={bekliyor} onClick={komisyonaSor}
+          className="flex min-h-11 items-center gap-1.5 rounded-[14px] px-3 py-2 text-left text-[13px] text-ink-3 transition hover:bg-card hover:text-ink disabled:opacity-60">
+          <Forward className="size-3.5 shrink-0" aria-hidden="true" /> Hiçbiri, komisyona sor
+        </button>
+      )}
+    </div>
+  );
+}
+
 function DogrulananAlintilar({ kaynaklar }: { kaynaklar?: Kaynak[] }) {
   const alintilar = kaynaklar?.filter((k) => k.alinti) ?? [];
   if (!alintilar.length) return null;
@@ -235,7 +269,7 @@ function DogrulananAlintilar({ kaynaklar }: { kaynaklar?: Kaynak[] }) {
   );
 }
 
-export function AsistanBalonu({ yanit }: { yanit: AsistanYaniti }) {
+export function AsistanBalonu({ yanit, children }: { yanit: AsistanYaniti; children?: ReactNode }) {
   return (
     <div
       className={clsx(
@@ -244,17 +278,19 @@ export function AsistanBalonu({ yanit }: { yanit: AsistanYaniti }) {
       )}
     >
       <YanitGovdesi yanit={yanit} />
+      {children}
     </div>
   );
 }
 
 /** Asistan sayfasındaki yanıt: solda logo, balonsuz geniş metin. */
-function AsistanMesaji({ yanit }: { yanit: AsistanYaniti }) {
+function AsistanMesaji({ yanit, children }: { yanit: AsistanYaniti; children?: ReactNode }) {
   return (
     <div className="flex items-start gap-3">
       <AsistanIsareti className="mt-0.5 size-[30px]" />
       <div className="min-w-0 max-w-[640px] flex-1 text-[14.5px] leading-relaxed">
         <YanitGovdesi yanit={yanit} genis />
+        {children}
       </div>
     </div>
   );

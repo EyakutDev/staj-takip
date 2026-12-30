@@ -6,7 +6,7 @@ import { sonGunHatirlatmalariniYaz, sonGunHatirlatmasi } from "./son-gun";
 
 config({ path: ".env.local", quiet: true });
 
-/** Son gün 2027-06-15. */
+/** Son gün 2027-06-25. */
 const basvuru = (durum: BasvuruDurumu = "TASLAK") => ({
   id: "b-1", ogrenciId: "o-1", durum, baslangic: "2027-07-05",
   belgeler: [{ tur: "BASVURU_FORMU", durum: "KABUL" }, { tur: "BASVURU_EXCEL", durum: "DUZELTME" }] as const,
@@ -16,36 +16,36 @@ const hatirlat = (bugun: string, durum?: BasvuruDurumu) =>
 
 describe("son gün hatırlatması", () => {
   it.each([
-    ["2027-06-01", 14, "Belgeler için 14 gün kaldı"],
-    ["2027-06-07", 14, "Belgeler için 8 gün kaldı"],
-    ["2027-06-08", 7, "Belgeler için 7 gün kaldı"],
-    ["2027-06-13", 7, "Belgeler için 2 gün kaldı"],
-    ["2027-06-14", 1, "Belgeler için son gün yarın"],
-    ["2027-06-15", 1, "Belgeler için son gün bugün"],
+    ["2027-06-11", 14, "Belgeler için 14 gün kaldı"],
+    ["2027-06-17", 14, "Belgeler için 8 gün kaldı"],
+    ["2027-06-18", 7, "Belgeler için 7 gün kaldı"],
+    ["2027-06-23", 7, "Belgeler için 2 gün kaldı"],
+    ["2027-06-24", 1, "Belgeler için son gün yarın"],
+    ["2027-06-25", 1, "Belgeler için son gün bugün"],
   ])("%s gününde %i günlük eşiği gönderir", (bugun, esik, baslik) => {
-    expect(hatirlat(bugun)).toMatchObject({ anahtar: `son-gun:b-1:2027-06-15:${esik}`, baslik });
+    expect(hatirlat(bugun)).toMatchObject({ anahtar: `son-gun:b-1:2027-06-25:${esik}`, baslik });
   });
 
   it("erken ya da son gün geçmişse göndermez", () => {
-    expect(hatirlat("2027-05-31")).toBeUndefined();
-    expect(hatirlat("2027-06-16")).toBeUndefined();
+    expect(hatirlat("2027-06-10")).toBeUndefined();
+    expect(hatirlat("2027-06-26")).toBeUndefined();
   });
 
   it.each(["GONDERILDI", "INCELENIYOR", "ONAYLANDI", "STAJDA", "TAMAMLANDI"] as const)("%s durumunda göndermez", (durum) => {
-    expect(hatirlat("2027-06-08", durum)).toBeUndefined();
+    expect(hatirlat("2027-06-18", durum)).toBeUndefined();
   });
 
   it("düzeltmede ilk işaretli belgeye bağlar", () => {
-    const h = hatirlat("2027-06-08", "DUZELTME_BEKLIYOR");
+    const h = hatirlat("2027-06-18", "DUZELTME_BEKLIYOR");
     expect(h?.baglanti).toBe("/ogrenci/basvuru#belge-BASVURU_EXCEL");
     expect(h?.metin).toContain("düzeltme");
-    expect(h?.metin).toContain("15 Haziran 2027 Salı");
+    expect(h?.metin).toContain("25 Haziran 2027 Cuma");
   });
 
   it("sabah 9'dan önce veritabanına bakmaz", async () => {
     const findMany = vi.fn();
     const db = { basvuru: { findMany } } as unknown as Prisma.TransactionClient;
-    expect(await sonGunHatirlatmalariniYaz(db, new Date("2027-06-08T08:59:00Z"))).toEqual([]);
+    expect(await sonGunHatirlatmalariniYaz(db, new Date("2027-06-18T08:59:00Z"))).toEqual([]);
     expect(findMany).not.toHaveBeenCalled();
   });
 });
@@ -60,11 +60,11 @@ describe.skipIf(!process.env.DATABASE_URL)("son gün hatırlatması (PostgreSQL)
       await expect(db.$transaction(async (tx) => {
         const taslak = await tx.basvuru.findFirstOrThrow({ select: { id: true, ogrenciId: true } });
         await tx.basvuru.update({ where: { id: taslak.id }, data: { durum: "TASLAK", baslangic: new Date("2031-07-07") } });
-        const simdi = new Date("2031-06-10T10:00:00Z");
+        const simdi = new Date("2031-06-20T10:00:00Z");
         const ilk = await sonGunHatirlatmalariniYaz(tx, simdi);
         expect(ilk).toEqual([expect.objectContaining({ kullaniciId: taslak.ogrenciId, baslik: "Belgeler için 7 gün kaldı" })]);
         expect(await sonGunHatirlatmalariniYaz(tx, simdi)).toEqual([]);
-        expect(await sonGunHatirlatmalariniYaz(tx, new Date("2031-06-16T10:00:00Z"))).toHaveLength(1);
+        expect(await sonGunHatirlatmalariniYaz(tx, new Date("2031-06-26T10:00:00Z"))).toHaveLength(1);
         throw geriAl;
       })).rejects.toBe(geriAl);
     } finally {

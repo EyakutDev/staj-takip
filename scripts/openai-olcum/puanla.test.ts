@@ -18,19 +18,19 @@ describe("OpenAI değerlendirme seti", () => {
     }
   });
 
-  it("deterministik hesapları ve çok kaynaklı teslim çelişkisini doğru puanlar", async () => {
+  it("deterministik hesapları ve bölümün güncel başvuru süresini doğru puanlar", async () => {
     const kaynaklar = await kaynaklariAl();
     for (const { id, soru, beklenen } of SORULAR) {
       if (beklenen.tur !== "hesap" && id !== "A33") continue;
       const sonuc = await kaynakliYanitlayici().yanitla(soru, beklenen.tur === "hesap" ? beklenen.baglam : undefined);
       const puan = asistaniPuanla(beklenen, sonuc, kaynaklar);
-      expect(beklenen.tur === "hesap" ? puan.yanitDogru : puan.hakliAktarma, id).toBe(true);
+      expect(puan.yanitDogru, id).toBe(true);
     }
   });
 
   it("beklenen sayıyı içerse bile uydurma alıntıya doğru kaynak puanı vermez", async () => {
     const { beklenen } = SORULAR[0];
-    const metin = "1 Haziran ve 15 Temmuz seçildi. Bu cümle belgede yok.";
+    const metin = "1 Haziran ve 16 Temmuz seçildi. Bu cümle belgede yok.";
     expect(asistaniPuanla(beklenen, {
       tur: "YANIT", metin, dogrulandi: false,
       kaynaklar: [{ baslik: "Staj başvuru süreci", guncelleme: "2026-12-18", alinti: metin }],

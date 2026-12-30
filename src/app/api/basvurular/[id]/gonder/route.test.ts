@@ -33,7 +33,7 @@ describe("başvuru gönderimi gerçek güne göre denetlenir", () => {
   });
 
   it("geç gönderimde açıklama ister ve komisyon için saklar", async () => {
-    gun.bugun = "2027-06-25";
+    gun.bugun = "2027-06-28";
     expect((await gonder("2027-07-05")).status).toBe(400);
     expect(tx.basvuru.update).not.toHaveBeenCalled();
     const aciklama = "Firma onayı bu hafta geldiği için geç yüklüyorum.";

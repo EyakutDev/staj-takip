@@ -147,11 +147,11 @@ describe("EK-1 kural denetimi", () => {
     it("onay tarihi yükleme tarihinden sonraysa yanlış", () => {
       expect(karar({ onayTarihi: "11.07.2026" }, 21).sonuc).toBe("YANLIS");
     });
-    it("belge başlangıçtan 20 günden az önce yüklendiyse yanlış", () => {
-      // 03.08.2026 başlangıç; 15.07.2026 yükleme → 19 gün
-      expect(karar({}, 21, { yuklemeTarihi: "2026-07-15" }).sonuc).toBe("YANLIS");
-      // 14.07.2026 yükleme → tam 20 gün
-      expect(karar({}, 21, { yuklemeTarihi: "2026-07-14" }).sonuc).toBe("DOGRU");
+    it("belge başlangıçtan 10 günden az önce yüklendiyse yanlış", () => {
+      // 03.08.2026 başlangıç; 25.07.2026 yükleme → 9 gün
+      expect(karar({}, 21, { yuklemeTarihi: "2026-07-25" }).sonuc).toBe("YANLIS");
+      // 24.07.2026 yükleme → tam 10 gün
+      expect(karar({}, 21, { yuklemeTarihi: "2026-07-24" }).sonuc).toBe("DOGRU");
     });
     it("onay tarihi yoksa yanlış", () => {
       expect(karar({ onayTarihi: "" }, 21).sonuc).toBe("YANLIS");
