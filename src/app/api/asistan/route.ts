@@ -5,7 +5,7 @@ import { revalidateTag } from "next/cache";
 import { asistanSorusunuKaydet } from "@/lib/asistan/soru-yazici";
 import { SORU_UZUNLUGU, yerelYanitUret, type AsistanYaniti } from "@/lib/asistan/yanitlayici";
 import type { OturumKullanicisi } from "@/lib/veri/demo-kullanicilar";
-import { VERI_ETIKETLERI, asistanBaglami, kullanicininBasvurulari, yanitArsiviOku } from "@/lib/veri/okuma";
+import { VERI_ETIKETLERI, asistanBaglami, kullanicininBasvurulari, raporGunu, yanitArsiviOku } from "@/lib/veri/okuma";
 import { gecerliKullanici } from "@/lib/oturum/sunucu";
 import { demoIstegi } from "@/lib/sunucu/demo-istegi";
 
@@ -78,7 +78,7 @@ export async function POST(request: Request) {
 
   // Kişisel tarih hesapları oturumdaki öğrencinin son başvurusuna göre yapılır.
   const basvuru = (await kullanicininBasvurulari(kullanici.id)).at(-1);
-  const baglam = basvuru ? asistanBaglami(basvuru) : undefined;
+  const baglam = { ...(basvuru && asistanBaglami(basvuru)), bugun: await raporGunu() };
   if (/[\p{L}\d._%+-]+@[\p{L}\d.-]+\.[\p{L}]{2,}/iu.test(soru) || /(?:\d[ ().-]*){10,}/u.test(soru)) {
     return hata("E-posta, telefon ve kimlik numarası gibi bilgileri çıkarıp tekrar sor.", 400);
   }

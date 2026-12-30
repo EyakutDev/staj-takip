@@ -9,7 +9,7 @@ vi.mock("@/lib/oturum/sunucu", () => ({ gecerliKullanici: vi.fn() }));
 vi.mock("@/lib/asistan/soru-yazici", () => ({ asistanSorusunuKaydet: vi.fn(async () => true) }));
 vi.mock("@/lib/asistan/sohbet-okuma", () => ({ sohbetOku: vi.fn() }));
 vi.mock("@/lib/veri/okuma", () => ({
-  VERI_ETIKETLERI: { sorular: "sorular" }, asistanBaglami: vi.fn(), kullanicininBasvurulari: async () => [], yanitArsiviOku: async () => [],
+  VERI_ETIKETLERI: { sorular: "sorular" }, asistanBaglami: vi.fn(), kullanicininBasvurulari: async () => [], yanitArsiviOku: async () => [], raporGunu: async () => "2027-06-26",
 }));
 
 const sor = async (govde: object) => {
@@ -36,6 +36,10 @@ describe("tam anlaşılmayan soru", () => {
   it("'Hiçbiri' denince sorunun kendisini komisyona yazar", async () => {
     expect((await sor({ soru: SORU, komisyona: true })).govde).toMatchObject({ tur: "YETKILIYE_AKTARILDI" });
     expect(asistanSorusunuKaydet).toHaveBeenCalledWith(expect.objectContaining({ id: "o-1" }), SORU, expect.objectContaining({ tur: "YETKILIYE_AKTARILDI" }));
+  });
+
+  it("en erken başlama gününü Türkiye'deki güne göre hesaplar", async () => {
+    expect((await sor({ soru: "staj en erken ne zaman başlar" })).govde.ek).toContain("12 Temmuz 2027");
   });
 
   it("komisyona giderken de kişisel bilgiyi reddeder", async () => {

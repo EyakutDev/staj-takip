@@ -15,11 +15,20 @@ export interface SikSoru {
   ek?: string;
   /** Kaynaklar bu konuda farklı yazıyor, geçerli olan belli (KARARLAR 45): modele de sorulmaz. */
   kesin?: true;
+  /** "… ne olur?" sorusunu da karşılar; öteki kayıtlar sonucu değil kuralı söylediği için yanıtlamaz. */
+  sonuc?: true;
+  /** Soruda bu kelime varsa kayıt uymaz. */
+  haric?: string;
   alintilar: ReadonlyArray<readonly [belge: string, alinti: string]>;
 }
 
 /** Anlamı değiştirmeyen kelimeler (tam kelime). */
 const DOLGU = /^(?:staj(?:i|a|in|ini|inin|da|dan|im|imi|ima|imin|imda|imdan|imiz|yeri|lar|lari)?|yaz|yazin|icin|bir|her|en|az|mi|mu|miyim|muyum|miyiz|midir|mudur|acaba|peki|ben|benim|bana|biz|ve|veya|ya|da|de|ki|bu|yani|simdi|tam|tane|olarak|gerek|gerekir|gerekli|gerekiyor|lazim|olur|olmali|zorunlu|sart|zorunda|zorundayim|istiyorum|soyler|misin|misiniz|ogrenebilir)$/u;
+/** Olumsuz fiil ("etmezsem", "doldurmadım", "yapmayacağım") sorunun anlamını çevirir. */
+const OLUMSUZ = /(?:m[ae]z(?:s[ae]\p{L}*)?|m[ae](?:d|mis|yac|yec)\p{L}*|m[iu]yor\p{L}*)$/u;
+/** Kalıplarda bilerek geçen olumsuzlar ("görünmüyor", "olmadan") ve olumsuza benzeyen "firmada". */
+const BILINEN_OLUMSUZ = /^(?:firma|gorunm|gelme|cikmad|olma(?:ya|z|d[ai])|al(?:in)?madan|yapilmad)/u;
+const NE_OLUR = /\bne ol(?:ur|acak)\b/u;
 /** Selam ve teşekkür: sorudan önce atılır. */
 const NEZAKET = /\b(?:iyi (?:gunler|aksamlar|calismalar|haftalar)|kolay gelsin|merhaba(?:lar)?|selam(?:lar)?|hoca(?:m|lar|larim)|tesekkur\p{L}*|sagol\p{L}*|lutfen)\b/gu;
 
@@ -75,7 +84,7 @@ export const SIK_SORULAR: SikSoru[] = [
     sart: [SIGORTA, "kontrol", "ne$|nasil|nereden|kac$"], ek: "giris|zaman|gun|once|stajdan|et|edil|edevlet",
     alintilar: [["basvuru", "Staj başlangıcından yaklaşık 3 gün önce e-Devlet üzerinden 4A İşe Giriş/Çıkış Bildirimi kontrol edilir. SGK girişi yapılmadan staja başlanamaz."]] },
   { soru: "Sigorta girişim görünmüyor, ne yapmalıyım?",
-    sart: [SIGORTA, "gorunmu|gorunmed|yapilmam|yok$"], ek: `giris|edevlet|ne$|${YAP}|hala$|hale$|basla`,
+    sonuc: true, sart: [SIGORTA, "gorunmu|gorunmed|yapilmam|yok$"], ek: `giris|edevlet|ne$|${YAP}|hala$|hale$|basla`,
     alintilar: [["bilgi", "Giriş görünmüyorsa staja başlamaz ve hemen komisyona haber verir."]] },
   { soru: "Sigorta primimi kim yatırıyor?",
     sart: [`${SIGORTA}|prim`, "kim$", "yatir|ode"], ek: "prim|tarafindan",
@@ -111,7 +120,7 @@ export const SIK_SORULAR: SikSoru[] = [
       ["el-kitabi", "Staj defteri doldurulurken fotoğraf ve ekran görüntüleri, yazılım kodları vb. kullanılabilir."],
     ] },
   { soru: "Staj videosu kaç dakika olmalı?",
-    sart: ["video|vlog", "kac$|dakika|zorunlu|sart$|gerek|cek"], ek: `surec|ol|uzun|hazirla|${ET}`,
+    sart: ["video|vlog", "kac$|dakika|cek"], ek: `surec|ol|uzun|hazirla|${ET}`,
     alintilar: [["basvuru", "En az 10 dakikalık video hazırlanır."]] },
   { soru: "Deftere fotoğraf ya da ekran görüntüsü koyabilir miyim?",
     sart: ["defter", "foto|resim|goruntu|kod$", "koy|ekle|kullan"], ek: "ekran|yazilim|kod",
@@ -269,7 +278,7 @@ export const SIK_SORULAR: SikSoru[] = [
     sart: [...DONEM_ICI, "haftada$", "kac$|uc$|3$|dort$|4$|bes$|5$"], ek: `gun|bos|${YAP}`,
     alintilar: [["el-kitabi", "Güz ve Bahar dönemi içerisinde haftada en az üç gün staj yapma imkanı bulunmaktadır (Cumartesi dahil olabilir.)"]] },
   { soru: "Dönem içinde staj yapabilir miyim?",
-    sart: [...DONEM_ICI, `${YAP}|nasil|sart|basla|basliyor`], ek: "ne$|zaman|kosul|okul|ders$|varken", alintilar: [DONEM_ICI_KURALI] },
+    haric: "zorunda", sart: [...DONEM_ICI, `${YAP}|nasil|sart|basla|basliyor`], ek: "ne$|zaman|kosul|okul|ders$|varken", alintilar: [DONEM_ICI_KURALI] },
   { soru: "Devam zorunluluğu olan dersim varken staj yapabilir miyim?",
     sart: ["ders", "devam"], ek: `zorunlu|ol|gun|engel|var|yok|donem|ici$|${YAP}`,
     alintilar: [["bilgi", "Staj günlerinde devam zorunluluğu olan ders bulunmamalıdır. Devam zorunluluğu olmayan ders staja engel değildir."]] },
@@ -295,7 +304,7 @@ export const SIK_SORULAR: SikSoru[] = [
   { soru: "Stajdan vazgeçebilir ya da stajımı iptal edebilir miyim?",
     sart: ["vazgec|iptal"], ek: `nasil|ne$|${YAP}|${ET}|stajdan|basvuru`, alintilar: DEGISIKLIK },
   { soru: "Stajda rapor alırsam ne olur?",
-    sart: ["rapor(?:u|um|lu)?$|hasta(?!ne)", "al|hasta|saglik|doktor|gun|sayil|sure|eksik|tamamla|bildir"], ek: `al|ol|ne$|${YAP}|saglik|doktor|staj|sirasinda|gun|sayil|sure|eksik|tamamla|bildir`,
+    sonuc: true, sart: ["rapor(?:u|um|lu)?$|hasta(?!ne)", "al|hasta|saglik|doktor|gun|sayil|sure|eksik|tamamla|bildir"], ek: `al|ol|ne$|${YAP}|saglik|doktor|staj|sirasinda|gun|sayil|sure|eksik|tamamla|bildir`,
     alintilar: [
       ["bilgi", "Komisyonun onayladığı raporun staj gününe denk gelen iş günleri stajdan sayılmaz, eksik kalan günler sonra tamamlanır."],
       ["bilgi", "Öğrenci raporunu staj bürosuna da kendisi e-postayla iletir: mfstaj@balikesir.edu.tr"],
@@ -348,14 +357,17 @@ export function kelimeler(sade: string): string[] {
 export const dolguMu = (kelime: string) => DOLGU.test(kelime);
 
 const DERLENMIS = SIK_SORULAR.map((s) => ({
-  s, sart: s.sart.map((k) => new RegExp(`^(?:${k})`, "u")),
+  s, haric: s.haric && new RegExp(`^(?:${s.haric})`, "u"), sart: s.sart.map((k) => new RegExp(`^(?:${k})`, "u")),
   izinli: new RegExp(`^(?:${[...s.sart, ...(s.ek ? [s.ek] : [])].join("|")})`, "u"),
 }));
 
 /** Sadeleştirilmiş soruya karşılık gelen kayıt; tanınmayan tek kelime varsa `undefined`. */
 export function sikSoruBul(sade: string): SikSoru | undefined {
   const k = kelimeler(sade);
-  return DERLENMIS.find(({ sart, izinli }) =>
+  if (k.some((x) => OLUMSUZ.test(x) && !BILINEN_OLUMSUZ.test(x))) return undefined;
+  const neOlur = NE_OLUR.test(sade);
+  return DERLENMIS.find(({ s, haric, sart, izinli }) =>
+    (!neOlur || s.sonuc) && !(haric && k.some((x) => haric.test(x))) &&
     sart.every((d) => k.some((x) => d.test(x))) && k.every((x) => DOLGU.test(x) || izinli.test(x)))?.s;
 }
 

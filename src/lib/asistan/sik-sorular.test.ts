@@ -106,7 +106,9 @@ describe("sık sorular (ücretli model yokken)", () => {
     "Sadece bir dersim kaldı, ne zaman staj yapabilirim?", "Staj yeri bulamadım, ne yapmalıyım?", "Hastanede staj yapabilir miyim?",
     "Yaz stajını haftada iki gün yapabilir miyim?", "Erasmus stajına nasıl başvururum?", "Başvurum reddedildi, itiraz edebilir miyim?",
     "Bütünlemeden sonra staj yapabilir miyim?", "Zarfı açarsam ne olur?", "Defterdeki tarihi değiştirebilir miyim?",
-    "20 gün staj geçerli mi?", "Gönüllü staj zorunlu mu?", "Stajda sigorta zorunlu mu?", "Kaç başvuru yapabilirim?", "Sicil fişini ne zaman verirler?", "Staj raporu gerekli mi?",
+    "Defteri teslim etmezsem ne olur?", "Defteri geç teslim edersem ne olur?", "Dönem içinde staj yapmak zorunda mıyım?",
+    "Sigortayı kontrol etmezsem ne olur?", "Defteri doldurmadım ne olur?", "Staj yerimi değiştirmezsem ne olur?", "Belgeyi yüklemezsem ne olur?",
+    "EK-2 formunu doldurmazsam ne olur?", "Bütünlemede staj yapmayacağım", "Staj videosu zorunlu mu?", "20 gün staj geçerli mi?", "Gönüllü staj zorunlu mu?", "Stajda sigorta zorunlu mu?", "Kaç başvuru yapabilirim?", "Sicil fişini ne zaman verirler?", "Staj raporu gerekli mi?",
     "Sınıf tekrarı yaptım, hangi sınıfta sayılırım?", "2034 yazında başvurular hangi günlerde açılacak?",
   ])("emin olmadığı soruya kalıp yanıt vermez: %s", (soru) => expect(sikSoruBul(aramaMetni(soru))).toBeUndefined());
 });

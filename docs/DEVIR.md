@@ -426,11 +426,14 @@ Uygulama 30.12.2026'dan beri yayında (iş 58). Aşağıdaki ekran notlarının 
   EK-2 kuralı aynı; hocaya sorulacak.
 - **Asistan (ücretsiz, model yok):** `sik-sorular.ts` 76 konu tanıyor. Her kaydın `soru`su kendi kalıbına
   uymalı (testli). Yeni kalıbın yanına, benzeyen ama yanıtlanmaması gereken bir soru da teste eklenir.
-  `kesin: true` kayıtlar anahtar olsa da modele sorulmaz.
+  `kesin: true` kayıtlar anahtar olsa da modele sorulmaz. Olumsuz fiil ("teslim etmezsem") ve "… ne olur?" soruları
+  bilerek yanıtlanmaz, yakın sorular önerilir. Video zorunlu mu, kaynaklarda açık değil.
+- **Ücretli anahtar alınırsa:** `TALIMAT` hâlâ "belgeler çelişirse CELISKI" diyor ve karar 45'i bilmiyor; önce o
+  düzeltilmeli. Ölçüm setinin beklentileri yeni kurallara göre güncellendi, canlı ölçüm yapılmadı.
 - **En erken başlama:** `yanitlayici.ts` akademik takvim tablosundan hesaplar (2027: 5 Temmuz, son başvuru 25 Haziran).
   2027-28 takvimi çıkınca `YAZ_STAJ_PENCERELERI`ne yeni yıl eklenmeli; eklenene kadar "henüz belli değil" der.
 - **Yakın soru önerisi:** yanıt türü `ONERI` (karar 46). "Hiçbiri, komisyona sor" `/api/asistan`a `komisyona: true` yollar.
-- **Denendi:** 656 test, eslint, tsc, üretim derlemesi. Tarayıcıda soru, öneri, komisyona gönderme, yenileme ve 375 piksel.
+- **Denendi:** 667 test, eslint, tsc, üretim derlemesi (olumsuz soru düzeltmesi derlemeden sonra, testle). Tarayıcıda soru, öneri, komisyona gönderme, yenileme ve 375 piksel.
   Deneme öğrencisinin (Elif Kaya) yerel sohbetinde ve komisyon listesinde bu deneme soruları duruyor.
 - **Veritabanı:** örnek `sg-teslim` taslağı eski 20 günü söylüyordu; yerelde yalnızca o satır düzeltildi. Sunucudaki
   örnek kayıtta eski metin duruyor, sunucu güncellenirken düzeltilmeli.
